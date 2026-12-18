@@ -1,0 +1,18 @@
+[
+  {
+    "referenced_image_paths": [
+      "C:/Users/Administrator/Documents/Codex/2026-11-18/e-zhanggenhua-temp-project-xubodang/work/stickman-gallery/spartan-rig/source/28/Sprites/Layer 3.png",
+      "C:/Users/Administrator/Documents/Codex/2026-11-18/e-zhanggenhua-temp-project-xubodang/outputs/ninja-flat-color-preview.png"
+    ],
+    "prompt": "图一是火柴人白圆头尺寸模板，图二仅参考护额。单独输出一条佩戴状态的深蓝忍者护额，正面偏右有银色空白金属片，左端打结向左飘出两条短布尾。横向，略弯贴合圆头。粗黑描边，卡通平涂。透明背景，只画护额，不画头、脸、头发、人物或阴影。",
+    "transparent_background": true
+  },
+  {
+    "referenced_image_paths": [
+      "C:/Users/Administrator/Documents/Codex/2026-11-18/e-zhanggenhua-temp-project-xubodang/work/stickman-gallery/spartan-rig/source/16/Sprites/Layer 4.png",
+      "C:/Users/Administrator/Documents/Codex/2026-11-18/e-zhanggenhua-temp-project-xubodang/outputs/ninja-flat-color-preview.png"
+    ],
+    "prompt": "图一是独立无袖背心部件，沿用朝向、开袖和柔软平下摆，换成图二的橙色拉链运动夹克躯干。橙色短立领、藏蓝肩片、前襟拉链、下摆布料褶皱。去掉侧袋。粗黑轮廓，卡通平涂。只画单独一件软布上衣的躯干部件，无人，无袖，无甲，透明背景。",
+    "transparent_background": true
+  }
+]

@@ -1,0 +1,23 @@
+[gd_resource type="SpriteFrames" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/kame_vfx_pixelfx/ChargeHold/00.png" id="1"]
+[ext_resource type="Texture2D" path="res://assets/kame_vfx_pixelfx/ChargeHold/01.png" id="2"]
+[ext_resource type="Texture2D" path="res://assets/kame_vfx_pixelfx/ChargeHold/02.png" id="3"]
+[ext_resource type="Texture2D" path="res://assets/kame_vfx_pixelfx/ChargeHold/03.png" id="4"]
+[ext_resource type="Texture2D" path="res://assets/kame_vfx_pixelfx/ChargeHold/04.png" id="5"]
+[ext_resource type="Texture2D" path="res://assets/kame_vfx_pixelfx/ChargeHold/05.png" id="6"]
+
+[resource]
+animations = [
+{
+"frames": [
+{"duration": 0.3300, "texture": ExtResource("1")},
+{"duration": 0.3400, "texture": ExtResource("2")},
+{"duration": 0.3300, "texture": ExtResource("3")},
+{"duration": 0.3400, "texture": ExtResource("4")},
+{"duration": 0.3300, "texture": ExtResource("5")},
+{"duration": 0.3400, "texture": ExtResource("6")},
+],
+"loop": true, "name": &"ChargeHold", "speed": 10.0
+}
+]

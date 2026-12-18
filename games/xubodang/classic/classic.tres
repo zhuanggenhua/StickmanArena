@@ -1,0 +1,88 @@
+[gd_resource type="Theme" format=3]
+
+[ext_resource type="FontFile" path="res://assets/font/gudian.ttf" id="1"]
+
+[sub_resource type="StyleBoxFlat" id="base"]
+bg_color = Color(0.063, 0.188, 0.22, 0.867)
+border_width_bottom = 2
+border_color = Color(0.69, 0.569, 0.341, 1.0)
+content_margin_left = 12.0
+content_margin_right = 12.0
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_left = 4
+corner_radius_bottom_right = 4
+
+[sub_resource type="StyleBoxFlat" id="hover"]
+bg_color = Color(0.149, 0.314, 0.314, 1.0)
+border_width_bottom = 2
+border_color = Color(0.953, 0.804, 0.522, 1.0)
+content_margin_left = 12.0
+content_margin_right = 12.0
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_left = 4
+corner_radius_bottom_right = 4
+
+[sub_resource type="StyleBoxFlat" id="held"]
+bg_color = Color(0.647, 0.208, 0.125, 1.0)
+border_width_bottom = 2
+border_color = Color(1.0, 0.788, 0.439, 1.0)
+content_margin_left = 12.0
+content_margin_right = 12.0
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_left = 4
+corner_radius_bottom_right = 4
+
+[sub_resource type="StyleBoxFlat" id="disabled"]
+bg_color = Color(0.086, 0.192, 0.216, 0.8)
+border_width_bottom = 2
+border_color = Color(0.282, 0.322, 0.318, 1.0)
+content_margin_left = 12.0
+content_margin_right = 12.0
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_left = 4
+corner_radius_bottom_right = 4
+
+[sub_resource type="StyleBoxFlat" id="edit"]
+bg_color = Color(0.024, 0.122, 0.149, 1.0)
+border_width_bottom = 2
+border_color = Color(0.584, 0.435, 0.271, 1.0)
+content_margin_left = 12.0
+content_margin_right = 12.0
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_left = 4
+corner_radius_bottom_right = 4
+
+[sub_resource type="StyleBoxEmpty" id="empty"]
+
+[resource]
+default_font = ExtResource("1")
+default_font_size = 24
+Label/colors/font_color = Color(1, 0.949, 0.82, 1)
+Label/colors/font_shadow_color = Color(0.03, 0.08, 0.09, 0.85)
+Label/constants/shadow_offset_y = 2
+Label/constants/shadow_offset_x = 1
+LineEdit/styles/normal = SubResource("edit")
+LineEdit/styles/focus = SubResource("base")
+PopupMenu/styles/panel = SubResource("base")
+PopupMenu/styles/hover = SubResource("hover")
+Button/colors/font_color = Color(1, 0.925, 0.756, 1)
+Button/colors/font_hover_color = Color(1, 0.86, 0.54, 1)
+Button/styles/normal = SubResource("base")
+Button/styles/pressed = SubResource("held")
+Button/styles/hover = SubResource("hover")
+Button/styles/hover_pressed = SubResource("held")
+Button/styles/disabled = SubResource("disabled")
+Button/styles/focus = SubResource("empty")
+OptionButton/colors/font_color = Color(1, 0.925, 0.756, 1)
+OptionButton/colors/font_hover_color = Color(1, 0.86, 0.54, 1)
+OptionButton/styles/normal = SubResource("base")
+OptionButton/styles/pressed = SubResource("held")
+OptionButton/styles/hover = SubResource("hover")
+OptionButton/styles/hover_pressed = SubResource("held")
+OptionButton/styles/disabled = SubResource("disabled")
+OptionButton/styles/focus = SubResource("empty")

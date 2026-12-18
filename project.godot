@@ -3,22 +3,17 @@ config_version=5
 [application]
 
 config/name="奇怪的蓄波挡"
-run/main_scene="res://scenes/loading.tscn"
+run/main_scene="res://app/loading.tscn"
 config/features=PackedStringArray("4.7", "GL Compatibility")
-
-[autoload]
-
-Session="*res://scripts/session.gd"
-DuelNetwork="*res://scripts/duel_network.gd"
 
 [display]
 
-window/size/viewport_width=1080
-window/size/viewport_height=1920
-window/size/window_width_override=450
-window/size/window_height_override=800
+window/size/viewport_width=1280
+window/size/viewport_height=720
+window/size/window_width_override=1280
+window/size/window_height_override=720
 window/stretch/mode="canvas_items"
-window/handheld/orientation=1
+window/handheld/orientation=0
 
 [input_devices]
 
@@ -34,3 +29,11 @@ environment/defaults/default_clear_color=Color(0, 0, 0, 1)
 [xubodang]
 
 server_url="ws://127.0.0.1:9878"
+
+[editor_plugins]
+
+enabled=PackedStringArray("res://addons/godot_mcp/plugin.cfg")
+
+[godot_mcp]
+
+runtime_on_play=false

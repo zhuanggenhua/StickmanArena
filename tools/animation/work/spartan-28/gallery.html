@@ -1,0 +1,14 @@
+<!doctype html><meta charset=utf-8><title>90 角色 · 原装待机</title>
+<style>*{box-sizing:border-box}body{margin:0 auto;max-width:1240px;background:#141719;color:#eee;font:15px system-ui;padding:0 3vw 50px}header{position:sticky;top:0;background:#141719;padding:16px 0;z-index:1}nav{display:flex;gap:10px;align-items:center;flex-wrap:wrap}b{font-size:21px;margin-right:auto}button,select{font:inherit;padding:6px 13px;color:white;background:#252b30;border:1px solid #555;border-radius:5px;cursor:pointer}button:hover{border-color:#eba668}article{scroll-margin-top:120px;display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:16px 0 30px}canvas{width:100%;display:block;background:#efe9dd;border-radius:3px}section{min-width:0}span{display:block;margin:6px 0;color:#e9b986}small{color:#bbb}dialog{width:min(90vw,920px);background:#171c1f;border:0;color:white}dialog::backdrop{background:#000b}dialog canvas{max-height:70vh;object-fit:contain}a{color:#ecb17e}</style>
+<style>
+article[hidden]{display:none}
+#lookup{margin:10px 0;gap:6px}
+#lookup input,#lookup button{font:inherit;padding:5px 9px;background:#242a2e;color:white;border:1px solid #556066;border-radius:5px}
+#lookup button:hover,.match canvas{outline:2px solid #ecb17e}
+#lookup input{width:min(255px,100%)}
+dialog canvas{max-height:55vh}
+dialog select{max-width:100%}
+#binding{white-space:pre-line;overflow-wrap:anywhere;color:#ddd;line-height:1.6}
+section small{line-height:1.65}
+</style>
+<header><nav><b>原装待机 · 90 个角色</b><select id="jump" aria-label="跳至组别"><option>跳至组别</option></select><button id="play">暂停</button><select id="speed"><option value="1">1×</option><option value=".5">0.5×</option><option value=".25">0.25×</option></select><a href="character-action-preview.html">统一预览</a></nav><small id="info">载入原包中…</small></header><main></main><dialog><nav><b></b><button id="closeBtn">关闭</button></nav><canvas width="1248" height="888"></canvas></dialog>

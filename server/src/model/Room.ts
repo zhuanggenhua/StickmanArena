@@ -1,3 +1,4 @@
+import { DuelRounds } from './DuelRounds'
 import { IClientInput, EntityTypeEnum, InputTypeEnum, ApiFunc, RoomMode } from '../common'
 import { Connection } from '../common/core/Connection'
 import PlayerManager from '../game/PlayerManager'
@@ -6,6 +7,8 @@ import Player from './Player'
 
 export default class Room {
   players: Set<Player> = new Set()
+
+  readonly duel = new DuelRounds()
 
   private lastTime?: number
   private timers: NodeJS.Timer[] = []
@@ -35,7 +38,7 @@ export default class Room {
       // 玩家删除房间，房间也删除玩家
       player.rid = -1
       // player.connection.unlistenMsg(ApiFunc.MsgClientSync, this.getClientMsg, this);
-      this.players.delete(player)
+      if (this.players.delete(player)) this.duel.reset()
 
       if (!this.players.size) {
         RoomManager.Instance.closeRoom(this.id)

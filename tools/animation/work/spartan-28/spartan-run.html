@@ -1,0 +1,51 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><title>斯巴达 · 移动</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#141719;color:#edf0ee;font:14px/1.6 system-ui;font-variant-numeric:tabular-nums}
+header,nav,footer{display:flex;align-items:center;white-space:nowrap;overflow:auto;gap:10px;padding:8px 0}
+button,select{font:inherit;color:inherit;background:#252b2e;border:1px solid #495155;border-radius:5px;padding:5px 8px}
+a,b{color:#ffb06c}a:last-child,#stamp{margin-left:auto}input[type=range]{flex:1}small{color:#bac5c4}
+section{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;align-items:center}
+canvas,img{display:block;width:100%;background:#080a0a;border-radius:4px;object-fit:contain;height:min(32vw,470px)}
+</style><link rel="stylesheet" href="../run-stage.css"><main>
+<header><strong>Godot 实景</strong><a id="stage-link" target="_blank">全幅</a>
+<select id="duration" aria-label="移动时长"><option value="30">完整动作 · 0.500 秒 · 位移放慢</option><option value="18">实战时长 · 0.300 秒</option></select>
+<label><input id="effects" type="checkbox" checked>特效</label><label><input id="bones" type="checkbox">实机骨骼</label><label><input id="overlay" type="checkbox">原帧叠线</label><b id="stamp"></b></header><canvas id="stage" width="1280" height="720"></canvas>
+<section><div>角色近景　<a id="raw" target="_blank">原图</a><canvas id="actor"></canvas></div>
+<div>动作线稿<canvas id="study"></canvas></div>
+<div>PS5 原帧 · 镜像　<a id="full" target="_blank">全幅</a><canvas id="ref"></canvas></div></section>
+<footer>28 · 背盾持矛 · 实机 60 Hz · 原片 60 FPS<a href="https://rutube.ru/video/3ae7c733df31e1d1d00882cb9a8af085/?t=86" target="_blank">PS5 原片 ↗</a></footer>
+<nav class="transport"><button id="previous">上一帧</button><button id="play">播放</button><button id="next">下一帧</button><input id="timeline" type="range" min="0" max="29" value="0"><output id="position"></output><select id="rate"><option value=".25">0.25×</option><option value=".5">0.5×</option><option value="1" selected>1×</option></select><label><input id="loop" type="checkbox" checked>循环</label></nav>
+</main><script>
+const $=id=>document.getElementById(id),bar=$('timeline')
+let playing=false,n=0,last=0,remain=0,data,frames;
+for(let c of document.querySelectorAll('section canvas')) c.width=c.height=640
+function lines(ctx,pts,groups,r){
+ ctx.lineCap='round';ctx.lineWidth=r*.8
+ groups.forEach((ids,k)=>{
+  ctx.strokeStyle=['#282631','#d74932','#0676ae','#282631','#282631','#916821'][k]
+  ctx.beginPath();for(let i of ids)ctx.lineTo(...pts[i]);ctx.stroke()
+  for(let i of ids){ctx.beginPath();ctx.arc(...pts[i],r,0,7);ctx.fillStyle='white';ctx.fill();ctx.stroke()}
+ })
+}
+function drawDetails(n){
+ $('stamp').textContent='#'+(5178+n)+' · '+((5178+n)/60).toFixed(3)+' 秒'
+ const [a,b]=frames[n];$('raw').href=a.src;$('full').href=b.src
+ let c=$('actor').getContext('2d');c.drawImage(a,320,0,720,720,0,0,640,640)
+ if($('bones').checked){
+  c.save();c.scale(640/720,640/720);c.translate(-320,0);lines(c,data.rig[n],[[0,1],[1,2,3,4],[1,5,6,7],[1,8,9,10],[1,11,12,13]],6);lines(c,data.rig[n],[[1,14]],5);c.restore()
+ }
+ for(let id of ['study','ref']){
+  c=$(id).getContext('2d');c.fillStyle='#ede8dc';c.fillRect(0,0,640,640)
+  if(id==='ref'){c.save();c.translate(640,0);c.scale(-1,1);c.drawImage(b,data.xs[n]-54,315,210,210,0,0,640,640);c.restore();if(!$('overlay').checked)continue}
+  c.save();c.scale(640/210,640/210);c.translate(0,35)
+  const p=data.trace[n];lines(c,p,data.groups,1.45);c.strokeStyle="#a16a0a";c.beginPath();c.ellipse(...p[13],13,23,.65,0,7);c.stroke();c.strokeStyle="#282631"
+  c.beginPath();c.arc(...p[0],10,0,7);if(id==='study'){c.fillStyle='#ede8dc';c.fill()}c.stroke();c.restore()
+ }
+}
+async function loadDetails(){
+
+ frames=Array.from({length:30},(_,i)=>['n'+i+'.png?v=back','r'+i+'.png'].map(url=>{let a=new Image();a.src=url;return a}))
+ await Promise.all(frames.flat().map(a=>a.decode()))
+ data=await (await fetch('run.json?v=back')).json()
+}
+</script><script src="../run-stage.js"></script></html>

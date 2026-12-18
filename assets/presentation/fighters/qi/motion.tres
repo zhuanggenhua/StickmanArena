@@ -1,0 +1,304 @@
+[gd_resource type="SpriteFrames" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/presentation/fighters/qi/awakened-beam-gather.png" id="pose_1"]
+[ext_resource type="Texture2D" path="res://assets/presentation/fighters/qi/awakened-break.png" id="pose_2"]
+[ext_resource type="Texture2D" path="res://assets/presentation/fighters/qi/awakened-charge.png" id="pose_3"]
+[ext_resource type="Texture2D" path="res://assets/presentation/fighters/qi/awakened-coil.png" id="pose_4"]
+[ext_resource type="Texture2D" path="res://assets/presentation/fighters/qi/awakened-dodge.png" id="pose_5"]
+[ext_resource type="Texture2D" path="res://assets/presentation/fighters/qi/awakened-down.png" id="pose_6"]
+[ext_resource type="Texture2D" path="res://assets/presentation/fighters/qi/awakened-drive.png" id="pose_7"]
+[ext_resource type="Texture2D" path="res://assets/presentation/fighters/qi/awakened-guard.png" id="pose_8"]
+[ext_resource type="Texture2D" path="res://assets/presentation/fighters/qi/awakened-guard-stance.png" id="pose_9"]
+[ext_resource type="Texture2D" path="res://assets/presentation/fighters/qi/awakened-hurt.png" id="pose_10"]
+[ext_resource type="Texture2D" path="res://assets/presentation/fighters/qi/awakened-idle.png" id="pose_11"]
+[ext_resource type="Texture2D" path="res://assets/presentation/fighters/qi/awakened-jump.png" id="pose_12"]
+[ext_resource type="Texture2D" path="res://assets/presentation/fighters/qi/awakened-recover.png" id="pose_13"]
+[ext_resource type="Texture2D" path="res://assets/presentation/fighters/qi/awakened-release.png" id="pose_14"]
+[ext_resource type="Texture2D" path="res://assets/presentation/fighters/qi/awakened-rise.png" id="pose_15"]
+[ext_resource type="Texture2D" path="res://assets/presentation/fighters/qi/awakened-run-a.png" id="pose_16"]
+[ext_resource type="Texture2D" path="res://assets/presentation/fighters/qi/awakened-run-b.png" id="pose_17"]
+[ext_resource type="Texture2D" path="res://assets/presentation/fighters/qi/awakened-seal.png" id="pose_18"]
+[ext_resource type="Texture2D" path="res://assets/presentation/fighters/qi/awakened-spirit-lift.png" id="pose_19"]
+[ext_resource type="Texture2D" path="res://assets/presentation/fighters/qi/awakened-spirit-throw.png" id="pose_20"]
+[ext_resource type="Texture2D" path="res://assets/presentation/fighters/qi/awakened-strike.png" id="pose_21"]
+[ext_resource type="Texture2D" path="res://assets/presentation/fighters/qi/awakened-sun.png" id="pose_22"]
+[ext_resource type="Texture2D" path="res://assets/presentation/fighters/qi/awakened-throw.png" id="pose_23"]
+[ext_resource type="Texture2D" path="res://assets/presentation/fighters/qi/awakened-windup.png" id="pose_24"]
+[ext_resource type="Texture2D" path="res://assets/presentation/fighters/qi/beam-coil.png" id="pose_25"]
+[ext_resource type="Texture2D" path="res://assets/presentation/fighters/qi/beam-drive.png" id="pose_26"]
+[ext_resource type="Texture2D" path="res://assets/presentation/fighters/qi/beam-gather.png" id="pose_27"]
+[ext_resource type="Texture2D" path="res://assets/presentation/fighters/qi/beam-release.png" id="pose_28"]
+[ext_resource type="Texture2D" path="res://assets/presentation/fighters/qi/charge.png" id="pose_29"]
+[ext_resource type="Texture2D" path="res://assets/presentation/fighters/qi/dodge.png" id="pose_30"]
+[ext_resource type="Texture2D" path="res://assets/presentation/fighters/qi/down.png" id="pose_31"]
+[ext_resource type="Texture2D" path="res://assets/presentation/fighters/qi/guard.png" id="pose_32"]
+[ext_resource type="Texture2D" path="res://assets/presentation/fighters/qi/hurt.png" id="pose_33"]
+[ext_resource type="Texture2D" path="res://assets/presentation/fighters/qi/idle.png" id="pose_34"]
+[ext_resource type="Texture2D" path="res://assets/presentation/fighters/qi/jump.png" id="pose_35"]
+[ext_resource type="Texture2D" path="res://assets/presentation/fighters/qi/run-a.png" id="pose_36"]
+[ext_resource type="Texture2D" path="res://assets/presentation/fighters/qi/run-b.png" id="pose_37"]
+[ext_resource type="Texture2D" path="res://assets/presentation/fighters/qi/seal.png" id="pose_38"]
+[ext_resource type="Texture2D" path="res://assets/presentation/fighters/qi/spirit-lift.png" id="pose_39"]
+[ext_resource type="Texture2D" path="res://assets/presentation/fighters/qi/spirit-throw.png" id="pose_40"]
+[ext_resource type="Texture2D" path="res://assets/presentation/fighters/qi/strike.png" id="pose_41"]
+[ext_resource type="Texture2D" path="res://assets/presentation/fighters/qi/sun.png" id="pose_42"]
+[ext_resource type="Texture2D" path="res://assets/presentation/fighters/qi/throw.png" id="pose_43"]
+[ext_resource type="Texture2D" path="res://assets/presentation/fighters/qi/windup.png" id="pose_44"]
+
+[resource]
+animations = [
+{
+"frames": [
+{"duration": 10.000, "texture": ExtResource("pose_34")},
+], "loop": true, "name": &"Idle", "speed": 10.0
+},
+{
+"frames": [
+{"duration": 0.900, "texture": ExtResource("pose_36")},
+{"duration": 0.950, "texture": ExtResource("pose_37")},
+], "loop": true, "name": &"Run", "speed": 10.0
+},
+{
+"frames": [
+{"duration": 0.700, "texture": ExtResource("pose_44")},
+{"duration": 1.100, "texture": ExtResource("pose_41")},
+{"duration": 1.050, "texture": ExtResource("pose_34")},
+], "loop": false, "name": &"Kan", "speed": 10.0
+},
+{
+"frames": [
+{"duration": 0.600, "texture": ExtResource("pose_34")},
+{"duration": 4.250, "texture": ExtResource("pose_32")},
+{"duration": 1.200, "texture": ExtResource("pose_34")},
+], "loop": false, "name": &"Guard", "speed": 10.0
+},
+{
+"frames": [
+{"duration": 0.550, "texture": ExtResource("pose_30")},
+{"duration": 3.400, "texture": ExtResource("pose_35")},
+{"duration": 1.100, "texture": ExtResource("pose_30")},
+{"duration": 1.200, "texture": ExtResource("pose_34")},
+], "loop": false, "name": &"Jump", "speed": 10.0
+},
+{
+"frames": [
+{"duration": 0.400, "texture": ExtResource("pose_34")},
+{"duration": 2.900, "texture": ExtResource("pose_30")},
+{"duration": 1.750, "texture": ExtResource("pose_34")},
+], "loop": false, "name": &"Dodge", "speed": 10.0
+},
+{
+"frames": [
+{"duration": 1.450, "texture": ExtResource("pose_33")},
+{"duration": 0.800, "texture": ExtResource("pose_32")},
+{"duration": 1.150, "texture": ExtResource("pose_34")},
+], "loop": false, "name": &"Hurt", "speed": 10.0
+},
+{
+"frames": [
+{"duration": 0.950, "texture": ExtResource("pose_33")},
+{"duration": 5.800, "texture": ExtResource("pose_31")},
+], "loop": false, "name": &"Defeat", "speed": 10.0
+},
+{
+"frames": [
+{"duration": 1.000, "texture": ExtResource("pose_27")},
+{"duration": 3.200, "texture": ExtResource("pose_29")},
+{"duration": 1.500, "texture": ExtResource("pose_34")},
+], "loop": false, "name": &"Xu", "speed": 10.0
+},
+{
+"frames": [
+{"duration": 0.800, "texture": ExtResource("pose_27")},
+{"duration": 0.650, "texture": ExtResource("pose_29")},
+{"duration": 2.200, "texture": ExtResource("pose_43")},
+{"duration": 1.400, "texture": ExtResource("pose_34")},
+], "loop": false, "name": &"Bo", "speed": 10.0
+},
+{
+"frames": [
+{"duration": 0.600, "texture": ExtResource("pose_44")},
+{"duration": 1.500, "texture": ExtResource("pose_42")},
+{"duration": 1.200, "texture": ExtResource("pose_32")},
+{"duration": 1.300, "texture": ExtResource("pose_34")},
+], "loop": false, "name": &"Sun", "speed": 10.0
+},
+{
+"frames": [
+{"duration": 0.600, "texture": ExtResource("pose_30")},
+{"duration": 1.300, "texture": ExtResource("pose_35")},
+{"duration": 3.000, "texture": ExtResource("pose_27")},
+{"duration": 0.900, "texture": ExtResource("pose_34")},
+], "loop": false, "name": &"WuKong", "speed": 10.0
+},
+{
+"frames": [
+{"duration": 0.300, "texture": ExtResource("pose_34")},
+{"duration": 0.400, "texture": ExtResource("pose_27")},
+{"duration": 1.200, "texture": ExtResource("pose_25")},
+{"duration": 0.400, "texture": ExtResource("pose_26")},
+{"duration": 3.700, "texture": ExtResource("pose_28")},
+{"duration": 0.900, "texture": ExtResource("pose_26")},
+{"duration": 0.700, "texture": ExtResource("pose_27")},
+{"duration": 1.000, "texture": ExtResource("pose_34")},
+], "loop": false, "name": &"QiGong", "speed": 10.0
+},
+{
+"frames": [
+{"duration": 0.700, "texture": ExtResource("pose_34")},
+{"duration": 3.900, "texture": ExtResource("pose_38")},
+{"duration": 1.500, "texture": ExtResource("pose_34")},
+], "loop": false, "name": &"clone", "speed": 10.0
+},
+{
+"frames": [
+{"duration": 1.300, "texture": ExtResource("pose_27")},
+{"duration": 2.100, "texture": ExtResource("pose_38")},
+{"duration": 2.000, "texture": ExtResource("pose_32")},
+{"duration": 1.200, "texture": ExtResource("pose_34")},
+], "loop": false, "name": &"men", "speed": 10.0
+},
+{
+"frames": [
+{"duration": 1.000, "texture": ExtResource("pose_29")},
+{"duration": 1.300, "texture": ExtResource("pose_39")},
+{"duration": 3.000, "texture": ExtResource("pose_40")},
+{"duration": 1.500, "texture": ExtResource("pose_34")},
+], "loop": false, "name": &"yuanqidan", "speed": 10.0
+},
+{
+"frames": [
+{"duration": 0.700, "texture": ExtResource("pose_34")},
+{"duration": 1.900, "texture": ExtResource("pose_29")},
+{"duration": 1.000, "texture": ExtResource("pose_15")},
+{"duration": 3.100, "texture": ExtResource("pose_2")},
+{"duration": 2.900, "texture": ExtResource("pose_11")},
+], "loop": false, "name": &"Transform", "speed": 10.0
+},
+{
+"frames": [
+{"duration": 10.000, "texture": ExtResource("pose_11")},
+], "loop": true, "name": &"Idle_powered", "speed": 10.0
+},
+{
+"frames": [
+{"duration": 0.900, "texture": ExtResource("pose_16")},
+{"duration": 0.950, "texture": ExtResource("pose_17")},
+], "loop": true, "name": &"Run_powered", "speed": 10.0
+},
+{
+"frames": [
+{"duration": 0.700, "texture": ExtResource("pose_24")},
+{"duration": 1.100, "texture": ExtResource("pose_21")},
+{"duration": 1.050, "texture": ExtResource("pose_11")},
+], "loop": false, "name": &"Kan_powered", "speed": 10.0
+},
+{
+"frames": [
+{"duration": 0.600, "texture": ExtResource("pose_11")},
+{"duration": 4.250, "texture": ExtResource("pose_9")},
+{"duration": 1.200, "texture": ExtResource("pose_11")},
+], "loop": false, "name": &"Guard_powered", "speed": 10.0
+},
+{
+"frames": [
+{"duration": 0.550, "texture": ExtResource("pose_5")},
+{"duration": 3.400, "texture": ExtResource("pose_12")},
+{"duration": 1.100, "texture": ExtResource("pose_5")},
+{"duration": 1.200, "texture": ExtResource("pose_11")},
+], "loop": false, "name": &"Jump_powered", "speed": 10.0
+},
+{
+"frames": [
+{"duration": 0.400, "texture": ExtResource("pose_11")},
+{"duration": 2.900, "texture": ExtResource("pose_5")},
+{"duration": 1.750, "texture": ExtResource("pose_11")},
+], "loop": false, "name": &"Dodge_powered", "speed": 10.0
+},
+{
+"frames": [
+{"duration": 1.450, "texture": ExtResource("pose_10")},
+{"duration": 0.800, "texture": ExtResource("pose_9")},
+{"duration": 1.150, "texture": ExtResource("pose_11")},
+], "loop": false, "name": &"Hurt_powered", "speed": 10.0
+},
+{
+"frames": [
+{"duration": 0.950, "texture": ExtResource("pose_10")},
+{"duration": 5.800, "texture": ExtResource("pose_6")},
+], "loop": false, "name": &"Defeat_powered", "speed": 10.0
+},
+{
+"frames": [
+{"duration": 1.000, "texture": ExtResource("pose_8")},
+{"duration": 3.700, "texture": ExtResource("pose_15")},
+{"duration": 1.000, "texture": ExtResource("pose_11")},
+], "loop": false, "name": &"Xu_powered", "speed": 10.0
+},
+{
+"frames": [
+{"duration": 0.800, "texture": ExtResource("pose_1")},
+{"duration": 0.650, "texture": ExtResource("pose_3")},
+{"duration": 2.200, "texture": ExtResource("pose_23")},
+{"duration": 1.400, "texture": ExtResource("pose_11")},
+], "loop": false, "name": &"Bo_powered", "speed": 10.0
+},
+{
+"frames": [
+{"duration": 0.600, "texture": ExtResource("pose_24")},
+{"duration": 1.500, "texture": ExtResource("pose_22")},
+{"duration": 1.200, "texture": ExtResource("pose_9")},
+{"duration": 1.300, "texture": ExtResource("pose_11")},
+], "loop": false, "name": &"Sun_powered", "speed": 10.0
+},
+{
+"frames": [
+{"duration": 0.600, "texture": ExtResource("pose_5")},
+{"duration": 1.300, "texture": ExtResource("pose_12")},
+{"duration": 3.000, "texture": ExtResource("pose_1")},
+{"duration": 0.900, "texture": ExtResource("pose_11")},
+], "loop": false, "name": &"WuKong_powered", "speed": 10.0
+},
+{
+"frames": [
+{"duration": 0.300, "texture": ExtResource("pose_11")},
+{"duration": 0.400, "texture": ExtResource("pose_8")},
+{"duration": 1.200, "texture": ExtResource("pose_4")},
+{"duration": 0.400, "texture": ExtResource("pose_7")},
+{"duration": 3.700, "texture": ExtResource("pose_14")},
+{"duration": 1.600, "texture": ExtResource("pose_13")},
+{"duration": 1.000, "texture": ExtResource("pose_11")},
+], "loop": false, "name": &"QiGong_powered", "speed": 10.0
+},
+{
+"frames": [
+{"duration": 0.700, "texture": ExtResource("pose_11")},
+{"duration": 3.900, "texture": ExtResource("pose_18")},
+{"duration": 1.500, "texture": ExtResource("pose_11")},
+], "loop": false, "name": &"clone_powered", "speed": 10.0
+},
+{
+"frames": [
+{"duration": 1.300, "texture": ExtResource("pose_1")},
+{"duration": 2.100, "texture": ExtResource("pose_18")},
+{"duration": 2.000, "texture": ExtResource("pose_9")},
+{"duration": 1.200, "texture": ExtResource("pose_11")},
+], "loop": false, "name": &"men_powered", "speed": 10.0
+},
+{
+"frames": [
+{"duration": 1.000, "texture": ExtResource("pose_3")},
+{"duration": 1.300, "texture": ExtResource("pose_19")},
+{"duration": 3.000, "texture": ExtResource("pose_20")},
+{"duration": 1.500, "texture": ExtResource("pose_11")},
+], "loop": false, "name": &"yuanqidan_powered", "speed": 10.0
+},
+{
+"frames": [
+{"duration": 2.600, "texture": ExtResource("pose_3")},
+{"duration": 1.000, "texture": ExtResource("pose_15")},
+{"duration": 3.100, "texture": ExtResource("pose_2")},
+{"duration": 2.900, "texture": ExtResource("pose_11")},
+], "loop": false, "name": &"Transform_powered", "speed": 10.0
+},
+]

@@ -1,0 +1,72 @@
+<!doctype html><meta charset="utf-8"><style>
+body{margin:0;background:#151819;color:#eee;font:14px system-ui}main{display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:10px}figure{margin:0;min-width:0}figcaption{margin:7px 0;white-space:nowrap}canvas{width:100%;background:#ede8dc;border-radius:4px}a{color:#feb372}p{grid-column:1/-1;margin:0;color:#abb6bd}.controls{display:flex;gap:8px}input[type=range]{flex:1}
+
+#volume{grid-column:1/-1}#volume[hidden]{display:none}#volume img{display:block;width:100%;border-radius:5px}
+#volume nav{display:flex;align-items:center;gap:7px;margin:4px 0 10px;flex-wrap:wrap}
+#volume button{background:#242c30;color:#e8edf0;border:1px solid #425052;padding:5px 10px;border-radius:5px;cursor:pointer}
+#volume button.chosen{background:#ffb36b;color:#181d22}#volume a{margin-left:auto}
+
+main{grid-template-columns:1fr 1fr 1fr}figcaption{display:flex;gap:6px;align-items:center;min-height:30px}
+canvas{aspect-ratio:4/5}#edit{cursor:crosshair;touch-action:none;outline-offset:2px}
+#tools{grid-column:1/-1;display:flex;align-items:center;flex-wrap:wrap;gap:6px;color:#afbfc2;font-size:13px}
+#tools button,figcaption button,#bones{font:inherit;color:#eff4f5;background:#262e33;border:1px solid #465059;border-radius:5px;padding:5px 9px}
+#tools button:hover,figcaption button:hover{border-color:#f7b97a;cursor:pointer}
+#tools button.active{color:#13181b;background:#feb372}#tools button:disabled{opacity:.4}
+#desc{color:#ffbe7c;min-height:24px;grid-column:1/-1;font-size:13px}
+#tools .space{flex:1}#bones{max-width:150px}#edit:focus-visible{outline:2px solid #feb372}
+@media(max-width:740px){main{gap:5px}figcaption{font-size:12px;flex-wrap:wrap}}
+</style>
+<div class="controls"><button id="play">播放</button><button id="prev">上一帧</button><button id="next">下一帧</button><input type="range" min="0" max="39" value="0" id="timeline"><select id="rate"><option>0.25</option><option>0.5</option><option selected>1</option><option>1.5</option><option>2</option></select><input type="checkbox" checked id="loop"><output id="position"></output></div>
+<main><section id="volume" hidden>
+<nav><b>Godot · 3D 待机试作</b><button data-angle="0" class="chosen">正面</button><button data-angle="55">右前</button><button data-angle="145">后侧</button><button data-angle="-25">左前</button><a target="_blank" id="native">全幅 ↗</a></nav>
+<img width="1280" height="720" style="height:auto" alt="天下第一武道会 · 立体舞装" id="world">
+</section>
+<div id="tools"><span>原帧</span><span id="keybar"></span><span class="space"></span>
+<label title="锁定当前帧的投影长度"><input type="checkbox" id="armLock">锁臂长</label><label><input type="checkbox" id="lock" checked>锁腿长</label><label><input type="checkbox" id="layer">叠到舞装</label><label><input type="checkbox" id="numbers" checked>编号</label>
+<button id="undo">撤销</button><button id="redo">重做</button><button id="reset">还原此帧</button><button id="resetAll">还原全部</button>
+<button id="save">导出动作</button><button id="read">导入</button><input type="file" hidden id="file" accept=".json"></div>
+<figure><figcaption><span id="state">龙珠舞装</span> · <a id="full" target="_blank">实机原图</a> <label><input type="checkbox" id="cloth" checked>袖口模拟</label></figcaption><a id="view" target="_blank"><canvas width="800" height="1000"></canvas></a></figure>
+<figure><figcaption><select id="bones" aria-label="选择关节"></select><button id="zoom">放大</button></figcaption><canvas id="edit" tabindex="0" width="600" height="750"></canvas></figure>
+<figure><figcaption><a id="source" target="_blank">极限武斗传</a> · <span id="index"></span><label><input type="checkbox" id="trace" checked>描点</label></figcaption><canvas width="600" height="750"></canvas></figure>
+<div id="desc"></div><p>拖动节点或用方向键微调，编辑时自动插入关键帧。草稿保存在本机浏览器。<br>05_03 原包骨架 · 134 / 135 为项目扩展踝点，双臂按原图投影缩短，袖山固定，袖口模拟已烘焙。编辑时预览基础蒙皮。虚线表示遮挡估计。<br>待机 · 0.66 秒循环 · 40 个实机采样点，对照 <a href="../goku-idle-context/loop-v2/source/original.gif" target="_blank">6 张原帧</a>。动作取自<a target="_blank" href="https://www.fightersgeneration.com/characters5/goku-a.html">原素材页</a>，沿用黑发舞装。</p></main>
+<script>
+const keys=KEYDATA, $=id=>document.getElementById(id),[game,line,ref]=Array.from(document.querySelectorAll('canvas'),c=>c.getContext('2d'))
+const imgs=(n,path)=>Array.from({length:n},(_,i)=>{let im=new Image();im.src=path(i);return im})
+const simulated=imgs(40,i=>String(i).padStart(2,'0')+'.webp?v=tailor20'),orig=imgs(6,i=>'../goku-idle-context/loop-v2/source/original-0'+i+'.png')
+const rigid=imgs(40,i=>'skin/'+String(i).padStart(2,'0')+'.webp?v=tailor20')
+let poses=simulated
+$('cloth').onchange=()=>{poses=$('cloth').checked?simulated:rigid;paint()}
+const volume=new URLSearchParams(location.search).has('volume')
+let pending=0,pos=0,on=false,last=0,viewFrames=[],cameraAngle=0
+function switchView(a){
+ cameraAngle=a
+ document.querySelectorAll('[data-angle]').forEach(el=>el.classList.toggle('chosen',+el.dataset.angle===cameraAngle))
+ viewFrames=imgs(40,i=>'../gi-volume/v'+a+'-'+String(i).padStart(2,'0')+'.webp?v=tailor20')
+ paint()
+}
+if(volume){
+ $('volume').hidden=false
+ $('state').textContent='2D 原版'
+ document.querySelector('p').prepend('上方为 3D 关节模型，以下为 2D 对照。')
+ document.querySelectorAll('[data-angle]').forEach(el=>el.onclick=()=>switchView(+el.dataset.angle))
+
+}
+function paint(){
+ const i=Math.floor(pos),idx=starts.findLastIndex(k=>k<=i)
+ if(volume){ $('native').href=$('world').src=viewFrames[i].src }
+ $('timeline').value=i;$('position').value=(i+1)+' / 40 · '+(i*.0165).toFixed(3)+' s';$('index').textContent=(idx+1)+' / 6'
+ $('full').href=$('view').href=poses[i].src;$('source').href=orig[idx].src
+ if(orig[idx].naturalWidth){ref.clearRect(0,0,600,750);ref.imageSmoothingEnabled=false;ref.drawImage(orig[idx],35,0,530,750);if($("trace").checked)traceSource(ref,idx)}
+ renderPose(i,idx)
+}
+function tick(now){if(!on)return;now=Math.max(now,last);pos+=(now-last)*Number($('rate').value)/16.5;last=now;if(pos>=40){if(!$('loop').checked){seek(39);return}pos%=40}paint();pending=requestAnimationFrame(tick)}
+function seek(i){cancelAnimationFrame(pending);on=false;$('play').textContent='播放';pos=(40+i)%40;paint()}
+$('play').onclick=()=>{if(on)return seek(Math.floor(pos));if(pos>=39)pos=0;on=true;$('play').textContent='暂停';last=performance.now();pending=requestAnimationFrame(tick)}
+$('prev').onclick=()=>seek(Math.floor(pos)-1);$('next').onclick=()=>seek(Math.floor(pos)+1);$('timeline').oninput=e=>seek(+e.target.value)
+/*TRACE*/
+$('trace').onchange=paint
+/*EDITOR*/
+if(volume)switchView(0)
+paint();Promise.all([...poses,...rigid,...orig].map(i=>i.decode())).then(paint)
+</script>
+

@@ -1,0 +1,456 @@
+[gd_scene format=3]
+
+[ext_resource type="Theme" path="res://games/xubodang/classic/classic.tres" id="theme"]
+[ext_resource type="PackedScene" path="res://games/xubodang/shared/court.tscn" id="court"]
+[ext_resource type="Script" path="res://games/xubodang/classic/hall/hall.gd" id="main"]
+
+[ext_resource type="Script" path="res://games/xubodang/classic/hall/hall_art.gd" id="art"]
+
+[node name="Hall" type="Control"]
+offset_left = 0
+offset_top = 0
+offset_right = 1280
+offset_bottom = 720
+theme = ExtResource("theme")
+script = ExtResource("main")
+
+[node name="Court" parent="." instance=ExtResource("court")]
+offset_left = 0
+offset_top = 0
+offset_right = 1280
+offset_bottom = 720
+
+[node name="Art" type="Node2D" parent="."]
+script = ExtResource("art")
+
+[node name="Back" type="Button" parent="."]
+offset_left = 1116
+offset_top = 54
+offset_right = 1234
+offset_bottom = 104
+text = "返回"
+theme_override_font_sizes/font_size = 24
+theme = ExtResource("theme")
+
+[node name="Nickname" type="Button" parent="."]
+offset_left = 48
+offset_top = 600
+offset_right = 235
+offset_bottom = 654
+text = "游客"
+theme_override_font_sizes/font_size = 24
+clip_text = true
+theme = ExtResource("theme")
+
+[node name="Title" type="Button" parent="."]
+offset_left = 255
+offset_top = 600
+offset_right = 442
+offset_bottom = 654
+text = "设置神名"
+theme_override_font_sizes/font_size = 24
+clip_text = true
+theme = ExtResource("theme")
+
+[node name="Search" type="LineEdit" parent="."]
+offset_left = 582
+offset_top = 150
+offset_right = 1005
+offset_bottom = 205
+max_length = 20
+placeholder_text = "输入房间名查找"
+
+[node name="NewRoom" type="Button" parent="."]
+offset_left = 1029
+offset_top = 150
+offset_right = 1234
+offset_bottom = 205
+text = "创建房间"
+theme_override_font_sizes/font_size = 24
+theme = ExtResource("theme")
+
+[node name="ColumnState" type="Label" parent="."]
+offset_left = 582
+offset_top = 221
+offset_right = 665
+offset_bottom = 264
+mouse_filter = 2
+text = "状态"
+theme_override_font_sizes/font_size = 22
+horizontal_alignment = 1
+vertical_alignment = 1
+clip_text = true
+theme_override_colors/font_color = Color(1, 0.86, 0.1, 1)
+theme = ExtResource("theme")
+
+[node name="ColumnRoomName" type="Label" parent="."]
+offset_left = 665
+offset_top = 221
+offset_right = 976
+offset_bottom = 264
+mouse_filter = 2
+text = "房间"
+theme_override_font_sizes/font_size = 22
+horizontal_alignment = 1
+vertical_alignment = 1
+clip_text = true
+theme_override_colors/font_color = Color(1, 0.86, 0.1, 1)
+theme = ExtResource("theme")
+
+[node name="ColumnLife" type="Label" parent="."]
+offset_left = 976
+offset_top = 221
+offset_right = 1076
+offset_bottom = 264
+mouse_filter = 2
+text = "生命"
+theme_override_font_sizes/font_size = 22
+horizontal_alignment = 1
+vertical_alignment = 1
+clip_text = true
+theme_override_colors/font_color = Color(1, 0.86, 0.1, 1)
+theme = ExtResource("theme")
+
+[node name="ColumnMode" type="Label" parent="."]
+offset_left = 1076
+offset_top = 221
+offset_right = 1218
+offset_bottom = 264
+mouse_filter = 2
+text = "模式"
+theme_override_font_sizes/font_size = 22
+horizontal_alignment = 1
+vertical_alignment = 1
+clip_text = true
+theme_override_colors/font_color = Color(1, 0.86, 0.1, 1)
+theme = ExtResource("theme")
+
+[node name="Rooms" type="ScrollContainer" parent="."]
+offset_left = 582
+offset_top = 275
+offset_right = 1241
+offset_bottom = 648
+horizontal_scroll_mode = 0
+
+[node name="Rows" type="VBoxContainer" parent="Rooms"]
+custom_minimum_size = Vector2(636, 0)
+theme_override_constants/separation = 6
+
+[node name="Empty" type="Label" parent="."]
+offset_left = 582
+offset_top = 390
+offset_right = 1218
+offset_bottom = 480
+horizontal_alignment = 1
+vertical_alignment = 1
+mouse_filter = 2
+theme_override_font_sizes/font_size = 24
+theme_override_colors/font_color = Color(0.76, 0.81, 0.94, 1)
+visible = false
+
+[node name="Retry" type="Button" parent="."]
+visible = false
+offset_left = 787
+offset_top = 392
+offset_right = 1013
+offset_bottom = 454
+text = "重新连接"
+theme_override_font_sizes/font_size = 24
+
+[node name="Notice" type="Label" parent="."]
+z_index = 2
+offset_left = 538
+offset_top = 651
+offset_right = 1268
+offset_bottom = 711
+mouse_filter = 2
+text = ""
+theme_override_font_sizes/font_size = 24
+horizontal_alignment = 1
+vertical_alignment = 1
+clip_text = true
+theme_override_colors/font_outline_color = Color(0.027, 0.117, 0.12, 1)
+theme_override_constants/outline_size = 10
+theme = ExtResource("theme")
+
+[node name="Create" type="ColorRect" parent="."]
+offset_left = 0
+offset_top = 0
+offset_right = 1280
+offset_bottom = 720
+color = Color(0.02, 0.03, 0.12, 0.62)
+mouse_filter = 0
+visible = false
+
+[node name="Sheet" type="ColorRect" parent="Create"]
+offset_left = 367
+offset_top = 118
+offset_right = 913
+offset_bottom = 602
+color = Color(0.05, 0.08, 0.20, 1)
+mouse_filter = 2
+
+[node name="Rule" type="ColorRect" parent="Create"]
+offset_left = 367
+offset_top = 118
+offset_right = 913
+offset_bottom = 121
+color = Color(1, 0.86, 0.1, 1)
+mouse_filter = 2
+
+[node name="Caption" type="Label" parent="Create"]
+offset_left = 420
+offset_top = 135
+offset_right = 860
+offset_bottom = 199
+mouse_filter = 2
+text = "创建房间"
+theme_override_font_sizes/font_size = 34
+horizontal_alignment = 1
+vertical_alignment = 1
+clip_text = true
+theme_override_colors/font_color = Color(1, 0.86, 0.1, 1)
+theme = ExtResource("theme")
+
+[node name="TextRoomName" type="Label" parent="Create"]
+offset_left = 379
+offset_top = 211
+offset_right = 525
+offset_bottom = 263
+mouse_filter = 2
+text = "房间名"
+theme_override_font_sizes/font_size = 23
+horizontal_alignment = 1
+vertical_alignment = 1
+clip_text = true
+theme = ExtResource("theme")
+
+[node name="RoomName" type="LineEdit" parent="Create"]
+offset_left = 525
+offset_top = 211
+offset_right = 861
+offset_bottom = 263
+max_length = 16
+placeholder_text = ""
+
+[node name="TextPassword" type="Label" parent="Create"]
+offset_left = 379
+offset_top = 279
+offset_right = 525
+offset_bottom = 331
+mouse_filter = 2
+text = "密码"
+theme_override_font_sizes/font_size = 23
+horizontal_alignment = 1
+vertical_alignment = 1
+clip_text = true
+theme = ExtResource("theme")
+
+[node name="Password" type="LineEdit" parent="Create"]
+offset_left = 525
+offset_top = 279
+offset_right = 861
+offset_bottom = 331
+max_length = 16
+placeholder_text = "选填"
+
+[node name="TextLife" type="Label" parent="Create"]
+offset_left = 379
+offset_top = 347
+offset_right = 525
+offset_bottom = 399
+mouse_filter = 2
+text = "生命"
+theme_override_font_sizes/font_size = 23
+horizontal_alignment = 1
+vertical_alignment = 1
+clip_text = true
+theme = ExtResource("theme")
+
+[node name="Life" type="OptionButton" parent="Create"]
+offset_left = 525
+offset_top = 347
+offset_right = 861
+offset_bottom = 399
+text = ""
+theme_override_font_sizes/font_size = 24
+
+[node name="TextMode" type="Label" parent="Create"]
+offset_left = 379
+offset_top = 415
+offset_right = 525
+offset_bottom = 467
+mouse_filter = 2
+text = "模式"
+theme_override_font_sizes/font_size = 23
+horizontal_alignment = 1
+vertical_alignment = 1
+clip_text = true
+theme = ExtResource("theme")
+
+[node name="Mode" type="OptionButton" parent="Create"]
+offset_left = 525
+offset_top = 415
+offset_right = 861
+offset_bottom = 467
+text = ""
+theme_override_font_sizes/font_size = 24
+
+[node name="Confirm" type="Button" parent="Create"]
+offset_left = 652
+offset_top = 502
+offset_right = 857
+offset_bottom = 557
+text = "创建"
+theme_override_font_sizes/font_size = 24
+theme = ExtResource("theme")
+
+[node name="Cancel" type="Button" parent="Create"]
+offset_left = 423
+offset_top = 502
+offset_right = 628
+offset_bottom = 557
+text = "取消"
+theme_override_font_sizes/font_size = 24
+theme = ExtResource("theme")
+
+[node name="Join" type="ColorRect" parent="."]
+offset_left = 0
+offset_top = 0
+offset_right = 1280
+offset_bottom = 720
+color = Color(0.02, 0.03, 0.12, 0.62)
+mouse_filter = 0
+visible = false
+
+[node name="Sheet" type="ColorRect" parent="Join"]
+offset_left = 367
+offset_top = 192
+offset_right = 913
+offset_bottom = 528
+color = Color(0.05, 0.08, 0.20, 1)
+mouse_filter = 2
+
+[node name="Rule" type="ColorRect" parent="Join"]
+offset_left = 367
+offset_top = 192
+offset_right = 913
+offset_bottom = 195
+color = Color(1, 0.86, 0.1, 1)
+mouse_filter = 2
+
+[node name="Caption" type="Label" parent="Join"]
+offset_left = 420
+offset_top = 209
+offset_right = 860
+offset_bottom = 273
+mouse_filter = 2
+text = "房间密码"
+theme_override_font_sizes/font_size = 34
+horizontal_alignment = 1
+vertical_alignment = 1
+clip_text = true
+theme_override_colors/font_color = Color(1, 0.86, 0.1, 1)
+theme = ExtResource("theme")
+
+[node name="Password" type="LineEdit" parent="Join"]
+offset_left = 411
+offset_top = 316
+offset_right = 869
+offset_bottom = 368
+max_length = 16
+placeholder_text = "请输入密码"
+
+[node name="Confirm" type="Button" parent="Join"]
+offset_left = 652
+offset_top = 428
+offset_right = 857
+offset_bottom = 483
+text = "加入"
+theme_override_font_sizes/font_size = 24
+theme = ExtResource("theme")
+
+[node name="Cancel" type="Button" parent="Join"]
+offset_left = 423
+offset_top = 428
+offset_right = 628
+offset_bottom = 483
+text = "取消"
+theme_override_font_sizes/font_size = 24
+theme = ExtResource("theme")
+
+[node name="Edit" type="ColorRect" parent="."]
+offset_left = 0
+offset_top = 0
+offset_right = 1280
+offset_bottom = 720
+color = Color(0.02, 0.03, 0.12, 0.62)
+mouse_filter = 0
+visible = false
+
+[node name="Sheet" type="ColorRect" parent="Edit"]
+offset_left = 367
+offset_top = 192
+offset_right = 913
+offset_bottom = 528
+color = Color(0.05, 0.08, 0.20, 1)
+mouse_filter = 2
+
+[node name="Rule" type="ColorRect" parent="Edit"]
+offset_left = 367
+offset_top = 192
+offset_right = 913
+offset_bottom = 195
+color = Color(1, 0.86, 0.1, 1)
+mouse_filter = 2
+
+[node name="Caption" type="Label" parent="Edit"]
+offset_left = 420
+offset_top = 209
+offset_right = 860
+offset_bottom = 273
+mouse_filter = 2
+text = "修改称呼"
+theme_override_font_sizes/font_size = 34
+horizontal_alignment = 1
+vertical_alignment = 1
+clip_text = true
+theme_override_colors/font_color = Color(1, 0.86, 0.1, 1)
+theme = ExtResource("theme")
+
+[node name="Field" type="LineEdit" parent="Edit"]
+offset_left = 411
+offset_top = 316
+offset_right = 869
+offset_bottom = 368
+max_length = 16
+placeholder_text = ""
+
+[node name="Confirm" type="Button" parent="Edit"]
+offset_left = 652
+offset_top = 428
+offset_right = 857
+offset_bottom = 483
+text = "保存"
+theme_override_font_sizes/font_size = 24
+theme = ExtResource("theme")
+
+[node name="Cancel" type="Button" parent="Edit"]
+offset_left = 423
+offset_top = 428
+offset_right = 628
+offset_bottom = 483
+text = "取消"
+theme_override_font_sizes/font_size = 24
+theme = ExtResource("theme")
+
+[connection signal="pressed" from="Back" to="." method="_on_button" binds=["handlerBack", "", NodePath("Back")]]
+[connection signal="pressed" from="Nickname" to="." method="_on_button" binds=["handlerEditNameClick", "", NodePath("Nickname")]]
+[connection signal="pressed" from="Title" to="." method="_on_button" binds=["handlerEditNameClick", "神名", NodePath("Title")]]
+[connection signal="pressed" from="NewRoom" to="." method="_on_button" binds=["handlerCreateRoomClick", "", NodePath("NewRoom")]]
+[connection signal="pressed" from="Create/Confirm" to="." method="_on_button" binds=["handlerRoomCreate", "", NodePath("Create/Confirm")]]
+[connection signal="pressed" from="Create/Cancel" to="." method="_on_button" binds=["cancel", "Create", NodePath("Create/Cancel")]]
+[connection signal="pressed" from="Join/Confirm" to="." method="_on_button" binds=["handlerRoomJoin", "", NodePath("Join/Confirm")]]
+[connection signal="pressed" from="Join/Cancel" to="." method="_on_button" binds=["cancel", "Join", NodePath("Join/Cancel")]]
+[connection signal="pressed" from="Edit/Confirm" to="." method="_on_button" binds=["handlerEditName", "", NodePath("Edit/Confirm")]]
+[connection signal="pressed" from="Edit/Cancel" to="." method="_on_button" binds=["cancel", "Edit", NodePath("Edit/Cancel")]]

@@ -1,0 +1,281 @@
+[gd_resource type="SpriteFrames" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/presentation/fighters/shinobi/awakened-crossbow.png" id="pose_1"]
+[ext_resource type="Texture2D" path="res://assets/presentation/fighters/shinobi/awakened-crossbow-load.png" id="pose_2"]
+[ext_resource type="Texture2D" path="res://assets/presentation/fighters/shinobi/awakened-dig.png" id="pose_3"]
+[ext_resource type="Texture2D" path="res://assets/presentation/fighters/shinobi/awakened-dig-recover.png" id="pose_4"]
+[ext_resource type="Texture2D" path="res://assets/presentation/fighters/shinobi/awakened-dodge.png" id="pose_5"]
+[ext_resource type="Texture2D" path="res://assets/presentation/fighters/shinobi/awakened-down.png" id="pose_6"]
+[ext_resource type="Texture2D" path="res://assets/presentation/fighters/shinobi/awakened-guard.png" id="pose_7"]
+[ext_resource type="Texture2D" path="res://assets/presentation/fighters/shinobi/awakened-hurt.png" id="pose_8"]
+[ext_resource type="Texture2D" path="res://assets/presentation/fighters/shinobi/awakened-idle.png" id="pose_9"]
+[ext_resource type="Texture2D" path="res://assets/presentation/fighters/shinobi/awakened-impact.png" id="pose_10"]
+[ext_resource type="Texture2D" path="res://assets/presentation/fighters/shinobi/awakened-jump.png" id="pose_11"]
+[ext_resource type="Texture2D" path="res://assets/presentation/fighters/shinobi/awakened-run-a.png" id="pose_12"]
+[ext_resource type="Texture2D" path="res://assets/presentation/fighters/shinobi/awakened-run-b.png" id="pose_13"]
+[ext_resource type="Texture2D" path="res://assets/presentation/fighters/shinobi/awakened-seal.png" id="pose_14"]
+[ext_resource type="Texture2D" path="res://assets/presentation/fighters/shinobi/awakened-strike.png" id="pose_15"]
+[ext_resource type="Texture2D" path="res://assets/presentation/fighters/shinobi/awakened-sword-ready.png" id="pose_16"]
+[ext_resource type="Texture2D" path="res://assets/presentation/fighters/shinobi/awakened-sword-strike.png" id="pose_17"]
+[ext_resource type="Texture2D" path="res://assets/presentation/fighters/shinobi/awakened-throw.png" id="pose_18"]
+[ext_resource type="Texture2D" path="res://assets/presentation/fighters/shinobi/awakened-ward.png" id="pose_19"]
+[ext_resource type="Texture2D" path="res://assets/presentation/fighters/shinobi/awakened-windup.png" id="pose_20"]
+[ext_resource type="Texture2D" path="res://assets/presentation/fighters/shinobi/crossbow.png" id="pose_21"]
+[ext_resource type="Texture2D" path="res://assets/presentation/fighters/shinobi/crossbow-load.png" id="pose_22"]
+[ext_resource type="Texture2D" path="res://assets/presentation/fighters/shinobi/dig.png" id="pose_23"]
+[ext_resource type="Texture2D" path="res://assets/presentation/fighters/shinobi/dig-recover.png" id="pose_24"]
+[ext_resource type="Texture2D" path="res://assets/presentation/fighters/shinobi/dodge.png" id="pose_25"]
+[ext_resource type="Texture2D" path="res://assets/presentation/fighters/shinobi/down.png" id="pose_26"]
+[ext_resource type="Texture2D" path="res://assets/presentation/fighters/shinobi/guard.png" id="pose_27"]
+[ext_resource type="Texture2D" path="res://assets/presentation/fighters/shinobi/hurt.png" id="pose_28"]
+[ext_resource type="Texture2D" path="res://assets/presentation/fighters/shinobi/idle.png" id="pose_29"]
+[ext_resource type="Texture2D" path="res://assets/presentation/fighters/shinobi/jump.png" id="pose_30"]
+[ext_resource type="Texture2D" path="res://assets/presentation/fighters/shinobi/run-a.png" id="pose_31"]
+[ext_resource type="Texture2D" path="res://assets/presentation/fighters/shinobi/run-b.png" id="pose_32"]
+[ext_resource type="Texture2D" path="res://assets/presentation/fighters/shinobi/seal.png" id="pose_33"]
+[ext_resource type="Texture2D" path="res://assets/presentation/fighters/shinobi/shield-impact.png" id="pose_34"]
+[ext_resource type="Texture2D" path="res://assets/presentation/fighters/shinobi/strike.png" id="pose_35"]
+[ext_resource type="Texture2D" path="res://assets/presentation/fighters/shinobi/sword-ready.png" id="pose_36"]
+[ext_resource type="Texture2D" path="res://assets/presentation/fighters/shinobi/sword-strike.png" id="pose_37"]
+[ext_resource type="Texture2D" path="res://assets/presentation/fighters/shinobi/throw.png" id="pose_38"]
+[ext_resource type="Texture2D" path="res://assets/presentation/fighters/shinobi/ward.png" id="pose_39"]
+[ext_resource type="Texture2D" path="res://assets/presentation/fighters/shinobi/windup.png" id="pose_40"]
+
+[resource]
+animations = [
+{
+"frames": [
+{"duration": 10.000, "texture": ExtResource("pose_29")},
+], "loop": true, "name": &"Idle", "speed": 10.0
+},
+{
+"frames": [
+{"duration": 0.900, "texture": ExtResource("pose_31")},
+{"duration": 0.950, "texture": ExtResource("pose_32")},
+], "loop": true, "name": &"Run", "speed": 10.0
+},
+{
+"frames": [
+{"duration": 0.700, "texture": ExtResource("pose_40")},
+{"duration": 1.100, "texture": ExtResource("pose_35")},
+{"duration": 1.050, "texture": ExtResource("pose_29")},
+], "loop": false, "name": &"Kan", "speed": 10.0
+},
+{
+"frames": [
+{"duration": 0.600, "texture": ExtResource("pose_29")},
+{"duration": 4.250, "texture": ExtResource("pose_27")},
+{"duration": 1.200, "texture": ExtResource("pose_29")},
+], "loop": false, "name": &"Guard", "speed": 10.0
+},
+{
+"frames": [
+{"duration": 0.550, "texture": ExtResource("pose_25")},
+{"duration": 3.400, "texture": ExtResource("pose_30")},
+{"duration": 1.100, "texture": ExtResource("pose_25")},
+{"duration": 1.200, "texture": ExtResource("pose_29")},
+], "loop": false, "name": &"Jump", "speed": 10.0
+},
+{
+"frames": [
+{"duration": 0.400, "texture": ExtResource("pose_29")},
+{"duration": 2.900, "texture": ExtResource("pose_25")},
+{"duration": 1.750, "texture": ExtResource("pose_29")},
+], "loop": false, "name": &"Dodge", "speed": 10.0
+},
+{
+"frames": [
+{"duration": 1.450, "texture": ExtResource("pose_28")},
+{"duration": 0.800, "texture": ExtResource("pose_27")},
+{"duration": 1.150, "texture": ExtResource("pose_29")},
+], "loop": false, "name": &"Hurt", "speed": 10.0
+},
+{
+"frames": [
+{"duration": 0.950, "texture": ExtResource("pose_28")},
+{"duration": 5.800, "texture": ExtResource("pose_26")},
+], "loop": false, "name": &"Defeat", "speed": 10.0
+},
+{
+"frames": [
+{"duration": 0.700, "texture": ExtResource("pose_29")},
+{"duration": 3.700, "texture": ExtResource("pose_33")},
+{"duration": 1.300, "texture": ExtResource("pose_29")},
+], "loop": false, "name": &"Xu", "speed": 10.0
+},
+{
+"frames": [
+{"duration": 0.850, "texture": ExtResource("pose_40")},
+{"duration": 2.100, "texture": ExtResource("pose_38")},
+{"duration": 1.500, "texture": ExtResource("pose_29")},
+], "loop": false, "name": &"Bo", "speed": 10.0
+},
+{
+"frames": [
+{"duration": 1.450, "texture": ExtResource("pose_22")},
+{"duration": 2.650, "texture": ExtResource("pose_21")},
+{"duration": 1.200, "texture": ExtResource("pose_22")},
+{"duration": 1.000, "texture": ExtResource("pose_29")},
+], "loop": false, "name": &"Crossbow", "speed": 10.0
+},
+{
+"frames": [
+{"duration": 0.750, "texture": ExtResource("pose_25")},
+{"duration": 1.500, "texture": ExtResource("pose_23")},
+{"duration": 2.300, "texture": ExtResource("pose_24")},
+{"duration": 0.900, "texture": ExtResource("pose_29")},
+], "loop": false, "name": &"Spade", "speed": 10.0
+},
+{
+"frames": [
+{"duration": 0.650, "texture": ExtResource("pose_27")},
+{"duration": 1.500, "texture": ExtResource("pose_34")},
+{"duration": 1.150, "texture": ExtResource("pose_27")},
+{"duration": 0.950, "texture": ExtResource("pose_29")},
+], "loop": false, "name": &"ShieldImpact", "speed": 10.0
+},
+{
+"frames": [
+{"duration": 2.800, "texture": ExtResource("pose_36")},
+], "loop": false, "name": &"AncientSwordIdle", "speed": 10.0
+},
+{
+"frames": [
+{"duration": 0.450, "texture": ExtResource("pose_36")},
+{"duration": 2.600, "texture": ExtResource("pose_37")},
+{"duration": 1.150, "texture": ExtResource("pose_29")},
+], "loop": false, "name": &"AncientSwordAttack", "speed": 10.0
+},
+{
+"frames": [
+{"duration": 0.800, "texture": ExtResource("pose_27")},
+{"duration": 4.400, "texture": ExtResource("pose_39")},
+{"duration": 1.200, "texture": ExtResource("pose_29")},
+], "loop": false, "name": &"Ward", "speed": 10.0
+},
+{
+"frames": [
+{"duration": 1.750, "texture": ExtResource("pose_33")},
+{"duration": 1.850, "texture": ExtResource("pose_27")},
+{"duration": 1.300, "texture": ExtResource("pose_19")},
+{"duration": 3.800, "texture": ExtResource("pose_9")},
+], "loop": false, "name": &"Transform", "speed": 10.0
+},
+{
+"frames": [
+{"duration": 10.000, "texture": ExtResource("pose_9")},
+], "loop": true, "name": &"Idle_powered", "speed": 10.0
+},
+{
+"frames": [
+{"duration": 0.900, "texture": ExtResource("pose_12")},
+{"duration": 0.950, "texture": ExtResource("pose_13")},
+], "loop": true, "name": &"Run_powered", "speed": 10.0
+},
+{
+"frames": [
+{"duration": 0.700, "texture": ExtResource("pose_20")},
+{"duration": 1.100, "texture": ExtResource("pose_15")},
+{"duration": 1.050, "texture": ExtResource("pose_9")},
+], "loop": false, "name": &"Kan_powered", "speed": 10.0
+},
+{
+"frames": [
+{"duration": 0.450, "texture": ExtResource("pose_9")},
+{"duration": 3.950, "texture": ExtResource("pose_7")},
+{"duration": 1.350, "texture": ExtResource("pose_9")},
+], "loop": false, "name": &"Guard_powered", "speed": 10.0
+},
+{
+"frames": [
+{"duration": 0.550, "texture": ExtResource("pose_5")},
+{"duration": 3.400, "texture": ExtResource("pose_11")},
+{"duration": 1.100, "texture": ExtResource("pose_5")},
+{"duration": 1.200, "texture": ExtResource("pose_9")},
+], "loop": false, "name": &"Jump_powered", "speed": 10.0
+},
+{
+"frames": [
+{"duration": 0.400, "texture": ExtResource("pose_9")},
+{"duration": 2.900, "texture": ExtResource("pose_5")},
+{"duration": 1.750, "texture": ExtResource("pose_9")},
+], "loop": false, "name": &"Dodge_powered", "speed": 10.0
+},
+{
+"frames": [
+{"duration": 1.450, "texture": ExtResource("pose_8")},
+{"duration": 0.800, "texture": ExtResource("pose_7")},
+{"duration": 1.150, "texture": ExtResource("pose_9")},
+], "loop": false, "name": &"Hurt_powered", "speed": 10.0
+},
+{
+"frames": [
+{"duration": 0.950, "texture": ExtResource("pose_8")},
+{"duration": 5.800, "texture": ExtResource("pose_6")},
+], "loop": false, "name": &"Defeat_powered", "speed": 10.0
+},
+{
+"frames": [
+{"duration": 0.700, "texture": ExtResource("pose_9")},
+{"duration": 3.700, "texture": ExtResource("pose_14")},
+{"duration": 1.300, "texture": ExtResource("pose_9")},
+], "loop": false, "name": &"Xu_powered", "speed": 10.0
+},
+{
+"frames": [
+{"duration": 0.850, "texture": ExtResource("pose_20")},
+{"duration": 2.100, "texture": ExtResource("pose_18")},
+{"duration": 1.500, "texture": ExtResource("pose_9")},
+], "loop": false, "name": &"Bo_powered", "speed": 10.0
+},
+{
+"frames": [
+{"duration": 1.450, "texture": ExtResource("pose_2")},
+{"duration": 2.650, "texture": ExtResource("pose_1")},
+{"duration": 1.200, "texture": ExtResource("pose_2")},
+{"duration": 1.000, "texture": ExtResource("pose_9")},
+], "loop": false, "name": &"Crossbow_powered", "speed": 10.0
+},
+{
+"frames": [
+{"duration": 0.750, "texture": ExtResource("pose_5")},
+{"duration": 1.500, "texture": ExtResource("pose_3")},
+{"duration": 2.300, "texture": ExtResource("pose_4")},
+{"duration": 0.900, "texture": ExtResource("pose_9")},
+], "loop": false, "name": &"Spade_powered", "speed": 10.0
+},
+{
+"frames": [
+{"duration": 0.650, "texture": ExtResource("pose_9")},
+{"duration": 1.600, "texture": ExtResource("pose_10")},
+{"duration": 1.700, "texture": ExtResource("pose_9")},
+], "loop": false, "name": &"ShieldImpact_powered", "speed": 10.0
+},
+{
+"frames": [
+{"duration": 2.800, "texture": ExtResource("pose_16")},
+], "loop": false, "name": &"AncientSwordIdle_powered", "speed": 10.0
+},
+{
+"frames": [
+{"duration": 0.450, "texture": ExtResource("pose_16")},
+{"duration": 2.600, "texture": ExtResource("pose_17")},
+{"duration": 1.150, "texture": ExtResource("pose_9")},
+], "loop": false, "name": &"AncientSwordAttack_powered", "speed": 10.0
+},
+{
+"frames": [
+{"duration": 0.800, "texture": ExtResource("pose_7")},
+{"duration": 4.400, "texture": ExtResource("pose_19")},
+{"duration": 1.200, "texture": ExtResource("pose_9")},
+], "loop": false, "name": &"Ward_powered", "speed": 10.0
+},
+{
+"frames": [
+{"duration": 1.750, "texture": ExtResource("pose_14")},
+{"duration": 1.850, "texture": ExtResource("pose_7")},
+{"duration": 1.300, "texture": ExtResource("pose_19")},
+{"duration": 3.800, "texture": ExtResource("pose_9")},
+], "loop": false, "name": &"Transform_powered", "speed": 10.0
+},
+]

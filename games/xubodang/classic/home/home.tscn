@@ -1,0 +1,96 @@
+[gd_scene format=3]
+
+[ext_resource type="Theme" path="res://games/xubodang/classic/classic.tres" id="theme"]
+[ext_resource type="PackedScene" path="res://games/xubodang/shared/court.tscn" id="court"]
+[ext_resource type="Script" path="res://games/xubodang/classic/home/home_effects.gd" id="fx"]
+[ext_resource type="Script" path="res://games/xubodang/classic/home/home_art.gd" id="art"]
+[ext_resource type="Script" path="res://games/xubodang/classic/home/home.gd" id="main"]
+
+[node name="Home" type="Control"]
+offset_left = 0
+offset_top = 0
+offset_right = 1280
+offset_bottom = 720
+theme = ExtResource("theme")
+script = ExtResource("main")
+
+[node name="Canvas" type="Node2D" parent="."]
+position = Vector2(0, 0)
+
+[node name="Court" parent="Canvas" instance=ExtResource("court")]
+offset_left = 0
+offset_top = 0
+offset_right = 1280
+offset_bottom = 720
+
+[node name="Sigil" type="Node2D" parent="Canvas"]
+position = Vector2(640, 311)
+scale = Vector2(0.60, 0.60)
+script = ExtResource("fx")
+
+[node name="Art" type="Node2D" parent="Canvas"]
+script = ExtResource("art")
+
+[node name="singleStart" type="Button" parent="Canvas"]
+offset_left = 494
+offset_top = 391
+offset_right = 786
+offset_bottom = 458
+text = "单人游戏"
+theme_override_font_sizes/font_size = 35
+theme = ExtResource("theme")
+
+[node name="Hall" type="Button" parent="Canvas"]
+offset_left = 494
+offset_top = 476
+offset_right = 786
+offset_bottom = 543
+text = "联机大厅"
+theme_override_font_sizes/font_size = 35
+theme = ExtResource("theme")
+
+[node name="Notice" type="Label" parent="Canvas"]
+offset_left = 333
+offset_top = 553
+offset_right = 947
+offset_bottom = 605
+mouse_filter = 2
+text = ""
+theme_override_font_sizes/font_size = 23
+horizontal_alignment = 1
+vertical_alignment = 1
+clip_text = true
+theme = ExtResource("theme")
+
+[node name="Tips" type="Button" parent="Canvas"]
+offset_left = 414
+offset_top = 635
+offset_right = 518
+offset_bottom = 683
+text = "提示"
+theme_override_font_sizes/font_size = 22
+theme = ExtResource("theme")
+
+[node name="Speed" type="Button" parent="Canvas"]
+offset_left = 529
+offset_top = 635
+offset_right = 751
+offset_bottom = 683
+text = "动画速度×2"
+theme_override_font_sizes/font_size = 22
+theme = ExtResource("theme")
+
+[node name="Screen" type="Button" parent="Canvas"]
+offset_left = 762
+offset_top = 635
+offset_right = 866
+offset_bottom = 683
+text = "全屏"
+theme_override_font_sizes/font_size = 22
+theme = ExtResource("theme")
+
+[connection signal="pressed" from="Canvas/singleStart" to="." method="_on_button" binds=["handlerClick", "singleStart", NodePath("Canvas/singleStart")]]
+[connection signal="pressed" from="Canvas/Hall" to="." method="_on_button" binds=["handlerClick", "Hall", NodePath("Canvas/Hall")]]
+[connection signal="pressed" from="Canvas/Tips" to="." method="_on_button" binds=["handlerClick", "tip", NodePath("Canvas/Tips")]]
+[connection signal="pressed" from="Canvas/Speed" to="." method="_on_button" binds=["handlerClick", "animalSpeed", NodePath("Canvas/Speed")]]
+[connection signal="pressed" from="Canvas/Screen" to="." method="_on_button" binds=["handlerClick", "full", NodePath("Canvas/Screen")]]

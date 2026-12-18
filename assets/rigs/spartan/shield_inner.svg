@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="320" height="320" viewBox="-64 -64 128 128">
+ <defs>
+  <linearGradient id="rim" x2="65%" y2="100%"><stop stop-color="#f1bd6d"/><stop offset=".5" stop-color="#de9d4e"/><stop offset="1" stop-color="#9c632d"/></linearGradient>
+  <linearGradient id="bowl" x2="40%" y2="100%"><stop stop-color="#351e20"/><stop offset="1" stop-color="#844829"/></linearGradient>
+ </defs>
+ <g stroke="#151213" stroke-linejoin="round">
+  <path fill="url(#rim)" stroke-width="2.5" d="M-6-37 C11-40 26-24 29-6 C34 16 20 36 5 38 C-13 41-29 24-30 5 C-32-12-23-32-6-37Z"/>
+  <path fill="url(#bowl)" stroke-width="1.6" d="M-3-30 C10-32 23-20 25-4 C29 13 18 28 6 30 C-9 33-22 20-23 7 C-25-9-17-25-3-30Z"/>
+ </g>
+</svg>

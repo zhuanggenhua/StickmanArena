@@ -1,0 +1,10 @@
+
+main{--space:clamp(340px,calc(var(--screen,100vh) - 258px),1040px)}
+header,footer{padding:3px 0;font-size:13px}
+header select{padding:3px 5px}
+header input{accent-color:#ffa35c;vertical-align:middle}
+#stage{width:auto;aspect-ratio:16/9;height:min(56.25vw,calc(var(--space)*.63));margin:0 auto 3px}
+section canvas{height:min(31vw,calc(var(--space)*.37));background:#ede8dc}
+section>div{white-space:nowrap;font-size:13px;overflow:auto}
+footer{color:#a5adad}
+@media(max-width:640px){header,footer{font-size:12px;gap:6px}}

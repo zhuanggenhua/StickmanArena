@@ -1,0 +1,113 @@
+[gd_resource type="SpriteFrames" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/goku_ssj_v4/effects/empty.png" id="1"]
+[ext_resource type="Texture2D" path="res://assets/goku_ssj_v4/effects/transformssj-02.png" id="2"]
+[ext_resource type="Texture2D" path="res://assets/goku_ssj_v4/effects/transformssj-03.png" id="3"]
+[ext_resource type="Texture2D" path="res://assets/goku_ssj_v4/effects/transformssj-04.png" id="4"]
+[ext_resource type="Texture2D" path="res://assets/goku_ssj_v4/effects/transformssj-05.png" id="5"]
+[ext_resource type="Texture2D" path="res://assets/goku_ssj_v4/effects/transformssj-06.png" id="6"]
+[ext_resource type="Texture2D" path="res://assets/goku_ssj_v4/effects/transformssj-07.png" id="7"]
+[ext_resource type="Texture2D" path="res://assets/goku_ssj_v4/effects/transformssj-08.png" id="8"]
+[ext_resource type="Texture2D" path="res://assets/goku_ssj_v4/effects/transformssj-09.png" id="9"]
+[ext_resource type="Texture2D" path="res://assets/goku_ssj_v4/effects/transformssj-10.png" id="10"]
+[ext_resource type="Texture2D" path="res://assets/goku_ssj_v4/effects/qigong-02.png" id="11"]
+[ext_resource type="Texture2D" path="res://assets/goku_ssj_v4/effects/qigong-03.png" id="12"]
+[ext_resource type="Texture2D" path="res://assets/goku_ssj_v4/effects/qigong-04.png" id="13"]
+[ext_resource type="Texture2D" path="res://assets/goku_ssj_v4/effects/qigong-05.png" id="14"]
+[ext_resource type="Texture2D" path="res://assets/goku_ssj_v4/effects/qigong-06.png" id="15"]
+[ext_resource type="Texture2D" path="res://assets/goku_ssj_v4/effects/qigong-07.png" id="16"]
+[ext_resource type="Texture2D" path="res://assets/goku_ssj_v4/effects/qigong-08.png" id="17"]
+[ext_resource type="Texture2D" path="res://assets/goku_ssj_v4/effects/qigong-09.png" id="18"]
+[ext_resource type="Texture2D" path="res://assets/goku_ssj_v4/effects/qigong-10.png" id="19"]
+[ext_resource type="Texture2D" path="res://assets/goku_ssj_v4/effects/qigong-11.png" id="20"]
+[ext_resource type="Texture2D" path="res://assets/goku_ssj_v4/effects/qigong-12.png" id="21"]
+[ext_resource type="Texture2D" path="res://assets/goku_ssj_v4/effects/qigong-13.png" id="22"]
+[ext_resource type="Texture2D" path="res://assets/goku_ssj_v4/effects/qigong-14.png" id="23"]
+[ext_resource type="Texture2D" path="res://assets/goku_ssj_v4/effects/qigongssj-02.png" id="24"]
+[ext_resource type="Texture2D" path="res://assets/goku_ssj_v4/effects/qigongssj-03.png" id="25"]
+[ext_resource type="Texture2D" path="res://assets/goku_ssj_v4/effects/qigongssj-04.png" id="26"]
+[ext_resource type="Texture2D" path="res://assets/goku_ssj_v4/effects/qigongssj-05.png" id="27"]
+[ext_resource type="Texture2D" path="res://assets/goku_ssj_v4/effects/qigongssj-06.png" id="28"]
+[ext_resource type="Texture2D" path="res://assets/goku_ssj_v4/effects/qigongssj-07.png" id="29"]
+[ext_resource type="Texture2D" path="res://assets/goku_ssj_v4/effects/qigongssj-08.png" id="30"]
+[ext_resource type="Texture2D" path="res://assets/goku_ssj_v4/effects/qigongssj-09.png" id="31"]
+[ext_resource type="Texture2D" path="res://assets/goku_ssj_v4/effects/qigongssj-10.png" id="32"]
+[ext_resource type="Texture2D" path="res://assets/goku_ssj_v4/effects/qigongssj-11.png" id="33"]
+[ext_resource type="Texture2D" path="res://assets/goku_ssj_v4/effects/qigongssj-12.png" id="34"]
+[ext_resource type="Texture2D" path="res://assets/goku_ssj_v4/effects/qigongssj-13.png" id="35"]
+[ext_resource type="Texture2D" path="res://assets/goku_ssj_v4/effects/qigongssj-14.png" id="36"]
+
+[resource]
+animations = [
+{
+"frames": [
+{"duration": 10.000, "texture": ExtResource("1")},
+] ,
+"loop": true, "name": &"Idle", "speed": 10.0
+},
+{
+"frames": [
+{"duration": 10.000, "texture": ExtResource("1")},
+] ,
+"loop": true, "name": &"IdleSSJ", "speed": 10.0
+},
+{
+"frames": [
+{"duration": 0.700, "texture": ExtResource("1")},
+{"duration": 1.000, "texture": ExtResource("1")},
+{"duration": 1.000, "texture": ExtResource("2")},
+{"duration": 0.900, "texture": ExtResource("3")},
+{"duration": 0.500, "texture": ExtResource("4")},
+{"duration": 0.700, "texture": ExtResource("5")},
+{"duration": 0.700, "texture": ExtResource("6")},
+{"duration": 0.700, "texture": ExtResource("7")},
+{"duration": 0.700, "texture": ExtResource("8")},
+{"duration": 0.800, "texture": ExtResource("9")},
+{"duration": 0.800, "texture": ExtResource("10")},
+{"duration": 1.100, "texture": ExtResource("1")},
+] ,
+"loop": false, "name": &"TransformSSJ", "speed": 10.0
+},
+{
+"frames": [
+{"duration": 0.300, "texture": ExtResource("1")},
+{"duration": 0.400, "texture": ExtResource("1")},
+{"duration": 0.300, "texture": ExtResource("11")},
+{"duration": 0.300, "texture": ExtResource("12")},
+{"duration": 0.300, "texture": ExtResource("13")},
+{"duration": 0.300, "texture": ExtResource("14")},
+{"duration": 0.400, "texture": ExtResource("15")},
+{"duration": 0.400, "texture": ExtResource("16")},
+{"duration": 0.500, "texture": ExtResource("17")},
+{"duration": 0.600, "texture": ExtResource("18")},
+{"duration": 0.600, "texture": ExtResource("19")},
+{"duration": 0.600, "texture": ExtResource("20")},
+{"duration": 0.600, "texture": ExtResource("21")},
+{"duration": 0.500, "texture": ExtResource("22")},
+{"duration": 0.700, "texture": ExtResource("23")},
+{"duration": 1.000, "texture": ExtResource("1")},
+] ,
+"loop": false, "name": &"QiGong", "speed": 10.0
+},
+{
+"frames": [
+{"duration": 0.300, "texture": ExtResource("1")},
+{"duration": 0.400, "texture": ExtResource("1")},
+{"duration": 0.300, "texture": ExtResource("24")},
+{"duration": 0.300, "texture": ExtResource("25")},
+{"duration": 0.300, "texture": ExtResource("26")},
+{"duration": 0.300, "texture": ExtResource("27")},
+{"duration": 0.400, "texture": ExtResource("28")},
+{"duration": 0.400, "texture": ExtResource("29")},
+{"duration": 0.500, "texture": ExtResource("30")},
+{"duration": 0.600, "texture": ExtResource("31")},
+{"duration": 0.600, "texture": ExtResource("32")},
+{"duration": 0.600, "texture": ExtResource("33")},
+{"duration": 0.600, "texture": ExtResource("34")},
+{"duration": 0.500, "texture": ExtResource("35")},
+{"duration": 0.700, "texture": ExtResource("36")},
+{"duration": 1.000, "texture": ExtResource("1")},
+] ,
+"loop": false, "name": &"QiGongSSJ", "speed": 10.0
+},
+]

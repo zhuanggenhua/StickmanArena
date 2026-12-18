@@ -1,0 +1,10 @@
+[gd_scene format=3]
+[ext_resource type="PackedScene" path="res://games/xubodang/shared/court.tscn" id="court"]
+[ext_resource type="Script" path="res://games/xubodang/shared/guard3d/guard.gd" id="body"]
+[ext_resource type="Script" path="res://games/xubodang/shared/guard3d/orbit.gd" id="orbit"]
+[node name="Study" type="Node"]
+script = ExtResource("orbit")
+[node name="Court" parent="." instance=ExtResource("court")]
+[node name="Fighter" type="Node3D" parent="."]
+script = ExtResource("body")
+scale = Vector3(0.007,0.007,0.007)

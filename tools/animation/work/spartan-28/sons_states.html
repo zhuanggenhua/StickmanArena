@@ -1,0 +1,71 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><title>斯巴达之子 · 动作分段</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#141719;color:#edf0ee;font:14px/1.55 system-ui}main{display:grid;gap:9px}header,nav,footer{display:flex;align-items:center;gap:8px;white-space:nowrap;overflow-x:auto}button,select{color:inherit;background:#252b2e;border:1px solid #495155;border-radius:5px;padding:5px 10px;font:inherit;cursor:pointer}button.on,button:hover,a,strong{color:#ffb06c}button.on{border-color:#ffb06c}a{margin-left:auto}canvas{display:block;width:100%;aspect-ratio:16/9;background:#090b0c}input[type=range]{flex:1}small,footer{font-variant-numeric:tabular-nums;color:#b8c4c3;font-size:13px}#note{min-height:3.1em}#state{max-width:52%}#segment{max-width:40%}#stamp{margin-left:auto}#buttons{scrollbar-width:thin;padding-bottom:3px}
+#summary{font-weight:600;color:#ffbd83}#catalog article{border-top:1px solid #394042;padding:7px 0;display:flex;align-items:center;gap:5px;flex-wrap:wrap}#catalog b{width:100%;font-size:13px}#catalog button{font-size:13px;padding:3px 7px}#catalog .on{background:#453120}#scene{min-width:0;display:grid;align-content:start;gap:7px}main{grid-template-columns:minmax(0,1fr)}@media(min-width:940px){main{grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);align-items:start}#scene{position:sticky;top:0}#catalog{max-height:clamp(450px,51vw,850px);overflow:auto;padding-right:6px}}
+</style><main><div id="scene"><div id="summary"></div>
+<header><select id="segment" aria-label="原片片段"></select><select id="state" aria-label="跳到动作"></select><a id="film" target="_blank">IGN 原片 ↗</a></header>
+<nav id="buttons"></nav>
+<canvas id="screen" width="1920" height="1080"></canvas>
+<footer><strong id="name"></strong><span id="stamp"></span><a id="full" target="_blank">全幅原帧 ↗</a></footer>
+<div id="note"></div>
+<nav class="transport"><button id="previous">上一帧</button><button id="play">播放</button><button id="next">下一帧</button><input type="range" id="timeline" min="0" step="1"><output id="position"></output><select id="rate"><option value=".25">0.25×</option><option value=".5">0.5×</option><option value="1" selected>1×</option></select><label><input id="loop" type="checkbox">循环本段</label></nav>
+<small>30 FPS · 只播放连续原帧。选择动作可跳到起点，仍能前后逐帧查看。重复播放不代表素材本身可循环。</small>
+</div><div id="catalog"></div></main><script>
+const states=__DATA__, $=id=>document.getElementById(id), seg=$('segment'), state=$('state'), bar=$('timeline'), groups=[];
+for(const s of states){
+ if(!groups.length||groups.at(-1).at(-1).end+1!==s.start)groups.push([]);
+ groups.at(-1).push(s)
+}
+const ts=n=>(n/30).toFixed(3), path=n=>'/work/stickman-gallery/spartan-actions/sons-shield-frames/fhd/full/'+String(n).padStart(4,'0')+'.webp';
+const ctx=$('screen').getContext('2d');
+let arr,start,end,cur,playing=false,last=0,remainder=0,cache=new Map(),active;
+function load(n){
+ if(!cache.has(n)){const im=new Image();im.onload=()=>{if(n===cur)paint(im)};im.onerror=()=>{if(n===cur)$('note').textContent='原帧加载失败 '+ts(n)};im.src=path(n);cache.set(n,im)}
+ return cache.get(n)
+}
+function paint(im){ctx.drawImage(im,0,0,1920,1080)}
+function show(n){
+ cur=n;bar.value=n-start;$('position').value=(n-start+1)+' / '+(end-start+1);bar.setAttribute('aria-valuetext',$('position').value);
+ const s=arr.find(a=>n>=a.start&&n<=a.end);
+ if(active!==s){
+ active=s;state.value=s.start;
+ for(const [pose,b] of links)b.classList.toggle('on',pose===s);
+ $('summary').textContent='全部 '+groups.length+' 段录像 · '+states.length+' 个状态段　当前第 '+(groups.indexOf(arr)+1)+' 段 · '+arr.length+' 个状态';$('name').textContent=s.state;$('note').textContent=s.note;
+ for(const b of $('buttons').children)b.classList.toggle('on',+b.value===s.start)
+ }
+ $('stamp').textContent=ts(n)+' 秒 · 本状态 '+(n-s.start+1)+' / '+(s.end-s.start+1);
+ $('full').href=path(n);$('film').href='https://www.youtube.com/watch?v=TgkxVAIAEcw&t='+Math.floor(n/30)+'s';
+ const im=load(n);if(im.naturalWidth)paint(im);else ctx.clearRect(0,0,1920,1080);
+ for(let i=n+1;i<=Math.min(n+8,end);i++)load(i);
+ for(const key of cache.keys())if(key<n-3||key>n+8)cache.delete(key)
+}
+function toggle(run){playing=run;last=performance.now();remainder=0;$('play').textContent=run?'暂停':'播放'}
+function seek(n){toggle(false);show(Math.max(start,Math.min(end,n)))}
+function choose(i){
+ arr=groups[i];start=arr[0].start;end=arr.at(-1).end;bar.max=end-start;
+ state.replaceChildren();$('buttons').replaceChildren();
+ for(const s of arr){state.add(new Option(s.state+' · '+ts(s.start)+' 秒',s.start));const b=document.createElement('button');b.value=s.start;b.textContent=s.state;b.onclick=()=>seek(s.start);$('buttons').append(b)}
+ seek(start)
+}
+const links=new Map(),names=['空中落刺','近身连段','洞穴连击','连续快刺','立矛蓄力','举盾与收盾','贴身盾击','低身闪避'];
+groups.forEach((a,j)=>{
+ const title=(j+1)+' · '+names[j]+'　'+ts(a[0].start)+' 秒 · '+a.length+' 段';
+ seg.add(new Option(title,j));
+ const row=document.createElement('article'),h=document.createElement('b');
+ h.textContent=title;row.append(h);
+ for(const s of a){
+  const btn=document.createElement('button');btn.textContent=s.state;btn.title=ts(s.start)+' 秒　'+s.note;
+  btn.onclick=()=>{seg.value=String(j);if(arr!==a)choose(j);seek(s.start)};
+  links.set(s,btn);row.append(btn)
+ }
+ $('catalog').append(row)
+});
+seg.onchange=()=>choose(+seg.value);state.onchange=()=>seek(+state.value);bar.oninput=()=>seek(start+Number(bar.value));
+$('previous').onclick=()=>seek(cur-1);$('next').onclick=()=>seek(cur+1);$('play').onclick=()=>{if(!playing&&cur===end)show(start);toggle(!playing)};
+function tick(t){
+ if(playing){remainder+=Math.max(0,t-last)*.03*Number($('rate').value);const n=Math.floor(remainder);remainder-=n;
+ if(n){if(cur+n>end&&!$('loop').checked)seek(end);else show(start+(cur-start+n)%(end-start+1))}}
+ last=t;requestAnimationFrame(tick)
+}
+seg.value=String(groups.findIndex(a=>a[0].start===1878));choose(+seg.value);requestAnimationFrame(tick)
+</script></html>

@@ -1,0 +1,652 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>角色与动作预览 · 蓄波挡</title>
+<style>
+:root {
+  color-scheme: dark;
+  font: 15px/1.55 "Microsoft YaHei UI", "PingFang SC", system-ui, sans-serif;
+  background: #141719;
+  color: #eef0ee;
+  accent-color: #efaa76;
+  --panel: #1c2023;
+  --field: #22272a;
+  --ink: #eef0ee;
+  --muted: #a5adad;
+  --rule: #343b3e;
+  --accent: #efaa76;
+}
+* { box-sizing: border-box; }
+body, h1, h2, h3, p, figure { margin: 0; }
+body.with-transport { padding-bottom: 84px; }
+[hidden] { display: none !important; }
+a { color: inherit; text-decoration: none; }
+button, input, select { font: inherit; color: inherit; }
+button, select, input[type=range] { cursor: pointer; }
+button:disabled { opacity: .45; cursor: default; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.topbar, .shell { max-width: 1520px; margin-inline: auto; }
+.topbar {
+  min-height: 69px; padding: 12px clamp(16px, 3vw, 36px);
+  display: flex; align-items: center; justify-content: space-between; gap: 14px;
+}
+header { background: #1b1f21; border-bottom: 1px solid var(--rule); }
+h1 { font-size: clamp(19px, 2.65vw, 25px); line-height: 1.2; }
+h2 { font-size: clamp(23px, 3.2vw, 32px); line-height: 1.2; }
+h3 { font-size: 16px; }
+.project, .caption { color: var(--muted); font-size: 13px; }
+.project { margin-top: 3px; }
+.top-link, .back { color: var(--accent); white-space: nowrap; font-size: 13px; }
+.top-link:hover, .back:hover { text-decoration: underline; text-underline-offset: 4px; }
+.shell { display: grid; grid-template-columns: clamp(166px, 19vw, 238px) minmax(0, 1fr); }
+.sidebar { min-width: 0; padding: 20px 13px; border-right: 1px solid var(--rule); }
+.sidebar-inner { position: sticky; top: 14px; }
+.sidebar nav, .search-results { display: grid; gap: 4px; margin-top: 14px; }
+.sidebar nav + nav { margin-top: 21px; }
+.sidebar label, .action-field { display: grid; gap: 5px; color: var(--muted); font-size: 13px; }
+input[type=search], select, .transport button {
+  min-width: 0; min-height: 36px; border: 1px solid var(--rule);
+  border-radius: 5px; background: var(--field); padding: 5px 9px;
+}
+.sidebar input { width: 100%; }
+.side-link, .search-results a {
+  display: flex; align-items: baseline; justify-content: space-between; gap: 5px;
+  padding: 8px 9px; border-radius: 5px; border: 1px solid transparent; font-size: 14px;
+}
+.side-link:hover, .search-results a:hover { background: var(--field); }
+.side-link[aria-current=page] { background: #302721; border-color: #574033; color: #ffbf91; }
+.nav-label { padding-inline: 10px; color: var(--muted); font-size: 12px; }
+.side-meta { white-space: nowrap; color: var(--muted); font-size: 11px; }
+.search-results a { display: grid; line-height: 1.35; }
+.workspace { min-width: 0; padding: 22px clamp(14px, 2.75vw, 32px) 28px; }
+.view-head { display: flex; align-items: end; justify-content: space-between; flex-wrap: wrap; gap: 9px 18px; margin-bottom: 14px; }
+.view-head .caption { margin-top: 5px; }
+.action-field { width: min(100%, 240px); }
+.action-field select { width: 100%; }
+.back { display: inline-block; margin-bottom: 5px; }
+.originals-link { margin-left: 13px; }
+.roster { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.role-card, .art { min-width: 0; overflow: hidden; border: 1px solid var(--rule); border-radius: 8px; background: var(--panel); }
+.role-card:hover { border-color: #a46e48; }
+.role-card img, .art img { display: block; width: 100%; object-fit: contain; }
+.portrait, .art figure {
+  background: #d6d3c8 repeating-conic-gradient(#e1ded3 0 25%, #d6d3c8 0 50%) 50% / 24px 24px;
+}
+.portrait { display: grid; place-items: center; aspect-ratio: 4 / 3; padding: 12px; }
+.portrait img { height: 100%; min-height: 0; }
+.card-copy { padding: 10px 12px 13px; }
+.card-copy .caption { margin-top: 3px; }
+.action-section + .action-section { margin-top: 17px; }
+.action-section h3 { margin-bottom: 7px; color: var(--muted); font-size: 13px; font-weight: 500; }
+.action-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 168px), 1fr)); gap: 8px; }
+.action-link { display: block; min-width: 0; padding: 10px 12px; border-radius: 6px; background: var(--panel); border: 1px solid var(--rule); }
+.action-link:hover { border-color: #a46e48; background: var(--field); }
+.action-link .caption { display: block; margin-top: 3px; }
+.views { display: grid; gap: 18px; }
+iframe { display: block; width: 100%; min-height: 300px; height: 65vh; border: 0; }
+iframe.ready { min-height: 0; }
+.art { max-width: 720px; }
+.art img { height: min(58vh, 550px); }
+.art-comparison { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); gap: 16px; align-items: start; }
+.art-comparison .art { max-width: none; }
+.art-sources { display: grid; gap: 12px; }
+.art-sources img { height: auto; }
+.art-comparison figcaption { padding: 8px 12px; }
+@media (max-width: 640px) { .art-comparison { grid-template-columns: 1fr; } }
+.transport {
+  position: fixed; z-index: 5; inset: auto 0 0;
+  background: #1b1f21; border-top: 1px solid var(--rule);
+}
+.transport-inner {
+  max-width: 1520px; margin: auto; padding: 10px clamp(12px, 3vw, 35px);
+  display: grid; grid-template-columns: max-content minmax(0, 1fr) max-content; align-items: center; gap: 14px;
+}
+.transport-buttons, .transport-settings { display: flex; align-items: center; gap: 6px; white-space: nowrap; }
+.transport label { font-size: 13px; color: var(--muted); }
+.transport button, .transport select { min-height: 33px; font-size: 13px; }
+#transport-play { min-width: 58px; color: #201814; background: var(--accent); border-color: var(--accent); }
+.seek { display: grid; gap: 2px; min-width: 0; }
+.seek-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; color: var(--muted); font-size: 12px; }
+.seek-head output { color: var(--ink); font-variant-numeric: tabular-nums; text-align: right; }
+#transport-seek { width: 100%; height: 23px; margin: 0; }
+@media (max-width: 710px) {
+  .shell { grid-template-columns: 1fr; }
+  .sidebar { padding: 10px 14px; border-right: 0; border-bottom: 1px solid var(--rule); }
+  .sidebar nav { display: flex; flex-wrap: wrap; margin-top: 5px; gap: 2px 6px; }
+  .sidebar nav + nav { margin-top: 3px; }
+  .nav-label { display: none; }
+  .side-link { padding: 4px 6px; }
+  .side-meta { display: none; }
+  .workspace { padding-top: 16px; }
+  .roster { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  body.with-transport { padding-bottom: 114px; }
+  .transport-inner { grid-template-columns: 1fr max-content; gap: 3px 7px; padding-block: 6px; }
+  .seek { grid-column: 1 / -1; grid-row: 2; }
+  .transport-settings { justify-self: end; }
+}
+@media (max-width: 400px) {
+  .card-copy { padding-inline: 8px; }
+  .transport button { padding-inline: 6px; }
+  .transport-settings label > span { display: none; }
+}
+body:has(iframe[src*="v=stage12"],iframe[src*="martial-light/"],iframe[src*="ninja-punch/"],iframe[src*="spartan-thrust/"]) {
+ .topbar{padding-block:4px;min-height:0}
+ h1{font-size:19px}.project{display:none}
+ .workspace{padding-top:4px}
+ .view-head{align-items:center;flex-wrap:nowrap;margin-bottom:3px}
+ .view-head>div{min-width:0}
+ .back,h2{display:inline;font-size:16px;margin-right:8px}
+ .view-head .caption{margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:12px}
+ .action-field{display:flex;align-items:center;white-space:nowrap;gap:8px}
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="topbar">
+    <div><h1>角色与动作预览</h1><p class="project">蓄波挡</p></div>
+    <a class="top-link" href="fx-style/index.html">特效对照</a><a class="top-link" href="stickmans-90.html">90 角色原装</a><a class="top-link" href="#library">原素材图鉴</a>
+  </div>
+</header>
+<div class="shell">
+  <aside class="sidebar">
+    <div class="sidebar-inner">
+      <label>搜索角色或动作<input id="search" type="search" placeholder="例如 龟波气功"></label>
+      <div id="search-results" class="search-results" aria-label="搜索结果" hidden></div>
+      <nav aria-label="预览范围"><a class="side-link" id="overview" href="#overview">全部角色</a></nav>
+      <nav id="roles" aria-label="角色目录"><p class="nav-label">角色目录</p></nav>
+    </div>
+  </aside>
+  <main class="workspace">
+    <div class="view-head">
+      <div>
+        <a id="back" class="back" hidden></a>
+        <h2 id="view-title"></h2>
+        <p id="view-status" class="caption" hidden></p>
+      </div>
+      <label id="action-field" class="action-field" hidden>动作<select id="action"></select></label>
+    </div>
+    <div id="views" class="views"></div>
+  </main>
+</div>
+<footer id="transport" class="transport" aria-label="同步播放控制" hidden>
+  <div class="transport-inner">
+    <div class="transport-buttons">
+      <button id="transport-play" type="button">播放</button>
+      <button id="transport-prev" type="button">上一帧</button>
+      <button id="transport-next" type="button">下一帧</button>
+    </div>
+    <div class="seek">
+      <div class="seek-head"><label for="transport-seek">共用进度</label><output id="transport-position" for="transport-seek"></output></div>
+      <input id="transport-seek" type="range" min="0" max="0" step="1" value="0">
+    </div>
+    <div class="transport-settings">
+      <label id="transport-rate-label"><span>速度</span> <select id="transport-rate" aria-label="速度"></select></label>
+      <label id="transport-loop-label" hidden><input id="transport-loop" type="checkbox"> 循环</label>
+    </div>
+  </div>
+</footer>
+<script>
+const clips = 'spartan-actions.html?embed=1&catalog=1#';
+const rig = 'spartan-rig-preview.html?embed=1&view=';
+const catalog = {
+  goku: {
+    charge: { name:'蓄 · 聚气', pages:['charge-godot/index.html?martial#rig26'], player:'gokuSpirit', godot:true, note:'按动作阶段同步 · Muse 姿态与新旧骨骼对照，原片独立播放。' },
+    volume: { name:'待机 · 3D 存档', pages:['gi-guard/index.html?volume'], player:'gokuIdle', godot:true, note:'武道会 · 四机位实拍。下方同步对照 2D 舞装、线稿与动作原帧。' },
+    guard: { name:'待机 · 2D 姿态编辑', pages:['gi-guard/index.html?v=gi23'], player:'gokuIdle', godot:true, note:'龙珠舞装 · 实机、线稿与《极限武斗传》待机同轴对照。' },
+    costume: { name: '气功舞装 · 原包试装', pages: ['gi-05.html?rev=afbfb588af50'], player: 'gokuIdle', note: '左侧为龙珠武道服试装，右侧为 05_03 原装。两侧共用原包待机。' },
+    kamehameha: { name: '龟波气功', pages: ['wave-05.html?rev=e7dd6b55a513'], player: 'gokuIdle', note: '气功舞装 · 原版商业特效 · 下方同步对照 236S 动作。' },
+    spirit: { name: '元气弹', pages: ['spirit-05.html?rev=0bd85cc92cca'], player: 'gokuIdle', note: '气功舞装 · 线稿与骨骼同步，右侧为四张原动作参考。' },
+    kaioken: { name: '界王拳', pages: ['kaioken-05.html?rev=19518d08fd3d'], player: 'gokuIdle', note: '气功舞装 · 强化状态。默认 3.8 秒解除，可提前结束。' },
+    idle: { name: '待机 · Muse 视频选帧', pages: ['goku-idle-loop-review.html'], player: 'gokuIdle', note: 'Muse 原片选帧：12 张 / 1.917 秒。支持原作、旧版同步对照和完整原片独立播放。' },
+    attack: { name:'普通攻击 · 前手轻拳',pages:['martial-light/index.html?v=light33'],player:'gokuSpirit',godot:true,note:'《极限武斗传》Mikel8888 改编 · AIR 200,69–74。原包受击 7013 只在命中时出现。' },
+    run: { name:'移动 · 低身前冲', pages:['gi-dash/index.html?v=stage12fx'],player:'gokuSpirit',godot:true,note:'《极限武斗传》姿态 · Mikel8888 改编。起手两拍，随后前冲。下方按 AIR 100 + 7015 合成参考。' },
+  },
+  spartan: {
+    charge: { name:'蓄 · 立矛', pages:['charge-godot/index.html?spartan#layer30'], player:'gokuSpirit', godot:true, note:'《斯巴达之子》立矛聚气 · 左侧斯巴达，原帧、线稿与实机同相位对照。' },
+    idle: { name: '待机 · 矛盾戒备', pages: ['spartan-guard/index.html?v=3'], player:'gokuSpirit', godot:true, note:'28 号原骨架 · 1016 的 6 个姿势、24 帧位、1 秒循环。右手握矛，左手护盾。' },
+    run: { name: '移动 · 背盾持矛跑', pages:['spartan-run/index.html?v=stage12'], player:'gokuSpirit', godot:true, note:'《斯巴达之子》1:26.300–1:26.800 · 背盾，双手握矛。前手遮挡处按杆轴估计。' },
+    attack: { name: '普通攻击 · 直刺', pages: ['spartan-thrust/index.html?v=split31'], player:'gokuSpirit', godot:true, note:'《斯巴达之子》29.900–30.333 秒 · 正式版采用 PixelFX crit-hit 尖芒层。分层菜单可切回旧版。' },
+    sonsidle: {name:'斯巴达之子 · 持矛待机',reference:true,pages:['spartan-guard/sons-idle.html'],player:'gokuSpirit',note:'PS5 实机 · 1:32–1:34 · 连续两轮，未剪接。'},
+    sons: {name:'斯巴达之子 · 动作分段',reference:true,pages:['spartan-guard/states.html?v=all54'],player:'gokuSpirit',note:'IGN 片段 · 54 个状态段。完整待机见「斯巴达之子 · 持矛待机」。'},
+    hit: { name: '受击', reference: 'stock-hit' },
+    guard: { name: '挡', skill: 'guard' },
+    chargeLegacy: { name: '蓄 · 立矛（旧版）', skill: 'charge' },
+    heart: { name: '爱心盾', skill: 'heart' },
+    reflect: { name: '反射盾', skill: 'reflect' },
+    spikes: { name: '尖刺盾', skill: 'spikes' },
+    wall: { name: '盾墙', skill: 'wall' },
+    bash: { name: '冲锋 · 盾击', skill: 'bash', pages: ['spartan-shield-bash-4s-offline.html?embed=1'] },
+    transform: { name: '化身斯巴达', pages: [clips + 'transform'] },
+    powered: { name: '红眼待机', pages: [clips + 'powered'] },
+    'idle-legacy': {name:'待机 · 旧版火柴人',pages:[clips+'idle']},
+    combo: { name: '连续戳刺 · 29 秒', reference: 'thrust-combo-29' },
+    rapid: { name: '强化快刺 · 43 秒', reference: 'rapid-thrusts' },
+    high: { name: '持盾上劈', reference: 'high-cut' },
+    sweep: { name: '压低横扫', reference: 'low-sweep' },
+    return: { name: '转身回扫', reference: 'return-sweep' },
+    rising: { name: '跃起送矛', reference: 'rising-thrust' },
+    chain: { name: '贴身送矛接横击', reference: 'cave-combo' },
+    advancing: { name: '前冲终结斩', reference: 'advancing-cut' },
+    counter: { name: '转身举盾反击', reference: 'shield-counter' },
+    aerial: { name: '空中斜刺', reference: 'aerial-diagonal' },
+    parry: { name: '举盾招架', reference: 'raised-shield' },
+    evade: { name: '闪避与盾缘效果', reference: 'evade-rim' },
+    costume: {name:'舞装试作 · 骨骼待机',pages:['spartan-28-layers.html'],player:'gokuIdle',note:'28 号原包待机 · 同一套骨骼与蒙皮，左侧换装，右侧素体。'},
+  },
+  ninja: {
+    mobileidle:{name:'待机 · 手游原片',reference:true,pages:['ninja-guard/mobile/index.html'],player:'gokuSpirit',note:'《火影忍者手游》漩涡鸣人【疾风传】 · 空手战斗待机 · 两段官方录像可切换，近景和全幅同步。'},
+    idle:{name:'待机 · 忍者戒备',pages:['ninja-guard/mobile/guard.html?v=hair07'],player:'gokuSpirit',godot:true,note:'忍者全装 · 手游原片第 528–557 帧，同步查看动作线稿与 Godot 实机。'},
+    oldidle:{name:'待机 · 旧版对比',pages:['ninja-guard/index.html?v=ab2'],player:'gokuSpirit',godot:true,note:'两版共用 05_03 骨架和忍者舞装。默认各自按原速循环，切换「同相位」可对照每轮进度。'},
+    charge: { name:'蓄 · 结印', pages:['charge-godot/index.html?ninja#ninjaHair07'], player:'gokuSpirit', godot:true, note:'Godot 实机 · 查克拉聚气参考与现版动作按阶段同步。' },
+    costume:{name:'忍者舞装 · 骨骼待机',pages:['ninja-05.html'],player:'gokuIdle',note:'左侧忍者试穿，右侧 05_03 原装。共用原包待机曲线。'},
+    walk:{name:'行走',pages:['ninja-05.html?motion=walk'],player:'gokuIdle',note:'左侧忍者，右侧 05_03 原装。同步播放原包行走循环。'},
+    run:{name:'移动 · 忍者跑',pages:['ninja-run/index.html?v=stage12'],player:'gokuSpirit',godot:true,note:'原片第 3504–3516 帧，斜后视角转侧视。参考每帧对应两个实机采样，遮挡处的关节为估计。'},
+    attack:{name:'普通攻击 · 直拳',pages:['ninja-punch/index.html?v=punch27'],player:'gokuSpirit',godot:true,note:'连招 #80–90 驱动原骨架。普攻 #33–43 对照拳风，勾选叠线自动切回连招。'},
+    rashomon:{name:'三重罗生门',pages:['ninja-rashomon.html'],player:'gokuIdle',note:'左侧忍者骨骼动作，右侧手游选帧。下方同步播放三门合成效果。'},
+    amaterasu:{name:'天照',pages:['ninja-amaterasu.html'],player:'gokuIdle',note:'左侧忍者骨骼动作，右侧手游原帧。下方可切换重制版、上版和旧版。'},
+    substitution:{name:'替身术',pages:['ninja-substitution.html'],player:'gokuIdle',note:'遁 · 躲避单范围攻击。木替身代受击，忍者原位恢复。'},
+    sharingan:{name:'写轮眼',pages:['ninja-sharingan.html'],player:'gokuIdle',note:'复制对手本回合的「波」。右侧先对照开眼原片，再切换到项目 Bo 的四张动作原帧。'},
+    clone:{name:'影分身',pages:['ninja-clone.html?rev=41cf104359e2'],player:'gokuIdle',note:'点选姿态可定位实机片段。线稿与舞装共用进度，右侧原片可独立播放。'},
+    design: { name: '平涂造型', art: 'ninja-flat-color-preview.png' },
+  },
+  ruby: {
+    costume: {name:'露比舞装 · 骨骼待机',pages:['ruby-18.html?rev=7850d096c5e8'],player:'gokuIdle',note:'左侧为红披风和黑裙，右侧为 18_01 原装。两边同步播放同一条待机。'},
+    fold: {name:'收镰变枪 · 骨骼',pages:['ruby-18-fold.html?rev=8c6a5c99cdfa'],player:'gokuIdle',note:'火柴人舞装与《异世界生活》同步对照。两侧共用同一条武器动画。'},
+    single: {name:'普攻 · 单次挥镰',pages:['ruby-18-single.html?rev=3ca1993788f1'],player:'gokuIdle',note:'旧版单击。右侧按阶段对照 RO 原帧（原长 1.2 秒），回收参考 MOD 单帧。手臂和挥落中间姿态为骨骼适配。'},
+    exshot: {name:'EX · 展开镰刀四连射',pages:['ruby-18-ex.html?rev=29fed3ebd47e'],player:'gokuIdle',note:'左侧是火柴人适配，中间是 MOD 原帧，右侧为原帧线稿。勾选「叠到 MOD 原帧」检查姿势。'},
+    rifle: {name:'闭合枪态 · 三连射',pages:['ruby-18-rifle.html?rev=201f9659db69'],player:'gokuIdle',note:'左侧为火柴人适配，中间为 MOD 原帧，右侧为原帧线稿。选段取自原动作第 6 至 41 刻度。'},
+    burst18: {name:'花瓣突进 · 穿身',pages:['ruby-18-burst.html?rev=411ab8a5f0ab'],player:'gokuIdle',note:'成品、MOD 原帧与手绘火柴人姿态稿共用进度。关掉特效可检查握点与落脚。'},
+    design: {
+      name: '卡通平涂造型',
+      art: 'ruby-static-flat-color.png',
+      sources: [
+        {image:'ruby-red-trailer-static-30955.png', caption:'《Red》预告 · 3:09.55 原版静态站姿'},
+      ],
+    },
+    legacy: { name: '旧版动作', pages: ['ruby-legacy-actions.html'], legacy: true, note: '原 MOD 与旧版火柴人同步对照' },
+    '5a': { name: '5A · 站姿短扫', pages: ['ruby-5a-review.html?embed=1'], original: true, note: '平涂逐帧候选 · 6 帧，0.367 秒' },
+    '5b': { name: '5B · 镰斩', pages: ['ruby-5b-review.html?embed=1'], original: true, note: '平涂逐帧候选 · 9 帧，0.55 秒' },
+    shot: { name: '收镰变枪 · 旧平涂', pages: ['ruby-shot-review.html?embed=1&rev=20261210-loop'], original: true, note: '逐帧生图对照 · 13 帧，0.900 秒' },
+    sweep: { name: '横扫', pages: ['ruby-flat-sweep-review.html?embed=1'], original: true, note: 'Muse 新试片 · 收势已选帧，完整横扫待重做' },
+  },
+};
+const roles = {
+  goku: {name: '孙悟空', image: 'gi-05-v4/idle.png', summary: '橙蓝武道服 · 骨骼待机、龟波气功、元气弹、界王拳。'},
+  spartan: {name: '斯巴达', image: 'spartan-guard/idle-00.webp?v=3', summary: '红盔圆盾 · 28 组骨骼舞装，矛盾戒备与立矛蓄力。'},
+  ninja: {name: '忍者', image: 'ninja-flat-color-preview.png', summary: '忍者舞装 · 05_03 原包骨骼，待机、行走、跑步、三重罗生门、天照、替身术、写轮眼、影分身。'},
+  ruby: {name: '露比', image: 'ruby-18-design.png?rev=7850d096c5e8', summary: '红披风与长镰 · 18_01 原包骨骼待机。平涂稿与旧版动作保留对照。'},
+};
+
+const get = id => document.getElementById(id);
+const views = get('views');
+const search = get('search');
+const results = get('search-results');
+const title = get('view-title');
+const status = get('view-status');
+const back = get('back');
+const action = get('action');
+const actionField = get('action-field');
+const transport = get('transport');
+const position = get('transport-position');
+const library = {name: '原素材图鉴', pages: ['69-stickman-frame-gallery.html?catalog=1#sources']};
+const controls = {
+  play: get('transport-play'),
+  prev: get('transport-prev'),
+  next: get('transport-next'),
+  range: get('transport-seek'),
+  speed: get('transport-rate'),
+  loop: get('transport-loop'),
+};
+const playerLayouts = {
+  gokuSpirit: {play:'#play', prev:'#previous', next:'#next', range:'#timeline', speed:'#rate', time:'#position', loop:'#loop', hide:'.transport'},
+  goku: {play:'#play', prev:'#previous', next:'#next', range:'#timeline', speed:'#rate', time:'#position', hide:'.transport'},
+  rubyShot: {play:'#play', prev:'#previous', next:'#next', range:'#timeline', speed:'#rate', time:'#position', loop:'#loop', hide:'.transport'},
+  gokuIdle: {play:'#play', prev:'#prev', next:'#next', range:'#timeline', speed:'#rate', time:'#position', loop:'#loop', hide:'.controls'},
+  spartan: {play:'#play', prev:'#prev', next:'#next', range:'#seek', speed:'#speed', time:'#art-frame'},
+  bash: {play:'#play-both', prev:'#previous-frame', next:'#next-frame', range:'#frame-progress', speed:'#play-speed', time:'#timeline-position', hide:'.shared-timeline'},
+  skill: {play:'#skill-controls button:nth-child(1)', prev:'#skill-controls button:nth-child(2)', next:'#skill-controls button:nth-child(3)', range:'#skill-controls input', speed:'#skill-speed', time:'#skill-time', hide:'#skill-controls'},
+  reference: {play:'.source-clip:not([hidden]) .frame-player button:nth-child(1)', prev:'.source-clip:not([hidden]) .frame-player button:nth-child(2)', next:'.source-clip:not([hidden]) .frame-player button:nth-child(3)', range:'.source-clip:not([hidden]) .frame-player input', speed:'.source-clip:not([hidden]) select', time:'.source-clip:not([hidden]) output', hide:'.source-clip:not([hidden]) .frame-player'},
+};
+const embeddedTheme = `
+  :root { color-scheme: dark; color: #eef0ee; background: #141719; accent-color: #efaa76;
+    --muted: #a5adad; --rule: #343b3e; --paper: #1c2023; --accent: #efaa76; --accent-hover: #ffd1ac; }
+  body, main, header { background: #141719; color: #eef0ee; }
+  body .surface img { color: #241f1b; }
+  body button, body select { background: #22272a; border-color: #41484b; color: #eef0ee; }
+  body button:hover:not(:disabled), body select:hover { background: #33383a; }
+  body a { color: #efaa76; }
+  body :is(p,output,figcaption span,.media-footer,.comparison-note,.source-credit,.frame-number,.summary,.timeline-readout) { color: #a5adad; }
+  body .media-card, body .shared-timeline { background: #1c2023; border-color: #343b3e; }
+  body .media-footer { border-color: #343b3e; }
+  .catalog-embed header :is(h1,#qigong-attack h1) { font-size: 20px; }
+  [data-hub-control] { display: none !important; }
+`;
+
+let player;
+let waitForControls;
+let watchPlayer;
+let frameSizes = [];
+let animation;
+let selectedRole;
+
+function element(tag, attributes = {}, text) {
+  const node = document.createElement(tag);
+  for (const [key, value] of Object.entries(attributes)) node.setAttribute(key, value);
+  if (text !== undefined) node.textContent = text;
+  return node;
+}
+
+function routeLink(label, hash, className) {
+  return element('a', {href:'#' + hash, class:className}, label);
+}
+
+function classify(entry) {
+  if (entry.godot) return 'Godot 实机';
+  if (entry.reference) return '仅参考';
+  if (entry.art) return '造型图';
+  return entry.name === '待机试片' ? '视频试片' : '网页候选';
+}
+
+function disconnectPlayers() {
+  for (const observer of frameSizes) observer.disconnect();
+  frameSizes = [];
+  waitForControls?.disconnect();
+  watchPlayer?.disconnect();
+  cancelAnimationFrame(animation);
+  player = undefined;
+  transport.hidden = true;
+  document.body.classList.remove('with-transport');
+}
+
+function reflectPlayer() {
+  if (!player) return;
+  cancelAnimationFrame(animation);
+  const {play, prev, next, range, speed, time, loop} = player;
+  for (const key of ['play', 'prev', 'next', 'range']) controls[key].disabled = player[key].disabled;
+  controls.play.textContent = play.textContent.includes('暂停') ? '暂停' : '播放';
+  for (const key of ['min', 'max', 'step', 'value']) controls.range[key] = range[key] || '0';
+  const sourceTime = time?.value || time?.textContent;
+  const index = Number(range.value) + 1;
+  const count = Number(range.max) + 1;
+  position.value = sourceTime?.trim() || `${index} / ${count}`;
+  controls.range.setAttribute('aria-valuetext', range.getAttribute('aria-valuetext') || position.value);
+  if (speed) {
+    controls.speed.disabled = speed.disabled;
+    controls.speed.value = speed.value;
+  }
+  if (loop) controls.loop.checked = loop.checked;
+  if (controls.play.textContent === '暂停') animation = requestAnimationFrame(reflectPlayer);
+}
+
+function connectPlayer(doc, spec) {
+  const mapped = Object.fromEntries(
+    Object.entries(spec).filter(([key]) => key !== 'hide').map(([key, selector]) => [key, doc.querySelector(selector)])
+  );
+  if (!['play', 'prev', 'next', 'range'].every(key => mapped[key])) return false;
+  player = mapped;
+  for (const key of ['play', 'prev', 'next', 'range']) mapped[key].setAttribute('data-hub-control', '');
+  doc.querySelector(spec.hide || '.no-hub-transport')?.setAttribute('data-hub-control', '');
+  const speed = mapped.speed;
+  if (speed) (speed.closest('label') || speed).setAttribute('data-hub-control', '');
+  get('transport-rate-label').hidden = !speed;
+  get('transport-loop-label').hidden = !mapped.loop;
+  controls.speed.replaceChildren(...Array.from(speed?.options || [], opt => new Option(opt.text, opt.value)));
+  watchPlayer = new MutationObserver(reflectPlayer);
+  watchPlayer.observe(mapped.play, {subtree:true, childList:true, characterData:true, attributes:true, attributeFilter:['disabled']});
+  watchPlayer.observe(mapped.range, {attributes:true, attributeFilter:['disabled','min','max','aria-valuetext']});
+  transport.hidden = false;
+  document.body.classList.add('with-transport');
+  reflectPlayer();
+  return true;
+}
+
+function playerLayout(role, id, entry) {
+  if (entry.player) return playerLayouts[entry.player];
+  if (entry.legacy) return null;
+  if (entry.reference) return playerLayouts.reference;
+  if (id === 'bash') return playerLayouts.bash;
+  if (entry.skill) return playerLayouts.skill;
+  if (role === 'goku') return id === 'idle' ? playerLayouts.gokuIdle : playerLayouts.goku;
+  if (role === 'ruby') return id === 'shot' ? playerLayouts.rubyShot : playerLayouts.goku;
+  if (role === 'spartan') return playerLayouts.spartan;
+}
+
+function frame(url, label, spec) {
+  const panel = element('iframe', {src:url,title:label});
+  let sizeObserver;
+  panel.addEventListener('load', () => {
+    if (!panel.isConnected) return;
+    sizeObserver?.disconnect();
+    const doc = panel.contentDocument;
+    if (!doc?.body) return;
+    const content = doc.querySelector('main') || doc.body;
+    const viewport = doc.defaultView;
+    const isArtworkCatalog = url.startsWith('69-stickman');
+    doc.documentElement.style.overflow = 'hidden';
+    if (!isArtworkCatalog) doc.head.append(element('style', {}, embeddedTheme));
+    const fit = () => {
+      if (!panel.isConnected) return;
+      const bottom = content.getBoundingClientRect().bottom + viewport.scrollY;
+      if (bottom <= 0) return;
+      panel.style.height = Math.ceil(bottom) + 4 + 'px';
+      panel.classList.add('ready');
+    };
+    sizeObserver = new ResizeObserver(fit);
+    frameSizes.push(sizeObserver);
+    sizeObserver.observe(content);
+    fit();
+    if (spec && !connectPlayer(doc, spec)) {
+      waitForControls = new MutationObserver(() => {
+        if (panel.isConnected && connectPlayer(doc, spec)) waitForControls.disconnect();
+      });
+      waitForControls.observe(content, {subtree:true, childList:true});
+    }
+    if (spec === playerLayouts.goku || spec === playerLayouts.rubyShot) {
+      doc.querySelector('header')?.setAttribute('data-hub-control', '');
+    }
+  });
+  return panel;
+}
+
+for (const key of ['play', 'prev', 'next']) {
+  controls[key].addEventListener('click', () => {
+    player?.[key].click();
+    reflectPlayer();
+  });
+}
+for (const [key, event] of [['range','input'], ['speed','change'], ['loop','change']]) {
+  controls[key].addEventListener(event, () => {
+    const target = player?.[key];
+    if (!target) return;
+    if (key === 'loop') target.checked = controls[key].checked;
+    else target.value = controls[key].value;
+    target.dispatchEvent(new Event(event, {bubbles:true}));
+    reflectPlayer();
+  });
+}
+
+function showCatalog() {
+  title.textContent = '全部角色';
+  const grid = element('div', {class:'roster'});
+  for (const [role, info] of Object.entries(roles)) {
+    const card = routeLink(undefined, role, 'role-card');
+    const portrait = element('div', {class:'portrait'});
+    if (info.image) portrait.append(element('img', {src:info.image, alt:info.name + '造型'}));
+    const copy = element('div', {class:'card-copy'});
+    copy.append(element('h3', {}, info.name), element('p', {class:'caption'}, info.summary));
+    card.append(portrait, copy);
+    grid.append(card);
+  }
+  views.replaceChildren(grid);
+}
+
+function showActions(role) {
+  title.textContent = roles[role].name;
+  setStatus(roles[role].summary);
+  const groups = {preview: [], references: []};
+  for (const [id, entry] of Object.entries(catalog[role])) {
+    const link = routeLink(entry.name, role + '/' + id, 'action-link');
+    link.append(element('span', {class:'caption'}, classify(entry)));
+    groups[entry.reference ? 'references' : 'preview'].push(link);
+  }
+  const sections = [];
+  for (const [name, links] of [['动作与造型',groups.preview], ['动作参考',groups.references]]) {
+    if (!links.length) continue;
+    const section = element('section', {class:'action-section'});
+    const list = element('div', {class:'action-list'});
+    list.append(...links);
+    section.append(element('h3', {}, name), list);
+    sections.push(section);
+  }
+  views.replaceChildren(...sections);
+}
+
+function showEntry(role, id, entry) {
+  title.textContent = entry.name;
+  setStatus(entry.reference ? entry.note || '仅有原动作参考，暂无角色成品。'
+    : entry.art ? roles[role].summary : entry.note || (id === 'kamehameha' ? '10 帧选帧候选 · 待验收' : classify(entry)));
+  if (entry.original || (role === 'goku' && id === 'kamehameha')) {
+    back.after(routeLink('原片', role + '/' + id + '/originals', 'back originals-link'));
+  }
+  if (entry.art) {
+    const art = element('section', {class:'art'});
+    const figure = element('figure');
+    figure.append(element('img', {src:entry.art, alt:roles[role].name + '的卡通平涂全身设计'}));
+    art.append(figure);
+    if (entry.sources) {
+      const comparison = element('div', {class:'art-comparison'});
+      const sourceStack = element('aside', {class:'art-sources', 'aria-label':'本次实际使用的造型参考'});
+      const original = element('a', {href:entry.art, target:'_blank', rel:'noopener'}, '查看生成原图 PNG');
+      const caption = element('figcaption');
+      caption.append(original);
+      figure.append(caption);
+      for (const source of entry.sources) {
+        const panel = element('figure', {class:'art'});
+        const imageLink = element('a', {href:source.image, target:'_blank', rel:'noopener'});
+        imageLink.append(element('img', {src:source.image, alt:source.caption}));
+        panel.append(imageLink, element('figcaption', {}, source.caption));
+        sourceStack.append(panel);
+      }
+      sourceStack.append(element('a', {href:'https://www.youtube.com/watch?v=pYW2GmHB5xs', target:'_blank', rel:'noopener'}, 'Rooster Teeth 预告原片'));
+      comparison.append(art, sourceStack);
+      views.replaceChildren(comparison);
+    } else {
+      views.replaceChildren(art);
+    }
+    return;
+  }
+  const pages = [...(entry.pages || [])];
+  if (entry.skill) pages.push(rig + 'skill&skill=' + entry.skill);
+  if (typeof entry.reference === 'string') pages.push(rig + 'reference&clip=' + entry.reference);
+  const spec = playerLayout(role, id, entry);
+  views.replaceChildren(...pages.map((url, index) => frame(url, index ? entry.name + ' · 其他方案' : entry.name, index ? null : spec)));
+}
+
+function setStatus(copy) {
+  status.textContent = copy;
+  status.hidden = !copy;
+}
+
+function setOptions(role, selected) {
+  const groups = [element('optgroup', {label:'动作与造型'}), element('optgroup', {label:'仅有动作参考'})];
+  for (const [id, entry] of Object.entries(catalog[role])) {
+    groups[entry.reference ? 1 : 0].append(new Option(entry.name,id,false,id === selected));
+  }
+  action.replaceChildren(new Option('全部动作', ''), ...groups.filter(group => group.childElementCount));
+  action.value = selected || '';
+}
+
+function findMatches() {
+  const query = search.value.trim().toLowerCase();
+  results.hidden = !query;
+  results.replaceChildren();
+  if (!query) return;
+  for (const [role, info] of Object.entries(roles)) {
+    if (info.name.toLowerCase().includes(query)) results.append(routeLink(info.name,role,''));
+    for (const [id, entry] of Object.entries(catalog[role])) {
+      if (!entry.name.toLowerCase().includes(query)) continue;
+      const match = routeLink(entry.name,role + '/' + id,'');
+      match.append(element('span',{class:'side-meta'},info.name + ' · ' + classify(entry)));
+      results.append(match);
+    }
+  }
+  if (!results.childElementCount) results.append(element('p',{class:'caption'},'没有找到相关角色或动作。'));
+}
+
+function revealFrameSection(id) {
+  const panel = views.querySelector('iframe');
+  const reveal = () => {
+    const section = panel?.contentDocument?.getElementById(id);
+    if (!section || section.hidden) return;
+    const y = panel.getBoundingClientRect().top + window.scrollY + section.getBoundingClientRect().top;
+    window.scrollTo(0, Math.max(0, y - 14));
+  };
+  if (panel?.classList.contains('ready')) reveal();
+  else panel?.addEventListener('load', reveal, {once:true});
+}
+
+let activeRoute;
+function route() {
+  const hash = location.hash.slice(1);
+  const [role, id, view] = hash.split('/');
+  const knownRole = Object.hasOwn(catalog, role);
+  const entry = knownRole && Object.hasOwn(catalog[role], id) ? catalog[role][id] : null;
+  const key = knownRole ? role + (entry ? '/' + id : '') : hash === 'library' ? 'library' : 'overview';
+  const section = view === 'originals' ? 'motion-reference'
+    : key === 'ruby/shot' && view === 'comparison' ? 'generation-comparison' : null;
+  if (key === activeRoute) {
+    if (section) revealFrameSection(section);
+    return;
+  }
+  activeRoute = key;
+  selectedRole = knownRole ? role : undefined;
+  disconnectPlayers();
+  document.querySelector('.originals-link')?.remove();
+  for (const link of document.querySelectorAll('.side-link')) {
+    const active = link.getAttribute('href') === '#' + (selectedRole || key);
+    if (active) link.setAttribute('aria-current', 'page');
+    else link.removeAttribute('aria-current');
+  }
+  setStatus('');
+  back.hidden = !entry;
+  if (entry) {
+    back.href = '#' + role;
+    back.textContent = roles[role].name + ' · 全部动作';
+  }
+  actionField.hidden = !knownRole;
+  if (knownRole) setOptions(role, entry ? id : '');
+  if (entry) showEntry(role, id, entry);
+  else if (knownRole) showActions(role);
+  else if (key === 'library') {
+    title.textContent = library.name;
+    views.replaceChildren(frame(library.pages[0], library.name));
+  } else showCatalog();
+  window.scrollTo(0, 0);
+  if (section) revealFrameSection(section);
+}
+
+for (const [id, info] of Object.entries(roles)) {
+  const link = routeLink(info.name, id, 'side-link');
+  const entries = Object.values(catalog[id]);
+  const actions = entries.filter(entry => !entry.reference && !entry.art).length;
+  const copy = actions ? actions + ' 个动作' : '造型';
+  link.append(element('span', {class:'side-meta'}, copy));
+  get('roles').append(link);
+}
+search.addEventListener('input', findMatches);
+results.addEventListener('click', event => {
+  if (!event.target.closest('a')) return;
+  search.value = '';
+  findMatches();
+});
+action.addEventListener('change', () => {
+  location.hash = selectedRole + (action.value ? '/' + action.value : '');
+});
+window.addEventListener('hashchange', route);
+route();
+</script>
+</body>
+</html>

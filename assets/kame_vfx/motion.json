@@ -1,0 +1,165 @@
+{
+  "facing": "right",
+  "blend": "mix",
+  "reference_unit_px": "V4 at half resolution",
+  "mount": {
+    "charge": "hands",
+    "muzzle": "emission",
+    "beam": "emission",
+    "lock_world_origin_on_release": true
+  },
+  "reference_sync_ms": {
+    "charge": 70,
+    "release": 230,
+    "hold_start": 330,
+    "out_start": 500,
+    "clear": 680
+  },
+  "tracks": {
+    "ChargeIn": {
+      "canvas_px": [
+        192,
+        192
+      ],
+      "pivot_px": [
+        96,
+        96
+      ],
+      "offset_px": [
+        -96,
+        -96
+      ],
+      "frame_ms": [
+        30,
+        30,
+        30,
+        30
+      ],
+      "duration_ms": 120,
+      "loop": false,
+      "resource": "ChargeIn.tres"
+    },
+    "ChargeHold": {
+      "canvas_px": [
+        192,
+        192
+      ],
+      "pivot_px": [
+        96,
+        96
+      ],
+      "offset_px": [
+        -96,
+        -96
+      ],
+      "frame_ms": [
+        33,
+        34,
+        33,
+        34,
+        33,
+        34
+      ],
+      "duration_ms": 201,
+      "loop": true,
+      "resource": "ChargeHold.tres"
+    },
+    "Muzzle": {
+      "canvas_px": [
+        232,
+        232
+      ],
+      "pivot_px": [
+        116,
+        116
+      ],
+      "offset_px": [
+        -116,
+        -116
+      ],
+      "frame_ms": [
+        33,
+        34,
+        33,
+        34
+      ],
+      "duration_ms": 134,
+      "loop": false,
+      "resource": "Muzzle.tres"
+    },
+    "BeamIn": {
+      "canvas_px": [
+        1040,
+        256
+      ],
+      "pivot_px": [
+        76,
+        128
+      ],
+      "offset_px": [
+        -76,
+        -128
+      ],
+      "frame_ms": [
+        33,
+        34,
+        33
+      ],
+      "duration_ms": 100,
+      "loop": false,
+      "resource": "BeamIn.tres"
+    },
+    "BeamHold": {
+      "canvas_px": [
+        1040,
+        256
+      ],
+      "pivot_px": [
+        76,
+        128
+      ],
+      "offset_px": [
+        -76,
+        -128
+      ],
+      "frame_ms": [
+        33,
+        34,
+        33,
+        34,
+        33,
+        34,
+        33,
+        34
+      ],
+      "duration_ms": 268,
+      "loop": true,
+      "resource": "BeamHold.tres"
+    },
+    "BeamOut": {
+      "canvas_px": [
+        1040,
+        256
+      ],
+      "pivot_px": [
+        76,
+        128
+      ],
+      "offset_px": [
+        -76,
+        -128
+      ],
+      "frame_ms": [
+        30,
+        30,
+        30,
+        30,
+        30,
+        30
+      ],
+      "duration_ms": 180,
+      "loop": false,
+      "resource": "BeamOut.tres"
+    }
+  }
+}

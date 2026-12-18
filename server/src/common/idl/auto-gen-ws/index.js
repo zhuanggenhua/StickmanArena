@@ -102,6 +102,10 @@ var $root = ($protobuf.roots["default"] || ($protobuf.roots["default"] = new $pr
             rule: "repeated",
             type: "IPlayer",
             id: 5
+          },
+          matchId: {
+            type: "string",
+            id: 9
           }
         }
       },
@@ -131,6 +135,10 @@ var $root = ($protobuf.roots["default"] || ($protobuf.roots["default"] = new $pr
           actor: {
             type: "string",
             id: 2
+          },
+          matchId: {
+            type: "string",
+            id: 3
           }
         }
       },
@@ -151,6 +159,10 @@ var $root = ($protobuf.roots["default"] || ($protobuf.roots["default"] = new $pr
           mode: {
             type: "string",
             id: 4
+          },
+          duelVersion: {
+            type: "int32",
+            id: 5
           }
         }
       },
@@ -159,6 +171,10 @@ var $root = ($protobuf.roots["default"] || ($protobuf.roots["default"] = new $pr
           room: {
             type: "IRoom",
             id: 1
+          },
+          error: {
+            type: "string",
+            id: 2
           }
         }
       },
@@ -192,6 +208,10 @@ var $root = ($protobuf.roots["default"] || ($protobuf.roots["default"] = new $pr
             options: {
               proto3_optional: true
             }
+          },
+          duelVersion: {
+            type: "int32",
+            id: 3
           }
         }
       },
@@ -229,6 +249,10 @@ var $root = ($protobuf.roots["default"] || ($protobuf.roots["default"] = new $pr
           actor: {
             type: "string",
             id: 1
+          },
+          matchId: {
+            type: "string",
+            id: 2
           }
         }
       },
@@ -248,6 +272,14 @@ var $root = ($protobuf.roots["default"] || ($protobuf.roots["default"] = new $pr
           power: {
             type: "int32",
             id: 3
+          },
+          matchId: {
+            type: "string",
+            id: 4
+          },
+          turn: {
+            type: "int32",
+            id: 5
           }
         }
       },
@@ -271,17 +303,39 @@ var $root = ($protobuf.roots["default"] || ($protobuf.roots["default"] = new $pr
           id: {
             type: "string",
             id: 4
+          },
+          matchId: {
+            type: "string",
+            id: 5
+          },
+          turn: {
+            type: "int32",
+            id: 6
           }
         }
       },
       ApiRestartReq: {
-        fields: {}
+        fields: {
+          matchId: {
+            type: "string",
+            id: 1
+          }
+        }
       },
       ApiRestartRes: {
         fields: {}
       },
       Restart: {
-        fields: {}
+        fields: {
+          previousId: {
+            type: "string",
+            id: 1
+          },
+          matchId: {
+            type: "string",
+            id: 2
+          }
+        }
       }
     }
   }

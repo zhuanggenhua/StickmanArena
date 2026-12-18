@@ -1,0 +1,17 @@
+[gd_resource type="SpriteFrames" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/kame_vfx/BeamIn/00.png" id="1"]
+[ext_resource type="Texture2D" path="res://assets/kame_vfx/BeamIn/01.png" id="2"]
+[ext_resource type="Texture2D" path="res://assets/kame_vfx/BeamIn/02.png" id="3"]
+
+[resource]
+animations = [
+{
+"frames": [
+{"duration": 0.3300, "texture": ExtResource("1")},
+{"duration": 0.3400, "texture": ExtResource("2")},
+{"duration": 0.3300, "texture": ExtResource("3")},
+],
+"loop": false, "name": &"BeamIn", "speed": 10.0
+}
+]

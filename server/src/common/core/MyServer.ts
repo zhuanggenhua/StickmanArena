@@ -20,7 +20,7 @@ export class MyServer extends EventEmitter {
 
   start() {
     return new Promise((resolve, reject) => {
-      this.wss = new WebSocketServer({ port: this.port })
+      this.wss = new WebSocketServer({ port: this.port, host: process.env.XUBODANG_HOST })
       this.wss.on('connection', this.handleConnect.bind(this))
 
       this.wss.on('error', (e) => {

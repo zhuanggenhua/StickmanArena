@@ -86,6 +86,7 @@ export class GameManager extends Singleton {
     })
 
     server.setApi(ApiFunc.RoomCreate, (connection: Connection, data) => {
+      if (data.duelVersion !== 1) return { error: '请更新客户端后再联机' }
       if (connection.playerId && PlayerManager.Instance.getPlayerById(connection.playerId)?.rid === -1) {
         const room = RoomManager.Instance.joinRoom(RoomManager.Instance.createRoom(data).id, connection.playerId)
         if (room) {
@@ -108,6 +109,7 @@ export class GameManager extends Singleton {
     })
 
     server.setApi(ApiFunc.ApiRoomJoin, (connection: Connection, data) => {
+      if (data.duelVersion !== 1) return { error: '请更新客户端后再联机' }
       const { rid, pwd } = data
       const player = PlayerManager.Instance.getPlayerById(connection.playerId)
       const room = RoomManager.Instance.getRoomById(rid)
@@ -170,30 +172,42 @@ export class GameManager extends Singleton {
         throw new Error('ApiRoomLeave 玩家未登录')
       }
     })
-    server.setApi(ApiFunc.enterGame, (connection: Connection, { actor }) =>
-      this.relayRoomAction(connection, ApiFunc.ChooseActor, { actor }),
+    server.setApi(ApiFunc.enterGame, (connection: Connection, data) =>
+      this.relayRoomAction(connection, ApiFunc.ChooseActor, data),
     )
 
     server.setApi(ApiFunc.ApiUseSkill, (connection: Connection, data) =>
       this.relayRoomAction(connection, ApiFunc.UseSkill, data),
     )
 
-    server.setApi(ApiFunc.ApiRestart, (connection: Connection) =>
-      this.relayRoomAction(connection, ApiFunc.Restart),
+    server.setApi(ApiFunc.ApiRestart, (connection: Connection, data) =>
+      this.relayRoomAction(connection, ApiFunc.Restart, data),
     )
   }
 
-  private relayRoomAction(connection: Connection, api: ApiFunc, data?: object) {
-    if (!connection.playerId) throw new Error('玩家未登录')
+  private relayRoomAction(connection: Connection, api: ApiFunc, data: {
+    matchId: string, turn?: number, actor?: string, key?: number, index?: number
+  }) {
     const player = PlayerManager.Instance.getPlayerById(connection.playerId)
-    if (!player) throw new Error('玩家不存在')
+    if (!player || player.connection !== connection) return {}
     const room = RoomManager.Instance.getRoomById(player.rid)
-    if (!room) throw new Error('玩家不在房间')
-
-    const payload = data ? { ...data, id: player.id } : {}
+    if (!room || room.players.size !== 2 || !room.players.has(player)) return {}
+    const id = String(player.id)
+    const duel = room.duel
+    const { matchId, turn, actor, key, index } = data
+    if (api === ApiFunc.Restart) {
+      if (duel.rematch(id, matchId)) {
+        for (const member of room.players)
+          member.connection.sendMsg(api, { previousId: matchId, matchId: duel.matchId })
+      }
+      return {}
+    }
+    if (api === ApiFunc.ChooseActor) {
+      if (!actor || !duel.confirm(id, matchId)) return {}
+    } else if (!duel.submit(id, matchId, turn)) return {}
+    const payload = api === ApiFunc.ChooseActor ? { actor, id, matchId } : { key, index, id, matchId, turn }
     for (const other of room.players) {
-      if (other.id === player.id) continue
-      other.connection.sendMsg(api, payload)
+      if (other !== player) other.connection.sendMsg(api, payload)
     }
     return {}
   }

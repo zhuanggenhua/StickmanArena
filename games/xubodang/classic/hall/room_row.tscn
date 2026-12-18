@@ -1,0 +1,63 @@
+[gd_scene format=3]
+
+[ext_resource type="Theme" path="res://games/xubodang/classic/classic.tres" id="theme"]
+
+[node name="RoomRow" type="Control"]
+custom_minimum_size = Vector2(636, 65)
+
+[node name="Item" type="Button" parent="."]
+offset_left = 0
+offset_top = 0
+offset_right = 636
+offset_bottom = 65
+text = ""
+theme_override_font_sizes/font_size = 21
+theme = ExtResource("theme")
+
+[node name="State" type="TextureRect" parent="Item"]
+offset_left = 24
+offset_top = 15
+offset_right = 59
+offset_bottom = 50
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 6
+
+[node name="RoomName" type="Label" parent="Item"]
+offset_left = 83
+offset_top = 0
+offset_right = 394
+offset_bottom = 65
+mouse_filter = 2
+text = ""
+theme_override_font_sizes/font_size = 21
+horizontal_alignment = 1
+vertical_alignment = 1
+clip_text = true
+theme = ExtResource("theme")
+
+[node name="Life" type="Label" parent="Item"]
+offset_left = 394
+offset_top = 0
+offset_right = 494
+offset_bottom = 65
+mouse_filter = 2
+text = ""
+theme_override_font_sizes/font_size = 21
+horizontal_alignment = 1
+vertical_alignment = 1
+clip_text = true
+theme = ExtResource("theme")
+
+[node name="Mode" type="Label" parent="Item"]
+offset_left = 494
+offset_top = 0
+offset_right = 636
+offset_bottom = 65
+mouse_filter = 2
+text = ""
+theme_override_font_sizes/font_size = 21
+horizontal_alignment = 1
+vertical_alignment = 1
+clip_text = true
+theme = ExtResource("theme")

@@ -34,6 +34,7 @@ message IRoom {
   string pwd = 7;
   int32 turn = 8;
   repeated IPlayer players = 5;
+  string matchId = 9;
 }
 message RoomList {
   repeated IRoom rooms = 1;
@@ -44,15 +45,18 @@ message MsgRoom {
 message ChooseActor {
   string id = 1;
   string actor = 2;
+  string matchId = 3;
 }
 message RoomCreateReq {
   string roomName = 1;
   string pwd = 2;
   int32 life = 3;
   string mode = 4;
+  int32 duelVersion = 5;
 }
 message RoomCreateRes {
   IRoom room = 1;
+  string error = 2;
 }
 message RoomListByNameReq {
   string roomName = 1;
@@ -62,6 +66,7 @@ message RoomListByNameRes {
 message ApiRoomJoinReq {
   int32 rid = 1;
   optional string pwd = 2;
+  int32 duelVersion = 3;
 }
 message ApiRoomJoinRes {
   IRoom room = 1;
@@ -84,6 +89,7 @@ message ApiChooseActorRes {
 // 进入游戏
 message EnterGameReq {
   string actor = 1;
+  string matchId = 2;
 }
 message EnterGameRes {
 }
@@ -91,6 +97,8 @@ message ApiUseSkillReq {
   int32 key = 1;
   int32 index = 2;
   int32 power = 3;
+  string matchId = 4;
+  int32 turn = 5;
 }
 message ApiUseSkillRes {
 }
@@ -99,11 +107,16 @@ message UseSkill {
   int32 index = 2;
   int32 power = 3;
   string id = 4;
+  string matchId = 5;
+  int32 turn = 6;
 }
 
 message ApiRestartReq {
+  string matchId = 1;
 }
 message ApiRestartRes {
 }
 message Restart {
+  string previousId = 1;
+  string matchId = 2;
 }

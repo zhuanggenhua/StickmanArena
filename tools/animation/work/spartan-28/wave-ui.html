@@ -1,0 +1,16 @@
+<style>
+nav{display:flex;overflow:auto;flex-wrap:nowrap;white-space:nowrap}
+#motion-reference{border-top:1px solid #414747;margin-top:18px;padding-top:12px;font-size:14px}
+#motion-reference header{display:flex}
+#pair{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#pair canvas{background:#101315;object-fit:contain;aspect-ratio:12/5;margin:6px 0}
+#stamp{float:right} #label,#num{white-space:nowrap;line-height:1.5}
+</style>
+<nav><div id="marks"></div><label><input id="guide" type="checkbox" checked>线稿</label><label><input id="bones" type="checkbox">骨骼</label>
+<label><input id="fx" type="checkbox" checked>特效</label><label><input id="oblique" type="checkbox">斜视</label></nav>
+<canvas id="stage" width="1920" height="800"></canvas>
+<div id="motion-reference"><header><strong>实机参考对照</strong><a href="dbfz-236s.mp4" target="_blank">完整动作原片</a></header>
+<div id="pair"><div>实时舞台<canvas id="liveCopy" width="1920" height="800"></canvas></div>
+<div><output id="stamp"></output>斗士Z · 236S<canvas id="fullFrame" width="1280" height="720"></canvas></div></div>
+<video id="reference" muted playsinline hidden data-src="dbfz-236s.mp4"></video>
+<small><a href="https://www.youtube.com/watch?v=8BtaHENzFS0&amp;t=182s" target="_blank">Jaorcas · 3:02.37–3:03.60</a>　37 帧动作按原特效节奏对齐。　<a target="_blank" href="dragon-vfx/local/kame/kame-source-arena.mp4">原版特效录像</a>　<a href="goku-flat-idle-preview.html" target="_blank">旧平涂版</a></small></div></main>

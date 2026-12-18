@@ -1,0 +1,91 @@
+[gd_resource type="SpriteFrames" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/goku_ssj_v4/body/normal-idle.png" id="1"]
+[ext_resource type="Texture2D" path="res://assets/goku_ssj_v4/body/ssj-idle.png" id="2"]
+[ext_resource type="Texture2D" path="res://assets/goku_ssj_v4/body/normal-tense.png" id="3"]
+[ext_resource type="Texture2D" path="res://assets/goku_ssj_v4/body/ssj-break.png" id="4"]
+[ext_resource type="Texture2D" path="res://assets/goku_ssj_v4/body/normal-gather.png" id="5"]
+[ext_resource type="Texture2D" path="res://assets/goku_ssj_v4/body/normal-charge.png" id="6"]
+[ext_resource type="Texture2D" path="res://assets/goku_ssj_v4/body/normal-drive.png" id="7"]
+[ext_resource type="Texture2D" path="res://assets/goku_ssj_v4/body/normal-fire.png" id="8"]
+[ext_resource type="Texture2D" path="res://assets/goku_ssj_v4/body/normal-recover.png" id="9"]
+[ext_resource type="Texture2D" path="res://assets/goku_ssj_v4/body/ssj-gather.png" id="10"]
+[ext_resource type="Texture2D" path="res://assets/goku_ssj_v4/body/ssj-charge.png" id="11"]
+[ext_resource type="Texture2D" path="res://assets/goku_ssj_v4/body/ssj-drive.png" id="12"]
+[ext_resource type="Texture2D" path="res://assets/goku_ssj_v4/body/ssj-fire.png" id="13"]
+[ext_resource type="Texture2D" path="res://assets/goku_ssj_v4/body/ssj-recover.png" id="14"]
+
+[resource]
+animations = [
+{
+"frames": [
+{"duration": 10.000, "texture": ExtResource("1")},
+] ,
+"loop": true, "name": &"Idle", "speed": 10.0
+},
+{
+"frames": [
+{"duration": 10.000, "texture": ExtResource("2")},
+] ,
+"loop": true, "name": &"IdleSSJ", "speed": 10.0
+},
+{
+"frames": [
+{"duration": 0.700, "texture": ExtResource("1")},
+{"duration": 1.000, "texture": ExtResource("3")},
+{"duration": 1.000, "texture": ExtResource("3")},
+{"duration": 0.900, "texture": ExtResource("3")},
+{"duration": 0.500, "texture": ExtResource("4")},
+{"duration": 0.700, "texture": ExtResource("4")},
+{"duration": 0.700, "texture": ExtResource("4")},
+{"duration": 0.700, "texture": ExtResource("4")},
+{"duration": 0.700, "texture": ExtResource("4")},
+{"duration": 0.800, "texture": ExtResource("2")},
+{"duration": 0.800, "texture": ExtResource("2")},
+{"duration": 1.100, "texture": ExtResource("2")},
+] ,
+"loop": false, "name": &"TransformSSJ", "speed": 10.0
+},
+{
+"frames": [
+{"duration": 0.300, "texture": ExtResource("1")},
+{"duration": 0.400, "texture": ExtResource("5")},
+{"duration": 0.300, "texture": ExtResource("6")},
+{"duration": 0.300, "texture": ExtResource("6")},
+{"duration": 0.300, "texture": ExtResource("6")},
+{"duration": 0.300, "texture": ExtResource("6")},
+{"duration": 0.400, "texture": ExtResource("7")},
+{"duration": 0.400, "texture": ExtResource("8")},
+{"duration": 0.500, "texture": ExtResource("8")},
+{"duration": 0.600, "texture": ExtResource("8")},
+{"duration": 0.600, "texture": ExtResource("8")},
+{"duration": 0.600, "texture": ExtResource("8")},
+{"duration": 0.600, "texture": ExtResource("8")},
+{"duration": 0.500, "texture": ExtResource("8")},
+{"duration": 0.700, "texture": ExtResource("9")},
+{"duration": 1.000, "texture": ExtResource("1")},
+] ,
+"loop": false, "name": &"QiGong", "speed": 10.0
+},
+{
+"frames": [
+{"duration": 0.300, "texture": ExtResource("2")},
+{"duration": 0.400, "texture": ExtResource("10")},
+{"duration": 0.300, "texture": ExtResource("11")},
+{"duration": 0.300, "texture": ExtResource("11")},
+{"duration": 0.300, "texture": ExtResource("11")},
+{"duration": 0.300, "texture": ExtResource("11")},
+{"duration": 0.400, "texture": ExtResource("12")},
+{"duration": 0.400, "texture": ExtResource("13")},
+{"duration": 0.500, "texture": ExtResource("13")},
+{"duration": 0.600, "texture": ExtResource("13")},
+{"duration": 0.600, "texture": ExtResource("13")},
+{"duration": 0.600, "texture": ExtResource("13")},
+{"duration": 0.600, "texture": ExtResource("13")},
+{"duration": 0.500, "texture": ExtResource("13")},
+{"duration": 0.700, "texture": ExtResource("14")},
+{"duration": 1.000, "texture": ExtResource("2")},
+] ,
+"loop": false, "name": &"QiGongSSJ", "speed": 10.0
+},
+]

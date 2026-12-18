@@ -1,0 +1,87 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><title>龙珠 · 前冲</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#141719;color:#edf0ee;font:14px/1.6 system-ui;font-variant-numeric:tabular-nums}
+header,nav,footer{display:flex;align-items:center;white-space:nowrap;overflow:auto;gap:10px;padding:8px 0}
+button,select{font:inherit;color:inherit;background:#252b2e;border:1px solid #495155;border-radius:5px;padding:5px 8px}
+a,b{color:#ffb06c}a:last-child,#stamp{margin-left:auto}input[type=range]{flex:1}small{color:#bac5c4}
+section{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;align-items:center}
+canvas,img{display:block;width:100%;background:#080a0a;border-radius:4px;object-fit:contain;height:min(32vw,470px)}
+#ref{background:#67738b}</style><link rel="stylesheet" href="../run-stage.css"><main>
+<header><strong>Godot 实景</strong><a id="stage-link" target="_blank">全幅</a>
+<select id="duration" aria-label="移动时长"><option value="42">完整动作 · 0.700 秒 · 位移放慢</option><option value="18">实战时长 · 0.300 秒</option></select>
+<label><input id="effects" type="checkbox" checked>特效</label><label><input id="bones" type="checkbox">实机骨骼</label><label><input id="overlay" type="checkbox">原帧叠线</label><b id="stamp"></b></header><canvas id="stage" width="1280" height="720"></canvas>
+<section><div>骨骼近景　<a id="raw" target="_blank">原图</a><canvas id="actor"></canvas></div>
+<div>动作线稿<canvas id="study"></canvas></div>
+<div>参考合成　<a id="full" target="_blank">姿态</a>　<a id="wake" target="_blank">气流</a><canvas id="ref"></canvas></div></section>
+<footer>极限武斗传 · Mikel8888 改编 · 60 Hz　<a href="https://mugenfreeforall.com/topic/25184-goku-extreme-butoden-by-mikel8888-10292015/" target="_blank">来源 ↗</a><a href="../goku-run-context/ground-dash-v2/manifest.json" target="_blank">时序数据</a></footer>
+<nav class="transport"><button id="previous">上一帧</button><button id="play">播放</button><button id="next">下一帧</button><input id="timeline" type="range" min="0" max="41" value="0"><output id="position"></output><select id="rate"><option value=".25">0.25×</option><option value=".5">0.5×</option><option value="1" selected>1×</option></select><label><input id="loop" type="checkbox" checked>循环</label></nav>
+</main><script>
+const $=id=>document.getElementById(id),bar=$('timeline')
+let playing=false,n=0,last=0,remain=0,data,frames;
+for(let c of document.querySelectorAll('section canvas')) c.width=c.height=640
+function lines(ctx,pts,groups,r){
+ ctx.lineCap='round';ctx.lineWidth=r*.8
+ groups.forEach((ids,k)=>{
+  ctx.strokeStyle=['#282631','#d74932','#0676ae','#282631','#282631'][k]
+  ctx.beginPath();for(let i of ids)ctx.lineTo(...pts[i]);ctx.stroke()
+  for(let i of ids){ctx.beginPath();ctx.arc(...pts[i],r,0,7);ctx.fillStyle='white';ctx.fill();ctx.stroke()}
+ })
+}
+let wakeFrames,fx,playback
+// Reference-only reconstruction of State 60 in actor-relative coordinates.
+function drawWake(ctx,tick){
+ const link=$('wake')
+ link.removeAttribute('href')
+ link.textContent='气流 —'
+ if(!$('effects').checked)return
+ ctx.save()
+ ctx.globalCompositeOperation='lighter'
+ const events=[fx.initial.tick]
+ for(let t=fx.repeat.first_tick;t<=tick;t+=fx.repeat.period_ticks)events.push(t)
+ for(const born of events){
+  const age=tick-born
+  if(age<0||age>=10)continue
+  const phase=age>>1, meta=fx.frames[phase],event=born===fx.initial.tick?fx.initial:fx.repeat
+  const unit=playback.source_pixel_scale
+  const [sx,sy]=event.scale.map(v=>v*unit)
+  const x=274+(event.position[0]-age*playback.source_velocity_x)*unit
+  const y=527+event.position[1]*unit
+  ctx.drawImage(wakeFrames[phase],x-meta.axis[0]*sx,y-meta.axis[1]*sy,meta.size[0]*sx,meta.size[1]*sy)
+  link.href=wakeFrames[phase].src
+  link.textContent='气流 '+meta.sprite[1]
+ }
+ ctx.restore()
+}
+function drawDetails(n){
+ const pose=Number(n>=2),dy=n<2?0:[0,-1,-2,-3,-4,-3,-2,-1][Math.floor((n-2)/5)]
+ $('stamp').textContent='AIR 100,'+pose+' · '+(n/60).toFixed(3)+' 秒'
+ const [a,b]=frames[n];$('raw').href=a.src;$('full').href=b.src
+ let c=$('actor').getContext('2d');c.drawImage(a,352,0,672,672,0,0,640,640)
+ if($('bones').checked){
+  c.save();c.scale(640/672,640/672);c.translate(-352,0);lines(c,data.rig[n],[[0,1],[1,2,3,4],[1,5,6,7],[1,8,9,10],[1,11,12,13]],6);c.restore()
+ }
+ for(let id of ['study','ref']){
+  c=$(id).getContext('2d');c.fillStyle=id==='ref'?'#67738b':'#ede8dc';c.fillRect(0,0,c.canvas.width,640)
+  c.save()
+  if(id==='ref'){
+   c.translate(580,-78)
+   drawWake(c,n)
+  }
+  c.translate(6,dy*4.5)
+  if(id==='ref'){c.imageSmoothingEnabled=false;c.drawImage(b,0,0);if(!$('overlay').checked){c.restore();continue}}
+  const p=data.trace[pose];lines(c,p,data.groups,6)
+  c.beginPath();c.arc(...p[0],48,0,7);if(id==='study'){c.fillStyle='#ede8dc';c.fill()}c.stroke();c.restore()
+ }
+}
+async function loadDetails(){
+
+ $('ref').width=1220
+ const base='../goku-run-context/ground-dash-v2/'
+ playback=(await (await fetch(base+'manifest.json')).json()).playback
+ fx=playback.fx
+ wakeFrames=fx.frames.map(meta=>{const a=new Image();a.src=base+meta.file;return a})
+ frames=Array.from({length:42},(_,i)=>['n'+(i<2?0:2+5*Math.floor((i-2)/5))+'.png','../goku-run-context/ground-dash-v2/reference/pose-0'+Number(i>=2)+'.png'].map(url=>{let a=new Image();a.src=url;return a}))
+ await Promise.all(frames.flat().concat(wakeFrames).map(a=>a.decode()))
+ data=await (await fetch('run.json')).json()
+}
+</script><script src="../run-stage.js"></script></html>

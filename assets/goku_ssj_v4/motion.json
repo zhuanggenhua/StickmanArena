@@ -1,0 +1,391 @@
+{
+  "body_canvas": [
+    720,
+    720
+  ],
+  "effect_canvas": [
+    1280,
+    360
+  ],
+  "body_floor_y": 717,
+  "project_body_scale": 0.2777777777777778,
+  "effect_to_body_scale": 2,
+  "facing": "right",
+  "body_center": [
+    360,
+    360
+  ],
+  "effect_center": [
+    180,
+    180
+  ],
+  "animations": {
+    "Idle": {
+      "loop": true,
+      "duration_ms": 1000,
+      "events": [],
+      "frames": [
+        {
+          "body": "normal-idle",
+          "effect": "empty",
+          "ms": 1000,
+          "time_ms": 0
+        }
+      ]
+    },
+    "IdleSSJ": {
+      "loop": true,
+      "duration_ms": 1000,
+      "events": [],
+      "frames": [
+        {
+          "body": "ssj-idle",
+          "effect": "empty",
+          "ms": 1000,
+          "time_ms": 0
+        }
+      ]
+    },
+    "TransformSSJ": {
+      "loop": false,
+      "duration_ms": 960,
+      "events": [
+        {
+          "name": "brace",
+          "frame": 1,
+          "time_ms": 70
+        },
+        {
+          "name": "form_switch",
+          "frame": 4,
+          "time_ms": 360
+        },
+        {
+          "name": "settled",
+          "frame": 11,
+          "time_ms": 850
+        }
+      ],
+      "frames": [
+        {
+          "body": "normal-idle",
+          "effect": "empty",
+          "ms": 70,
+          "time_ms": 0
+        },
+        {
+          "body": "normal-tense",
+          "effect": "empty",
+          "ms": 100,
+          "time_ms": 70
+        },
+        {
+          "body": "normal-tense",
+          "effect": "transformssj-02",
+          "ms": 100,
+          "time_ms": 170
+        },
+        {
+          "body": "normal-tense",
+          "effect": "transformssj-03",
+          "ms": 90,
+          "time_ms": 270
+        },
+        {
+          "body": "ssj-break",
+          "effect": "transformssj-04",
+          "ms": 50,
+          "time_ms": 360
+        },
+        {
+          "body": "ssj-break",
+          "effect": "transformssj-05",
+          "ms": 70,
+          "time_ms": 410
+        },
+        {
+          "body": "ssj-break",
+          "effect": "transformssj-06",
+          "ms": 70,
+          "time_ms": 480
+        },
+        {
+          "body": "ssj-break",
+          "effect": "transformssj-07",
+          "ms": 70,
+          "time_ms": 550
+        },
+        {
+          "body": "ssj-break",
+          "effect": "transformssj-08",
+          "ms": 70,
+          "time_ms": 620
+        },
+        {
+          "body": "ssj-idle",
+          "effect": "transformssj-09",
+          "ms": 80,
+          "time_ms": 690
+        },
+        {
+          "body": "ssj-idle",
+          "effect": "transformssj-10",
+          "ms": 80,
+          "time_ms": 770
+        },
+        {
+          "body": "ssj-idle",
+          "effect": "empty",
+          "ms": 110,
+          "time_ms": 850
+        }
+      ]
+    },
+    "QiGong": {
+      "loop": false,
+      "duration_ms": 780,
+      "events": [
+        {
+          "name": "gather_start",
+          "frame": 1,
+          "time_ms": 30
+        },
+        {
+          "name": "beam_launch",
+          "frame": 7,
+          "time_ms": 230,
+          "palm_effect_px": [
+            313,
+            209
+          ]
+        },
+        {
+          "name": "settled",
+          "frame": 15,
+          "time_ms": 680
+        }
+      ],
+      "frames": [
+        {
+          "body": "normal-idle",
+          "effect": "empty",
+          "ms": 30,
+          "time_ms": 0
+        },
+        {
+          "body": "normal-gather",
+          "effect": "empty",
+          "ms": 40,
+          "time_ms": 30
+        },
+        {
+          "body": "normal-charge",
+          "effect": "qigong-02",
+          "ms": 30,
+          "time_ms": 70
+        },
+        {
+          "body": "normal-charge",
+          "effect": "qigong-03",
+          "ms": 30,
+          "time_ms": 100
+        },
+        {
+          "body": "normal-charge",
+          "effect": "qigong-04",
+          "ms": 30,
+          "time_ms": 130
+        },
+        {
+          "body": "normal-charge",
+          "effect": "qigong-05",
+          "ms": 30,
+          "time_ms": 160
+        },
+        {
+          "body": "normal-drive",
+          "effect": "qigong-06",
+          "ms": 40,
+          "time_ms": 190
+        },
+        {
+          "body": "normal-fire",
+          "effect": "qigong-07",
+          "ms": 40,
+          "time_ms": 230
+        },
+        {
+          "body": "normal-fire",
+          "effect": "qigong-08",
+          "ms": 50,
+          "time_ms": 270
+        },
+        {
+          "body": "normal-fire",
+          "effect": "qigong-09",
+          "ms": 60,
+          "time_ms": 320
+        },
+        {
+          "body": "normal-fire",
+          "effect": "qigong-10",
+          "ms": 60,
+          "time_ms": 380
+        },
+        {
+          "body": "normal-fire",
+          "effect": "qigong-11",
+          "ms": 60,
+          "time_ms": 440
+        },
+        {
+          "body": "normal-fire",
+          "effect": "qigong-12",
+          "ms": 60,
+          "time_ms": 500
+        },
+        {
+          "body": "normal-fire",
+          "effect": "qigong-13",
+          "ms": 50,
+          "time_ms": 560
+        },
+        {
+          "body": "normal-recover",
+          "effect": "qigong-14",
+          "ms": 70,
+          "time_ms": 610
+        },
+        {
+          "body": "normal-idle",
+          "effect": "empty",
+          "ms": 100,
+          "time_ms": 680
+        }
+      ]
+    },
+    "QiGongSSJ": {
+      "loop": false,
+      "duration_ms": 780,
+      "events": [
+        {
+          "name": "gather_start",
+          "frame": 1,
+          "time_ms": 30
+        },
+        {
+          "name": "beam_launch",
+          "frame": 7,
+          "time_ms": 230,
+          "palm_effect_px": [
+            315,
+            208
+          ]
+        },
+        {
+          "name": "settled",
+          "frame": 15,
+          "time_ms": 680
+        }
+      ],
+      "frames": [
+        {
+          "body": "ssj-idle",
+          "effect": "empty",
+          "ms": 30,
+          "time_ms": 0
+        },
+        {
+          "body": "ssj-gather",
+          "effect": "empty",
+          "ms": 40,
+          "time_ms": 30
+        },
+        {
+          "body": "ssj-charge",
+          "effect": "qigongssj-02",
+          "ms": 30,
+          "time_ms": 70
+        },
+        {
+          "body": "ssj-charge",
+          "effect": "qigongssj-03",
+          "ms": 30,
+          "time_ms": 100
+        },
+        {
+          "body": "ssj-charge",
+          "effect": "qigongssj-04",
+          "ms": 30,
+          "time_ms": 130
+        },
+        {
+          "body": "ssj-charge",
+          "effect": "qigongssj-05",
+          "ms": 30,
+          "time_ms": 160
+        },
+        {
+          "body": "ssj-drive",
+          "effect": "qigongssj-06",
+          "ms": 40,
+          "time_ms": 190
+        },
+        {
+          "body": "ssj-fire",
+          "effect": "qigongssj-07",
+          "ms": 40,
+          "time_ms": 230
+        },
+        {
+          "body": "ssj-fire",
+          "effect": "qigongssj-08",
+          "ms": 50,
+          "time_ms": 270
+        },
+        {
+          "body": "ssj-fire",
+          "effect": "qigongssj-09",
+          "ms": 60,
+          "time_ms": 320
+        },
+        {
+          "body": "ssj-fire",
+          "effect": "qigongssj-10",
+          "ms": 60,
+          "time_ms": 380
+        },
+        {
+          "body": "ssj-fire",
+          "effect": "qigongssj-11",
+          "ms": 60,
+          "time_ms": 440
+        },
+        {
+          "body": "ssj-fire",
+          "effect": "qigongssj-12",
+          "ms": 60,
+          "time_ms": 500
+        },
+        {
+          "body": "ssj-fire",
+          "effect": "qigongssj-13",
+          "ms": 50,
+          "time_ms": 560
+        },
+        {
+          "body": "ssj-recover",
+          "effect": "qigongssj-14",
+          "ms": 70,
+          "time_ms": 610
+        },
+        {
+          "body": "ssj-idle",
+          "effect": "empty",
+          "ms": 100,
+          "time_ms": 680
+        }
+      ]
+    }
+  }
+}

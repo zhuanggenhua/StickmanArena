@@ -1,0 +1,6 @@
+{
+  "template": "work/stickman-gallery/spartan-rig/source/28/Sprites/Layer 3.png",
+  "design": "codex-clipboard-6604a9b0-688a-4ce1-8440-5e27425304f6.png",
+  "prompt": "图一是原版火柴人的圆头底件，仅作佩戴适配模板。图二只参考金盔和红冠的造型。输出一件面向画面右侧、适配图一正圆头的独立斯巴达头盔透明 PNG。仅画金色半球盔壳、短护颊和向左飘的红冠。大开脸，脸部开口完全镂空透明，底边开放。不画头、眼、脸、白圆、内衬、脖子或其他部件。粗黑轮廓，简洁卡通平涂，完整不裁切。",
+  "file": "outputs/spartan-28-helmet.png"
+}

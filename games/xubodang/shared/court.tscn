@@ -1,0 +1,61 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/court/tournament.scn" id="1"]
+
+[ext_resource type="Script" path="res://games/xubodang/shared/tournament_art.gd" id="art"]
+
+[ext_resource type="Shader" path="res://assets/court/ink.gdshader" id="ink"]
+
+[sub_resource type="ShaderMaterial" id="line"]
+render_priority = -30
+shader = ExtResource("ink")
+
+[sub_resource type="QuadMesh" id="page"]
+material = SubResource("line")
+size = Vector2(2, 2)
+
+[sub_resource type="Environment" id="Sky"]
+background_mode = 1
+background_color = Color(0.3294, 0.7412, 0.9255, 1)
+
+[node name="Court" type="SubViewportContainer"]
+offset_right = 1280.0
+offset_bottom = 720.0
+mouse_filter = 2
+stretch = true
+
+[node name="World" type="SubViewport" parent="."]
+own_world_3d = true
+size = Vector2i(1280, 720)
+msaa_3d = 2
+render_target_update_mode = 1
+
+[node name="Arena" parent="World" instance=ExtResource("1")]
+
+[node name="Architecture" type="Node3D" parent="World"]
+script = ExtResource("art")
+
+[node name="Sun" type="DirectionalLight3D" parent="World"]
+rotation_degrees = Vector3(-49, -32, 0)
+shadow_enabled = true
+shadow_bias = 0.045
+shadow_normal_bias = 0.65
+directional_shadow_mode = 0
+directional_shadow_max_distance = 25.0
+sky_mode = 1
+
+[node name="Contour" type="MeshInstance3D" parent="World"]
+mesh = SubResource("page")
+cast_shadow = 0
+extra_cull_margin = 32.0
+
+[node name="Front" type="Camera3D" parent="World"]
+position = Vector3(0, 1.35476, 5.43366)
+rotation = Vector3(-0.2443461, 0, 0)
+projection = 2
+size = 0.404026
+near = 0.5
+far = 185.0
+frustum_offset = Vector2(0, 0.105047)
+environment = SubResource("Sky")
+current = true

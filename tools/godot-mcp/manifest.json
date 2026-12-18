@@ -1,0 +1,62 @@
+{
+  "id": "xubodang",
+  "main": "res://app/loading.tscn",
+  "actions": [
+    {
+      "name": "classic.round",
+      "description": "从应用主场景进入经典单机，选择角色并提交 000，检查一次结算后能重新选择。",
+      "scene": "res://app/loading.tscn",
+      "script": "xubodang.gd",
+      "dependencies": [
+        "res://app/game_module.gd",
+        "res://app/loading.gd",
+        "res://app/game_modules.gd",
+        "res://games/xubodang/classic/classic.tscn",
+        "res://games/xubodang/classic/session.gd",
+        "res://games/xubodang/classic/battle/battle.tscn",
+        "res://games/xubodang/classic/battle/battle.gd",
+        "res://games/xubodang/classic/battle/battle_skill_tray.gd",
+        "res://games/xubodang/classic/rules/duel_rules.gd",
+        "res://games/xubodang/classic/network/remote_turns.gd",
+        "res://games/xubodang/classic/network/duel_protocol.gd"
+      ]
+    },
+    {
+      "name": "host.lifecycle",
+      "description": "测试 GF 宿主重挂、释放和独立爬塔规则。",
+      "scene": "res://app/loading.tscn",
+      "script": "host.gd",
+      "dependencies": [
+        "res://app/game_module.gd",
+        "res://app/loading.gd",
+        "res://app/game_modules.gd",
+        "res://games/xubodang/classic/classic.tscn",
+        "res://games/xubodang/classic/session.gd",
+        "res://tools/tests/gf_host_checks.gd",
+        "res://games/climb/climb_run.gd"
+      ]
+    },
+    {
+      "name": "classic.capture_charge",
+      "description": "Windows 独立桌面四回合蓄气采集。输出双机位 PNG 和正面静音 MP4 到系统临时目录，需 Python 和 FFmpeg。",
+      "scene": "res://app/loading.tscn",
+      "script": "capture.gd",
+      "dependencies": [
+        "res://tools/godot-mcp/capture_charge.gd",
+        "res://app/game_module.gd",
+        "res://app/loading.gd",
+        "res://app/game_modules.gd",
+        "res://games/xubodang/classic/classic.tscn",
+        "res://games/xubodang/classic/session.gd",
+        "res://games/xubodang/classic/battle/battle.tscn",
+        "res://games/xubodang/classic/battle/battle.gd",
+        "res://games/xubodang/classic/battle/battle_skill_tray.gd",
+        "res://games/xubodang/classic/rules/duel_rules.gd",
+        "res://games/xubodang/classic/network/remote_turns.gd",
+        "res://games/xubodang/classic/network/duel_protocol.gd",
+        "res://games/xubodang/shared/skills/charge_field.gd",
+        "res://games/xubodang/shared/skills/charge.gd"
+      ]
+    }
+  ]
+}

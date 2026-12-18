@@ -1,0 +1,82 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><title>忍者 · 普通攻击</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#141719;color:#edf0ee;font:14px/1.6 system-ui;font-variant-numeric:tabular-nums}
+header,nav,footer{display:flex;align-items:center;white-space:nowrap;overflow:auto;gap:10px;padding:8px 0}
+button,select{font:inherit;color:inherit;background:#252b2e;border:1px solid #495155;border-radius:5px;padding:5px 8px}
+a,b{color:#ffb06c}a:last-child,#stamp{margin-left:auto}input[type=range]{flex:1}small{color:#bac5c4}
+section{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;align-items:center}
+canvas,img{display:block;width:100%;background:#080a0a;border-radius:4px;object-fit:contain;height:min(32vw,470px)}
+section>div{line-height:24px}#origin{padding:0;font-size:12px;max-width:68%;height:22px}</style><link rel="stylesheet" href="../run-stage.css"><main>
+<header><strong>Godot 实景</strong><a id="stage-link" target="_blank">全幅</a>
+<select id="duration" hidden><option value="26">直拳</option></select>
+<label><input id="effects" type="checkbox" checked>特效</label><select id="layers" aria-label="特效分层"><option value="">合成</option><option value="-wake">只看拳风</option><option value="-impact">只看受击</option></select><label><input id="bones" type="checkbox">实机骨骼</label><label><input id="overlay" type="checkbox">原帧叠线</label><label><input id="detect" type="checkbox">动捕候选</label><b id="stamp"></b></header><canvas id="stage" width="1280" height="720"></canvas>
+<section><div>角色近景　<a id="raw" target="_blank">原图</a><canvas id="actor"></canvas></div>
+<div>动作线稿　<small id="stats"></small><canvas id="study"></canvas></div>
+<div><select id="origin" aria-label="手游参考"><option value="ground">普攻 · 拳风</option><option value="combo">连招 · 姿势</option></select>　<a id="full" target="_blank">全幅</a><canvas id="ref"></canvas></div></section>
+<footer>05_03 · 60 Hz · 手游 25 FPS · <span id="purpose"></span><a id="clip" target="_blank" href="https://v.qq.com/x/page/i3501ym03vi.html">手游原片 ↗</a></footer>
+<nav class="transport"><button id="previous">上一帧</button><button id="play">播放</button><button id="next">下一帧</button><input id="timeline" type="range" min="0" max="25" value="0"><output id="position"></output><select id="rate"><option value=".25">0.25×</option><option value=".5">0.5×</option><option value="1" selected>1×</option></select><label><input id="loop" type="checkbox" checked>循环</label></nav>
+</main><script>
+const $=id=>document.getElementById(id),bar=$('timeline')
+let playing=false,n=0,last=0,remain=0,data,frames;
+for(let c of document.querySelectorAll('section canvas')) c.width=c.height=640
+function lines(ctx,pts,groups,r){
+ ctx.lineCap='round';ctx.lineWidth=r*.8
+ groups.forEach((ids,k)=>{
+  ctx.strokeStyle=['#282631','#d74932','#0676ae','#282631','#282631','#916821'][k]
+  ctx.beginPath();for(let i of ids)ctx.lineTo(...pts[i]);ctx.stroke()
+  for(let i of ids){ctx.beginPath();ctx.arc(...pts[i],r,0,7);ctx.fillStyle='white';ctx.fill();ctx.stroke()}
+ })
+}
+function drawDetails(n){
+ const source=data.samples[n], row=data.frames[source]
+ const ground=$('origin').value==='ground', page=ground?'p3502gcxj34':'i3501ym03vi'
+ const refIndex=ground?source-47:source
+ $('stamp').textContent='#'+refIndex+' · '+(refIndex/25).toFixed(3)+' 秒'
+ $('clip').href='https://v.qq.com/x/page/'+page+'.html'
+ $('purpose').textContent=ground?'普攻对照拳风 · 与连招按命中对齐':'连招对照姿势 · 远臂按相邻帧估计'
+ 
+ $('stats').textContent='连招 #'+source
+ const [a,combo,normal]=frames[n], b=ground?normal:combo;$('raw').href=a.src;$('full').href=b.src
+ let c=$('actor').getContext('2d')
+ c.clearRect(0,0,864,480)
+ c.drawImage(a,0,160,864,480,0,0,864,480)
+ if($('bones').checked)lines(c,data.rig[n],data.groups,4)
+ for(let id of ['study','ref']){
+  c=$(id).getContext('2d');c.fillStyle='#ede8dc';c.fillRect(0,0,540,300)
+  const ref=id==='ref'
+  if(ref&&ground){c.drawImage(b,255,195,432,240,0,0,540,300);continue}
+  if(ref)c.drawImage(b,374,195,432,240,0,0,540,300)
+  const project=pts=>pts.map(([x,y])=>[(x+(ref?76:216-row.trace[2][0]))*1.25,(y+15)*1.25])
+  if(ref&&$('detect').checked){
+   const raw=project(row.detected)
+   c.lineWidth=2;c.strokeStyle='#00ffce'
+   for(let group of data.groups){
+    c.beginPath();for(let j of group)c.lineTo(...raw[j]);c.stroke()
+   }
+   c.fillStyle='#00ffce'
+   for(let v of raw){c.beginPath();c.arc(...v,3,0,7);c.fill()}
+  }
+  if(ref&&!$('overlay').checked)continue
+  let p=project(row.trace)
+  lines(c,p,data.groups,3.2)
+  c.strokeStyle='#282631';c.beginPath();c.arc(...p[0],16,0,7);if(!ref){c.fillStyle='#ede8dc';c.fill()}c.stroke()
+ }
+}
+$('origin').onchange=()=>{
+ if($('origin').value==='ground') $('detect').checked=$('overlay').checked=false
+ show(n)
+}
+for(const el of [$('detect'),$('overlay')])el.addEventListener('change',()=>{
+ if(el.checked)$('origin').value='combo'
+ show(n)
+})
+async function loadDetails(){
+ for(let id of ['study','ref','actor']){
+  $(id).width=id==='actor'?864:540
+  $(id).height=id==='actor'?480:300
+ }
+ frames=Array.from({length:26},(_,i)=>['body-'+String(i).padStart(2,'0')+'.png',String(80+Math.floor(i*25/60))+'.png','ground/'+(33+Math.floor(i*25/60))+'.png'].map(url=>{let a=new Image();a.src=url+location.search;return a}))
+ await Promise.all(frames.flat().map(a=>a.decode()))
+ data=await (await fetch('punch.json'+location.search)).json()
+}
+</script><script src="../run-stage.js"></script></html>

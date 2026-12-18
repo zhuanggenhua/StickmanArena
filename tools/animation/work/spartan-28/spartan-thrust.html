@@ -1,0 +1,56 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><title>斯巴达 · 双手直刺</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#141719;color:#edf0ee;font:14px/1.6 system-ui;font-variant-numeric:tabular-nums}
+header,nav,footer{display:flex;align-items:center;white-space:nowrap;overflow:auto;gap:10px;padding:8px 0}
+button,select{font:inherit;color:inherit;background:#252b2e;border:1px solid #495155;border-radius:5px;padding:5px 8px}
+a,b{color:#ffb06c}a:last-child,#stamp{margin-left:auto}input[type=range]{flex:1}small{color:#bac5c4}
+section{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;align-items:center}
+canvas,img{display:block;width:100%;background:#080a0a;border-radius:4px;object-fit:contain;height:min(32vw,470px)}
+</style><link rel="stylesheet" href="../run-stage.css"><main>
+<header><strong>Godot 实景</strong><a id="stage-link" target="_blank">全幅</a>
+<select id="duration" hidden><option value="26">直刺</option></select>
+<label><input id="effects" type="checkbox" checked>特效</label><select id="layers" aria-label="特效分层"><option value="-trial">定稿 · 合成</option><option value="-trial-impact">定稿 · 受击</option><option value="">旧版 · 合成</option><option value="-wake">只看矛风</option><option value="-impact">旧版 · 受击</option></select><label><input id="bones" type="checkbox">实机骨骼</label><label><input id="overlay" type="checkbox">原帧叠线</label><b id="stamp"></b></header><canvas id="stage" width="1280" height="720"></canvas>
+<section><div>角色近景　<a id="raw" target="_blank">原图</a><canvas id="actor"></canvas></div>
+<div>动作线稿 · 原地<canvas id="study"></canvas></div>
+<div>原片 · 镜像　<a id="full" target="_blank">全幅</a><canvas id="ref"></canvas></div></section>
+<footer>28 · 双手直刺 · 0.433 秒 · 实机 60 Hz · 原片 30 FPS<a target="_blank" href="../spartan-v1-attack/index.html">旧版</a><a target="_blank" href="https://www.youtube.com/watch?v=TgkxVAIAEcw&t=29s">原片 ↗</a></footer>
+<nav class="transport"><button id="previous">上一帧</button><button id="play">播放</button><button id="next">下一帧</button><input id="timeline" type="range" min="0" max="25" value="0"><output id="position"></output><select id="rate"><option value=".25">0.25×</option><option value=".5">0.5×</option><option value="1" selected>1×</option></select><label><input id="loop" type="checkbox" checked>循环</label></nav>
+</main><script>
+const $=id=>document.getElementById(id),bar=$('timeline')
+let playing=false,n=0,last=0,remain=0,data,frames;
+for(let c of document.querySelectorAll('section canvas')) c.width=c.height=640
+function lines(ctx,pts,groups,r){
+ ctx.lineCap='round';ctx.lineWidth=r*.8
+ groups.forEach((ids,k)=>{
+  ctx.strokeStyle=['#282631','#d74932','#0676ae','#282631','#282631','#916821'][k]
+  ctx.beginPath();for(let i of ids)ctx.lineTo(...pts[i]);ctx.stroke()
+  for(let i of ids){ctx.beginPath();ctx.arc(...pts[i],r,0,7);ctx.fillStyle='white';ctx.fill();ctx.stroke()}
+ })
+}
+function drawDetails(n){
+ const source=897+(n>>1)
+ $('stamp').textContent='#'+source+' · '+(source/30).toFixed(3)+' 秒'
+ const [a,b]=frames[n];$('raw').href=a.src;$('full').href=b.src
+ let c=$('actor').getContext('2d')
+ c.clearRect(0,0,864,480)
+ c.drawImage(a,0,160,864,480,0,0,864,480)
+ if($('bones').checked)lines(c,data.rig[n],data.bones,4)
+ for(let id of ['study','ref']){
+  c=$(id).getContext('2d');c.fillStyle='#ede8dc';c.fillRect(0,0,540,300)
+  if(id==='ref'){c.drawImage(b,0,0);if(!$('overlay').checked)continue}
+  const p=(id==='study'?data.local:data.trace)[n>>1]
+  lines(c,p,data.groups,2.8)
+  c.strokeStyle='#975d27';c.beginPath();c.ellipse(...p[13],12,31,.4,0,7);c.stroke()
+  c.strokeStyle='#282631';c.beginPath();c.arc(...p[0],14,0,7);if(id==='study'){c.fillStyle='#ede8dc';c.fill()}c.stroke()
+ }
+}
+async function loadDetails(){
+ for(let id of ['study','ref','actor']){
+  $(id).width=id==='actor'?864:540
+  $(id).height=id==='actor'?480:300
+ }
+ frames=Array.from({length:26},(_,i)=>['body-'+String(i).padStart(2,'0')+'.png','../spartan-v1-attack/reference/0'+(897+(i>>1))+'.png'].map(url=>{let a=new Image();a.src=url+location.search;return a}))
+ await Promise.all(frames.flat().map(a=>a.decode()))
+ data=await (await fetch('thrust.json')).json()
+}
+</script><script src="../run-stage.js"></script></html>

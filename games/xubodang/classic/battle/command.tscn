@@ -1,0 +1,8 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://games/xubodang/classic/battle/command.gd" id="command"]
+
+[node name="Command" type="Button"]
+custom_minimum_size = Vector2(93, 88)
+mouse_default_cursor_shape = 2
+script = ExtResource("command")

@@ -1,0 +1,17 @@
+<style>
+#label,#num{white-space:nowrap;display:block;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums}
+#stop{color:#ffcf9c;border-color:#a07957}
+#marks,#tools{flex-shrink:0}#tools{display:flex;align-items:center;gap:9px}
+#sources{display:grid;grid-template-columns:1fr 1fr;gap:14px;border-top:1px solid #444;margin-top:16px;padding-top:12px}
+#sources video{display:block;width:100%;margin:8px 0;background:#101213}
+</style>
+<nav><div id="marks"></div><div id="tools"><button id="stop">此刻解除</button>
+<label><input id="guide" type="checkbox" checked>线稿</label><label><input id="bones" type="checkbox">骨骼</label>
+<label><input id="fx" type="checkbox" checked>特效</label><label><input type="checkbox" id="oblique">斜视</label></div></nav>
+<canvas id="stage" width="1920" height="800"></canvas>
+<div id="sources">
+<div>发动 · 约 1:51:59.2<video controls muted playsinline preload="metadata" src="kaioken-game-on.mp4"></video></div>
+<div>贴身气焰 · 约 1:52:06.1<video controls muted playsinline preload="metadata" src="kaioken-game-hold.mp4"></video></div>
+</div>
+<small><a href="https://rutube.ru/video/29f80680b9cccef2d6405b6b5352dfd6/" target="_blank">Sinkler · 《卡卡罗特》第二集</a>　两段各 60 帧，30 fps，可独立播放。起手按实机转为横版姿势。持续段只取贴身焰，省略追击。解除回待机为项目编排。</small>
+</main>
