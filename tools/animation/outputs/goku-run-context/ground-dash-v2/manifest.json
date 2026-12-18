@@ -1,0 +1,127 @@
+{
+  "selected_game": "Dragon Ball Z: Extreme Butoden",
+  "source_page": "https://spritedatabase.net/file/21470",
+  "source_sha256": "cf37bfa449b96ffb09c7b0bbac8db3365912122bd1a76d9927dc030c43fe99e8",
+  "playback": {
+    "driver": "HTML canvas composite of unchanged PNG poses and original exported FX",
+    "source_fps": 60,
+    "camera": "tracks root; actor remains in the existing canvas position",
+    "source_axis_on_768_canvas": [
+      336,
+      645
+    ],
+    "source_pixel_scale": 4.5,
+    "source_velocity_x": 8,
+    "velocity_starts_tick": 3,
+    "fx": {
+      "animation": 7015,
+      "blend": "additive",
+      "frames": [
+        {
+          "file": "reference/fx/9007-38.png",
+          "sprite": [
+            9007,
+            38
+          ],
+          "axis": [
+            238,
+            47
+          ],
+          "size": [
+            238,
+            47
+          ],
+          "ticks": 2
+        },
+        {
+          "file": "reference/fx/9007-39.png",
+          "sprite": [
+            9007,
+            39
+          ],
+          "axis": [
+            256,
+            42
+          ],
+          "size": [
+            256,
+            42
+          ],
+          "ticks": 2
+        },
+        {
+          "file": "reference/fx/9007-40.png",
+          "sprite": [
+            9007,
+            40
+          ],
+          "axis": [
+            293,
+            39
+          ],
+          "size": [
+            293,
+            39
+          ],
+          "ticks": 2
+        },
+        {
+          "file": "reference/fx/9007-41.png",
+          "sprite": [
+            9007,
+            41
+          ],
+          "axis": [
+            285,
+            37
+          ],
+          "size": [
+            285,
+            37
+          ],
+          "ticks": 2
+        },
+        {
+          "file": "reference/fx/9007-42.png",
+          "sprite": [
+            9007,
+            42
+          ],
+          "axis": [
+            269,
+            33
+          ],
+          "size": [
+            269,
+            33
+          ],
+          "ticks": 2
+        }
+      ],
+      "initial": {
+        "tick": 2,
+        "position": [
+          -30,
+          9
+        ],
+        "scale": [
+          0.3,
+          1
+        ]
+      },
+      "repeat": {
+        "first_tick": 8,
+        "period_ticks": 4,
+        "position": [
+          -30,
+          5
+        ],
+        "scale": [
+          0.15,
+          0.5
+        ]
+      }
+    },
+    "edits": "no body warp, local transforms, hand drawing, interpolation, or invented gait frames"
+  }
+}

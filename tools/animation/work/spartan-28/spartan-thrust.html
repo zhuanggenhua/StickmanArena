@@ -9,11 +9,11 @@ canvas,img{display:block;width:100%;background:#080a0a;border-radius:4px;object-
 </style><link rel="stylesheet" href="../run-stage.css"><main>
 <header><strong>Godot 实景</strong><a id="stage-link" target="_blank">全幅</a>
 <select id="duration" hidden><option value="26">直刺</option></select>
-<label><input id="effects" type="checkbox" checked>特效</label><select id="layers" aria-label="特效分层"><option value="-trial">定稿 · 合成</option><option value="-trial-impact">定稿 · 受击</option><option value="">旧版 · 合成</option><option value="-wake">只看矛风</option><option value="-impact">旧版 · 受击</option></select><label><input id="bones" type="checkbox">实机骨骼</label><label><input id="overlay" type="checkbox">原帧叠线</label><b id="stamp"></b></header><canvas id="stage" width="1280" height="720"></canvas>
+<label><input id="effects" type="checkbox" checked>特效</label><select id="layers" aria-label="特效分层"><option value="">定稿 · 合成</option><option value="-wake">只看矛风</option><option value="-impact">定稿 · 受击</option></select><label><input id="bones" type="checkbox">实机骨骼</label><label><input id="overlay" type="checkbox">原帧叠线</label><b id="stamp"></b></header><canvas id="stage" width="1280" height="720"></canvas>
 <section><div>角色近景　<a id="raw" target="_blank">原图</a><canvas id="actor"></canvas></div>
 <div>动作线稿 · 原地<canvas id="study"></canvas></div>
 <div>原片 · 镜像　<a id="full" target="_blank">全幅</a><canvas id="ref"></canvas></div></section>
-<footer>28 · 双手直刺 · 0.433 秒 · 实机 60 Hz · 原片 30 FPS<a target="_blank" href="../spartan-v1-attack/index.html">旧版</a><a target="_blank" href="https://www.youtube.com/watch?v=TgkxVAIAEcw&t=29s">原片 ↗</a></footer>
+<footer>28 · 双手直刺 · 0.433 秒 · 实机 60 Hz · 原片 30 FPS<a target="_blank" href="https://www.youtube.com/watch?v=TgkxVAIAEcw&t=29s">原片 ↗</a></footer>
 <nav class="transport"><button id="previous">上一帧</button><button id="play">播放</button><button id="next">下一帧</button><input id="timeline" type="range" min="0" max="25" value="0"><output id="position"></output><select id="rate"><option value=".25">0.25×</option><option value=".5">0.5×</option><option value="1" selected>1×</option></select><label><input id="loop" type="checkbox" checked>循环</label></nav>
 </main><script>
 const $=id=>document.getElementById(id),bar=$('timeline')

@@ -147,7 +147,7 @@ body:has(iframe[src*="v=stage12"],iframe[src*="martial-light/"],iframe[src*="nin
 <header>
   <div class="topbar">
     <div><h1>角色与动作预览</h1><p class="project">蓄波挡</p></div>
-    <a class="top-link" href="fx-style/index.html">特效对照</a><a class="top-link" href="stickmans-90.html">90 角色原装</a><a class="top-link" href="#library">原素材图鉴</a>
+
   </div>
 </header>
 <div class="shell">
@@ -188,6 +188,7 @@ body:has(iframe[src*="v=stage12"],iframe[src*="martial-light/"],iframe[src*="nin
     </div>
   </div>
 </footer>
+<script src="captures.js"></script>
 <script>
 const clips = 'spartan-actions.html?embed=1&catalog=1#';
 const rig = 'spartan-rig-preview.html?embed=1&view=';
@@ -208,7 +209,7 @@ const catalog = {
     charge: { name:'蓄 · 立矛', pages:['charge-godot/index.html?spartan#layer30'], player:'gokuSpirit', godot:true, note:'《斯巴达之子》立矛聚气 · 左侧斯巴达，原帧、线稿与实机同相位对照。' },
     idle: { name: '待机 · 矛盾戒备', pages: ['spartan-guard/index.html?v=3'], player:'gokuSpirit', godot:true, note:'28 号原骨架 · 1016 的 6 个姿势、24 帧位、1 秒循环。右手握矛，左手护盾。' },
     run: { name: '移动 · 背盾持矛跑', pages:['spartan-run/index.html?v=stage12'], player:'gokuSpirit', godot:true, note:'《斯巴达之子》1:26.300–1:26.800 · 背盾，双手握矛。前手遮挡处按杆轴估计。' },
-    attack: { name: '普通攻击 · 直刺', pages: ['spartan-thrust/index.html?v=split31'], player:'gokuSpirit', godot:true, note:'《斯巴达之子》29.900–30.333 秒 · 正式版采用 PixelFX crit-hit 尖芒层。分层菜单可切回旧版。' },
+    attack: { name: '普通攻击 · 直刺', pages: ['spartan-thrust/index.html?v=split31'], player:'gokuSpirit', godot:true, note:'《斯巴达之子》29.900–30.333 秒 · 正式版采用 PixelFX crit-hit 尖芒层。' },
     sonsidle: {name:'斯巴达之子 · 持矛待机',reference:true,pages:['spartan-guard/sons-idle.html'],player:'gokuSpirit',note:'PS5 实机 · 1:32–1:34 · 连续两轮，未剪接。'},
     sons: {name:'斯巴达之子 · 动作分段',reference:true,pages:['spartan-guard/states.html?v=all54'],player:'gokuSpirit',note:'IGN 片段 · 54 个状态段。完整待机见「斯巴达之子 · 持矛待机」。'},
     hit: { name: '受击', reference: 'stock-hit' },
@@ -280,6 +281,15 @@ const roles = {
   ruby: {name: '露比', image: 'ruby-18-design.png?rev=7850d096c5e8', summary: '红披风与长镰 · 18_01 原包骨骼待机。平涂稿与旧版动作保留对照。'},
 };
 
+// Only show captures rebuilt on this computer.
+for(const role of Object.keys(roles)){
+  const entries=catalog[role]
+  for(const [id,item] of Object.entries(entries)){
+    if(!['attack','run'].includes(id)||!window.localCaptures?.includes(item.pages[0].split('/')[0]))delete entries[id]
+  }
+  if(!Object.keys(entries).length){delete roles[role];delete catalog[role]}
+  else roles[role].summary=Object.values(entries).map(a=>a.name).join(' · ')
+}
 const get = id => document.getElementById(id);
 const views = get('views');
 const search = get('search');

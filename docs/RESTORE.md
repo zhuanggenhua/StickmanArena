@@ -20,3 +20,14 @@ foreach ($case in 'impact','charge','duel_round','gf_host') {
 }
 node .spec/tools/lumio/spec-lint.mjs .
 ```
+
+## 换机恢复动作对照
+
+Windows 上先导入 Godot 工程。以下命令从项目根目录运行，首个参数换成本机 Godot 路径。每次重建一项，自动生成实景及特效关闭版。实景采集使用独立桌面，生成的网页缓存不进 Git。
+
+```powershell
+python -B tools/animation/rebuild.py D:/GodotEngine/Godot_v4.7.2-stable_win64.exe martial-light
+python -m http.server 8766 --bind 127.0.0.1 --directory tools/animation
+```
+
+打开 [统一对照](http://127.0.0.1:8766/outputs/character-action-preview.html#goku/attack)。换机版目录只列本机重建过的项目。当前支持 martial-light、gi-dash、spartan-thrust、spartan-run、ninja-punch、ninja-run。重新制作姿态后还需同步相应线稿及参考数据。完整历史预览仍在原工作区。

@@ -19,3 +19,11 @@ Thumbs.db
 /export_credentials.cfg
 /server/dist/
 /.agents/skills/sprite-gen/docs/assets/*.gif
+/tools/animation/outputs/*/stage/
+/tools/animation/outputs/*/index.html
+/tools/animation/outputs/*/body-*.png
+/tools/animation/outputs/*/contact.png
+/tools/animation/outputs/captures.js
+/tools/animation/outputs/martial-light/light.json
+/tools/animation/outputs/ninja-punch/punch.json
+/tools/animation/outputs/spartan-thrust/thrust.json
