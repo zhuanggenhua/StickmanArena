@@ -31,3 +31,8 @@ python -m http.server 8766 --bind 127.0.0.1 --directory tools/animation
 ```
 
 打开 [统一对照](http://127.0.0.1:8766/outputs/character-action-preview.html#goku/attack)。换机版目录只列本机重建过的项目。当前支持 martial-light、gi-dash、spartan-thrust、spartan-run、ninja-punch、ninja-run。重新制作姿态后还需同步相应线稿及参考数据。完整历史预览仍在原工作区。
+
+
+## 已上传的独立网页成品
+
+[替身术原版网页](../tools/animation/outputs/ninja-substitution.html) 已从动画工作区迁移，可在统一预览的「忍者 → 替身术」打开。原始 HTML 和 ninja-band.png 一并保留；HTML 内的姿势图和特效均嵌入页面。原片链接在线时可播放。页面的本地 PNG 依赖随仓库提供。

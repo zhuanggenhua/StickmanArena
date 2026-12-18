@@ -27,3 +27,4 @@ Thumbs.db
 /tools/animation/outputs/martial-light/light.json
 /tools/animation/outputs/ninja-punch/punch.json
 /tools/animation/outputs/spartan-thrust/thrust.json
+!/tools/animation/outputs/captures.js

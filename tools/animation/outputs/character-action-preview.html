@@ -248,7 +248,7 @@ const catalog = {
     attack:{name:'普通攻击 · 直拳',pages:['ninja-punch/index.html?v=punch27'],player:'gokuSpirit',godot:true,note:'连招 #80–90 驱动原骨架。普攻 #33–43 对照拳风，勾选叠线自动切回连招。'},
     rashomon:{name:'三重罗生门',pages:['ninja-rashomon.html'],player:'gokuIdle',note:'左侧忍者骨骼动作，右侧手游选帧。下方同步播放三门合成效果。'},
     amaterasu:{name:'天照',pages:['ninja-amaterasu.html'],player:'gokuIdle',note:'左侧忍者骨骼动作，右侧手游原帧。下方可切换重制版、上版和旧版。'},
-    substitution:{name:'替身术',pages:['ninja-substitution.html'],player:'gokuIdle',note:'遁 · 躲避单范围攻击。木替身代受击，忍者原位恢复。'},
+    substitution:{name:'替身术 · 原网页成品',pages:['ninja-substitution.html'],note:'原版网页全幅对照 · 忍者舞装、替身特效与手游原帧。'},
     sharingan:{name:'写轮眼',pages:['ninja-sharingan.html'],player:'gokuIdle',note:'复制对手本回合的「波」。右侧先对照开眼原片，再切换到项目 Bo 的四张动作原帧。'},
     clone:{name:'影分身',pages:['ninja-clone.html?rev=41cf104359e2'],player:'gokuIdle',note:'点选姿态可定位实机片段。线稿与舞装共用进度，右侧原片可独立播放。'},
     design: { name: '平涂造型', art: 'ninja-flat-color-preview.png' },
@@ -285,7 +285,9 @@ const roles = {
 for(const role of Object.keys(roles)){
   const entries=catalog[role]
   for(const [id,item] of Object.entries(entries)){
-    if(!['attack','run'].includes(id)||!window.localCaptures?.includes(item.pages[0].split('/')[0]))delete entries[id]
+    const rebuilt=['attack','run'].includes(id) && window.localCaptures?.includes(item.pages[0].split('/')[0]);
+    const standalone=id==='substitution' && window.localCaptures?.includes('ninja-substitution.html');
+    if(!rebuilt&&!standalone)delete entries[id]
   }
   if(!Object.keys(entries).length){delete roles[role];delete catalog[role]}
   else roles[role].summary=Object.values(entries).map(a=>a.name).join(' · ')

@@ -46,7 +46,7 @@ def rebuild(name,exe,d):
         import pack_thrust
         pack_thrust.build(d,project,*logs)
     import json
-    visible=[k for k in ACTIONS if (base/'outputs'/k/'stage'/f'{ACTIONS[k][1]}-00.webp').is_file()]
+    visible=['ninja-substitution.html']+[k for k in ACTIONS if (base/'outputs'/k/'stage'/f'{ACTIONS[k][1]}-00.webp').is_file()]
     (base/'outputs/captures.js').write_text('window.localCaptures='+json.dumps(visible)+';', 'utf8')
     print(out/'index.html')
 
