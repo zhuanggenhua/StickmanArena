@@ -18,7 +18,8 @@ if __name__=='__main__':
  import json,base64,numpy as np,sys
  capture=Path(sys.argv[1])
  out=Path("outputs/ninja-guard/mobile")
- r=json.loads(Path("E:/zhanggenhua/temp/project/xubodang/assets/rigs/ninja_idle.json").read_text())
+ root=Path(__file__).resolve().parents[3]
+ r=json.loads((root/"assets/rigs/ninja_idle.json").read_text())
  poses=[]
  for i,m in enumerate(np.frombuffer(base64.b64decode(r['frames']),'<f4').reshape(30,136,6)):
   def p(k,x=0,y=0):

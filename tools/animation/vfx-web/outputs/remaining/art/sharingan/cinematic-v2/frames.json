@@ -1,0 +1,134 @@
+{
+  "frameSize": [
+    687,
+    287
+  ],
+  "pivotPx": [
+    348.6,
+    132.5
+  ],
+  "totalMs": 1240,
+  "frames": [
+    {
+      "file": "frame-000.png",
+      "durationMs": 60,
+      "offsetPx": [
+        0,
+        0
+      ],
+      "sourceRect": [
+        0,
+        0,
+        687,
+        286
+      ],
+      "phase": "closed"
+    },
+    {
+      "file": "frame-001.png",
+      "durationMs": 40,
+      "offsetPx": [
+        7,
+        0
+      ],
+      "sourceRect": [
+        687,
+        0,
+        687,
+        286
+      ],
+      "phase": "slit"
+    },
+    {
+      "file": "frame-002.png",
+      "durationMs": 40,
+      "offsetPx": [
+        0,
+        0
+      ],
+      "sourceRect": [
+        0,
+        286,
+        687,
+        286
+      ],
+      "phase": "one-third-open"
+    },
+    {
+      "file": "frame-003.png",
+      "durationMs": 50,
+      "offsetPx": [
+        7,
+        -1
+      ],
+      "sourceRect": [
+        687,
+        286,
+        687,
+        286
+      ],
+      "phase": "two-thirds-open"
+    },
+    {
+      "file": "frame-004.png",
+      "durationMs": 90,
+      "offsetPx": [
+        0,
+        0
+      ],
+      "sourceRect": [
+        0,
+        572,
+        687,
+        286
+      ],
+      "phase": "fully-open"
+    },
+    {
+      "file": "frame-005.png",
+      "durationMs": 100,
+      "offsetPx": [
+        7,
+        -2
+      ],
+      "sourceRect": [
+        687,
+        572,
+        687,
+        286
+      ],
+      "phase": "catchlight"
+    },
+    {
+      "file": "frame-006.png",
+      "durationMs": 100,
+      "offsetPx": [
+        -4,
+        -2
+      ],
+      "sourceRect": [
+        0,
+        858,
+        687,
+        287
+      ],
+      "phase": "focus"
+    },
+    {
+      "file": "frame-007.png",
+      "durationMs": 760,
+      "offsetPx": [
+        2,
+        -4
+      ],
+      "sourceRect": [
+        687,
+        858,
+        687,
+        287
+      ],
+      "phase": "settled-focus"
+    }
+  ],
+  "registration": "Whole-frame integer translation only, based on the visible pupil in open phases; no warping, per-frame scaling, painted alpha or shape edits. Offsets compensate generated atlas column drift. Early occluded pupil is not independently normalized."
+}

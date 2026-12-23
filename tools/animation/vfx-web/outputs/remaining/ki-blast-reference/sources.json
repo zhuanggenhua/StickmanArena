@@ -1,0 +1,49 @@
+{
+  "id": "dbfz-ui-goku-5s-rejected-candidate",
+  "status": "rejected",
+  "is_project_dependency": false,
+  "reason": "The target and attack are obscured by a continuous white tube/impact-flow appearance; the move is also documented as four hits on connect. It does not show a readable ordinary blue ki-ball flight for 113.",
+  "source": {
+    "game": "Dragon Ball FighterZ",
+    "video_title": "DragonBall FighterZ - The Ultimate UI Goku Guide - Moves, Combos, Blockstrings, Mixups",
+    "uploader": "ColonelFats69",
+    "source_url": "https://www.youtube.com/watch?v=ZNPB3u0iJDY",
+    "chapter": "03:04 Ki Blast Moves (5S, 2S, 6S)",
+    "excerpt_source_seconds": [184.0, 192.0],
+    "retained_candidate_file_not_for_use": "dbfz-ui-goku-184-192.mp4",
+    "resolution": "1280x720"
+  },
+  "timing_correction": {
+    "previous_release_flight_hit_labels_are_invalid": true,
+    "frame_040_source_seconds_approx": 189.0,
+    "frame_040_observation": "target is already being hit",
+    "frame_042_source_seconds_approx": 189.25,
+    "frame_042_observation": "hit counter already reads 3",
+    "note": "Do not infer release time, projectile flight interval, or first-contact time from the previous annotations."
+  },
+  "retained_8fps_diagnostic_frames": {
+    "directory": "frames_8fps",
+    "count": 64,
+    "resolution": "1280x720",
+    "note": "Full-frame diagnostic samples only; this candidate is rejected and not a reference dependency."
+  },
+  "keyframes_directory_note": "Files remain temporarily; prior semantic filenames such as release/flight/first-hit are stale and inaccurate. Do not use their names as event labels.",
+  "other_candidates": [
+    {
+      "source_url": "https://tenor.com/search/goku-ki-blast-gifs",
+      "title": "Dragon Ball Super Goku ki-blast GIF",
+      "status": "rejected",
+      "reason": "7 frames / 0.7s; palm orb becomes a narrow horizontal sweep, with no clearly visible impact or exit."
+    },
+    {
+      "source_url": "https://www.youtube.com/watch?v=EbeRtZrK-7o",
+      "title": "DBFZ mod Super Saiyan God Goku combo video",
+      "status": "not acquired",
+      "reason": "Video retrieval required bot verification/sign-in; stopped without retry."
+    }
+  ],
+  "character_motion_source": {
+    "file": "work/remaining/anime-refs/Bo.gif",
+    "use": "primary release-pose reference; single palm thrust with other fist at the waist"
+  }
+}

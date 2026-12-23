@@ -1,0 +1,16 @@
+{
+  "status": "rejected",
+  "nearSegment": [
+    71,
+    137
+  ],
+  "diagnosticOpenPalmFrame": 74,
+  "fps": 24,
+  "failures": [
+    "额外向左出击",
+    "首段先拳后掌，缺干净收势",
+    "次段缺独立可读戒备与后手蓄力",
+    "长蓝腰带尾、鞋底色线及橙襟形状等身份偏差"
+  ],
+  "reviewMode": "Sol full-frame sampled and transition frame review; not independent native-speed watch"
+}

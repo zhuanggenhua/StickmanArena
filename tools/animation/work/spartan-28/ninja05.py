@@ -1,16 +1,18 @@
 from pathlib import Path
+import sys
 p=Path('work/spartan-28')
-s=Path('outputs/stickmans-90.html').read_text('utf8')
+sharingan_only='--sharingan-only' in sys.argv
+s=Path('outputs/ninja-substitution.html').read_text('utf8')
 import json
-base,pack=s.split('<script>')[1].split('(async()=>')[0].split('const pack=')
+base=s.split('<script>',1)[1].split('const source=',1)[0]
 stock_renderer=base
-d=json.loads(pack.rstrip(';\n\r '))
-r=d['rigs']['05_03']
-ms={a['mesh']:d['meshes'][a['mesh']] for a in r['draw']}
+d=json.loads(s.split('const source=',1)[1].split(',encoded=',1)[0])
+r=d['rig']
+ms=d['meshes']
 tracks=json.loads((p/'motion05.json').read_text('utf8'))
-assert tracks['idle']==d['clips']['05']
+assert tracks==d['tracks']
 assert all(track['length']==1 and track['fps']==60 for track in tracks.values())
-data=dict(rig=r,tracks=tracks,meshes=ms,textures={x['texture']:d['textures'][x['texture']] for x in ms.values()})
+data=dict(rig=r,tracks=tracks,meshes=ms,textures=d['textures'])
 base=base.replace('void main() { gl_FragColor = texture2D(sprite, texcoord); }','''uniform float cloth;
       void main(){
        vec4 src=texture2D(sprite,texcoord);
@@ -79,9 +81,11 @@ async function init(){
 """+js[js.index(' function tick'):]
 js=js.replace("el('pace').textContent","document.body.dataset.pace")
 feet=(p/'feet05.js').read_text('utf8')+'\n'
-Path('outputs/ninja-05.html').write_text(html+'<script>'+base+'const source='+json.dumps(data,separators=(',',':'))+';'+js.replace('function overlay',feet+'function overlay')+'</script>', 'utf8')
+if not sharingan_only:
+    Path('outputs/ninja-05.html').write_text(html+'<script>'+base+'const source='+json.dumps(data,separators=(',',':'))+';'+js.replace('function overlay',feet+'function overlay')+'</script>', 'utf8')
 from gi05 import build_gi, gi_renderer
-build_gi(p,html,stock_renderer,data,js,feet)
+if not sharingan_only:
+    build_gi(p,html,stock_renderer,data,js,feet)
 
 import base64
 def build_spirit(page,code,compact):
@@ -126,7 +130,7 @@ def build_spirit(page,code,compact):
     logic=shared+[read('spirit-study.js'),read('spirit-player.js'),' function play(on)'+playback]
     # Import the maintained arena implementation at build time. The original
     # study remains standalone. Fail loudly if an adapter hook goes stale.
-    library=Path('E:/zhanggenhua/temp/project/xubodang-vfx-web/outputs/dragon-vfx')
+    library=Path('vfx-web/outputs/dragon-vfx')
     def module(name):
         return (library/name).read_text('utf8')+'\n'
     arena=module('spirit.js')
@@ -163,7 +167,7 @@ def build_spirit(page,code,compact):
 
 def build_clone(page,code,player,compact):
     from spartan_art import stage_opponent
-    root=Path('E:/zhanggenhua/temp/project/xubodang-vfx-web/outputs/remaining')
+    root=Path('vfx-web/outputs/remaining')
     page=page.replace('忍者舞装 · 05 号待机','影分身').replace('三重罗生门','影分身').replace('#ninja/rashomon','#ninja/clone').replace('max=149','max=161').replace('>按地<','>出烟<').replace('>三门成阵<','>双分身<')
     page=page[:page.index('<article><a id="full"')]+'''<article class="candidate"><a href="https://www.youtube.com/watch?v=oznytmLFpYw&amp;t=79s" target="_blank" rel="noopener">结印参考 · 激斗忍者大战 3</a>
     <div class="ref-player"><iframe id="sealVideo" title="影分身结印实机参考" allowfullscreen referrerpolicy="strict-origin-when-cross-origin" src="https://www.youtube.com/embed/oznytmLFpYw?start=79&amp;end=81&amp;mute=1&amp;playsinline=1&amp;enablejsapi=1"></iframe></div>
@@ -215,7 +219,7 @@ def build_clone(page,code,player,compact):
             hub.write_text(updated,'utf8')
 
 def build_copy(page,code,player,compact):
-    root=Path('E:/zhanggenhua/temp/project/xubodang-vfx-web/outputs/remaining')
+    root=p/'sharingan-inputs'
     def img(path):
         return 'data:image/'+path.split('.')[-1]+';base64,'+base64.b64encode((root/path).read_bytes()).decode()
     art=dict(stage=img('stage.webp'),eye=img('art/sharingan/cinematic-v2/frame-005.png'),iris=img('art/sharingan/iris.png'))
@@ -229,10 +233,10 @@ def build_copy(page,code,player,compact):
     shots.extend(dict(bo=i,local=t,image=img(f'anime-refs/Bo-frame-{i}.webp')) for i,t in enumerate([1.89,2.080,2.145,2.365]))
     guides=json.loads((p/'copy-bo-study.json').read_text('utf-8-sig'))
     page=page.replace('忍者舞装 · 05 号待机','写轮眼').replace('三重罗生门','写轮眼').replace('#ninja/rashomon','#ninja/sharingan').replace('max=149','max=191').replace('>按地<','>开眼<').replace('>三门成阵<','>瞳纹<').replace('原帧姿态线','波 · 姿态线').replace('门阵 V8 · 三次召唤合为一次','121 · 复制当前行动 · 113 波').replace('https://www.bilibili.com/video/BV1NUDmYVE1P/?t=1',ref['sourcePage']).replace('手游原片','开眼原片').replace('</nav>','<button id=shotGo>同步出手</button></nav>')
-    material=(root/'sharingan-material.js').read_text('utf8')
+    material=(p/'sharingan-material.js').read_text('utf8')
     material=material.replace("if(new URLSearchParams(location.search).get('id')!=='121')return;","")
-    optical=(root/'sharingan.js').read_text('utf8')
-    fx=material+'\n'+(root/'ki-blast-fx.js').read_text('utf8')
+    optical=(p/'sharingan.js').read_text('utf8')
+    fx=material+'\n'+(p/'ki-blast-fx.js').read_text('utf8')
     fx+='\nwindow.prepareInsert=images=>{const optical=window.makeSharinganMaterial(images.iris);'+optical[optical.index('  const hidden'):optical.index('  let optical;')]+optical[optical.index('  function eyeView'):optical.index('  window.sharinganFX')]+'window.eyeInsert=activationInsert;};'
     leg=(p/'amaterasu.js').read_text('utf8')
     leg=leg[leg.index('function castGeometry'):leg.index('function ninjaCast')]
@@ -244,7 +248,7 @@ def build_copy(page,code,player,compact):
     Path('outputs/ninja-sharingan.html').write_text(page+'<script>'+fx+'</script><script>'+base+code+'</script>','utf8')
 
 def build_substitution(page,code,player,compact):
-    root=Path('E:/zhanggenhua/temp/project/xubodang-vfx-web/outputs/remaining')
+    root=Path('vfx-web/outputs/remaining')
     def image(path):
         return 'data:image/'+path.split('.')[-1]+';base64,'+base64.b64encode((root/path).read_bytes()).decode()
     art={k:image(k+'.webp') for k in ['stage','idle','attack']}
@@ -267,7 +271,7 @@ def build_substitution(page,code,player,compact):
 
 
 def build_summon(eye=False):
-    v8=Path('E:/zhanggenhua/temp/project/xubodang-vfx-web/outputs/rashomon-v8.html').read_text('utf8')
+    v8=Path('vfx-web/outputs/rashomon-v8.html').read_text('utf8')
     def load(name):
         return json.JSONDecoder().raw_decode(v8.split('const '+name+' = ',1)[1])[0]
     def compact(obj):
@@ -303,7 +307,7 @@ def build_summon(eye=False):
         build_spirit(page,code,compact)
     if eye:
         import base64,subprocess
-        root=Path('E:/zhanggenhua/temp/project/xubodang-vfx-web/outputs')
+        root=Path('vfx-web/outputs')
         refs=root/'amaterasu/reference'
         info=next(v for v in json.loads((refs/'sources.json').read_text('utf8')) if v['id']=='cast')
         # Read each original GIF exposure at source resolution with no resampling.
@@ -360,7 +364,33 @@ def build_summon(eye=False):
     result=page+'<script>(()=>{'+fx+'})();</script><script>'+base+code+'</script>'
     Path('outputs/ninja-'+skill+'.html').write_text(result,'utf8')
 
-if (p/'rashomon-player.js').exists():build_summon()
-if (p/'amaterasu-player.js').exists():build_summon(True)
+def build_sharingan_only():
+    def compact(obj):
+        return json.dumps(obj,separators=(',',':'),ensure_ascii=False)
+    page=html.split('<nav>')[0].replace('05_03 · 原装<span id="motionName"></span>','<a id="full" target="_blank">手游原帧</a>　<span id="shot"></span>').replace('max=59','max=149').replace('#ninja/costume','#ninja/rashomon').replace('忍者舞装 · 待机','三重罗生门')
+    page+="""
+    <style>
+    article{white-space:nowrap;font-variant-numeric:tabular-nums}
+    @media(max-width:550px){
+      article{font-size:12px}#shot{display:block}#label{display:block;line-height:2.9}
+      nav{display:grid;grid-template-columns:1fr 1fr;gap:4px;font-size:12px}
+      nav button{padding:4px}
+    }
+    </style>
+    <nav><label><input type=checkbox id=bones>骨骼叠图</label><label><input type=checkbox id=study>原帧姿态线</label>
+    <button id=contact>按地</button><button id=rise>三门成阵</button></nav>
+    <canvas id=stage width=960 height=400></canvas>
+    <small>05_03_PF · 自制骨骼动作　/　门阵 V8 · 三次召唤合为一次　/　<a href="https://www.bilibili.com/video/BV1NUDmYVE1P/?t=1" target="_blank">手游原片</a></small>
+    </main>"""
+    code=js[js.index('function overlay'):js.index('  const f=drawables')]
+    code=code.replace("querySelectorAll('canvas')","querySelectorAll('article canvas')").replace(' let running=true',' const [art,refs]=await Promise.all([decode(encoded),decode(shots.map(s=>s.image))]);let running=true')
+    player=js[js.index('  const tones='):js.index("  if(el('bones')")].replace("el('cloth').checked","true").replace("if(el('band').checked)","")
+    build_copy(page,code,player,compact)
+
+if sharingan_only:
+    build_sharingan_only()
+else:
+    if (p/'rashomon-player.js').exists():build_summon()
+    if (p/'amaterasu-player.js').exists():build_summon(True)
 
 

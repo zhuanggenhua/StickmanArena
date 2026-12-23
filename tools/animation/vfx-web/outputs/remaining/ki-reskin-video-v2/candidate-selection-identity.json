@@ -1,0 +1,48 @@
+{
+  "status": "selected-candidate-needs-stick-figure-identity-cleanup",
+  "file": "muse-single.mp4",
+  "nativeFps": 24,
+  "maximumSelectedFrames": 12,
+  "frames": [
+    {
+      "nativeFrame": 0,
+      "sourceTime": 0.0,
+      "phase": "guard"
+    },
+    {
+      "nativeFrame": 6,
+      "sourceTime": 0.25,
+      "phase": "shoulder-retraction"
+    },
+    {
+      "nativeFrame": 12,
+      "sourceTime": 0.5,
+      "phase": "windup"
+    },
+    {
+      "nativeFrame": 18,
+      "sourceTime": 0.75,
+      "phase": "rightward-open-palm"
+    },
+    {
+      "nativeFrame": 54,
+      "sourceTime": 2.25,
+      "phase": "withdraw"
+    },
+    {
+      "nativeFrame": 215,
+      "sourceTime": 8.958333333333334,
+      "phase": "guard-return"
+    }
+  ],
+  "reviewer": "Sol",
+  "scope": "Only approved stick-figure identity consistency is current defect. Not rejected by unused video periods or original duration.",
+  "repairs": [
+    "Restore narrow orange garment and separate two coat tails.",
+    "Match shoulder/forearm/leg widths to approved master, avoid human muscle forms.",
+    "Restore blue cuff/belt width and short rounded shoes.",
+    "Check selected54-to215 transition in actual sequence; no final pass yet."
+  ],
+  "mixVideos": false,
+  "finalApproved": false
+}

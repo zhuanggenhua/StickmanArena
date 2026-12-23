@@ -4,8 +4,8 @@ from pathlib import Path
 import numpy as np
 here=Path(__file__).resolve().parent
 out=here.parents[1]/'outputs/charge-godot'
-repo=Path('E:/zhanggenhua/temp/project/xubodang')
-raw=repo.parent/'xubodang-vfx-web/outputs/remaining'
+repo=Path(__file__).resolve().parents[3]
+raw=here.parents[1]/'vfx-web/outputs/remaining'
 source=here.parent/'stickman-gallery/spartan-actions/sons-shield-frames/fhd/charged-spear'
 tmp=Path(os.environ['TEMP'])/'xu-costume-1216a'
 for name in ['lines',*range(5)]:

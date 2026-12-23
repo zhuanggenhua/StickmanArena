@@ -1,0 +1,18 @@
+{
+  "status": "rejected",
+  "file": "muse-grounded.mp4",
+  "inputImages": 29,
+  "reviewAgent": "Sol",
+  "method": "Full240 native frames every6 and native102..113,141..152,158..169; not independent real-time viewing.",
+  "diagnosticRange": [
+    28,
+    173
+  ],
+  "usableSelection": null,
+  "failures": [
+    "Native036..090 near-identical crouch about2.25s; full action about6s, not source rapid0.9s intent.",
+    "Native105..144 energy core covers palm and wrist, with character/costume color contamination.145 starts exposing palm;146..157 is visible.",
+    "Cannot replace40 obscured release frames using a later static palm or infer missing movement as cleanup."
+  ],
+  "recovered": 168
+}

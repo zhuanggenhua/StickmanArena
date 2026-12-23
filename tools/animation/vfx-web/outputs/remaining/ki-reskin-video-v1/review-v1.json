@@ -1,0 +1,49 @@
+{
+  "status": "rejected",
+  "nativeFps": 24,
+  "frames": 240,
+  "failures": [
+    {
+      "nativeFrames": [
+        18,
+        30
+      ],
+      "issue": "额外向左挥击，不是要求的一次向右单掌"
+    },
+    {
+      "nativeFrames": [
+        32,
+        80
+      ],
+      "issue": "镜头放大，头发/鞋底接近或碰到画边，角色尺寸漂移"
+    },
+    {
+      "nativeFrames": [
+        40,
+        239
+      ],
+      "issue": "服装新增褶线/衣摆，背转和收势与母版需复核"
+    }
+  ],
+  "retryInputTransform": {
+    "referenceCrop": [
+      0,
+      230,
+      650,
+      710
+    ],
+    "uniformResize": [
+      552,
+      408
+    ],
+    "paste": [
+      200,
+      150
+    ],
+    "canvas": [
+      1280,
+      720
+    ],
+    "reason": "每张参考保持相同宽画布，防止局部截图被解释成特写"
+  }
+}

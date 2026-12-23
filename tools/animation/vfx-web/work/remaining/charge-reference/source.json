@@ -1,0 +1,23 @@
+{
+  "title": "《龙珠 Z 卡卡罗特》黑发悟空对比克 · 普通蓄气",
+  "author": "Sinkler",
+  "sourcePage": "https://rutube.ru/video/3f399c45119832dc374920ca63da45e6/",
+  "start": 135.6,
+  "fps": 30,
+  "count": 61,
+  "dimensions": [
+    640,
+    360
+  ],
+  "format": "实机视频 360p 档解码，连续全幅 WebP q92，保留 HUD。时码为 60 秒起点节选的相对 PTS 加回 60 秒。",
+  "events": {
+    "ready": 0,
+    "ignite": 8,
+    "sweep": 10,
+    "crest": 14,
+    "hold": 25,
+    "cut": 52,
+    "clear": 60
+  },
+  "note": "06–07 举手，08 身体起蓝焰，10–21 白带从腰间向外掠过，25–51 亮焰成簇断续上冲、右下气量增加，52–60 人物从下方重新露出。远处随后出现的红光属于比克。"
+}

@@ -5,7 +5,8 @@ out=Path("outputs/ninja-guard")
 import sys
 alt='--storm' in sys.argv
 prefix='b' if alt else 'n'
-r=json.load(open(out/'storm.json' if alt else 'E:/zhanggenhua/temp/project/xubodang/assets/rigs/ninja_idle.json'))
+root=Path(__file__).resolve().parents[3]
+r=json.load(open(out/'storm.json' if alt else root/'assets/rigs/ninja_idle.json'))
 f=np.frombuffer(base64.b64decode(r['frames']),'<f4').reshape(-1,136,6)
 pose=[]
 for i,m in enumerate(f):

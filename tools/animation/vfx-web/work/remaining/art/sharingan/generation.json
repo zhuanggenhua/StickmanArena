@@ -1,0 +1,17 @@
+{
+  "tool": "built-in image_gen",
+  "output": "art/sharingan/iris.png",
+  "sourceOutput": "art/sharingan/source-outputs/generation.png",
+  "actualInputImages": [
+    {
+      "file": "sharingan-reference/eye/generation-input-024.png",
+      "role": "Normal three-tomoe eye identity only; original PNG supplied to generation.",
+      "sha256": "1cc47f3820f185a5a42fcc5a210f70373cfa3b095de33a792ac7067248b2e9a8"
+    }
+  ],
+  "mode": "Reference-image edit to isolated iris bitmap; transparent output",
+  "promptIntent": "Single centered normal three-tomoe Sharingan iris with exactly three separated black comma marks, central pupil, thin orbit ring; flat cel red/black, no Mangekyo, face, eyelids, glow or sprite sheet.",
+  "review": "1254x1254, genuine alpha0..255, three distinct tomoe inspected. Static identity texture, not labeled animation frames; light and visibility are separate runtime effects.",
+  "prompt": "Use the attached Naruto animation frame ONLY as the reference for the normal three-tomoe Sharingan iris design (the red eye on the viewer's right). Produce a single isolated reusable raster VFX texture for a 2D anime game: one perfectly round deep crimson-red iris disk, black central round pupil, thin black inner orbit ring, EXACTLY THREE clearly separated black comma-shaped tomoe, each identical in identity but placed at the three orbital positions shown in the reference. It is the NORMAL three-tomoe Sharingan, not Mangekyo: do not join the tomoe into a pinwheel, no extra marks, no fourth tomoe. Match the clean flat cel colors and bold readable dark features of the reference, no realistic veins, no noise. Center the iris precisely in a square image, diameter about 65 percent of the canvas so it has generous transparent margin. No white sclera, no eyelids, no skin, no face, no head, no hands, no character, no eye-shaped outline, no words, no frame, no glows, no particles, no scene. Transparent background with genuine alpha. This is a single static identity texture; do NOT make a spritesheet or multiple almost identical copies. Game animation will be separate GPU light emitters and event-driven visibility, this bitmap must keep its recognizable stable three-tomoe anatomy.",
+  "sourceOutputOriginal": "E:/zhanggenhua/codex/generated_images/01a1ee42-be5d-7510-b070-5f89373b6b57/exec-e363e266-7542-4f77-8a46-10fa49e55df2.png"
+}

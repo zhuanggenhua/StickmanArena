@@ -1,0 +1,203 @@
+{
+  "source": "https://www.dailymotion.com/video/x8igc37",
+  "rect": {
+    "height": 308.8125,
+    "width": 549,
+    "x": 76,
+    "y": 187.59375
+  },
+  "frames": [
+    {
+      "file": "clash/clear-000.webp",
+      "time": 0.066057,
+      "duration": 0.04209199999999999
+    },
+    {
+      "file": "clash/clear-001.webp",
+      "time": 0.108149,
+      "duration": 0.139194
+    },
+    {
+      "file": "clash/clear-002.webp",
+      "time": 0.247343,
+      "duration": 0.15144499999999997
+    },
+    {
+      "file": "clash/clear-003.webp",
+      "time": 0.398788,
+      "duration": 0.27801900000000007
+    },
+    {
+      "file": "clash/clear-004.webp",
+      "time": 0.676807,
+      "duration": 0.8165539999999999
+    },
+    {
+      "file": "clash/clear-005.webp",
+      "time": 1.493361,
+      "duration": 0.06540699999999999
+    },
+    {
+      "file": "clash/clear-006.webp",
+      "time": 1.558768,
+      "duration": 0.07042499999999996
+    },
+    {
+      "file": "clash/clear-007.webp",
+      "time": 1.629193,
+      "duration": 0.09417500000000012
+    },
+    {
+      "file": "clash/clear-008.webp",
+      "time": 1.723368,
+      "duration": 0.0734220000000001
+    },
+    {
+      "file": "clash/clear-009.webp",
+      "time": 1.79679,
+      "duration": 0.09900499999999979
+    },
+    {
+      "file": "clash/clear-010.webp",
+      "time": 1.895795,
+      "duration": 0.08088300000000004
+    },
+    {
+      "file": "clash/clear-011.webp",
+      "time": 1.976678,
+      "duration": 0.07087599999999994
+    },
+    {
+      "file": "clash/clear-012.webp",
+      "time": 2.047554,
+      "duration": 0.078519
+    },
+    {
+      "file": "clash/clear-013.webp",
+      "time": 2.126073,
+      "duration": 0.06658000000000008
+    },
+    {
+      "file": "clash/clear-014.webp",
+      "time": 2.192653,
+      "duration": 0.07800099999999999
+    },
+    {
+      "file": "clash/clear-015.webp",
+      "time": 2.270654,
+      "duration": 0.09178299999999995
+    },
+    {
+      "file": "clash/clear-016.webp",
+      "time": 2.362437,
+      "duration": 0.07248400000000021
+    },
+    {
+      "file": "clash/clear-017.webp",
+      "time": 2.434921,
+      "duration": 0.08500799999999975
+    },
+    {
+      "file": "clash/clear-018.webp",
+      "time": 2.519929,
+      "duration": 0.08403099999999997
+    },
+    {
+      "file": "clash/clear-019.webp",
+      "time": 2.60396,
+      "duration": 0.06481300000000001
+    },
+    {
+      "file": "clash/clear-020.webp",
+      "time": 2.668773,
+      "duration": 0.07061099999999998
+    },
+    {
+      "file": "clash/clear-021.webp",
+      "time": 2.739384,
+      "duration": 0.07206500000000027
+    },
+    {
+      "file": "clash/clear-022.webp",
+      "time": 2.811449,
+      "duration": 0.05886300000000011
+    },
+    {
+      "file": "clash/clear-023.webp",
+      "time": 2.870312,
+      "duration": 0.06765699999999963
+    },
+    {
+      "file": "clash/clear-024.webp",
+      "time": 2.937969,
+      "duration": 0.06022000000000016
+    },
+    {
+      "file": "clash/clear-025.webp",
+      "time": 2.998189,
+      "duration": 0.06969199999999987
+    },
+    {
+      "file": "clash/clear-026.webp",
+      "time": 3.067881,
+      "duration": 0.06192100000000034
+    },
+    {
+      "file": "clash/clear-027.webp",
+      "time": 3.129802,
+      "duration": 0.07068699999999994
+    },
+    {
+      "file": "clash/clear-028.webp",
+      "time": 3.200489,
+      "duration": 0.05599299999999996
+    },
+    {
+      "file": "clash/clear-029.webp",
+      "time": 3.256482,
+      "duration": 0.058300999999999714
+    },
+    {
+      "file": "clash/clear-030.webp",
+      "time": 3.314783,
+      "duration": 0.1319950000000003
+    },
+    {
+      "file": "clash/clear-031.webp",
+      "time": 3.446778,
+      "duration": 0.07303399999999982
+    },
+    {
+      "file": "clash/clear-032.webp",
+      "time": 3.519812,
+      "duration": 0.12273699999999987
+    },
+    {
+      "file": "clash/clear-033.webp",
+      "time": 3.642549,
+      "duration": 0.06274900000000017
+    },
+    {
+      "file": "clash/clear-034.webp",
+      "time": 3.705298,
+      "duration": 0.15816600000000003
+    },
+    {
+      "file": "clash/clear-035.webp",
+      "time": 3.863464,
+      "duration": 0.1001479999999999
+    },
+    {
+      "file": "clash/clear-036.webp",
+      "time": 3.963612,
+      "duration": 0.06198799999999993
+    },
+    {
+      "file": "clash/clear-037.webp",
+      "time": 4.0256,
+      "duration": 0.07
+    }
+  ],
+  "acquisition": "Clean player screenshots during normal1x playback; pointer moved outside video controls. Not native decode. Source frame rate unknown.",
+  "limits": "Variable sampling and0.677–1.493sec gap; retain older UI-obstructed sampling for this gap. Opponent Lee initiates; Kakashi reverses and executes same taijutsu. No explicit independent observation/recording effect."
+}

@@ -1,0 +1,731 @@
+{
+  "rect": {
+    "height": 308.8125,
+    "width": 549,
+    "x": 76,
+    "y": 187.59375
+  },
+  "frames": [
+    {
+      "file": "clash/frame-000.webp",
+      "time": 0.354961,
+      "duration": 0.04827899999999996
+    },
+    {
+      "file": "clash/frame-001.webp",
+      "time": 0.40324,
+      "duration": 0.038675000000000015
+    },
+    {
+      "file": "clash/frame-002.webp",
+      "time": 0.441915,
+      "duration": 0.040103
+    },
+    {
+      "file": "clash/frame-003.webp",
+      "time": 0.482018,
+      "duration": 0.043268999999999946
+    },
+    {
+      "file": "clash/frame-004.webp",
+      "time": 0.525287,
+      "duration": 0.07165700000000008
+    },
+    {
+      "file": "clash/frame-005.webp",
+      "time": 0.596944,
+      "duration": 0.03686299999999998
+    },
+    {
+      "file": "clash/frame-006.webp",
+      "time": 0.633807,
+      "duration": 0.048706999999999945
+    },
+    {
+      "file": "clash/frame-007.webp",
+      "time": 0.682514,
+      "duration": 0.04708600000000007
+    },
+    {
+      "file": "clash/frame-008.webp",
+      "time": 0.7296,
+      "duration": 0.045381000000000005
+    },
+    {
+      "file": "clash/frame-009.webp",
+      "time": 0.774981,
+      "duration": 0.041708999999999996
+    },
+    {
+      "file": "clash/frame-010.webp",
+      "time": 0.81669,
+      "duration": 0.042637999999999954
+    },
+    {
+      "file": "clash/frame-011.webp",
+      "time": 0.859328,
+      "duration": 0.053815999999999975
+    },
+    {
+      "file": "clash/frame-012.webp",
+      "time": 0.913144,
+      "duration": 0.07046600000000003
+    },
+    {
+      "file": "clash/frame-013.webp",
+      "time": 0.98361,
+      "duration": 0.056851000000000096
+    },
+    {
+      "file": "clash/frame-014.webp",
+      "time": 1.040461,
+      "duration": 0.052886999999999906
+    },
+    {
+      "file": "clash/frame-015.webp",
+      "time": 1.093348,
+      "duration": 0.06369800000000003
+    },
+    {
+      "file": "clash/frame-016.webp",
+      "time": 1.157046,
+      "duration": 0.049409000000000036
+    },
+    {
+      "file": "clash/frame-017.webp",
+      "time": 1.206455,
+      "duration": 0.038991
+    },
+    {
+      "file": "clash/frame-018.webp",
+      "time": 1.245446,
+      "duration": 0.04472699999999996
+    },
+    {
+      "file": "clash/frame-019.webp",
+      "time": 1.290173,
+      "duration": 0.07203899999999996
+    },
+    {
+      "file": "clash/frame-020.webp",
+      "time": 1.362212,
+      "duration": 0.05516399999999999
+    },
+    {
+      "file": "clash/frame-021.webp",
+      "time": 1.417376,
+      "duration": 0.08939600000000003
+    },
+    {
+      "file": "clash/frame-022.webp",
+      "time": 1.506772,
+      "duration": 0.03922200000000009
+    },
+    {
+      "file": "clash/frame-023.webp",
+      "time": 1.545994,
+      "duration": 0.06553699999999996
+    },
+    {
+      "file": "clash/frame-024.webp",
+      "time": 1.611531,
+      "duration": 0.03910999999999998
+    },
+    {
+      "file": "clash/frame-025.webp",
+      "time": 1.650641,
+      "duration": 0.08194699999999999
+    },
+    {
+      "file": "clash/frame-026.webp",
+      "time": 1.732588,
+      "duration": 0.04583599999999999
+    },
+    {
+      "file": "clash/frame-027.webp",
+      "time": 1.778424,
+      "duration": 0.04792799999999997
+    },
+    {
+      "file": "clash/frame-028.webp",
+      "time": 1.826352,
+      "duration": 0.051503000000000076
+    },
+    {
+      "file": "clash/frame-029.webp",
+      "time": 1.877855,
+      "duration": 0.07003000000000004
+    },
+    {
+      "file": "clash/frame-030.webp",
+      "time": 1.947885,
+      "duration": 0.045936999999999895
+    },
+    {
+      "file": "clash/frame-031.webp",
+      "time": 1.993822,
+      "duration": 0.044288000000000105
+    },
+    {
+      "file": "clash/frame-032.webp",
+      "time": 2.03811,
+      "duration": 0.04176399999999969
+    },
+    {
+      "file": "clash/frame-033.webp",
+      "time": 2.079874,
+      "duration": 0.06371000000000038
+    },
+    {
+      "file": "clash/frame-034.webp",
+      "time": 2.143584,
+      "duration": 0.0599829999999999
+    },
+    {
+      "file": "clash/frame-035.webp",
+      "time": 2.203567,
+      "duration": 0.06563000000000008
+    },
+    {
+      "file": "clash/frame-036.webp",
+      "time": 2.269197,
+      "duration": 0.04311700000000007
+    },
+    {
+      "file": "clash/frame-037.webp",
+      "time": 2.312314,
+      "duration": 0.047738999999999976
+    },
+    {
+      "file": "clash/frame-038.webp",
+      "time": 2.360053,
+      "duration": 0.04068999999999967
+    },
+    {
+      "file": "clash/frame-039.webp",
+      "time": 2.400743,
+      "duration": 0.04142200000000029
+    },
+    {
+      "file": "clash/frame-040.webp",
+      "time": 2.442165,
+      "duration": 0.041077999999999726
+    },
+    {
+      "file": "clash/frame-041.webp",
+      "time": 2.483243,
+      "duration": 0.042564000000000046
+    },
+    {
+      "file": "clash/frame-042.webp",
+      "time": 2.525807,
+      "duration": 0.04581500000000016
+    },
+    {
+      "file": "clash/frame-043.webp",
+      "time": 2.571622,
+      "duration": 0.04109499999999988
+    },
+    {
+      "file": "clash/frame-044.webp",
+      "time": 2.612717,
+      "duration": 0.04655699999999996
+    },
+    {
+      "file": "clash/frame-045.webp",
+      "time": 2.659274,
+      "duration": 0.047050000000000036
+    },
+    {
+      "file": "clash/frame-046.webp",
+      "time": 2.706324,
+      "duration": 0.04076100000000027
+    },
+    {
+      "file": "clash/frame-047.webp",
+      "time": 2.747085,
+      "duration": 0.046425999999999856
+    },
+    {
+      "file": "clash/frame-048.webp",
+      "time": 2.793511,
+      "duration": 0.04464800000000002
+    },
+    {
+      "file": "clash/frame-049.webp",
+      "time": 2.838159,
+      "duration": 0.046785999999999994
+    },
+    {
+      "file": "clash/frame-050.webp",
+      "time": 2.884945,
+      "duration": 0.04927799999999971
+    },
+    {
+      "file": "clash/frame-051.webp",
+      "time": 2.934223,
+      "duration": 0.04445200000000016
+    },
+    {
+      "file": "clash/frame-052.webp",
+      "time": 2.978675,
+      "duration": 0.04029000000000016
+    },
+    {
+      "file": "clash/frame-053.webp",
+      "time": 3.018965,
+      "duration": 0.041463999999999945
+    },
+    {
+      "file": "clash/frame-054.webp",
+      "time": 3.060429,
+      "duration": 0.06862699999999977
+    },
+    {
+      "file": "clash/frame-055.webp",
+      "time": 3.129056,
+      "duration": 0.04312000000000005
+    },
+    {
+      "file": "clash/frame-056.webp",
+      "time": 3.172176,
+      "duration": 0.07246599999999992
+    },
+    {
+      "file": "clash/frame-057.webp",
+      "time": 3.244642,
+      "duration": 0.045879000000000225
+    },
+    {
+      "file": "clash/frame-058.webp",
+      "time": 3.290521,
+      "duration": 0.06363999999999992
+    },
+    {
+      "file": "clash/frame-059.webp",
+      "time": 3.354161,
+      "duration": 0.04362200000000005
+    },
+    {
+      "file": "clash/frame-060.webp",
+      "time": 3.397783,
+      "duration": 0.04958600000000013
+    },
+    {
+      "file": "clash/frame-061.webp",
+      "time": 3.447369,
+      "duration": 0.05288499999999985
+    },
+    {
+      "file": "clash/frame-062.webp",
+      "time": 3.500254,
+      "duration": 0.04685000000000006
+    },
+    {
+      "file": "clash/frame-063.webp",
+      "time": 3.547104,
+      "duration": 0.04490000000000016
+    },
+    {
+      "file": "clash/frame-064.webp",
+      "time": 3.592004,
+      "duration": 0.05159899999999995
+    },
+    {
+      "file": "clash/frame-065.webp",
+      "time": 3.643603,
+      "duration": 0.04228199999999971
+    },
+    {
+      "file": "clash/frame-066.webp",
+      "time": 3.685885,
+      "duration": 0.04111900000000013
+    },
+    {
+      "file": "clash/frame-067.webp",
+      "time": 3.727004,
+      "duration": 0.03974499999999992
+    },
+    {
+      "file": "clash/frame-068.webp",
+      "time": 3.766749,
+      "duration": 0.04368799999999995
+    },
+    {
+      "file": "clash/frame-069.webp",
+      "time": 3.810437,
+      "duration": 0.04620700000000033
+    },
+    {
+      "file": "clash/frame-070.webp",
+      "time": 3.856644,
+      "duration": 0.04473099999999963
+    },
+    {
+      "file": "clash/frame-071.webp",
+      "time": 3.901375,
+      "duration": 0.04337200000000019
+    },
+    {
+      "file": "clash/frame-072.webp",
+      "time": 3.944747,
+      "duration": 0.04998199999999997
+    },
+    {
+      "file": "clash/frame-073.webp",
+      "time": 3.994729,
+      "duration": 0.04581499999999972
+    },
+    {
+      "file": "clash/frame-074.webp",
+      "time": 4.040544,
+      "duration": 0.043531999999999904
+    },
+    {
+      "file": "clash/frame-075.webp",
+      "time": 4.084076,
+      "duration": 0.04644300000000001
+    },
+    {
+      "file": "clash/frame-076.webp",
+      "time": 4.130519,
+      "duration": 0.041850000000000165
+    },
+    {
+      "file": "clash/frame-077.webp",
+      "time": 4.172369,
+      "duration": 0.04040900000000036
+    },
+    {
+      "file": "clash/frame-078.webp",
+      "time": 4.212778,
+      "duration": 0.0424199999999999
+    },
+    {
+      "file": "clash/frame-079.webp",
+      "time": 4.255198,
+      "duration": 0.042010000000000325
+    },
+    {
+      "file": "clash/frame-080.webp",
+      "time": 4.297208,
+      "duration": 0.05383799999999983
+    },
+    {
+      "file": "clash/frame-081.webp",
+      "time": 4.351046,
+      "duration": 0.04269699999999954
+    },
+    {
+      "file": "clash/frame-082.webp",
+      "time": 4.393743,
+      "duration": 0.04179600000000061
+    },
+    {
+      "file": "clash/frame-083.webp",
+      "time": 4.435539,
+      "duration": 0.04255799999999965
+    },
+    {
+      "file": "clash/frame-084.webp",
+      "time": 4.478097,
+      "duration": 0.04068399999999972
+    },
+    {
+      "file": "clash/frame-085.webp",
+      "time": 4.518781,
+      "duration": 0.07476700000000047
+    },
+    {
+      "file": "clash/frame-086.webp",
+      "time": 4.593548,
+      "duration": 0.08746100000000023
+    },
+    {
+      "file": "clash/frame-087.webp",
+      "time": 4.681009,
+      "duration": 0.03969699999999943
+    },
+    {
+      "file": "clash/frame-088.webp",
+      "time": 4.720706,
+      "duration": 0.0425399999999998
+    },
+    {
+      "file": "clash/frame-089.webp",
+      "time": 4.763246,
+      "duration": 0.07643000000000022
+    },
+    {
+      "file": "clash/frame-090.webp",
+      "time": 4.839676,
+      "duration": 0.08895500000000034
+    },
+    {
+      "file": "clash/frame-091.webp",
+      "time": 4.928631,
+      "duration": 0.04450799999999955
+    },
+    {
+      "file": "clash/frame-092.webp",
+      "time": 4.973139,
+      "duration": 0.04067700000000052
+    },
+    {
+      "file": "clash/frame-093.webp",
+      "time": 5.013816,
+      "duration": 0.049265999999999366
+    },
+    {
+      "file": "clash/frame-094.webp",
+      "time": 5.063082,
+      "duration": 0.05721700000000052
+    },
+    {
+      "file": "clash/frame-095.webp",
+      "time": 5.120299,
+      "duration": 0.04689500000000013
+    },
+    {
+      "file": "clash/frame-096.webp",
+      "time": 5.167194,
+      "duration": 0.04020899999999994
+    },
+    {
+      "file": "clash/frame-097.webp",
+      "time": 5.207403,
+      "duration": 0.04108999999999963
+    },
+    {
+      "file": "clash/frame-098.webp",
+      "time": 5.248493,
+      "duration": 0.04391800000000057
+    },
+    {
+      "file": "clash/frame-099.webp",
+      "time": 5.292411,
+      "duration": 0.07774199999999976
+    },
+    {
+      "file": "clash/frame-100.webp",
+      "time": 5.370153,
+      "duration": 0.04503799999999991
+    },
+    {
+      "file": "clash/frame-101.webp",
+      "time": 5.415191,
+      "duration": 0.044178999999999746
+    },
+    {
+      "file": "clash/frame-102.webp",
+      "time": 5.45937,
+      "duration": 0.04364599999999985
+    },
+    {
+      "file": "clash/frame-103.webp",
+      "time": 5.503016,
+      "duration": 0.04793700000000012
+    },
+    {
+      "file": "clash/frame-104.webp",
+      "time": 5.550953,
+      "duration": 0.047272000000000425
+    },
+    {
+      "file": "clash/frame-105.webp",
+      "time": 5.598225,
+      "duration": 0.050644999999999385
+    },
+    {
+      "file": "clash/frame-106.webp",
+      "time": 5.64887,
+      "duration": 0.04824700000000082
+    },
+    {
+      "file": "clash/frame-107.webp",
+      "time": 5.697117,
+      "duration": 0.05624299999999938
+    },
+    {
+      "file": "clash/frame-108.webp",
+      "time": 5.75336,
+      "duration": 0.04793800000000026
+    },
+    {
+      "file": "clash/frame-109.webp",
+      "time": 5.801298,
+      "duration": 0.045730999999999966
+    },
+    {
+      "file": "clash/frame-110.webp",
+      "time": 5.847029,
+      "duration": 0.04080900000000032
+    },
+    {
+      "file": "clash/frame-111.webp",
+      "time": 5.887838,
+      "duration": 0.040900999999999854
+    },
+    {
+      "file": "clash/frame-112.webp",
+      "time": 5.928739,
+      "duration": 0.048360999999999876
+    },
+    {
+      "file": "clash/frame-113.webp",
+      "time": 5.9771,
+      "duration": 0.04290600000000033
+    },
+    {
+      "file": "clash/frame-114.webp",
+      "time": 6.020006,
+      "duration": 0.04086199999999973
+    },
+    {
+      "file": "clash/frame-115.webp",
+      "time": 6.060868,
+      "duration": 0.04358799999999974
+    },
+    {
+      "file": "clash/frame-116.webp",
+      "time": 6.104456,
+      "duration": 0.058887000000000356
+    },
+    {
+      "file": "clash/frame-117.webp",
+      "time": 6.163343,
+      "duration": 0.04381099999999982
+    },
+    {
+      "file": "clash/frame-118.webp",
+      "time": 6.207154,
+      "duration": 0.04610700000000012
+    },
+    {
+      "file": "clash/frame-119.webp",
+      "time": 6.253261,
+      "duration": 0.04468099999999975
+    },
+    {
+      "file": "clash/frame-120.webp",
+      "time": 6.297942,
+      "duration": 0.04166000000000025
+    },
+    {
+      "file": "clash/frame-121.webp",
+      "time": 6.339602,
+      "duration": 0.06781199999999998
+    },
+    {
+      "file": "clash/frame-122.webp",
+      "time": 6.407414,
+      "duration": 0.052683000000000035
+    },
+    {
+      "file": "clash/frame-123.webp",
+      "time": 6.460097,
+      "duration": 0.07195600000000013
+    },
+    {
+      "file": "clash/frame-124.webp",
+      "time": 6.532053,
+      "duration": 0.042821
+    },
+    {
+      "file": "clash/frame-125.webp",
+      "time": 6.574874,
+      "duration": 0.05243299999999973
+    },
+    {
+      "file": "clash/frame-126.webp",
+      "time": 6.627307,
+      "duration": 0.04518700000000031
+    },
+    {
+      "file": "clash/frame-127.webp",
+      "time": 6.672494,
+      "duration": 0.04364599999999985
+    },
+    {
+      "file": "clash/frame-128.webp",
+      "time": 6.71614,
+      "duration": 0.039335999999999594
+    },
+    {
+      "file": "clash/frame-129.webp",
+      "time": 6.755476,
+      "duration": 0.04287799999999997
+    },
+    {
+      "file": "clash/frame-130.webp",
+      "time": 6.798354,
+      "duration": 0.04168800000000061
+    },
+    {
+      "file": "clash/frame-131.webp",
+      "time": 6.840042,
+      "duration": 0.043701999999999686
+    },
+    {
+      "file": "clash/frame-132.webp",
+      "time": 6.883744,
+      "duration": 0.06656499999999976
+    },
+    {
+      "file": "clash/frame-133.webp",
+      "time": 6.950309,
+      "duration": 0.04292000000000051
+    },
+    {
+      "file": "clash/frame-134.webp",
+      "time": 6.993229,
+      "duration": 0.04329599999999978
+    },
+    {
+      "file": "clash/frame-135.webp",
+      "time": 7.036525,
+      "duration": 0.04569500000000026
+    },
+    {
+      "file": "clash/frame-136.webp",
+      "time": 7.08222,
+      "duration": 0.0747839999999993
+    },
+    {
+      "file": "clash/frame-137.webp",
+      "time": 7.157004,
+      "duration": 0.04641000000000073
+    },
+    {
+      "file": "clash/frame-138.webp",
+      "time": 7.203414,
+      "duration": 0.04952799999999957
+    },
+    {
+      "file": "clash/frame-139.webp",
+      "time": 7.252942,
+      "duration": 0.05
+    }
+  ],
+  "sourcePage": "https://www.dailymotion.com/video/x8igc37",
+  "purpose": "卡卡西执行李洛克招式的复制结果；不证明观察/记录发生时刻。",
+  "acquisition": "Actual 1x player screenshots with measured video times, not native decode; UI overlays obstruct early part. Original file not obtained (embedded blob download unsupported).",
+  "displaySize": [
+    549,
+    309
+  ],
+  "reportedVideoSize": [
+    512,
+    288
+  ],
+  "sampling": "Variable approximately20Hz, measured per screenshot; source frame rate unknown.",
+  "limits": "Compilation starts after move selected. No intact incoming-identification demonstration. Treat as copying-result reference; eye activation covered separately by animation GIF.",
+  "independentReview": "Terry High verified: early Lee cut-in belongs to Lee initiating. Kakashi portrait appears at~1.362, reverses taijutsu, finishes standing while Lee lies down. Does not prove a standalone copying prompt or observation/recording. Usable as copying-result mechanism only.",
+  "supplementaryCards": [
+    {
+      "file": "clash/naruto-cut-in-37.708.webp",
+      "time": 37.70786,
+      "purpose": "Additional same-source opponent attack cut-in, not a Sharingan copying prompt."
+    }
+  ]
+}

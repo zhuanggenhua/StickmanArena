@@ -1,0 +1,363 @@
+{
+  "sourceUrl": "https://www.youtube.com/watch?v=kLWcAfKNr1A&t=886s",
+  "sourceTitle": "Hyper Dragon Ball Z - Tutorial GokuZ2",
+  "sourceAuthor": "TheTonyPlayer",
+  "game": "Hyper Dragon Ball Z (MUGEN)",
+  "fps": 30,
+  "first": 26593,
+  "endExclusive": 26620,
+  "duration": 0.9,
+  "decodedFrames": 27,
+  "retainedReferenceFrames": 27,
+  "appearanceMasterCount": 1,
+  "attachmentCount": 28,
+  "master": {
+    "original": "../../goku-v4/delivery/assets/goku_ssj_v4/body/normal-idle.png",
+    "upload": "inputs/00-approved-master.png",
+    "sourceSha256": "4e532a0ddd004ae88a51560378437705de1257904463c50cb31bdc467e98ad66",
+    "uniformScale": 0.6194444444444445,
+    "translation": [
+      250,
+      80
+    ],
+    "role": "appearance and output framing only; not original motion start/end"
+  },
+  "uploadPreparation": {
+    "crop": [
+      0,
+      170,
+      205,
+      342
+    ],
+    "uniformSize": [
+      471,
+      396
+    ],
+    "translation": [
+      210,
+      150
+    ],
+    "canvas": [
+      1280,
+      720
+    ],
+    "note": "All pixels available inside the original picture retained. The source itself clips the rear shoe/leg at the left edge during release; padding cannot recover them. Not approved for strict full-body control."
+  },
+  "events": {
+    "prepare": 26593,
+    "crouch": 26595,
+    "shift": 26598,
+    "release": 26601,
+    "clearPalm": 26606,
+    "retract": 26615,
+    "recovered": 26616
+  },
+  "frames": [
+    {
+      "nativeFrame": 26593,
+      "sourceTime": 886.4333333333333,
+      "selectedTime": 0.0,
+      "duration": 0.03333333333333333,
+      "original": "reference/full/source-26593.png",
+      "upload": "inputs/01-source-26593.png",
+      "sourceSha256": "4a35efa530f40fd61bd7c4555d4d6d19f708be5c12cb64b128b56ea45831c653",
+      "uploadSha256": "b53b780b57dcba7bdf5045570a110f9eb11c556c2cc4b6b0f9839a60afc25fb4",
+      "disposition": "retained; no skipped native frame"
+    },
+    {
+      "nativeFrame": 26594,
+      "sourceTime": 886.4666666666667,
+      "selectedTime": 0.03333333333333333,
+      "duration": 0.03333333333333333,
+      "original": "reference/full/source-26594.png",
+      "upload": "inputs/02-source-26594.png",
+      "sourceSha256": "094b94c9d3f5f5722a8fe515722bbd235b5cdc96c35f320df5bcf45a5f25dac5",
+      "uploadSha256": "9d3b30518f5b2dab9ffd912b5793d82cd82d3762cfcff4f8dba8d68671c6f05b",
+      "disposition": "retained; no skipped native frame"
+    },
+    {
+      "nativeFrame": 26595,
+      "sourceTime": 886.5,
+      "selectedTime": 0.06666666666666667,
+      "duration": 0.03333333333333333,
+      "original": "reference/full/source-26595.png",
+      "upload": "inputs/03-source-26595.png",
+      "sourceSha256": "e7ed97dbc972c46a2777b877147acc9268ad269b94348b175d88eaf7d8b27201",
+      "uploadSha256": "8e898896aae339801b1be8b9cfba14db8de8113abc238fc48e9e7e2a805cecad",
+      "disposition": "retained; no skipped native frame"
+    },
+    {
+      "nativeFrame": 26596,
+      "sourceTime": 886.5333333333333,
+      "selectedTime": 0.1,
+      "duration": 0.03333333333333333,
+      "original": "reference/full/source-26596.png",
+      "upload": "inputs/04-source-26596.png",
+      "sourceSha256": "84ffdef5b9a418e505e4f309c000871be7b938dadaf2b929e96fddb03a4179e7",
+      "uploadSha256": "95fdc80e216b607481f761ab15fad4fc3e3f7222f4adbb632ab04becca687bf7",
+      "disposition": "retained; no skipped native frame"
+    },
+    {
+      "nativeFrame": 26597,
+      "sourceTime": 886.5666666666667,
+      "selectedTime": 0.13333333333333333,
+      "duration": 0.03333333333333333,
+      "original": "reference/full/source-26597.png",
+      "upload": "inputs/05-source-26597.png",
+      "sourceSha256": "4c4e92cc8e272ac783c16d91f151dcd8612a26136d4eaba821701bec817c7413",
+      "uploadSha256": "218bc248d854b83ac38c6998c7a6d2b4df2a96064080d196601425926757515d",
+      "disposition": "retained; no skipped native frame"
+    },
+    {
+      "nativeFrame": 26598,
+      "sourceTime": 886.6,
+      "selectedTime": 0.16666666666666666,
+      "duration": 0.03333333333333333,
+      "original": "reference/full/source-26598.png",
+      "upload": "inputs/06-source-26598.png",
+      "sourceSha256": "7d9790e56d05965e279f9de123a5f13143a361341f054fecfeb235a87510371f",
+      "uploadSha256": "fbc02a69fcb4015a83bb78e1bbc9c740c49027f3029ea5ee0c4798183fab2e9a",
+      "disposition": "retained; no skipped native frame"
+    },
+    {
+      "nativeFrame": 26599,
+      "sourceTime": 886.6333333333333,
+      "selectedTime": 0.2,
+      "duration": 0.03333333333333333,
+      "original": "reference/full/source-26599.png",
+      "upload": "inputs/07-source-26599.png",
+      "sourceSha256": "d9ec669f23aa5b337a4f41f42b826889dae776f369faa1c8f6e812f6c6d7de7e",
+      "uploadSha256": "1c6c5c261ea992bb78b064e5ed7949b6e4d743d161eb89491123096567545a80",
+      "disposition": "retained; no skipped native frame"
+    },
+    {
+      "nativeFrame": 26600,
+      "sourceTime": 886.6666666666666,
+      "selectedTime": 0.23333333333333334,
+      "duration": 0.03333333333333333,
+      "original": "reference/full/source-26600.png",
+      "upload": "inputs/08-source-26600.png",
+      "sourceSha256": "987fac1f1076f6e77052b0b491a280da01b55f86a544c3df09c4bbf5817b9170",
+      "uploadSha256": "3fd34db09cc1065e9ff00c86c5765f9f2d8f1a5daaed852e15b5219d9c5a9c8d",
+      "disposition": "retained; no skipped native frame"
+    },
+    {
+      "nativeFrame": 26601,
+      "sourceTime": 886.7,
+      "selectedTime": 0.26666666666666666,
+      "duration": 0.03333333333333333,
+      "original": "reference/full/source-26601.png",
+      "upload": "inputs/09-source-26601.png",
+      "sourceSha256": "19cab64d23bc9735dcecaeacb076c1c8334b802ed91535344eeeec1a82f6006a",
+      "uploadSha256": "d6a4581658e6787c4c8936e37fc41857fabd82ac05100df07d25d94f2cd6e058",
+      "disposition": "retained; no skipped native frame"
+    },
+    {
+      "nativeFrame": 26602,
+      "sourceTime": 886.7333333333333,
+      "selectedTime": 0.3,
+      "duration": 0.03333333333333333,
+      "original": "reference/full/source-26602.png",
+      "upload": "inputs/10-source-26602.png",
+      "sourceSha256": "5259b1da76f782587ea1f27793da33a44f14ed348627f3a247baa00a7d6c3e2e",
+      "uploadSha256": "40ce96da6812bee75b962f3cd78b875e7eb448c76e84566ac7b5f7efaf733f08",
+      "disposition": "retained; no skipped native frame"
+    },
+    {
+      "nativeFrame": 26603,
+      "sourceTime": 886.7666666666667,
+      "selectedTime": 0.3333333333333333,
+      "duration": 0.03333333333333333,
+      "original": "reference/full/source-26603.png",
+      "upload": "inputs/11-source-26603.png",
+      "sourceSha256": "6ce6e68aefcf439e0539e0e89859f3048bdb1a67750788be3a792cd6f7b4e02a",
+      "uploadSha256": "3d6ac9c6b74bad08a2aeb35a579dc9138a23d50947feb159434f3c6e1d11061c",
+      "disposition": "retained; no skipped native frame"
+    },
+    {
+      "nativeFrame": 26604,
+      "sourceTime": 886.8,
+      "selectedTime": 0.36666666666666664,
+      "duration": 0.03333333333333333,
+      "original": "reference/full/source-26604.png",
+      "upload": "inputs/12-source-26604.png",
+      "sourceSha256": "f439a6400c9efbc26d5a4ef223656ec539cc0b4ef2f68891a7abd21d37b80a1c",
+      "uploadSha256": "dcb8e73e7bbc73f88ba449a4029d233374ad9f7d6458a370376f1da16524b03b",
+      "disposition": "retained; no skipped native frame"
+    },
+    {
+      "nativeFrame": 26605,
+      "sourceTime": 886.8333333333334,
+      "selectedTime": 0.4,
+      "duration": 0.03333333333333333,
+      "original": "reference/full/source-26605.png",
+      "upload": "inputs/13-source-26605.png",
+      "sourceSha256": "e737adf8dbfad7a33a4a23ad1cc94b4a14d9f394944bbe8263d474a3acc8f210",
+      "uploadSha256": "c45b5602b933bf7f1c9890128d5553159e3ab2429c79d6227950b574ca349372",
+      "disposition": "retained; no skipped native frame"
+    },
+    {
+      "nativeFrame": 26606,
+      "sourceTime": 886.8666666666667,
+      "selectedTime": 0.43333333333333335,
+      "duration": 0.03333333333333333,
+      "original": "reference/full/source-26606.png",
+      "upload": "inputs/14-source-26606.png",
+      "sourceSha256": "29652fc008a3389f653dd990b744252bc427c86eb19e330165977b83fe391fdc",
+      "uploadSha256": "67dcdaddf41692ffad1b97d271b4bad7ff0ff13457ba4b682d0b1a3c4f316cb7",
+      "disposition": "retained; no skipped native frame"
+    },
+    {
+      "nativeFrame": 26607,
+      "sourceTime": 886.9,
+      "selectedTime": 0.4666666666666667,
+      "duration": 0.03333333333333333,
+      "original": "reference/full/source-26607.png",
+      "upload": "inputs/15-source-26607.png",
+      "sourceSha256": "5f88dafb549597bfb2f921a39c709fea0745d15aa3bb422d020c15a8ec367213",
+      "uploadSha256": "0f2c09a62c3c4487e826afba663a4da4907a04b073d7614a6599c3e4be567f89",
+      "disposition": "retained; no skipped native frame"
+    },
+    {
+      "nativeFrame": 26608,
+      "sourceTime": 886.9333333333333,
+      "selectedTime": 0.5,
+      "duration": 0.03333333333333333,
+      "original": "reference/full/source-26608.png",
+      "upload": "inputs/16-source-26608.png",
+      "sourceSha256": "ede43b128c6f9e5af11b86ee7bb1fc21d16bf31a4e3dae108b947dede171e979",
+      "uploadSha256": "45b4f741e1933d78820d3a96acd4cf39664e8bdf3b8c37db691df154557aa36c",
+      "disposition": "retained; no skipped native frame"
+    },
+    {
+      "nativeFrame": 26609,
+      "sourceTime": 886.9666666666667,
+      "selectedTime": 0.5333333333333333,
+      "duration": 0.03333333333333333,
+      "original": "reference/full/source-26609.png",
+      "upload": "inputs/17-source-26609.png",
+      "sourceSha256": "22bbcedfced7faadcd59c6fc81d8c417199966c2d67b867f5d30af84403b06e0",
+      "uploadSha256": "c9d04a2130dba7bf9c60e52dc2eb93e54757f3eb1fb04dcaa860143198cf7ba6",
+      "disposition": "retained; no skipped native frame"
+    },
+    {
+      "nativeFrame": 26610,
+      "sourceTime": 887.0,
+      "selectedTime": 0.5666666666666667,
+      "duration": 0.03333333333333333,
+      "original": "reference/full/source-26610.png",
+      "upload": "inputs/18-source-26610.png",
+      "sourceSha256": "41d892300776ce156aac46153563534c2f6ac9cab23cdb31926d8cebfe3f6652",
+      "uploadSha256": "770bfccf957aecbd1941bbb7225ab9bb6483dc4109e9ec2cfb7a679a97a03094",
+      "disposition": "retained; no skipped native frame"
+    },
+    {
+      "nativeFrame": 26611,
+      "sourceTime": 887.0333333333333,
+      "selectedTime": 0.6,
+      "duration": 0.03333333333333333,
+      "original": "reference/full/source-26611.png",
+      "upload": "inputs/19-source-26611.png",
+      "sourceSha256": "3b7a8982f4f02cef670d75ee9dea393b9588c507d9e87ed3f9880ab404856a97",
+      "uploadSha256": "9cb63d0c6e46534ed5dda8166c1106e9adf228261d3d8d610b5c147dbd55caf7",
+      "disposition": "retained; no skipped native frame"
+    },
+    {
+      "nativeFrame": 26612,
+      "sourceTime": 887.0666666666667,
+      "selectedTime": 0.6333333333333333,
+      "duration": 0.03333333333333333,
+      "original": "reference/full/source-26612.png",
+      "upload": "inputs/20-source-26612.png",
+      "sourceSha256": "22df38bbbaee8159827c4887bb8b9c7102d7013f1115821450c58bc36402b28c",
+      "uploadSha256": "5bcab2a24b75f3a8f45981e7c25123a08553071fd7d5395635900cf6ed6da269",
+      "disposition": "retained; no skipped native frame"
+    },
+    {
+      "nativeFrame": 26613,
+      "sourceTime": 887.1,
+      "selectedTime": 0.6666666666666666,
+      "duration": 0.03333333333333333,
+      "original": "reference/full/source-26613.png",
+      "upload": "inputs/21-source-26613.png",
+      "sourceSha256": "d6758d1accbe1a0f5008f2d30bb9b7edf6f104bb24488a95536ada1e35bd588e",
+      "uploadSha256": "c7b4b079c0d720a712666466975b973f4cadbac7e36e730b61c6aaae5e993a8d",
+      "disposition": "retained; no skipped native frame"
+    },
+    {
+      "nativeFrame": 26614,
+      "sourceTime": 887.1333333333333,
+      "selectedTime": 0.7,
+      "duration": 0.03333333333333333,
+      "original": "reference/full/source-26614.png",
+      "upload": "inputs/22-source-26614.png",
+      "sourceSha256": "cf72d3abce1bb6c1a1ab93d2e20f3012f7fa760af1df0a07f38f2148d168bba3",
+      "uploadSha256": "72392c94ff0b30a01dd697f16beada47cd78b8513c73a2393842d8b00ea5dd86",
+      "disposition": "retained; no skipped native frame"
+    },
+    {
+      "nativeFrame": 26615,
+      "sourceTime": 887.1666666666666,
+      "selectedTime": 0.7333333333333333,
+      "duration": 0.03333333333333333,
+      "original": "reference/full/source-26615.png",
+      "upload": "inputs/23-source-26615.png",
+      "sourceSha256": "5311a6583bc8642da354382111b1470ea96b9777df5f9a48adc0c4d3cfc5f3a1",
+      "uploadSha256": "cc471c294fb37c62bef0013b5c6e42dea421e9e79a0c38916729c3c2379cec43",
+      "disposition": "retained; no skipped native frame"
+    },
+    {
+      "nativeFrame": 26616,
+      "sourceTime": 887.2,
+      "selectedTime": 0.7666666666666667,
+      "duration": 0.03333333333333333,
+      "original": "reference/full/source-26616.png",
+      "upload": "inputs/24-source-26616.png",
+      "sourceSha256": "0c3cfab8d548fca864a26fddd019534b59e0eb6a208a0016fbeb6d0ee6e54f9c",
+      "uploadSha256": "0ce8bd9714e82765863e705f55f98d355329920ddfcbdfe45c1d4bf02b6cc0bb",
+      "disposition": "retained; no skipped native frame"
+    },
+    {
+      "nativeFrame": 26617,
+      "sourceTime": 887.2333333333333,
+      "selectedTime": 0.8,
+      "duration": 0.03333333333333333,
+      "original": "reference/full/source-26617.png",
+      "upload": "inputs/25-source-26617.png",
+      "sourceSha256": "90ceb8069889fb7820d6f225f4f2b041f47e50146100c62aaba5ff65317f9e41",
+      "uploadSha256": "d0f27d71cd0022bf83c92363cbf044369959b962856bb13e0ea2850b5f3de841",
+      "disposition": "retained; no skipped native frame"
+    },
+    {
+      "nativeFrame": 26618,
+      "sourceTime": 887.2666666666667,
+      "selectedTime": 0.8333333333333334,
+      "duration": 0.03333333333333333,
+      "original": "reference/full/source-26618.png",
+      "upload": "inputs/26-source-26618.png",
+      "sourceSha256": "aa515a4c5322e6aaf4b9111234ee06f0e9b20305ea4e78fad297195f8e642c4e",
+      "uploadSha256": "32f50d29ec231ac21fd70955d6bc14faf38e324ef7bacb1f731ad13cde28e0bc",
+      "disposition": "retained; no skipped native frame"
+    },
+    {
+      "nativeFrame": 26619,
+      "sourceTime": 887.3,
+      "selectedTime": 0.8666666666666667,
+      "duration": 0.03333333333333333,
+      "original": "reference/full/source-26619.png",
+      "upload": "inputs/27-source-26619.png",
+      "sourceSha256": "346542b941da3092e461b606f134e16939e01d4d541690fa79fe1dde89e28bf8",
+      "uploadSha256": "85e0ce36ebfdf920b59095a8f75bb53bd6de911d91c5eeab25a4d0ff806b6bc4",
+      "disposition": "retained; no skipped native frame"
+    }
+  ],
+  "coverageStatus": "complete-27-of-27",
+  "uniqueActorPoseCount": null,
+  "limitations": [
+    "Native source is480x360 at30fps; not extra high resolution.",
+    "At full extension, part of the rear shoe/leg is actually outside the left original picture, not merely touching its edge. Temporal completeness is not full-body completeness.",
+    "Source is HDBZ GokuZ2, not DBFZ or BT2."
+  ],
+  "review": "Correction after independent linear decode: original 27/27 native temporal frames retained, but source26601 clips rear foot/leg. Earlier full-caster recommendation withdrawn. Historical five Muse input records remain accurate. Character-only reference, no projectile impact.",
+  "sourceQualityStatus": "rejected-for-full-body-motion-control-source-clips-rear-foot"
+}

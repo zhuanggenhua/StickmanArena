@@ -1,0 +1,30 @@
+{
+  "tool": "built-in image_gen",
+  "mode": "Reference-driven raster eye-only cut-in; static image, not a flipbook",
+  "prompt": "Use case: stylized-concept. Asset: one isolated raster EYE-ONLY extreme close-up cut-in for a 2D side-view anime stickman game. Input 1 is the actual Ultimate Ninja 2 game frame: use ONLY its eye close-up composition, open eyelids, readable red iris, black pupil and NORMAL THREE TOMOE sharingan identity. Input 2 is the approved stickman character: use its clean black silhouette and sharply slanted white eye shape as the style and character identity. Create one single eye, not a face and not two eyes. Enlarge the approved stickman's eye into a cinematic close-up: an angular, narrow white sclera bounded by black upper and lower eyelids, a red round iris inside it, a central black pupil, and EXACTLY THREE separate black comma-shaped tomoe around the pupil. The upper eyelid may occlude the top of the red iris naturally, but all three tomoe must still be recognizable. The overall white eye is slanted and intense like the approved stickman, not a realistic human eyeball. Use a wide horizontal composition, approximately 2.4:1 landscape; the eye spans about 80 percent of the width and 55 percent of the height, with safe margin around the eye. Flat cel black/white/strong red, crisp clean antialiased shapes, simple solid color masses, no skin shading, no texture noise. Everything outside the isolated eye and its black eyelid contours is genuinely transparent. No skin, no full face, no head outline, nose, mouth, ears, hair, clothes, headband, forehead protector, cheek, scar or eyelash decoration. No floating separate iris disk, no giant circular logo, no magic circle, no lightning, no particles, no rays or baked bloom, no panel border or caption, no words, no watermark, no checkerboard background. This is ONE static eye cut-in image, not a sprite sheet and not animation; keep the full eye complete and uncropped. The scene renderer will provide the dark backdrop, a small cinematic push-in and the transition to red exposure. Do not include the source character's headband, skin or scar.",
+  "sourceOutput": "art/sharingan/source-outputs/eye-closeup-v1.png",
+  "actualInputImages": [
+    {
+      "file": "sharingan-reference/un2/generation-eye-078.png",
+      "role": "Actual game eye close-up composition; frame078 sourceTime 4.571233 seconds",
+      "sha256": "476feea0b67faa75e13186da6bcb43b4259f0d5f72fc6acef096b87873e07ccd"
+    },
+    {
+      "file": "outputs/remaining/idle.webp",
+      "role": "Approved stickman black silhouette and angular white eye; style/identity only",
+      "snapshot": "sharingan-reference/eye/style-stickman-idle.webp",
+      "sha256": "40735abeac8aa9b8543d6487b285c4fdefbcdb661f3584fbef39dad66f9ff849"
+    }
+  ],
+  "output": "art/sharingan/eye-closeup-v1.png",
+  "outputSha256": "46663aa9f50fab5366d31bfa6300bb6cc3caeab79c0f6311ee6094a39c575387",
+  "dimensions": [
+    1942,
+    809
+  ],
+  "alphaRange": [
+    0,
+    255
+  ],
+  "sourceOutputOriginal": "E:/zhanggenhua/codex/generated_images/01a1ee42-be5d-7510-b070-5f89373b6b57/exec-365d8407-5ef1-4177-b6dd-7ee9de1136da.png"
+}

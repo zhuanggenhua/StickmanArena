@@ -1,0 +1,39 @@
+{
+  "orderedAttachments": [
+    {
+      "file": "00-design-and-start.png",
+      "sha256": "af0f58d15febd5bbc0d222bc0a26b20624e6e79f9ac67406d1f46aa9c9f190a5",
+      "role": "approved mother/start/end",
+      "authority": "appearance only; imposed pose instruction is not a source action frame"
+    },
+    {
+      "file": "01-coil-source1134.png",
+      "sha256": "dee9513c432389b9bf6177a984e9e7ae18d2c4c1f46026294c25a9d92d1230aa",
+      "role": "original gameplay pose reference"
+    },
+    {
+      "file": "02-open-palm-source1166.png",
+      "sha256": "d0d6e351f5d7820895941d2de30c2cc1cd30d603a498a99c11fecca6eb7ad545",
+      "role": "original gameplay pose reference"
+    },
+    {
+      "file": "03-retract-source1171.png",
+      "sha256": "fc2f186ddc873dd986fe0025204b5a978373f543edfd72659fb7458216a5fba2",
+      "role": "original gameplay pose reference"
+    },
+    {
+      "file": "04-return-to-start.png",
+      "sha256": "af0f58d15febd5bbc0d222bc0a26b20624e6e79f9ac67406d1f46aa9c9f190a5",
+      "role": "approved mother/start/end",
+      "authority": "appearance only; imposed pose instruction is not a source action frame"
+    }
+  ],
+  "sourceFrames": [
+    1134,
+    1166,
+    1171
+  ],
+  "inputFrame1166": "post-release open palm hold, not the first release frame",
+  "coverageStatus": "failed",
+  "coverageAudit": "reference-coverage.json"
+}

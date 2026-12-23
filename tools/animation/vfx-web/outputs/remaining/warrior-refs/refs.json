@@ -1,0 +1,67 @@
+{
+  "010": {
+    "file": "Guard.gif",
+    "source": "《奇怪的蓄波挡》assets/presentation/fighters/shinobi/motion.tres · Guard",
+    "note": "原工程完整角色姿势与原生帧时长。无场地合成，技能结算见 duel_catalog.gd 010"
+  },
+  "011": {
+    "file": "Spade.gif",
+    "source": "《奇怪的蓄波挡》assets/presentation/fighters/shinobi/motion.tres · Spade",
+    "note": "原工程完整角色姿势与原生帧时长。无场地合成，技能结算见 duel_catalog.gd 011"
+  },
+  "012": {
+    "file": "Crossbow.gif",
+    "source": "《奇怪的蓄波挡》assets/presentation/fighters/shinobi/motion.tres · Crossbow",
+    "note": "原工程完整角色姿势与原生帧时长。无场地合成，技能结算见 duel_catalog.gd 012"
+  },
+  "013": {
+    "file": "Guard.gif",
+    "source": "《奇怪的蓄波挡》assets/presentation/fighters/shinobi/motion.tres · Guard",
+    "note": "原工程完整角色姿势与原生帧时长。无场地合成，技能结算见 duel_catalog.gd 013"
+  },
+  "020": {
+    "file": "Xu.gif",
+    "source": "《奇怪的蓄波挡》assets/presentation/fighters/shinobi/motion.tres · Xu",
+    "note": "原工程完整角色姿势与原生帧时长。无场地合成，技能结算见 duel_catalog.gd 020"
+  },
+  "021": {
+    "file": "ShieldImpact.gif",
+    "source": "《奇怪的蓄波挡》assets/presentation/fighters/shinobi/motion.tres · ShieldImpact",
+    "note": "原工程完整角色姿势与原生帧时长。无场地合成，技能结算见 duel_catalog.gd 021"
+  },
+  "022": {
+    "file": "Xu.gif",
+    "source": "《奇怪的蓄波挡》assets/presentation/fighters/shinobi/motion.tres · Xu",
+    "note": "原工程完整角色姿势与原生帧时长。无场地合成，技能结算见 duel_catalog.gd 022"
+  },
+  "023": {
+    "file": "ShieldImpact.gif",
+    "source": "《奇怪的蓄波挡》assets/presentation/fighters/shinobi/motion.tres · ShieldImpact",
+    "note": "原工程完整角色姿势与原生帧时长。无场地合成，技能结算见 duel_catalog.gd 023"
+  },
+  "030": {
+    "file": "Xu.gif",
+    "source": "《奇怪的蓄波挡》assets/presentation/fighters/shinobi/motion.tres · Xu",
+    "note": "原工程完整角色姿势与原生帧时长。无场地合成，技能结算见 duel_catalog.gd 030"
+  },
+  "032": {
+    "file": "Xu.gif",
+    "source": "《奇怪的蓄波挡》assets/presentation/fighters/shinobi/motion.tres · Xu",
+    "note": "原工程完整角色姿势与原生帧时长。无场地合成，技能结算见 duel_catalog.gd 032"
+  },
+  "040": {
+    "file": "AncientSwordAttack.gif",
+    "source": "《奇怪的蓄波挡》assets/presentation/fighters/shinobi/motion.tres · AncientSwordAttack",
+    "note": "原工程完整角色姿势与原生帧时长。无场地合成，技能结算见 duel_catalog.gd 040"
+  },
+  "041": {
+    "file": "Spade.gif",
+    "source": "《奇怪的蓄波挡》assets/presentation/fighters/shinobi/motion.tres · Spade",
+    "note": "原工程完整角色姿势与原生帧时长。无场地合成，技能结算见 duel_catalog.gd 041"
+  },
+  "042": {
+    "file": "Transform.gif",
+    "source": "《奇怪的蓄波挡》assets/presentation/fighters/shinobi/motion.tres · Transform",
+    "note": "原工程完整角色姿势与原生帧时长。无场地合成，技能结算见 duel_catalog.gd 042"
+  }
+}

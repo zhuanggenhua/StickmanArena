@@ -1,0 +1,53 @@
+{
+  "tool": "built-in image_gen",
+  "prompt": "Create a production animation SPRITE SHEET for an eye-only anime game cinematic cut-in. EXACT layout: TWO COLUMNS by FOUR ROWS, EIGHT equal rectangular cells, read row-major left-to-right then top-to-bottom. Overall canvas aspect ratio about 1.2:1, so EACH CELL is a wide 2.4:1 shot. No printed grid, no labels, no text. Every cell has exactly the same fixed eye center, scale, camera, tilt and transparent margins; do not individually resize frames. Keep the entire eye within each cell.\nINPUT ROLES: image 1 is an actual Ultimate Ninja 2 game frame, use its close-shot eye construction, upper-lid occlusion, red iris/pupil/tomoe structure and restrained specular light as the cinematography/material reference. Image 2 is the approved orange-gi black-silhouette stickman: preserve its black anatomy and angular upturned white eye identity; do NOT copy human skin, the headband or scar from the other references. Images 3,4,5 are ordered actual Kakashi animation reference frames for CLOSED -> SLIT -> FULLY OPEN eye action only; image 1 supplies the finished focused gaze. We need ONLY the single sharingan eye, not either full character or face.\nART: polished 2D action-anime painted cel art in the stickman identity. Black upper and lower eyelids with tapered, expressive line weights and a small clean dark-grey plane along the lid edge, opaque white sclera with a controlled cool-grey shadow just under the upper lid, a rich crimson iris with a dark burgundy outer rim, restrained radial iris shading (large readable painted bands, not noisy fibers), a thin black orbital ring, a round black central pupil, EXACTLY THREE separate curved black comma tomoe. Eye looks like an anatomical anime eye under lids, never like a flat circular emblem pasted on a white wedge. Add one restrained crisp white corneal catchlight near the outer lower quadrant when open, as in game image 1; do not cover the pupil or tomoe. No bloom haze, no giant luminous ring, no electricity. Same iris pattern and same location across all cells; only visible occlusion changes with the lids.\nEIGHT ACTUAL DRAWN POSES:\ncell 1: closed eye, a tense tapered black eyelid contour with a subtle charcoal lid edge, no visible white sclera or iris.\ncell 2: eyelid lifts to a very narrow slit, tiny white sclera and a thin red glimpse of iris behind it, genuine new lid contour.\ncell 3: one-third open, iris and pupil partly occluded, upper lid physically lifting.\ncell 4: two-thirds open, more red iris and at least two tomoe now visible, same iris center and scale.\ncell 5: fully open reveal, all three tomoe readable, upper-lid shadow and iris curvature clear.\ncell 6: same fully open anatomy with the small corneal catchlight becoming brighter, preserve all shapes without drifting.\ncell 7: upper eyelid comes slightly down into a focused determined gaze, the top iris/tomoe is naturally partly occluded, not a different design.\ncell 8: finished focused gaze, open enough to recognize all three tomoe, clean crisp catchlight and rich red iris; the end state has settled, same size and position.\nThis is a real opening-and-focusing animation: first four cells must visibly change eyelid shape, not eight identical eyes with only different colors. Each drawn eye takes about 80% of cell width, maximum open height about 62% of cell height. All black lid shapes need visible charcoal edge accents so a closed eye is readable on a black cinematic matte, but no skin surface or whole face. Genuine transparent background outside the eye/lid art in every cell, no checkerboard, no baked black rectangle. No surrounding face, nose, mouth, cheeks, ears, forehead, hair, clothes, headband, scar, eyelash decoration, eyebrows separated from the eye, extra eyes, text or watermark. Do not draw stage, characters or an effect-only preview collage; this is the internal reusable sheet that the game will play in its complete viewport.",
+  "actualInputImages": [
+    {
+      "file": "sharingan-reference/un2/generation-eye-078.png",
+      "sha256": "476feea0b67faa75e13186da6bcb43b4259f0d5f72fc6acef096b87873e07ccd",
+      "fileOriginal": "E:/zhanggenhua/temp/project/xubodang-vfx-web/work/remaining/sharingan-reference/un2/generation-eye-078.png"
+    },
+    {
+      "file": "sharingan-reference/eye/style-stickman-idle.webp",
+      "sha256": "40735abeac8aa9b8543d6487b285c4fdefbcdb661f3584fbef39dad66f9ff849",
+      "fileOriginal": "E:/zhanggenhua/temp/project/xubodang-vfx-web/work/remaining/sharingan-reference/eye/style-stickman-idle.webp"
+    },
+    {
+      "file": "sharingan-reference/eye/eye-018.webp",
+      "sha256": "a4b91f7df27febef175eb3a1b85c2bdedf6d6cf42ef0ca4d57be1441baca64ac",
+      "fileOriginal": "E:/zhanggenhua/temp/project/xubodang-vfx-web/work/remaining/sharingan-reference/eye/eye-018.webp"
+    },
+    {
+      "file": "sharingan-reference/eye/eye-020.webp",
+      "sha256": "0d5c12f7bcccfaea822146ed5600085d24e1e35de5520580dd7a8b4eb8ce659d",
+      "fileOriginal": "E:/zhanggenhua/temp/project/xubodang-vfx-web/work/remaining/sharingan-reference/eye/eye-020.webp"
+    },
+    {
+      "file": "sharingan-reference/eye/eye-022.webp",
+      "sha256": "98a24d80ed9a2ebcaccd2fe41aafb82ff48007d2e4f78d59d2ec1c0f3c937285",
+      "fileOriginal": "E:/zhanggenhua/temp/project/xubodang-vfx-web/work/remaining/sharingan-reference/eye/eye-022.webp"
+    }
+  ],
+  "analysisOnlyInputs": [
+    "sharingan-reference/eye/eye-024.webp"
+  ],
+  "sourceOutput": "art/sharingan/source-outputs/cinematic-v2-generation.png",
+  "output": "art/sharingan/cinematic-v2/raw.png",
+  "mode": "Actual generated 8-pose opening/focusing sheet, 2 columns x 4 rows",
+  "designMethodReferences": [
+    "https://github.com/cajias/agentic-video-skills/blob/master/plugins/cinematic-director/skills/cinematic-director/SKILL.md",
+    "https://github.com/ChromaBlend/higgsfield-seedance-skills/blob/main/skills/08-anime-action/SKILL.md"
+  ],
+  "toolConstraint": "at most 5 reference images; initial over-limit request rejected before generation, corrected to 5 actual inputs",
+  "rawSize": [
+    1374,
+    1145
+  ],
+  "alphaRange": [
+    0,
+    255
+  ],
+  "rawSha256": "4f147f6e32c8ed8339a6228ba37ab7261a1395a75378f8fe63e1b8af33c78b5e",
+  "slicing": "Original 1374x1145 is not divisible by four rows; use integer source rectangles covering every row, pad shorter cells transparently to 687x287. No rescaling or semantic image editing.",
+  "sourceOutputOriginal": "E:/zhanggenhua/codex/generated_images/01a1ee42-be5d-7510-b070-5f89373b6b57/exec-8f8b06db-7a64-4548-9f84-2103fce60db1.png"
+}

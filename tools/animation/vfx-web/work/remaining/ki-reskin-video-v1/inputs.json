@@ -1,0 +1,187 @@
+{
+  "master": {
+    "file": "inputs/00-approved-master.png",
+    "source": "work/goku-v4/delivery/assets/goku_ssj_v4/body/normal-idle.png",
+    "sourceSha256": "4e532a0ddd004ae88a51560378437705de1257904463c50cb31bdc467e98ad66",
+    "uniformSize": [
+      446,
+      446
+    ],
+    "translation": [
+      250,
+      80
+    ],
+    "canvas": [
+      1280,
+      720
+    ]
+  },
+  "reference": "https://www.bilibili.com/video/BV1SC4114711/",
+  "acquiredFps": 30,
+  "frames": [
+    {
+      "file": "inputs/01-guard-source1128.png",
+      "source": "work/remaining/ki-blast-reference/dbfz/frames/source-1128.webp",
+      "sourceFrame": 1128,
+      "sourceTime": 37.6,
+      "crop": [
+        0,
+        230,
+        650,
+        710
+      ],
+      "phase": "guard",
+      "sha256": "35ccf30a4bd57fb1cfa269903fa687c9dd6573fb731a71ef07c5644e3be49884"
+    },
+    {
+      "file": "inputs/02-gather-source1131.png",
+      "source": "work/remaining/ki-blast-reference/dbfz/frames/source-1131.webp",
+      "sourceFrame": 1131,
+      "sourceTime": 37.7,
+      "crop": [
+        0,
+        230,
+        650,
+        710
+      ],
+      "phase": "gather",
+      "sha256": "73b42bc4f2b1c466eb10ed41a4dc42e04c58245e7e9f1790a1c9fec0434f49d2"
+    },
+    {
+      "file": "inputs/03-coil-source1134.png",
+      "source": "work/remaining/ki-blast-reference/dbfz/frames/source-1134.webp",
+      "sourceFrame": 1134,
+      "sourceTime": 37.8,
+      "crop": [
+        0,
+        230,
+        650,
+        710
+      ],
+      "phase": "coil",
+      "sha256": "3053d9d869ff31950b68bba3541f74d59933efea95ab5ea5347eed572f885b48"
+    },
+    {
+      "file": "inputs/04-weight-source1135.png",
+      "source": "work/remaining/ki-blast-reference/dbfz/frames/source-1135.webp",
+      "sourceFrame": 1135,
+      "sourceTime": 37.833333333333336,
+      "crop": [
+        0,
+        230,
+        650,
+        710
+      ],
+      "phase": "weight",
+      "sha256": "ef6fdb5c5af3e2c6c6e8029ac1bd0d524d29ee799c59be3eb608a1b1d5b8f67b"
+    },
+    {
+      "file": "inputs/05-palm-source1136.png",
+      "source": "work/remaining/ki-blast-reference/dbfz/frames/source-1136.webp",
+      "sourceFrame": 1136,
+      "sourceTime": 37.86666666666667,
+      "crop": [
+        0,
+        230,
+        650,
+        710
+      ],
+      "phase": "palm",
+      "sha256": "09a1778f9dcbcf50cff9e5de75a4e58997b103e99353db18ae490515e92d3416",
+      "limitation": "The palm is obscured by release flash; later submissions use clear source1166 instead."
+    },
+    {
+      "file": "inputs/06-open-return-source1170.png",
+      "source": "work/remaining/ki-blast-reference/dbfz/frames/source-1170.webp",
+      "sourceFrame": 1170,
+      "sourceTime": 39.0,
+      "crop": [
+        0,
+        230,
+        650,
+        710
+      ],
+      "phase": "late-hold-withdraw-transition",
+      "sha256": "fc23d7735490630e8ad4d66bb7804be37aa183cbcc3f064ac31b3aeba3a4b957"
+    },
+    {
+      "file": "inputs/07-retract-source1171.png",
+      "source": "work/remaining/ki-blast-reference/dbfz/frames/source-1171.webp",
+      "sourceFrame": 1171,
+      "sourceTime": 39.03333333333333,
+      "crop": [
+        0,
+        230,
+        650,
+        710
+      ],
+      "phase": "retract",
+      "sha256": "28eb8f0b5409a13e63ef2fff3302868fe9f30fc26437aa2b506982997bdb94c8"
+    },
+    {
+      "file": "inputs/08-guard-return-source1172.png",
+      "source": "work/remaining/ki-blast-reference/dbfz/frames/source-1172.webp",
+      "sourceFrame": 1172,
+      "sourceTime": 39.06666666666667,
+      "crop": [
+        0,
+        230,
+        650,
+        710
+      ],
+      "phase": "guard-return",
+      "sha256": "232abfd5362408caf6b2177b9b4dfc53082e3935859a845ed6de9afe1fd895c4"
+    }
+  ],
+  "limitations": "同一连续连发段，首发1128–1136的起手/出手＋末发1170–1172收势适配单发；中间重复发射删除。上传副本使用相同裁框，正式全幅原帧保留原目录。",
+  "submissions": [
+    {
+      "round": 1,
+      "status": "downloaded-rejected",
+      "original": "muse-original.mp4",
+      "attachmentCount": 9,
+      "prompt": "prompt.txt",
+      "reasonFile": "review-v1.json"
+    },
+    {
+      "round": 2,
+      "status": "downloaded-rejected",
+      "attachmentDirectory": "refilm-inputs",
+      "attachmentCount": 9,
+      "reason": "fixed shared wide canvas, single rightward action, exact flat clothing",
+      "original": "muse-refilm.mp4",
+      "prompt": "prompt-refilm.txt",
+      "reasonFile": "review-v2.json"
+    },
+    {
+      "round": 3,
+      "status": "downloaded-rejected",
+      "original": "muse-one-palm.mp4",
+      "attachmentDirectory": "refilm-inputs",
+      "attachmentCount": 9,
+      "prompt": "prompt-one-palm.txt",
+      "reasonFile": "review-v3.json"
+    },
+    {
+      "round": 4,
+      "status": "downloaded-rejected",
+      "original": "muse-clear-palm.mp4",
+      "attachmentDirectory": "clear-palm-inputs",
+      "attachmentCount": 8,
+      "prompt": "prompt-clear-palm.txt",
+      "reasonFile": "review-v4.json"
+    },
+    {
+      "round": 5,
+      "status": "downloaded-output-reviewed-reference-coverage-failed",
+      "original": "muse-loop.mp4",
+      "attachmentDirectory": "loop-inputs",
+      "attachmentCount": 5,
+      "prompt": "prompt-loop.txt",
+      "reasonFile": "review-v5.json"
+    }
+  ],
+  "selected": "final-motion.json",
+  "actualRoute": "reference frames + approved mother -> Muse MP4 -> selection -> image_gen costume cleanup -> sprite-gen export and full-stage preview",
+  "referenceCoverage": "reference-coverage.json"
+}

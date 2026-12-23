@@ -1,0 +1,146 @@
+{
+  "slash": {
+    "source": "melee/sword-slash",
+    "pivot": [
+      44,
+      92
+    ],
+    "size": [
+      136,
+      104
+    ],
+    "seconds": 0.792
+  },
+  "hit": {
+    "source": "impacts/hit-spark",
+    "pivot": [
+      44,
+      64
+    ],
+    "size": [
+      136,
+      80
+    ],
+    "seconds": 0.528
+  },
+  "parry": {
+    "source": "impacts/parry",
+    "pivot": [
+      100,
+      96
+    ],
+    "size": [
+      200,
+      112
+    ],
+    "seconds": 1.023
+  },
+  "ward": {
+    "source": "impacts/shield-block",
+    "pivot": [
+      40,
+      88
+    ],
+    "size": [
+      148,
+      104
+    ],
+    "seconds": 1.122
+  },
+  "aura": {
+    "source": "lightning/charge-up",
+    "pivot": [
+      124,
+      148
+    ],
+    "size": [
+      272,
+      184
+    ],
+    "seconds": 2.706
+  },
+  "dust": {
+    "source": "impacts/heavy-landing",
+    "pivot": [
+      88,
+      60
+    ],
+    "size": [
+      176,
+      80
+    ],
+    "seconds": 1.617
+  },
+  "crash": {
+    "source": "explosions/small-explosion",
+    "pivot": [
+      150,
+      196
+    ],
+    "size": [
+      300,
+      240
+    ],
+    "seconds": 5.379
+  },
+  "flame": {
+    "source": "shadow/shadow-flames",
+    "pivot": [
+      52,
+      102
+    ],
+    "size": [
+      104,
+      112
+    ],
+    "seconds": 2.376
+  },
+  "orb": {
+    "source": "shadow/void-orb",
+    "pivot": [
+      84,
+      150
+    ],
+    "size": [
+      168,
+      160
+    ],
+    "seconds": 3.168
+  },
+  "charge": {
+    "source": "arcane/spell-charge",
+    "pivot": [
+      44,
+      80
+    ],
+    "size": [
+      120,
+      86
+    ],
+    "seconds": 1.584
+  },
+  "smoke": {
+    "source": "explosions/smoke-bomb",
+    "pivot": [
+      130,
+      156
+    ],
+    "size": [
+      260,
+      176
+    ],
+    "seconds": 4.983
+  },
+  "arc": {
+    "source": "lightning/spark-arc",
+    "pivot": [
+      62,
+      108
+    ],
+    "size": [
+      124,
+      120
+    ],
+    "seconds": 1.98
+  }
+}

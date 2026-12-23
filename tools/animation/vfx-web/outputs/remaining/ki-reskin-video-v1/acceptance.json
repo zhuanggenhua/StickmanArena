@@ -1,0 +1,107 @@
+{
+  "status": "reference-coverage-failed",
+  "entry": "http://127.0.0.1:8819/index.html#113",
+  "reviewedRevision": "2b8c54b59ec3",
+  "formalMotion": "final-motion.json",
+  "approvedMasterUnchanged": true,
+  "checks": {
+    "nativeFps": 24,
+    "timeFrames": 67,
+    "exposureSlots": 12,
+    "uniqueGeneratedTouchups": 10,
+    "allReferenceChoicesLoaded": true,
+    "dragAndStep": true,
+    "nearFarModes": [
+      {
+        "distance": 500,
+        "mode": "hit",
+        "release": 0.6666666666666666,
+        "contact": 0.734,
+        "contactX": 483,
+        "contactY": 252.72,
+        "projectileX": 1024.6000000000001,
+        "contactCount": 1,
+        "hitCount": 1
+      },
+      {
+        "distance": 500,
+        "mode": "block",
+        "release": 0.6666666666666666,
+        "contact": 0.7249523809523809,
+        "contactX": 464,
+        "contactY": 252.72,
+        "projectileX": 1024.6000000000001,
+        "contactCount": 1,
+        "hitCount": 0
+      },
+      {
+        "distance": 500,
+        "mode": "miss",
+        "release": 0.6666666666666666,
+        "contact": null,
+        "contactX": 483,
+        "contactY": 252.72,
+        "projectileX": 1024.6000000000001,
+        "contactCount": 0,
+        "hitCount": 0
+      },
+      {
+        "distance": 810,
+        "mode": "hit",
+        "release": 0.6666666666666666,
+        "contact": 0.8816190476190475,
+        "contactX": 793,
+        "contactY": 252.72,
+        "projectileX": 1024.6000000000001,
+        "contactCount": 1,
+        "hitCount": 1
+      },
+      {
+        "distance": 810,
+        "mode": "block",
+        "release": 0.6666666666666666,
+        "contact": 0.8725714285714286,
+        "contactX": 774,
+        "contactY": 252.72,
+        "projectileX": 1024.6000000000001,
+        "contactCount": 1,
+        "hitCount": 0
+      },
+      {
+        "distance": 810,
+        "mode": "miss",
+        "release": 0.6666666666666666,
+        "contact": null,
+        "contactX": 793,
+        "contactY": 252.72,
+        "projectileX": 1024.6000000000001,
+        "contactCount": 0,
+        "hitCount": 0
+      }
+    ],
+    "runtimeErrors": [],
+    "unchanged112Samples": [
+      0,
+      12,
+      40,
+      70,
+      90
+    ]
+  },
+  "independentReview": {
+    "agent": "Sol / ki_blast_review",
+    "method": "Full 000..067 runtime frame samples; 12 selected-to-cleaned pose pairs; evenly spaced sampling of full actual-runtime recording. Not independent live real-time playback.",
+    "firstPass": "Blocked: charge disabled outright on occluded cels03/05, two whole-light blackouts.",
+    "repair": "Same light drawn behind actual occluding cel; only soft environmental reflection in front, no hidden palm redrawn.",
+    "retest": "Passed. Timeline009..011 shoulder/back rim;014..015 head/shoulder rim with hidden core;016 palm release;017..018 independent projectile. No remaining blocker."
+  },
+  "limitations": [
+    "High-guard ending differs from original idle; not a seamless idle loop.",
+    "Original generated open palm exposure38/24 seconds retained.",
+    "Gameplay source is a multi-shot segment adapted to one shot, not exact frame-by-frame tracing."
+  ],
+  "lineage": "inputs.json; loop-inputs.json; micro-lineage.json",
+  "previousStatus": "passed-with-declared-limitations",
+  "referenceCoverage": "reference-coverage.json",
+  "completion": "Redo is not accepted under the requested complete-reference video workflow."
+}

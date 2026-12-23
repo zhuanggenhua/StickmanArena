@@ -1,0 +1,63 @@
+{
+  "frames": [
+    {
+      "file": "01-guard-source1128.png",
+      "sourceFrame": 1128,
+      "phase": "guard",
+      "sourceTime": 37.6
+    },
+    {
+      "file": "02-coil-source1134.png",
+      "sourceFrame": 1134,
+      "phase": "coil",
+      "sourceTime": 37.8
+    },
+    {
+      "file": "03-weight-source1135.png",
+      "sourceFrame": 1135,
+      "phase": "weight",
+      "sourceTime": 37.833333333333336
+    },
+    {
+      "file": "04-open-palm-source1166.png",
+      "sourceFrame": 1166,
+      "phase": "open-palm",
+      "sourceTime": 38.86666666666667
+    },
+    {
+      "file": "05-retract-source1171.png",
+      "sourceFrame": 1171,
+      "phase": "retract",
+      "sourceTime": 39.03333333333333
+    },
+    {
+      "file": "06-guard-transition-source1172.png",
+      "sourceFrame": 1172,
+      "phase": "guard-transition",
+      "sourceTime": 39.06666666666667
+    }
+  ],
+  "endInput": "07-end-in-approved-guard.png",
+  "endInputRole": "same approved master repeated for return pose; not a source recovery frame",
+  "sourceLimitations": "first-shot anticipation plus last-shot full open palm/recovery; source1166 is post-release pose, not release moment",
+  "processing": {
+    "crop": [
+      0,
+      230,
+      650,
+      710
+    ],
+    "uniformSize": [
+      552,
+      408
+    ],
+    "translation": [
+      200,
+      150
+    ],
+    "canvas": [
+      1280,
+      720
+    ]
+  }
+}

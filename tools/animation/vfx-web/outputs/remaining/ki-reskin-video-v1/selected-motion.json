@@ -1,0 +1,510 @@
+{
+  "format": "muse-selected-v1",
+  "imageRoot": "ki-muse/",
+  "fps": 24,
+  "duration": 2.7916666666666665,
+  "holdLast": true,
+  "release": 0.6666666666666666,
+  "recovery": 2.6666666666666665,
+  "muzzle": [
+    43.553999999999995,
+    -74.403
+  ],
+  "events": {
+    "gather": 0.125,
+    "coil": 0.25,
+    "weightShift": 0.5
+  },
+  "source": {
+    "file": "muse-loop.mp4",
+    "first": 56,
+    "endExclusive": 123,
+    "nativeFps": 24,
+    "completeCycle": false,
+    "ending": "Stable high guard; not a seamless return to the original idle"
+  },
+  "processing": {
+    "keying": "sprite-gen video-frames --key green --spill auto",
+    "transform": [
+      0.6194444444444445,
+      0,
+      250,
+      0,
+      0.6194444444444445,
+      80
+    ],
+    "microAdjustment": "chroma spill cleanup and one fixed whole-image registration; no pose repaint"
+  },
+  "frames": [
+    {
+      "file": "cast-00.webp",
+      "nativeFrame": 56,
+      "at": 0.0,
+      "duration": 0.125,
+      "wrist": [
+        476.1,
+        435.1
+      ],
+      "cuffCandidates": [
+        [
+          476.1,
+          435.1,
+          414
+        ],
+        [
+          340.2,
+          470.6,
+          1224
+        ],
+        [
+          220.9,
+          462.8,
+          621
+        ]
+      ],
+      "registration": {
+        "sourceToe": 597,
+        "sourceGround": 523,
+        "matrix": [
+          0.6194444444444445,
+          0,
+          252.5888888888889,
+          0,
+          0.6194444444444445,
+          78.23888888888888
+        ]
+      },
+      "sha256": "44ea215ac85b285b72e5f5ea150bcf56329944cfdc83cfac26c223050ae7fe6c"
+    },
+    {
+      "file": "cast-01.webp",
+      "nativeFrame": 59,
+      "at": 0.125,
+      "duration": 0.125,
+      "wrist": [
+        480.6,
+        434.2
+      ],
+      "cuffCandidates": [
+        [
+          480.6,
+          434.2,
+          452
+        ],
+        [
+          341.6,
+          470.7,
+          1179
+        ],
+        [
+          225.0,
+          424.5,
+          462
+        ]
+      ],
+      "registration": {
+        "sourceToe": 595,
+        "sourceGround": 523,
+        "matrix": [
+          0.6194444444444445,
+          0,
+          250.5888888888889,
+          0,
+          0.6194444444444445,
+          78.23888888888888
+        ]
+      },
+      "sha256": "23b16b48ee652008fa4fda1dbab5965942a54c12d548f0b0f16a00e8dd883a5a"
+    },
+    {
+      "file": "cast-02.webp",
+      "nativeFrame": 62,
+      "at": 0.25,
+      "duration": 0.125,
+      "wrist": [
+        475.4,
+        439.0
+      ],
+      "cuffCandidates": [
+        [
+          475.4,
+          439.0,
+          491
+        ],
+        [
+          338.4,
+          472.5,
+          1167
+        ],
+        [
+          257.1,
+          428.1,
+          362
+        ]
+      ],
+      "registration": {
+        "sourceToe": 597,
+        "sourceGround": 522,
+        "matrix": [
+          0.6194444444444445,
+          0,
+          252.5888888888889,
+          0,
+          0.6194444444444445,
+          77.23888888888888
+        ]
+      },
+      "sha256": "32e9c747c6aaff003f5352cca50e2d6c60706cf9b8f0c2a82ffe273017daa9a6"
+    },
+    {
+      "file": "cast-03.webp",
+      "nativeFrame": 65,
+      "at": 0.375,
+      "duration": 0.125,
+      "wrist": [
+        475.8,
+        438.9
+      ],
+      "cuffCandidates": [
+        [
+          475.8,
+          438.9,
+          456
+        ],
+        [
+          333.7,
+          470.3,
+          1098
+        ]
+      ],
+      "registration": {
+        "sourceToe": 596,
+        "sourceGround": 523,
+        "matrix": [
+          0.6194444444444445,
+          0,
+          251.5888888888889,
+          0,
+          0.6194444444444445,
+          78.23888888888888
+        ]
+      },
+      "sha256": "88e241d9fe826d7120326a216ecf77c24c1aa634cc483d08b93d51d3ecbd1851"
+    },
+    {
+      "file": "cast-04.webp",
+      "nativeFrame": 68,
+      "at": 0.5,
+      "duration": 0.08333333333333333,
+      "wrist": [
+        477.5,
+        440.6
+      ],
+      "cuffCandidates": [
+        [
+          477.5,
+          440.6,
+          452
+        ],
+        [
+          334.3,
+          469.2,
+          1254
+        ],
+        [
+          246.2,
+          410.4,
+          424
+        ]
+      ],
+      "registration": {
+        "sourceToe": 597,
+        "sourceGround": 523,
+        "matrix": [
+          0.6194444444444445,
+          0,
+          252.5888888888889,
+          0,
+          0.6194444444444445,
+          78.23888888888888
+        ]
+      },
+      "sha256": "71f29d67e7e48092af10b7308c83979f51a06375f921af6a4a11aa7fd6c11e05"
+    },
+    {
+      "file": "cast-05.webp",
+      "nativeFrame": 70,
+      "at": 0.5833333333333334,
+      "duration": 0.08333333333333333,
+      "wrist": [
+        417.0,
+        458.2
+      ],
+      "cuffCandidates": [
+        [
+          417.0,
+          458.2,
+          416
+        ],
+        [
+          369.3,
+          364.2,
+          531
+        ],
+        [
+          350.2,
+          463.1,
+          1150
+        ]
+      ],
+      "registration": {
+        "sourceToe": 609,
+        "sourceGround": 525,
+        "matrix": [
+          0.6194444444444445,
+          0,
+          264.5888888888889,
+          0,
+          0.6194444444444445,
+          80.23888888888888
+        ]
+      },
+      "sha256": "7174079548daf1d6875613d7e49a1c1a294809e937bc35d7e7d57c62e74b4dac"
+    },
+    {
+      "file": "cast-06.webp",
+      "nativeFrame": 72,
+      "at": 0.6666666666666666,
+      "duration": 1.5833333333333333,
+      "wrist": [
+        549.4,
+        363.7
+      ],
+      "cuffCandidates": [
+        [
+          549.4,
+          363.7,
+          728
+        ],
+        [
+          357.3,
+          462.7,
+          1199
+        ],
+        [
+          275.8,
+          449.9,
+          313
+        ]
+      ],
+      "registration": {
+        "sourceToe": 607,
+        "sourceGround": 525,
+        "matrix": [
+          0.6194444444444445,
+          0,
+          262.5888888888889,
+          0,
+          0.6194444444444445,
+          80.23888888888888
+        ]
+      },
+      "sha256": "667801ca44c05afcf62b0e0a8456617165c32236f9328d97b3f90d504283e644"
+    },
+    {
+      "file": "cast-07.webp",
+      "nativeFrame": 110,
+      "at": 2.25,
+      "duration": 0.16666666666666666,
+      "wrist": [
+        545.6,
+        363.2
+      ],
+      "cuffCandidates": [
+        [
+          545.6,
+          363.2,
+          732
+        ],
+        [
+          354.2,
+          463.6,
+          1218
+        ],
+        [
+          273.5,
+          450.0,
+          261
+        ]
+      ],
+      "registration": {
+        "sourceToe": 608,
+        "sourceGround": 525,
+        "matrix": [
+          0.6194444444444445,
+          0,
+          263.5888888888889,
+          0,
+          0.6194444444444445,
+          80.23888888888888
+        ]
+      },
+      "sha256": "01754db69de51cf85f91ac754dca20fb755d8889ae5a4cbd7d7bcc568938489b"
+    },
+    {
+      "file": "cast-08.webp",
+      "nativeFrame": 114,
+      "at": 2.4166666666666665,
+      "duration": 0.16666666666666666,
+      "wrist": [
+        517.6,
+        384.6
+      ],
+      "cuffCandidates": [
+        [
+          517.6,
+          384.6,
+          659
+        ],
+        [
+          353.6,
+          464.2,
+          1221
+        ]
+      ],
+      "registration": {
+        "sourceToe": 607,
+        "sourceGround": 525,
+        "matrix": [
+          0.6194444444444445,
+          0,
+          262.5888888888889,
+          0,
+          0.6194444444444445,
+          80.23888888888888
+        ]
+      },
+      "sha256": "5c762a7105f2a0e38bb9f58af257cb3f9bd3446603b7780ae98092e8dd222303"
+    },
+    {
+      "file": "cast-09.webp",
+      "nativeFrame": 118,
+      "at": 2.5833333333333335,
+      "duration": 0.08333333333333333,
+      "wrist": [
+        421.1,
+        407.9
+      ],
+      "cuffCandidates": [
+        [
+          421.1,
+          407.9,
+          504
+        ],
+        [
+          408.0,
+          456.4,
+          210
+        ],
+        [
+          339.6,
+          468.9,
+          1398
+        ]
+      ],
+      "registration": {
+        "sourceToe": 608,
+        "sourceGround": 524,
+        "matrix": [
+          0.6194444444444445,
+          0,
+          263.5888888888889,
+          0,
+          0.6194444444444445,
+          79.23888888888888
+        ]
+      },
+      "sha256": "d3188503e60c8761222e103c334392fc4bee2536ca4ce98066a4f8c399fd1377"
+    },
+    {
+      "file": "cast-10.webp",
+      "nativeFrame": 120,
+      "at": 2.6666666666666665,
+      "duration": 0.08333333333333333,
+      "wrist": [
+        448.7,
+        408.2
+      ],
+      "cuffCandidates": [
+        [
+          448.7,
+          408.2,
+          355
+        ],
+        [
+          342.7,
+          474.4,
+          1359
+        ],
+        [
+          342.3,
+          431.7,
+          549
+        ]
+      ],
+      "registration": {
+        "sourceToe": 605,
+        "sourceGround": 523,
+        "matrix": [
+          0.6194444444444445,
+          0,
+          260.5888888888889,
+          0,
+          0.6194444444444445,
+          78.23888888888888
+        ]
+      },
+      "sha256": "42e3ad9a7447eece220bd760acf840def54bfb1b0c6063d2f4a3fe39c4f620aa"
+    },
+    {
+      "file": "cast-11.webp",
+      "nativeFrame": 122,
+      "at": 2.75,
+      "duration": 0.041666666666666664,
+      "wrist": [
+        448.7,
+        408.2
+      ],
+      "cuffCandidates": [
+        [
+          448.7,
+          408.2,
+          354
+        ],
+        [
+          342.5,
+          474.3,
+          1354
+        ],
+        [
+          342.3,
+          431.7,
+          549
+        ]
+      ],
+      "registration": {
+        "sourceToe": 605,
+        "sourceGround": 523,
+        "matrix": [
+          0.6194444444444445,
+          0,
+          260.5888888888889,
+          0,
+          0.6194444444444445,
+          78.23888888888888
+        ]
+      },
+      "sha256": "115db9aee458a45b4f4e8662e6cd49fa0bf4a1c1a1eb6f40717fa376cbe31d80"
+    }
+  ]
+}

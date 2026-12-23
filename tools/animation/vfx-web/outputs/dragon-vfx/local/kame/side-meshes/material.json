@@ -1,0 +1,1155 @@
+{
+    "sampleRate": 60,
+    "frames": 244,
+    "firstBeam": 119,
+    "layers": [
+        {
+            "name": "BackWaves",
+            "shader": "Add_CenterGlow",
+            "main": {
+                "file": "Trail36.png",
+                "scale": {
+                    "x": 3.0,
+                    "y": 0.20000000298023225
+                },
+                "offset": {
+                    "x": 0.0,
+                    "y": 0.0
+                },
+                "wrap": 0
+            },
+            "mask": {
+                "file": "",
+                "scale": {
+                    "x": 1.0,
+                    "y": 1.0
+                },
+                "offset": {
+                    "x": 0.0,
+                    "y": 0.0
+                },
+                "wrap": 1
+            },
+            "noise": {
+                "file": "Trail6.png",
+                "scale": {
+                    "x": 1.0,
+                    "y": 1.0
+                },
+                "offset": {
+                    "x": 0.0,
+                    "y": 0.0
+                },
+                "wrap": 0
+            },
+            "emission": 2.0,
+            "cutoff": 0.5,
+            "depth": 1.0,
+            "depthPower": 3.0,
+            "center": 0.0,
+            "opacity": 1.0,
+            "sortBias": 0.0,
+            "fresnel": 1.0,
+            "fresnelEmission": 1.0,
+            "custom": false,
+            "rim": false,
+            "tint": {
+                "r": 1.0,
+                "g": 1.0,
+                "b": 1.0,
+                "a": 1.0
+            },
+            "front": {
+                "r": 1.0,
+                "g": 1.0,
+                "b": 1.0,
+                "a": 1.0
+            },
+            "back": {
+                "r": 1.0,
+                "g": 1.0,
+                "b": 1.0,
+                "a": 1.0
+            },
+            "rimColor": {
+                "r": 1.0,
+                "g": 1.0,
+                "b": 1.0,
+                "a": 1.0
+            },
+            "speed": {
+                "x": 0.0,
+                "y": 2.0,
+                "z": 0.0,
+                "w": 0.0
+            },
+            "renderMode": 4
+        },
+        {
+            "name": "BackWaves2",
+            "shader": "Blend_CenterGlow",
+            "main": {
+                "file": "Mask27.3.png",
+                "scale": {
+                    "x": 1.0,
+                    "y": 1.0
+                },
+                "offset": {
+                    "x": 0.0,
+                    "y": 0.0
+                },
+                "wrap": 0
+            },
+            "mask": {
+                "file": "",
+                "scale": {
+                    "x": 1.0,
+                    "y": 1.0
+                },
+                "offset": {
+                    "x": 0.0,
+                    "y": 0.0
+                },
+                "wrap": 1
+            },
+            "noise": {
+                "file": "",
+                "scale": {
+                    "x": 1.0,
+                    "y": 1.0
+                },
+                "offset": {
+                    "x": 0.0,
+                    "y": 0.0
+                },
+                "wrap": 1
+            },
+            "emission": 4.0,
+            "cutoff": 0.5,
+            "depth": 1.0,
+            "depthPower": 1.0,
+            "center": 0.0,
+            "opacity": 1.0,
+            "sortBias": 0.0,
+            "fresnel": 1.0,
+            "fresnelEmission": 1.0,
+            "custom": false,
+            "rim": false,
+            "tint": {
+                "r": 1.0,
+                "g": 1.0,
+                "b": 1.0,
+                "a": 1.0
+            },
+            "front": {
+                "r": 1.0,
+                "g": 1.0,
+                "b": 1.0,
+                "a": 1.0
+            },
+            "back": {
+                "r": 1.0,
+                "g": 1.0,
+                "b": 1.0,
+                "a": 1.0
+            },
+            "rimColor": {
+                "r": 1.0,
+                "g": 1.0,
+                "b": 1.0,
+                "a": 1.0
+            },
+            "speed": {
+                "x": 0.0,
+                "y": 1.0,
+                "z": 0.0,
+                "w": 0.0
+            },
+            "renderMode": 4
+        },
+        {
+            "name": "Core",
+            "shader": "Add_CenterGlow",
+            "main": {
+                "file": "Point5.png",
+                "scale": {
+                    "x": 1.0,
+                    "y": 1.0
+                },
+                "offset": {
+                    "x": 0.0,
+                    "y": 0.0
+                },
+                "wrap": 1
+            },
+            "mask": {
+                "file": "",
+                "scale": {
+                    "x": 1.0,
+                    "y": 1.0
+                },
+                "offset": {
+                    "x": 0.0,
+                    "y": 0.0
+                },
+                "wrap": 1
+            },
+            "noise": {
+                "file": "",
+                "scale": {
+                    "x": 1.0,
+                    "y": 1.0
+                },
+                "offset": {
+                    "x": 0.0,
+                    "y": 0.0
+                },
+                "wrap": 1
+            },
+            "emission": 2.0,
+            "cutoff": 0.5,
+            "depth": 1.0,
+            "depthPower": 0.05000000074505806,
+            "center": 0.0,
+            "opacity": 1.0,
+            "sortBias": 0.0,
+            "fresnel": 1.0,
+            "fresnelEmission": 1.0,
+            "custom": false,
+            "rim": false,
+            "tint": {
+                "r": 1.0,
+                "g": 1.0,
+                "b": 1.0,
+                "a": 1.0
+            },
+            "front": {
+                "r": 1.0,
+                "g": 1.0,
+                "b": 1.0,
+                "a": 1.0
+            },
+            "back": {
+                "r": 1.0,
+                "g": 1.0,
+                "b": 1.0,
+                "a": 1.0
+            },
+            "rimColor": {
+                "r": 1.0,
+                "g": 1.0,
+                "b": 1.0,
+                "a": 1.0
+            },
+            "speed": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0,
+                "w": 0.0
+            },
+            "renderMode": 0
+        },
+        {
+            "name": "CoreTrails",
+            "shader": "Blend_TwoSides",
+            "main": {
+                "file": "",
+                "scale": {
+                    "x": 1.0,
+                    "y": 1.0
+                },
+                "offset": {
+                    "x": 0.0,
+                    "y": 0.0
+                },
+                "wrap": 1
+            },
+            "mask": {
+                "file": "Rays3b.png",
+                "scale": {
+                    "x": 1.0,
+                    "y": 1.0
+                },
+                "offset": {
+                    "x": 0.0,
+                    "y": 0.0
+                },
+                "wrap": 0
+            },
+            "noise": {
+                "file": "Noise34.png",
+                "scale": {
+                    "x": 1.0,
+                    "y": 2.0
+                },
+                "offset": {
+                    "x": 0.0,
+                    "y": 0.0
+                },
+                "wrap": 0
+            },
+            "emission": 2.0,
+            "cutoff": 0.5,
+            "depth": 0.0,
+            "depthPower": 1.0,
+            "center": 0.0,
+            "opacity": 1.0,
+            "sortBias": 0.0,
+            "fresnel": 1.0,
+            "fresnelEmission": 1.0,
+            "custom": true,
+            "rim": true,
+            "tint": {
+                "r": 1.0,
+                "g": 1.0,
+                "b": 1.0,
+                "a": 1.0
+            },
+            "front": {
+                "r": 1.0,
+                "g": 1.0,
+                "b": 1.0,
+                "a": 1.0
+            },
+            "back": {
+                "r": 1.0,
+                "g": 1.0,
+                "b": 1.0,
+                "a": 1.0
+            },
+            "rimColor": {
+                "r": 1.0,
+                "g": 1.0,
+                "b": 1.0,
+                "a": 1.0
+            },
+            "speed": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": -3.0,
+                "w": 0.0
+            },
+            "renderMode": 1
+        },
+        {
+            "name": "DerbisSplash",
+            "shader": "Blend_TwoSides",
+            "main": {
+                "file": "",
+                "scale": {
+                    "x": 1.0,
+                    "y": 1.0
+                },
+                "offset": {
+                    "x": 0.0,
+                    "y": 0.0
+                },
+                "wrap": 1
+            },
+            "mask": {
+                "file": "Rays3b.png",
+                "scale": {
+                    "x": 1.0,
+                    "y": 1.0
+                },
+                "offset": {
+                    "x": 0.0,
+                    "y": 0.0
+                },
+                "wrap": 0
+            },
+            "noise": {
+                "file": "Noise34.png",
+                "scale": {
+                    "x": 1.0,
+                    "y": 2.0
+                },
+                "offset": {
+                    "x": 0.0,
+                    "y": 0.0
+                },
+                "wrap": 0
+            },
+            "emission": 2.0,
+            "cutoff": 0.5,
+            "depth": 0.0,
+            "depthPower": 1.0,
+            "center": 0.0,
+            "opacity": 1.0,
+            "sortBias": 0.0,
+            "fresnel": 1.0,
+            "fresnelEmission": 1.0,
+            "custom": true,
+            "rim": true,
+            "tint": {
+                "r": 1.0,
+                "g": 1.0,
+                "b": 1.0,
+                "a": 1.0
+            },
+            "front": {
+                "r": 1.0,
+                "g": 1.0,
+                "b": 1.0,
+                "a": 1.0
+            },
+            "back": {
+                "r": 1.0,
+                "g": 1.0,
+                "b": 1.0,
+                "a": 1.0
+            },
+            "rimColor": {
+                "r": 1.0,
+                "g": 1.0,
+                "b": 1.0,
+                "a": 1.0
+            },
+            "speed": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": -3.0,
+                "w": 0.0
+            },
+            "renderMode": 1
+        },
+        {
+            "name": "EndCore",
+            "shader": "Add_CenterGlow",
+            "main": {
+                "file": "Point5.png",
+                "scale": {
+                    "x": 1.0,
+                    "y": 1.0
+                },
+                "offset": {
+                    "x": 0.0,
+                    "y": 0.0
+                },
+                "wrap": 1
+            },
+            "mask": {
+                "file": "",
+                "scale": {
+                    "x": 1.0,
+                    "y": 1.0
+                },
+                "offset": {
+                    "x": 0.0,
+                    "y": 0.0
+                },
+                "wrap": 1
+            },
+            "noise": {
+                "file": "",
+                "scale": {
+                    "x": 1.0,
+                    "y": 1.0
+                },
+                "offset": {
+                    "x": 0.0,
+                    "y": 0.0
+                },
+                "wrap": 1
+            },
+            "emission": 2.0,
+            "cutoff": 0.5,
+            "depth": 1.0,
+            "depthPower": 0.05000000074505806,
+            "center": 0.0,
+            "opacity": 1.0,
+            "sortBias": 0.0,
+            "fresnel": 1.0,
+            "fresnelEmission": 1.0,
+            "custom": false,
+            "rim": false,
+            "tint": {
+                "r": 1.0,
+                "g": 1.0,
+                "b": 1.0,
+                "a": 1.0
+            },
+            "front": {
+                "r": 1.0,
+                "g": 1.0,
+                "b": 1.0,
+                "a": 1.0
+            },
+            "back": {
+                "r": 1.0,
+                "g": 1.0,
+                "b": 1.0,
+                "a": 1.0
+            },
+            "rimColor": {
+                "r": 1.0,
+                "g": 1.0,
+                "b": 1.0,
+                "a": 1.0
+            },
+            "speed": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0,
+                "w": 0.0
+            },
+            "renderMode": 0
+        },
+        {
+            "name": "EndCoreFlash",
+            "shader": "Add_CenterGlow",
+            "main": {
+                "file": "MaskForShader.png",
+                "scale": {
+                    "x": 1.0,
+                    "y": 1.0
+                },
+                "offset": {
+                    "x": 0.0,
+                    "y": 0.0
+                },
+                "wrap": 1
+            },
+            "mask": {
+                "file": "",
+                "scale": {
+                    "x": 1.0,
+                    "y": 1.0
+                },
+                "offset": {
+                    "x": 0.0,
+                    "y": 0.0
+                },
+                "wrap": 1
+            },
+            "noise": {
+                "file": "",
+                "scale": {
+                    "x": 1.0,
+                    "y": 1.0
+                },
+                "offset": {
+                    "x": 0.0,
+                    "y": 0.0
+                },
+                "wrap": 1
+            },
+            "emission": 2.0,
+            "cutoff": 0.5,
+            "depth": 1.0,
+            "depthPower": 1.0,
+            "center": 0.0,
+            "opacity": 1.0,
+            "sortBias": 0.0,
+            "fresnel": 1.0,
+            "fresnelEmission": 1.0,
+            "custom": false,
+            "rim": false,
+            "tint": {
+                "r": 1.0,
+                "g": 1.0,
+                "b": 1.0,
+                "a": 1.0
+            },
+            "front": {
+                "r": 1.0,
+                "g": 1.0,
+                "b": 1.0,
+                "a": 1.0
+            },
+            "back": {
+                "r": 1.0,
+                "g": 1.0,
+                "b": 1.0,
+                "a": 1.0
+            },
+            "rimColor": {
+                "r": 1.0,
+                "g": 1.0,
+                "b": 1.0,
+                "a": 1.0
+            },
+            "speed": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0,
+                "w": 0.0
+            },
+            "renderMode": 0
+        },
+        {
+            "name": "KameCore",
+            "shader": "Blend_TwoSides",
+            "main": {
+                "file": "Noise50b.png",
+                "scale": {
+                    "x": 3.0,
+                    "y": 2.0
+                },
+                "offset": {
+                    "x": 0.0,
+                    "y": 0.0
+                },
+                "wrap": 0
+            },
+            "mask": {
+                "file": "Gradient4.3.png",
+                "scale": {
+                    "x": 1.0,
+                    "y": 1.0
+                },
+                "offset": {
+                    "x": 0.0,
+                    "y": 0.0
+                },
+                "wrap": 1
+            },
+            "noise": {
+                "file": "Noise41b.png",
+                "scale": {
+                    "x": 3.0,
+                    "y": 1.0
+                },
+                "offset": {
+                    "x": 0.0,
+                    "y": 0.0
+                },
+                "wrap": 0
+            },
+            "emission": 3.0,
+            "cutoff": 0.5,
+            "depth": 0.0,
+            "depthPower": 1.0,
+            "center": 0.0,
+            "opacity": 1.0,
+            "sortBias": 5.0,
+            "fresnel": 2.0,
+            "fresnelEmission": 1.0,
+            "custom": true,
+            "rim": false,
+            "tint": {
+                "r": 1.0,
+                "g": 1.0,
+                "b": 1.0,
+                "a": 1.0
+            },
+            "front": {
+                "r": 1.0,
+                "g": 1.0,
+                "b": 1.0,
+                "a": 1.0
+            },
+            "back": {
+                "r": 1.0,
+                "g": 1.0,
+                "b": 1.0,
+                "a": 1.0
+            },
+            "rimColor": {
+                "r": 1.0,
+                "g": 1.0,
+                "b": 1.0,
+                "a": 1.0
+            },
+            "speed": {
+                "x": 0.0,
+                "y": -3.0,
+                "z": 0.0,
+                "w": -1.0
+            },
+            "renderMode": 4
+        },
+        {
+            "name": "Kamehameha",
+            "shader": "Blend_TwoSides",
+            "main": {
+                "file": "",
+                "scale": {
+                    "x": 1.0,
+                    "y": 1.0
+                },
+                "offset": {
+                    "x": 0.0,
+                    "y": 0.0
+                },
+                "wrap": 1
+            },
+            "mask": {
+                "file": "Gradient9.png",
+                "scale": {
+                    "x": 1.0,
+                    "y": 1.0
+                },
+                "offset": {
+                    "x": 0.0,
+                    "y": 0.0
+                },
+                "wrap": 1
+            },
+            "noise": {
+                "file": "Noise50.png",
+                "scale": {
+                    "x": 1.0,
+                    "y": 1.0
+                },
+                "offset": {
+                    "x": 0.0,
+                    "y": 0.0
+                },
+                "wrap": 0
+            },
+            "emission": 1.5,
+            "cutoff": 0.5,
+            "depth": 0.0,
+            "depthPower": 1.0,
+            "center": 0.0,
+            "opacity": 1.0,
+            "sortBias": 0.0,
+            "fresnel": 2.0,
+            "fresnelEmission": 1.0,
+            "custom": true,
+            "rim": false,
+            "tint": {
+                "r": 1.0,
+                "g": 1.0,
+                "b": 1.0,
+                "a": 1.0
+            },
+            "front": {
+                "r": 1.0,
+                "g": 1.0,
+                "b": 1.0,
+                "a": 1.0
+            },
+            "back": {
+                "r": 1.0,
+                "g": 1.0,
+                "b": 1.0,
+                "a": 1.0
+            },
+            "rimColor": {
+                "r": 1.0,
+                "g": 1.0,
+                "b": 1.0,
+                "a": 1.0
+            },
+            "speed": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0,
+                "w": 0.0
+            },
+            "renderMode": 4
+        },
+        {
+            "name": "KameSmoke",
+            "shader": "Blend_TwoSides",
+            "main": {
+                "file": "",
+                "scale": {
+                    "x": 1.0,
+                    "y": 1.0
+                },
+                "offset": {
+                    "x": 0.0,
+                    "y": 0.0
+                },
+                "wrap": 1
+            },
+            "mask": {
+                "file": "Gradient9.png",
+                "scale": {
+                    "x": 1.0,
+                    "y": 1.0
+                },
+                "offset": {
+                    "x": 0.0,
+                    "y": 0.0
+                },
+                "wrap": 1
+            },
+            "noise": {
+                "file": "Noise50.png",
+                "scale": {
+                    "x": 2.0,
+                    "y": 3.0
+                },
+                "offset": {
+                    "x": 0.0,
+                    "y": 0.0
+                },
+                "wrap": 0
+            },
+            "emission": 2.0,
+            "cutoff": 0.5,
+            "depth": 0.0,
+            "depthPower": 1.0,
+            "center": 0.0,
+            "opacity": 1.0,
+            "sortBias": 5.0,
+            "fresnel": 1.0,
+            "fresnelEmission": 1.0,
+            "custom": true,
+            "rim": true,
+            "tint": {
+                "r": 1.0,
+                "g": 1.0,
+                "b": 1.0,
+                "a": 1.0
+            },
+            "front": {
+                "r": 1.0,
+                "g": 1.0,
+                "b": 1.0,
+                "a": 1.0
+            },
+            "back": {
+                "r": 1.0,
+                "g": 1.0,
+                "b": 1.0,
+                "a": 1.0
+            },
+            "rimColor": {
+                "r": 1.0,
+                "g": 1.0,
+                "b": 1.0,
+                "a": 1.0
+            },
+            "speed": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0,
+                "w": -5.0
+            },
+            "renderMode": 4
+        },
+        {
+            "name": "KameTrails",
+            "shader": "Add_CenterGlow",
+            "main": {
+                "file": "TrailPart4.png",
+                "scale": {
+                    "x": 1.0,
+                    "y": 1.0
+                },
+                "offset": {
+                    "x": 0.0,
+                    "y": 0.0
+                },
+                "wrap": 1
+            },
+            "mask": {
+                "file": "",
+                "scale": {
+                    "x": 1.0,
+                    "y": 1.0
+                },
+                "offset": {
+                    "x": 0.0,
+                    "y": 0.0
+                },
+                "wrap": 1
+            },
+            "noise": {
+                "file": "",
+                "scale": {
+                    "x": 1.0,
+                    "y": 1.0
+                },
+                "offset": {
+                    "x": 0.0,
+                    "y": 0.0
+                },
+                "wrap": 1
+            },
+            "emission": 2.0,
+            "cutoff": 0.5,
+            "depth": 1.0,
+            "depthPower": 1.0,
+            "center": 0.0,
+            "opacity": 1.0,
+            "sortBias": 0.0,
+            "fresnel": 1.0,
+            "fresnelEmission": 1.0,
+            "custom": false,
+            "rim": false,
+            "tint": {
+                "r": 1.0,
+                "g": 1.0,
+                "b": 1.0,
+                "a": 1.0
+            },
+            "front": {
+                "r": 1.0,
+                "g": 1.0,
+                "b": 1.0,
+                "a": 1.0
+            },
+            "back": {
+                "r": 1.0,
+                "g": 1.0,
+                "b": 1.0,
+                "a": 1.0
+            },
+            "rimColor": {
+                "r": 1.0,
+                "g": 1.0,
+                "b": 1.0,
+                "a": 1.0
+            },
+            "speed": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0,
+                "w": 0.0
+            },
+            "renderMode": 4
+        },
+        {
+            "name": "MuzzleFlash",
+            "shader": "Add_CenterGlow",
+            "main": {
+                "file": "MuzzleFlash3.png",
+                "scale": {
+                    "x": 1.0,
+                    "y": 1.0
+                },
+                "offset": {
+                    "x": 0.0,
+                    "y": 0.0
+                },
+                "wrap": 1
+            },
+            "mask": {
+                "file": "",
+                "scale": {
+                    "x": 1.0,
+                    "y": 1.0
+                },
+                "offset": {
+                    "x": 0.0,
+                    "y": 0.0
+                },
+                "wrap": 1
+            },
+            "noise": {
+                "file": "",
+                "scale": {
+                    "x": 1.0,
+                    "y": 1.0
+                },
+                "offset": {
+                    "x": 0.0,
+                    "y": 0.0
+                },
+                "wrap": 1
+            },
+            "emission": 2.0,
+            "cutoff": 0.5,
+            "depth": 1.0,
+            "depthPower": 0.10000000149011612,
+            "center": 0.0,
+            "opacity": 1.0,
+            "sortBias": 0.0,
+            "fresnel": 1.0,
+            "fresnelEmission": 1.0,
+            "custom": false,
+            "rim": false,
+            "tint": {
+                "r": 1.0,
+                "g": 1.0,
+                "b": 1.0,
+                "a": 1.0
+            },
+            "front": {
+                "r": 1.0,
+                "g": 1.0,
+                "b": 1.0,
+                "a": 1.0
+            },
+            "back": {
+                "r": 1.0,
+                "g": 1.0,
+                "b": 1.0,
+                "a": 1.0
+            },
+            "rimColor": {
+                "r": 1.0,
+                "g": 1.0,
+                "b": 1.0,
+                "a": 1.0
+            },
+            "speed": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0,
+                "w": 0.0
+            },
+            "renderMode": 1
+        },
+        {
+            "name": "Rays",
+            "shader": "Blend_CenterGlow",
+            "main": {
+                "file": "Trail54.png",
+                "scale": {
+                    "x": 1.0,
+                    "y": 1.0
+                },
+                "offset": {
+                    "x": 0.0,
+                    "y": 0.0
+                },
+                "wrap": 1
+            },
+            "mask": {
+                "file": "",
+                "scale": {
+                    "x": 1.0,
+                    "y": 1.0
+                },
+                "offset": {
+                    "x": 0.0,
+                    "y": 0.0
+                },
+                "wrap": 1
+            },
+            "noise": {
+                "file": "",
+                "scale": {
+                    "x": 1.0,
+                    "y": 1.0
+                },
+                "offset": {
+                    "x": 0.0,
+                    "y": 0.0
+                },
+                "wrap": 1
+            },
+            "emission": 2.0,
+            "cutoff": 0.5,
+            "depth": 1.0,
+            "depthPower": 0.30000001192092898,
+            "center": 0.0,
+            "opacity": 1.0,
+            "sortBias": 0.0,
+            "fresnel": 1.0,
+            "fresnelEmission": 1.0,
+            "custom": false,
+            "rim": false,
+            "tint": {
+                "r": 1.0,
+                "g": 1.0,
+                "b": 1.0,
+                "a": 1.0
+            },
+            "front": {
+                "r": 1.0,
+                "g": 1.0,
+                "b": 1.0,
+                "a": 1.0
+            },
+            "back": {
+                "r": 1.0,
+                "g": 1.0,
+                "b": 1.0,
+                "a": 1.0
+            },
+            "rimColor": {
+                "r": 1.0,
+                "g": 1.0,
+                "b": 1.0,
+                "a": 1.0
+            },
+            "speed": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0,
+                "w": 0.0
+            },
+            "renderMode": 1
+        },
+        {
+            "name": "Sparks",
+            "shader": "Add_CenterGlow",
+            "main": {
+                "file": "Point11.png",
+                "scale": {
+                    "x": 1.0,
+                    "y": 1.0
+                },
+                "offset": {
+                    "x": 0.0,
+                    "y": 0.0
+                },
+                "wrap": 1
+            },
+            "mask": {
+                "file": "",
+                "scale": {
+                    "x": 1.0,
+                    "y": 1.0
+                },
+                "offset": {
+                    "x": 0.0,
+                    "y": 0.0
+                },
+                "wrap": 1
+            },
+            "noise": {
+                "file": "",
+                "scale": {
+                    "x": 1.0,
+                    "y": 1.0
+                },
+                "offset": {
+                    "x": 0.0,
+                    "y": 0.0
+                },
+                "wrap": 1
+            },
+            "emission": 2.0,
+            "cutoff": 0.5,
+            "depth": 1.0,
+            "depthPower": 0.10000000149011612,
+            "center": 0.0,
+            "opacity": 1.0,
+            "sortBias": 0.0,
+            "fresnel": 1.0,
+            "fresnelEmission": 1.0,
+            "custom": false,
+            "rim": false,
+            "tint": {
+                "r": 1.0,
+                "g": 1.0,
+                "b": 1.0,
+                "a": 1.0
+            },
+            "front": {
+                "r": 1.0,
+                "g": 1.0,
+                "b": 1.0,
+                "a": 1.0
+            },
+            "back": {
+                "r": 1.0,
+                "g": 1.0,
+                "b": 1.0,
+                "a": 1.0
+            },
+            "rimColor": {
+                "r": 1.0,
+                "g": 1.0,
+                "b": 1.0,
+                "a": 1.0
+            },
+            "speed": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0,
+                "w": 0.0
+            },
+            "renderMode": 1
+        }
+    ]
+}

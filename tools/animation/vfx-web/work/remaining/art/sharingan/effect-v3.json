@@ -1,0 +1,28 @@
+{
+  "revision": "optical-v3",
+  "newGenerationCalls": 0,
+  "assets": [
+    {
+      "file": "art/sharingan/cinematic-v2/frame-005.png",
+      "sha256": "4a11affbe44c0b3427cfc628378bed9d4954bf0e23488b56f6ee09c405fb61eb"
+    },
+    {
+      "file": "art/sharingan/iris.png",
+      "sha256": "8dc7d3ec49090f59d7782dea82de121e18e3f52af943ba18745d66aa21bd0dc8"
+    }
+  ],
+  "sourceIdentityRecords": [
+    "art/sharingan/cinematic-v2/generation.json",
+    "art/sharingan/generation.json"
+  ],
+  "sourceEffectAnalysis": "sharingan-reference/un2/effect-analysis.json",
+  "actualImplementation": [
+    "single raster eye still, no eyelid animation",
+    "actual iris texture sampled/rotated in WebGL2; no analytic tomoe drawing",
+    "7 weighted angular samples and small spatial optical blur",
+    "RGBA8 offscreen base, horizontal and vertical bilinear Gaussian blur, optical composite; not HDR",
+    "constant ellipse projection ratio .72, center [480,200], gradual enlargement, no dynamic warp",
+    "separate white and red exposure layers; reference time mapping by event"
+  ],
+  "unverified": "No source game shader or engine project was obtained; rendering method is a reconstruction from visible output, not a claimed original port."
+}

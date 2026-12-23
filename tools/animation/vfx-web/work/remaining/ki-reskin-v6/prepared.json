@@ -1,0 +1,214 @@
+{
+  "master": "work\\goku-v4\\delivery\\assets\\goku_ssj_v4\\body\\normal-idle.png",
+  "masterSha256": "4e532a0ddd004ae88a51560378437705de1257904463c50cb31bdc467e98ad66",
+  "method": "image_gen image edits with fixed master and actual source frames; whole-frame uniform scale and translation only",
+  "canvas": [
+    720,
+    720
+  ],
+  "anchor": [
+    360,
+    718
+  ],
+  "frontToe": [
+    556,
+    718
+  ],
+  "cels": [
+    {
+      "name": "ready",
+      "raw": "raw/ready-v2.png",
+      "rawSize": [
+        1254,
+        1254
+      ],
+      "rawSha256": "63bef997b2c231801bc37a8e52f928cb63959fe7917afc7cc9a3502b08c86f09",
+      "cel": "cels/ready.png",
+      "celSha256": "03245e18368d5f3fe4eca0e16b73ae5709d639411d738dd1b0fad7b2507a0e0b",
+      "sourceFrames": [
+        1131
+      ],
+      "scale": 0.5741626794258373,
+      "translation": [
+        19,
+        5
+      ],
+      "sole": [
+        936,
+        1242
+      ],
+      "authoredTransition": false
+    },
+    {
+      "name": "coil",
+      "raw": "raw/coil-v2.png",
+      "rawSize": [
+        1254,
+        1254
+      ],
+      "rawSha256": "87e34d4287d9e1cf0533649757e45f4f77f8280150a64b1b807d85b7301d6cbf",
+      "cel": "cels/coil.png",
+      "celSha256": "08b461e68921b70f6bc186322ef627277f8292079ccd8377c44a91b6999e2a6f",
+      "sourceFrames": [
+        1134
+      ],
+      "scale": 0.5741626794258373,
+      "translation": [
+        16,
+        8
+      ],
+      "sole": [
+        941,
+        1236
+      ],
+      "authoredTransition": false
+    },
+    {
+      "name": "drive",
+      "raw": "raw/drive.png",
+      "rawSize": [
+        1254,
+        1254
+      ],
+      "rawSha256": "f56def0c688de126a7376a08466784031252b00e8999667f39c591a1b229f34c",
+      "cel": "cels/drive.png",
+      "celSha256": "fbfc26f6aa3f86c4133afb81c648110b8be418b045f59a708fb15d7b19aaebda",
+      "sourceFrames": [
+        1135
+      ],
+      "scale": 0.5741626794258373,
+      "translation": [
+        4,
+        11
+      ],
+      "sole": [
+        961,
+        1232
+      ],
+      "authoredTransition": false
+    },
+    {
+      "name": "cross",
+      "raw": "raw/cross.png",
+      "rawSize": [
+        1254,
+        1254
+      ],
+      "rawSha256": "eb1a931ab6f2f761bc845c33b85d47f8223bda77283e2a9e39100f38ff973984",
+      "cel": "cels/cross.png",
+      "celSha256": "1f4e9654fecfcb1aa98ddb8cbedb33a133c9e2c5c7bc32ec678bc2671172bba7",
+      "sourceFrames": [
+        1135,
+        1136
+      ],
+      "scale": 0.5741626794258373,
+      "translation": [
+        8,
+        19
+      ],
+      "sole": [
+        955,
+        1218
+      ],
+      "authoredTransition": true
+    },
+    {
+      "name": "passing",
+      "raw": "raw/passing.png",
+      "rawSize": [
+        1254,
+        1254
+      ],
+      "rawSha256": "c624376da441880363f938dbed30eeebb42e281e00e60ffa6ed186b6b80146da",
+      "cel": "cels/passing.png",
+      "celSha256": "e77fc4f9c0fb07abe19b41677fee83f3a4154b3c87418912bc799e78e2fc8ae4",
+      "sourceFrames": [
+        1135,
+        1136
+      ],
+      "scale": 0.5741626794258373,
+      "translation": [
+        8,
+        19
+      ],
+      "sole": [
+        955,
+        1217
+      ],
+      "authoredTransition": true
+    },
+    {
+      "name": "fire",
+      "raw": "raw/fire-v2.png",
+      "rawSize": [
+        1254,
+        1254
+      ],
+      "rawSha256": "d655cab1b616d5b5e665808d1f01c6db8a4fdcad97ce3a0aeaeb2f1764daea81",
+      "cel": "cels/fire.png",
+      "celSha256": "50e7e6810e1f414f7b509300ae44dabfa4cb9b61dc2894795a5cd877413989d5",
+      "sourceFrames": [
+        1136
+      ],
+      "scale": 0.5741626794258373,
+      "translation": [
+        16,
+        26
+      ],
+      "sole": [
+        941,
+        1205
+      ],
+      "authoredTransition": false
+    },
+    {
+      "name": "retract",
+      "raw": "raw/retract.png",
+      "rawSize": [
+        1254,
+        1254
+      ],
+      "rawSha256": "4ccd191a3230026d778d3df3f49671d71d9b6349d3810630c31ecb84341fb8c9",
+      "cel": "cels/retract.png",
+      "celSha256": "7c9ad0c954ea32a436afe24bec604c420fcf3c424bc6842d1458faf5a674e87e",
+      "sourceFrames": [
+        1172
+      ],
+      "scale": 0.5741626794258373,
+      "translation": [
+        20,
+        24
+      ],
+      "sole": [
+        934,
+        1208
+      ],
+      "authoredTransition": false
+    },
+    {
+      "name": "fold",
+      "raw": "raw/fold.png",
+      "rawSize": [
+        1254,
+        1254
+      ],
+      "rawSha256": "ec4dcd79761d305043cd80e639ad303ce92676a5ce9dc6b1c20a160c1cd30c6c",
+      "cel": "cels/fold.png",
+      "celSha256": "c173e3a108626bc9962367c86411dfaf7caa33ac3bfc3fbaac0d82f910ba8140",
+      "sourceFrames": [
+        1172,
+        1190
+      ],
+      "scale": 0.5741626794258373,
+      "translation": [
+        31,
+        30
+      ],
+      "sole": [
+        914,
+        1199
+      ],
+      "authoredTransition": true
+    }
+  ]
+}

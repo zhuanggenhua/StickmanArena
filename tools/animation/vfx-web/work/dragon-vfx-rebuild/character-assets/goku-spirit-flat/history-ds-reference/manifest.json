@@ -1,0 +1,89 @@
+{
+  "character": "Goku",
+  "style": "approved flat-color master",
+  "source": {
+    "url": "https://spritedatabase.net/file/17538",
+    "image_url": "https://spritedatabase.net/files/ds/20/Sprite/Goku.png",
+    "game": "Dragon Ball Z: Supersonic Warriors 2",
+    "character": "Goku",
+    "contributor": "Grim",
+    "dimensions": [
+      1098,
+      2696
+    ],
+    "source_type": "original-game-sprite-sheet",
+    "native_timing": "not provided; preview holds are provisional",
+    "sheet": "source/goku-supersonic-warriors-2.png",
+    "sequence_verification": "Same atlas row; no labelled action sequence or timing. Candidate follows displayed left-to-right order. No explicit recovery pose."
+  },
+  "generation": "built-in imagegen, one image per source pose, sequential appearance references",
+  "frames": [
+    {
+      "file": "spirit-flat-0.png",
+      "sha256": "9c33ccb4cecddbe37f4a5ae429d91a8847777966fb0cd822cb13558c6850401a",
+      "source_pose": [
+        677,
+        1387,
+        722,
+        1457
+      ],
+      "source_file": "C:\\Users\\Administrator\\Documents\\Codex\\2026-11-18\\e-zhanggenhua-temp-project-xubodang\\outputs\\goku-spirit-context\\frames\\pose-00-hands-separated.png",
+      "phase": "准备",
+      "repair_record": "C:\\Users\\Administrator\\Documents\\Codex\\2026-11-18\\e-zhanggenhua-temp-project-xubodang\\outputs\\goku-spirit-context\\raw\\repair-00-hands-separated.json"
+    },
+    {
+      "file": "spirit-flat-1.png",
+      "sha256": "211892ff38fde467e63e9be96b461daa3f6cae6daa18268fddfcb09ac0174a20",
+      "source_pose": [
+        731,
+        1387,
+        769,
+        1459
+      ],
+      "source_file": "C:\\Users\\Administrator\\Documents\\Codex\\2026-11-18\\e-zhanggenhua-temp-project-xubodang\\outputs\\goku-spirit-context\\frames\\pose-01-open-hand.png",
+      "phase": "抬掌"
+    },
+    {
+      "file": "spirit-flat-2.png",
+      "sha256": "1df72cfee97e25a802dfe6d829f8874575f897816487af8ebb1ede7c8d10684d",
+      "source_pose": [
+        776,
+        1383,
+        812,
+        1460
+      ],
+      "source_file": "C:\\Users\\Administrator\\Documents\\Codex\\2026-11-18\\e-zhanggenhua-temp-project-xubodang\\outputs\\goku-spirit-context\\frames\\pose-02-open-hand.png",
+      "phase": "举臂蓄力"
+    },
+    {
+      "file": "spirit-flat-3.png",
+      "sha256": "c96405655b334cc0d979636693ad597a89e1ef6fe2a851295cbfcd24550d1ca2",
+      "source_pose": [
+        825,
+        1407,
+        870,
+        1457
+      ],
+      "source_file": "C:\\Users\\Administrator\\Documents\\Codex\\2026-11-18\\e-zhanggenhua-temp-project-xubodang\\outputs\\goku-spirit-context\\frames\\pose-03-newflow.png",
+      "phase": "投出"
+    }
+  ],
+  "canvas": [
+    768,
+    896
+  ],
+  "anchor": [
+    384,
+    744
+  ],
+  "world_scale": 0.225,
+  "vfx_mapping": {
+    "0.000": "pose 0, prepare",
+    "0.130": "pose 1, raise",
+    "0.280": "pose 2, gather",
+    "1.860": "pose 3, release; held until 2.600",
+    "2.600": "pose 0, return to start; no generated recovery"
+  },
+  "timing_note": "Presentation mapping to existing VFX; source atlas provides no native timing. No extra drawn or generated poses.",
+  "review_note": "用于首帧修正预览：独立验收确认双拳与发束分离；手臂略向外下调整，非精确肘位不变。"
+}

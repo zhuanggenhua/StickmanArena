@@ -1,0 +1,72 @@
+[
+  {
+    "frame": 0,
+    "generatedFile": "E:\\zhanggenhua\\codex\\generated_images\\01a1ee42-be5d-7510-b070-5f89373b6b57\\exec-fd989df4-cd27-4cb6-9f5e-78d52f05992f.png",
+    "target": "micro-inputs/cast-00.png",
+    "master": "../../goku-v4/delivery/assets/goku_ssj_v4/body/normal-idle.png",
+    "prompt": "micro-prompt.txt"
+  },
+  {
+    "frame": 1,
+    "generatedFile": "E:\\zhanggenhua\\codex\\generated_images\\01a1ee42-be5d-7510-b070-5f89373b6b57\\exec-bd51d5f6-35a1-4abe-a1dc-e8d3740971c2.png",
+    "target": "micro-inputs/cast-01.png",
+    "master": "../../goku-v4/delivery/assets/goku_ssj_v4/body/normal-idle.png",
+    "prompt": "micro-prompt.txt"
+  },
+  {
+    "frame": 2,
+    "generatedFile": "E:\\zhanggenhua\\codex\\generated_images\\01a1ee42-be5d-7510-b070-5f89373b6b57\\exec-12af5890-3a5c-4d6b-a051-bd2e78579b04.png",
+    "target": "micro-inputs/cast-02.png",
+    "master": "../../goku-v4/delivery/assets/goku_ssj_v4/body/normal-idle.png",
+    "prompt": "micro-prompt.txt"
+  },
+  {
+    "frame": 3,
+    "generatedFile": "E:\\zhanggenhua\\codex\\generated_images\\01a1ee42-be5d-7510-b070-5f89373b6b57\\exec-a626a1e1-4cf7-45b1-a5f7-681e10df4e71.png",
+    "target": "micro-inputs/cast-03.png",
+    "master": "../../goku-v4/delivery/assets/goku_ssj_v4/body/normal-idle.png",
+    "prompt": "micro-prompt.txt"
+  },
+  {
+    "frame": 4,
+    "generatedFile": "E:\\zhanggenhua\\codex\\generated_images\\01a1ee42-be5d-7510-b070-5f89373b6b57\\exec-18975e76-5a56-4e24-bcdf-cf99160900f3.png",
+    "target": "micro-inputs/cast-04.png",
+    "master": "../../goku-v4/delivery/assets/goku_ssj_v4/body/normal-idle.png",
+    "prompt": "micro-prompt.txt"
+  },
+  {
+    "frame": 5,
+    "generatedFile": "E:\\zhanggenhua\\codex\\generated_images\\01a1ee42-be5d-7510-b070-5f89373b6b57\\exec-81f22833-ece5-4070-9d10-0b6701913f67.png",
+    "target": "micro-inputs/cast-05.png",
+    "master": "../../goku-v4/delivery/assets/goku_ssj_v4/body/normal-idle.png",
+    "prompt": "micro-prompt.txt"
+  },
+  {
+    "frame": 6,
+    "generatedFile": "E:\\zhanggenhua\\codex\\generated_images\\01a1ee42-be5d-7510-b070-5f89373b6b57\\exec-e75ec822-01eb-4aac-b809-175cf57fc453.png",
+    "target": "micro-inputs/cast-06.png",
+    "master": "../../goku-v4/delivery/assets/goku_ssj_v4/body/normal-idle.png",
+    "prompt": "micro-prompt.txt"
+  },
+  {
+    "frame": 8,
+    "generatedFile": "E:\\zhanggenhua\\codex\\generated_images\\01a1ee42-be5d-7510-b070-5f89373b6b57\\exec-61df8863-6079-41ee-a583-f28b8b3c247e.png",
+    "target": "micro-inputs/cast-08.png",
+    "master": "../../goku-v4/delivery/assets/goku_ssj_v4/body/normal-idle.png",
+    "prompt": "micro-prompt.txt"
+  },
+  {
+    "frame": 9,
+    "generatedFile": "E:\\zhanggenhua\\codex\\generated_images\\01a1ee42-be5d-7510-b070-5f89373b6b57\\exec-e1b36dd8-dc36-4456-827e-0e04f95ac801.png",
+    "target": "micro-inputs/cast-09.png",
+    "master": "../../goku-v4/delivery/assets/goku_ssj_v4/body/normal-idle.png",
+    "prompt": "micro-prompt.txt"
+  },
+  {
+    "frame": 10,
+    "generatedFile": "E:\\zhanggenhua\\codex\\generated_images\\01a1ee42-be5d-7510-b070-5f89373b6b57\\exec-5b1ba128-7d07-4712-a3a8-593a1c3576a6.png",
+    "target": "micro-inputs/cast-10.png",
+    "master": "../../goku-v4/delivery/assets/goku_ssj_v4/body/normal-idle.png",
+    "prompt": "micro-prompt.txt"
+  }
+]

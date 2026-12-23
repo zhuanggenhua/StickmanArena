@@ -6,7 +6,8 @@ from pathlib import Path
 
 
 def emit(here, base, raw):
-    doc = Path(os.getenv("XUBODANG_ROOT", "E:/zhanggenhua/temp/project/xubodang")) / ".spec/knowledge/features/stickman-parts.md"
+    root = Path(os.getenv("XUBODANG_ROOT", Path(__file__).resolve().parents[3]))
+    doc = root / ".spec/knowledge/features/stickman-parts.md"
     notes = {}
     for line in doc.read_text("utf8").splitlines():
         if not re.match(r"^\| \d\d \|", line):

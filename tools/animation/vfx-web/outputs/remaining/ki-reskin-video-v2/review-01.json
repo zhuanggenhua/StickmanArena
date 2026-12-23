@@ -1,0 +1,40 @@
+{
+  "status": "rejected",
+  "file": "muse-original.mp4",
+  "actualInputImages": 28,
+  "nativeFps": 24,
+  "nativeFrameCount": 240,
+  "reviewAgent": "Sol",
+  "method": "Full-frame every-six-native-frame overview plus native64..76,100..111,151..163; no independent real-time viewing.",
+  "failures": [
+    {
+      "frames": [
+        67,
+        105
+      ],
+      "issue": "Turns genuinely left with changed support before returning right; source has no such turn."
+    },
+    {
+      "frames": [
+        106,
+        108
+      ],
+      "issue": "First open hand extension, retraction on107, another extension on108; not one continuous release."
+    },
+    {
+      "frames": [
+        108,
+        154
+      ],
+      "issue": "Extended palm held about1.9s, unlike compact source."
+    },
+    {
+      "frames": [
+        0,
+        239
+      ],
+      "issue": "Initial and ending clothing/body drift: broad orange chest, long blue belt tails, changed legs/shoes; not an edge-only cleanup."
+    }
+  ],
+  "selection": "No usable complete interval; do not conceal failure by skipping transition frames."
+}

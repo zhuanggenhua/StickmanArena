@@ -1,0 +1,139 @@
+{
+  "source": "source.json",
+  "sourcePage": "https://rutube.ru/video/d6eabce292d605dacd0f8854b6897294/",
+  "nativeSize": [
+    640,
+    360
+  ],
+  "fps": [
+    30000,
+    1001
+  ],
+  "analysisMethod": "Actual full decoded source frames, including adjacent frames; sparse pose images alone were insufficient. Not a claim to have the original game project.",
+  "phases": [
+    {
+      "name": "small-eye-arrival",
+      "firstFrame": 54,
+      "lastFrame": 56,
+      "sourceStart": 3.7704333333333335,
+      "sourceEnd": 3.8705333333333334,
+      "observed": "小尺度眼图从近白淡入，反差逐渐恢复",
+      "adopted": "眼图初次露出前的短曝光回落"
+    },
+    {
+      "name": "eye-establish",
+      "firstFrame": 57,
+      "lastFrame": 60,
+      "sourceStart": 3.8705333333333334,
+      "sourceEnd": 4.004,
+      "observed": "已睁开的三勾玉眼近景",
+      "adopted": "单张生成眼图，沿用认可身份"
+    },
+    {
+      "name": "arrival-white",
+      "firstFrame": 61,
+      "lastFrame": 62,
+      "sourceStart": 4.004,
+      "sourceEnd": 4.070733333333333,
+      "observed": "进入更近镜头前白曝淹没眼部",
+      "adopted": "补回此前漏掉的第一次白闪"
+    },
+    {
+      "name": "closeup-resolve",
+      "firstFrame": 63,
+      "lastFrame": 70,
+      "sourceStart": 4.070733333333333,
+      "sourceEnd": 4.337666666666666,
+      "observed": "眼部轮廓在白中渐显，可见重叠/软化边缘；近景尺寸变化，白洗逐渐退去",
+      "adopted": "同一生成眼图的延迟镜头曝光叠加，加方向性渐变曝光；可见叠影不证明原游戏底层实现"
+    },
+    {
+      "name": "eye-hold",
+      "firstFrame": 71,
+      "lastFrame": 84,
+      "sourceStart": 4.337666666666666,
+      "sourceEnd": 4.8048,
+      "observed": "更近的眼部画面稳定，眼睑/眼白/虹膜有分区明暗与反光",
+      "adopted": "保留已有静态身份和明暗，并以独立光场合成；不生成眼皮开合"
+    },
+    {
+      "name": "white-exposure",
+      "firstFrame": 85,
+      "lastFrame": 90,
+      "sourceStart": 4.8048,
+      "sourceEnd": 5.005,
+      "observed": "近景快速过曝，白色淹没眼部/面部背景",
+      "adopted": "独立白曝层，负责从眼睛切到抽象瞳纹"
+    },
+    {
+      "name": "iris-emergence",
+      "firstFrame": 91,
+      "lastFrame": 97,
+      "sourceStart": 5.005,
+      "sourceEnd": 5.238566666666666,
+      "observed": "泛青白中先见红环暗心，背景退成暗绿",
+      "adopted": "恢复之前误删的独立瞳纹显现"
+    },
+    {
+      "name": "spin-and-push",
+      "firstFrame": 98,
+      "lastFrame": 118,
+      "sourceStart": 5.238566666666666,
+      "sourceEnd": 5.939266666666667,
+      "observed": "三勾玉相位快速变化；中心稳定，椭圆轮廓持续等比放大，外亮内暗，外沿软红光",
+      "adopted": "复用真实生成纹理，GPU旋转采样/角向模糊，固定.72高宽投影，双向高斯模糊生成辉光"
+    },
+    {
+      "name": "red-exposure",
+      "firstFrame": 119,
+      "lastFrame": 131,
+      "sourceStart": 5.939266666666667,
+      "sourceEnd": 6.373033333333334,
+      "observed": "暗绿逐渐染暖，红曝淹没黑纹，后续纯红",
+      "adopted": "恢复红曝，避免硬切回场"
+    },
+    {
+      "name": "return",
+      "firstFrame": 132,
+      "lastFrame": 136,
+      "sourceStart": 6.373033333333334,
+      "sourceEnd": 6.539866666666667,
+      "observed": "切回场地与HUD，回场是佐助对白",
+      "adopted": "只采用回场衔接，不把绿色后续层归为发动，也不声称原片证实复制气波"
+    }
+  ],
+  "measuredEvidence": {
+    "centerApproxPx": [
+      318,
+      181
+    ],
+    "ellipseHeightWidthApprox": 0.71,
+    "frame95BrightExtentApprox": [
+      190,
+      137
+    ],
+    "frame118BrightExtentApprox": [
+      359,
+      257
+    ],
+    "angularMotion": "Visible in adjacent 098–106; shortest threefold-pattern alignment roughly -40 to -50 degrees per changed frame. Threefold aliasing and repeated exposure prevent a unique absolute angular speed or game implementation inference.",
+    "closeupCameraScales": {
+      "smallEyeWidthPx": 185,
+      "nearEyeWidthPx": 320,
+      "smallIrisWidthPx": 50,
+      "nearIrisWidthPx": 90,
+      "smallCenterPx": [
+        309,
+        156
+      ],
+      "nearCenterPx": [
+        318,
+        167
+      ],
+      "echo": "Few-pixel gray-white secondary contours; one distinct pupil. Not a sustained second eye.",
+      "gradation": "Exposure recovery in surrounding darker regions; sampled sclera remain approximately white."
+    }
+  },
+  "previousError": "Eyelid opening/focusing was generated and reviewed while the main source iris material/rotation/glow segment was deliberately omitted under a misread eye-only constraint. Those previous pass verdicts do not cover the full source effect.",
+  "entryRevision": "User identified missing close-up echoes and gradation; expand entry by .4 seconds, shift subsequent local events without changing their own effect motion or actors."
+}

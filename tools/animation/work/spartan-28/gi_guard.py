@@ -1,7 +1,7 @@
 from pathlib import Path
 import base64,json,sys,shutil,struct
 here=Path(__file__).resolve().parent
-repo=Path('E:/zhanggenhua/temp/project/xubodang')
+repo=Path(__file__).resolve().parents[3]
 sys.path.insert(0,str(repo/'tools/rig'))
 from martial_guard import GUARD_KEYS, SHOULDER_SHIFT
 out=here.parents[1]/'outputs/gi-guard'

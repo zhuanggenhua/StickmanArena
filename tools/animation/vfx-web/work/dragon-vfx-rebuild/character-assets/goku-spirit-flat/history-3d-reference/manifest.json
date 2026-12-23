@@ -1,0 +1,56 @@
+{
+  "character": "Goku",
+  "style": "approved flat-color master",
+  "source": {
+    "url": "https://www.youtube.com/watch?v=SpGlFa34xEQ",
+    "download_page": "https://www.gameswelt.ch/dragon-ball-fighterz/video/base-goku-character-intro-trailer-289287",
+    "download_url": "https://video.gameswelt.ch/download/289287",
+    "video": "source/official-goku.mp4",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30,
+    "sha256": "e415195fae9390e8c3efa2cd5f035852af109a75a1e5413313cdabfcae7eec32",
+    "native_frame_count": 1291
+  },
+  "generation": "built-in imagegen, one image per source pose, sequential appearance references",
+  "frames": [
+    {
+      "file": "spirit-flat-0.png",
+      "source_file": "C:\\Users\\Administrator\\Documents\\Codex\\2026-11-18\\e-zhanggenhua-temp-project-xubodang\\outputs\\goku-spirit-hd\\frames\\pose-00.png",
+      "sha256": "1277f0dd16af479df87df4a76a179d756abc83f6fb2d9823005ac0e8340727a9",
+      "source_frame": 657,
+      "source_time": 21.9
+    },
+    {
+      "file": "spirit-flat-1.png",
+      "source_file": "C:\\Users\\Administrator\\Documents\\Codex\\2026-11-18\\e-zhanggenhua-temp-project-xubodang\\outputs\\goku-spirit-hd\\frames\\pose-01.png",
+      "sha256": "d952dc45a3a9ee10196041b46644b879a4ada3bb7291fd952390120a5479d883",
+      "source_frame": 714,
+      "source_time": 23.8
+    }
+  ],
+  "canvas": [
+    1024,
+    1024
+  ],
+  "anchor": [
+    512,
+    832
+  ],
+  "world_scale": 0.225,
+  "vfx_mapping": {
+    "0.000": "source frame 657, raised palms",
+    "1.860": "source frame 714, post-release fold",
+    "2.600": "return to raised palms; no new recovery frame"
+  },
+  "timing_note": "Presentation mapping to existing VFX; source atlas provides no native timing. No extra drawn or generated poses.",
+  "review_note": "本轮官方1080p原片图生图候选：2张全身关键姿态，无虚构中间帧；完整过渡未完成。",
+  "pose_map": {
+    "idle": 0,
+    "raise": 0,
+    "lift": 0,
+    "drive": 1,
+    "throw": 1,
+    "recover": 1
+  }
+}

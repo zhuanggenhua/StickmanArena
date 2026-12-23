@@ -1,0 +1,115 @@
+[
+  {
+    "source": "https://www.bilibili.com/video/BV1ACvYejEEA/?t=755",
+    "title": "《龙珠Z》布欧篇元气弹剧情段（现有B站原声剪辑）",
+    "start": 755.0,
+    "end": 1243.0,
+    "clip": null,
+    "sourceReleaseAnchor": 973.1,
+    "releaseAnchorRelative": 218.1,
+    "anchors": [
+      { "phase": "举臂聚气", "sourceTime": 810.0, "relativeToRelease": -163.1 },
+      { "phase": "双掌投出；随后切到球下压", "sourceTime": 973.1, "relativeToRelease": 0.0 },
+      { "phase": "球体触地，仍可见白核与青色球缘", "sourceTime": 980.0, "relativeToRelease": 6.9 },
+      { "phase": "抵抗阶段：既有记录描述脚部后移压碎石、暗色碎屑贴地飞出；具体归属人物需在原片复核", "sourceTime": 983.5, "relativeToRelease": 10.4 },
+      { "phase": "再次推进", "sourceTime": 1207.0, "relativeToRelease": 233.9 },
+      { "phase": "目标被青白光吞没", "sourceTime": 1218.0, "relativeToRelease": 244.9 },
+      { "phase": "远景大球外缘、白核与离体电弧", "sourceTime": 1223.0, "relativeToRelease": 249.9 },
+      { "phase": "全幅白闪", "sourceTime": 1227.0, "relativeToRelease": 253.9 },
+      { "phase": "贴地散光与尘浪", "sourceTime": 1232.0, "relativeToRelease": 258.9 },
+      { "phase": "尘烟翻起，能量球已退到远处", "sourceTime": 1235.0, "relativeToRelease": 261.9 }
+    ],
+    "evidenceFiles": [
+      "work/spirit-bomb/reference/wide/anime-20m23-wide.png",
+      "work/spirit-bomb/reference/wide/anime-20m29-ejecta.png",
+      "work/spirit-bomb/reference/wide/anime-20m30-5-wake.png"
+    ],
+    "limitations": "整段动画的在线原声剪辑为 755–1243 秒，含多次切镜。网页只收录下列两个连续片段，分别用于投出触地与最终爆发退场。先前保留的 20:23、20:29、20:30.5 全幅选帧仍用于动画造型。",
+    "excerpts": [
+      {
+        "id": "spirit-original",
+        "clip": "clips/dbz-buu-spirit-impact.mp4",
+        "title": "元气弹原片 ·《龙珠Z》布欧篇",
+        "source": "https://www.bilibili.com/video/BV1ACvYejEEA/?t=1216",
+        "sourceStart": 1216.0,
+        "sourceEnd": 1239.0,
+        "fps": 30,
+        "note": "动画的最后爆发和退场，按白闪、爆面与尘浪对应。前摇期间停在此段起点，投出阶段可切到同部动画的投出片段。",
+        "anchors": [
+          [
+            0,
+            1216
+          ],
+          [
+            2.5,
+            1216
+          ],
+          [
+            2.701,
+            1220
+          ],
+          [
+            3.19,
+            1223
+          ],
+          [
+            3.73,
+            1229
+          ],
+          [
+            4.1,
+            1230.5
+          ],
+          [
+            5.29,
+            1235
+          ],
+          [
+            6.2,
+            1238.9667
+          ]
+        ]
+      },
+      {
+        "id": "spirit-original-release",
+        "clip": "clips/dbz-buu-spirit-release.mp4",
+        "title": "元气弹原片 · 投出与触地",
+        "source": "https://www.bilibili.com/video/BV1ACvYejEEA/?t=970",
+        "sourceStart": 970.0,
+        "sourceEnd": 984.0,
+        "fps": 30,
+        "note": "动画前段连续截取。双掌前推、下压和触地依次可见。较晚的爆发与退场在另一段动画原片中。",
+        "anchors": [
+          [
+            0,
+            970
+          ],
+          [
+            1.57,
+            972
+          ],
+          [
+            2.0,
+            973.1
+          ],
+          [
+            2.23,
+            974.0
+          ],
+          [
+            2.5,
+            977.0
+          ],
+          [
+            3.19,
+            980.0
+          ],
+          [
+            6.2,
+            983.9667
+          ]
+        ]
+      }
+    ]
+  }
+]

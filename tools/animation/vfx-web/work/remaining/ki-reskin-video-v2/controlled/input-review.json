@@ -1,0 +1,40 @@
+{
+  "status": "reference-input-approved-output-not-generated",
+  "reviewer": "Sol independent review plus root",
+  "mode": "native source files, all exposure data and selected adjacent full frames; no independent real-time playback claimed",
+  "evidence": {
+    "sourceState": 1000,
+    "sourceAnimation": 1000,
+    "nativeTicks": 39,
+    "fps": 60,
+    "totalFrames": 183,
+    "keyPairs": [
+      [
+        71,
+        72
+      ],
+      [
+        76,
+        77
+      ],
+      [
+        107,
+        108
+      ],
+      [
+        110,
+        111
+      ]
+    ],
+    "nativeProjectileTrigger": "AnimElemtime(4)=0 -> kiblastL1, Pos=60,-66",
+    "nativeRecovery": "AnimTime=0 and no cancel -> State 0 ctrl=1",
+    "boundaries": "all native sprite rectangles stay inside 320x180; constant full-frame scaling to960x540",
+    "nativeFootBase": 138
+  },
+  "risks": [
+    "Preparation72..76 lasts5ticks; model may lose fast pose or1tick smear.",
+    "Stylized low-resolution actor may not be recognized as full-body motion.",
+    "Input approval does not approve any generated result."
+  ],
+  "actualSubmission": false
+}

@@ -1,0 +1,283 @@
+{
+  "character": "Goku",
+  "style": "approved flat-color master",
+  "source": {
+    "url": "https://spritedatabase.net/file/17538",
+    "image_url": "https://spritedatabase.net/files/ds/20/Sprite/Goku.png",
+    "game": "Dragon Ball Z: Supersonic Warriors 2",
+    "character": "Goku",
+    "contributor": "Grim",
+    "dimensions": [
+      1098,
+      2696
+    ],
+    "source_type": "original-game-sprite-sheet",
+    "native_timing": "not provided; preview holds are provisional",
+    "sheet": "source/goku-supersonic-warriors-2.png",
+    "sequence_verification": "Same atlas row; no labelled action sequence or timing. Candidate follows displayed left-to-right order. No explicit recovery pose."
+  },
+  "generation": "built-in imagegen, one image per source pose, sequential appearance references",
+  "canvas": [
+    768,
+    896
+  ],
+  "anchor": [
+    384,
+    744
+  ],
+  "world_scale": 0.225,
+  "pose_map": {
+    "raise": 1,
+    "lift": 2,
+    "drive": 3,
+    "throw": 3,
+    "recover": 3,
+    "prepare": 0
+  },
+  "frames": [
+    {
+      "file": "spirit-flat-0.png",
+      "source_file": "C:\\Users\\Administrator\\Documents\\Codex\\2026-11-18\\e-zhanggenhua-temp-project-xubodang\\outputs\\goku-spirit-context\\frames\\pose-00-hands-separated.png",
+      "source_pose": [
+        677,
+        1387,
+        722,
+        1457
+      ],
+      "sha256": "9c33ccb4cecddbe37f4a5ae429d91a8847777966fb0cd822cb13558c6850401a",
+      "phase": "准备"
+    },
+    {
+      "file": "spirit-flat-1.png",
+      "source_file": "C:\\Users\\Administrator\\Documents\\Codex\\2026-11-18\\e-zhanggenhua-temp-project-xubodang\\outputs\\goku-spirit-context\\frames\\pose-01-open-hand.png",
+      "source_pose": [
+        731,
+        1387,
+        769,
+        1459
+      ],
+      "sha256": "211892ff38fde467e63e9be96b461daa3f6cae6daa18268fddfcb09ac0174a20",
+      "phase": "抬掌"
+    },
+    {
+      "file": "spirit-flat-2.png",
+      "source_file": "C:\\Users\\Administrator\\Documents\\Codex\\2026-11-18\\e-zhanggenhua-temp-project-xubodang\\outputs\\goku-spirit-context\\frames\\pose-02-open-hand.png",
+      "source_pose": [
+        776,
+        1383,
+        812,
+        1460
+      ],
+      "sha256": "1df72cfee97e25a802dfe6d829f8874575f897816487af8ebb1ede7c8d10684d",
+      "phase": "举臂蓄力"
+    },
+    {
+      "file": "spirit-flat-3.png",
+      "source_file": "C:\\Users\\Administrator\\Documents\\Codex\\2026-11-18\\e-zhanggenhua-temp-project-xubodang\\outputs\\goku-spirit-context\\frames\\pose-03-newflow.png",
+      "source_pose": [
+        825,
+        1407,
+        870,
+        1457
+      ],
+      "sha256": "c96405655b334cc0d979636693ad597a89e1ef6fe2a851295cbfcd24550d1ca2",
+      "phase": "投出"
+    }
+  ],
+  "preview_note": "角色起始与攻击结束后播放 Muse 视频选帧待机（12张/1.917秒）；元气弹动作沿用2D手型修正版。独立回收过渡仍缺。",
+  "review_note": "恢复已有手型修正版；本轮未重新生成整身。首帧原修图对肘有轻微调整，详见实际修图记录。",
+  "vfx_mapping": {
+    "0.000": "idle loop",
+    "0.130": "2D prepare pose0",
+    "0.200": "2D raise pose1",
+    "0.280": "2D lift pose2",
+    "1.860": "2D throw pose3",
+    "2.600": "restart idle loop; VFX continues"
+  },
+  "idle": {
+    "status": "Muse-video-selected-candidate",
+    "frames": [
+      {
+        "file": "idle-muse-00.png",
+        "sha256": "af7ad62d5d648f0f60274dd06e5a4037477b7e2ec6913f2b77bccaef3dc5b418",
+        "source_file": "C:\\Users\\Administrator\\Documents\\Codex\\2026-11-18\\e-zhanggenhua-temp-project-xubodang\\outputs\\goku-idle-context\\muse-video-v1\\frames\\idle-00.png",
+        "source_frame": 28
+      },
+      {
+        "file": "idle-muse-01.png",
+        "sha256": "5a6ac8fcb4057f2c828e28279182d0459516ec0b6e291414c3f260a0d2f281d3",
+        "source_file": "C:\\Users\\Administrator\\Documents\\Codex\\2026-11-18\\e-zhanggenhua-temp-project-xubodang\\outputs\\goku-idle-context\\muse-video-v1\\frames\\idle-01.png",
+        "source_frame": 32
+      },
+      {
+        "file": "idle-muse-02.png",
+        "sha256": "b53aa33149be88b85d54da967bd1edbb4734bff806ec2c4c3a91cd9477c338d3",
+        "source_file": "C:\\Users\\Administrator\\Documents\\Codex\\2026-11-18\\e-zhanggenhua-temp-project-xubodang\\outputs\\goku-idle-context\\muse-video-v1\\frames\\idle-02.png",
+        "source_frame": 36
+      },
+      {
+        "file": "idle-muse-03.png",
+        "sha256": "0fb6c55794f0e757a9270f147ef6f354bc503912a643642ca68814e48100e3e8",
+        "source_file": "C:\\Users\\Administrator\\Documents\\Codex\\2026-11-18\\e-zhanggenhua-temp-project-xubodang\\outputs\\goku-idle-context\\muse-video-v1\\frames\\idle-03.png",
+        "source_frame": 40
+      },
+      {
+        "file": "idle-muse-04.png",
+        "sha256": "16ce7769ef38840529d91515e309c3fd8ab99f3a3869353b99d99d3ee0140ff3",
+        "source_file": "C:\\Users\\Administrator\\Documents\\Codex\\2026-11-18\\e-zhanggenhua-temp-project-xubodang\\outputs\\goku-idle-context\\muse-video-v1\\frames\\idle-04.png",
+        "source_frame": 43
+      },
+      {
+        "file": "idle-muse-05.png",
+        "sha256": "e7f532f187a0a73e7ee7adabdfe7a29f72a09a7fde7c0f899fbef28849d2d176",
+        "source_file": "C:\\Users\\Administrator\\Documents\\Codex\\2026-11-18\\e-zhanggenhua-temp-project-xubodang\\outputs\\goku-idle-context\\muse-video-v1\\frames\\idle-05.png",
+        "source_frame": 47
+      },
+      {
+        "file": "idle-muse-06.png",
+        "sha256": "b3167875b671b0c8531695aaf0432a5ab69674a785ddf57030be8943f974932c",
+        "source_file": "C:\\Users\\Administrator\\Documents\\Codex\\2026-11-18\\e-zhanggenhua-temp-project-xubodang\\outputs\\goku-idle-context\\muse-video-v1\\frames\\idle-06.png",
+        "source_frame": 51
+      },
+      {
+        "file": "idle-muse-07.png",
+        "sha256": "71dff2b4a79ea1ee3250b7b6e7b1ce049d3c19816679ae04078ad61930087581",
+        "source_file": "C:\\Users\\Administrator\\Documents\\Codex\\2026-11-18\\e-zhanggenhua-temp-project-xubodang\\outputs\\goku-idle-context\\muse-video-v1\\frames\\idle-07.png",
+        "source_frame": 55
+      },
+      {
+        "file": "idle-muse-08.png",
+        "sha256": "65a703f4f4c0c73db453694111793ce72710d814e4834dd8173a501565cbaacf",
+        "source_file": "C:\\Users\\Administrator\\Documents\\Codex\\2026-11-18\\e-zhanggenhua-temp-project-xubodang\\outputs\\goku-idle-context\\muse-video-v1\\frames\\idle-08.png",
+        "source_frame": 59
+      },
+      {
+        "file": "idle-muse-09.png",
+        "sha256": "bbd84051277a0d96070ffecc016a47749db44ac675a6ee01b64dfbfc2d03b53e",
+        "source_file": "C:\\Users\\Administrator\\Documents\\Codex\\2026-11-18\\e-zhanggenhua-temp-project-xubodang\\outputs\\goku-idle-context\\muse-video-v1\\frames\\idle-09.png",
+        "source_frame": 62
+      },
+      {
+        "file": "idle-muse-10.png",
+        "sha256": "8b14ee217d56c5dadb3e5aaefa420e010f63c98bfc22ce6e5c509c4c7f544f76",
+        "source_file": "C:\\Users\\Administrator\\Documents\\Codex\\2026-11-18\\e-zhanggenhua-temp-project-xubodang\\outputs\\goku-idle-context\\muse-video-v1\\frames\\idle-10.png",
+        "source_frame": 66
+      },
+      {
+        "file": "idle-muse-11.png",
+        "sha256": "809bdcfb5346113c7ccb76bab71f86e66a5afb6bbe109dcc6f1edb0977b21b91",
+        "source_file": "C:\\Users\\Administrator\\Documents\\Codex\\2026-11-18\\e-zhanggenhua-temp-project-xubodang\\outputs\\goku-idle-context\\muse-video-v1\\frames\\idle-11.png",
+        "source_frame": 70
+      }
+    ],
+    "sequence": [
+      {
+        "frame": 0,
+        "hold_ms": 167,
+        "source_frame": 28
+      },
+      {
+        "frame": 1,
+        "hold_ms": 166,
+        "source_frame": 32
+      },
+      {
+        "frame": 2,
+        "hold_ms": 167,
+        "source_frame": 36
+      },
+      {
+        "frame": 3,
+        "hold_ms": 125,
+        "source_frame": 40
+      },
+      {
+        "frame": 4,
+        "hold_ms": 167,
+        "source_frame": 43
+      },
+      {
+        "frame": 5,
+        "hold_ms": 166,
+        "source_frame": 47
+      },
+      {
+        "frame": 6,
+        "hold_ms": 167,
+        "source_frame": 51
+      },
+      {
+        "frame": 7,
+        "hold_ms": 167,
+        "source_frame": 55
+      },
+      {
+        "frame": 8,
+        "hold_ms": 125,
+        "source_frame": 59
+      },
+      {
+        "frame": 9,
+        "hold_ms": 166,
+        "source_frame": 62
+      },
+      {
+        "frame": 10,
+        "hold_ms": 167,
+        "source_frame": 66
+      },
+      {
+        "frame": 11,
+        "hold_ms": 167,
+        "source_frame": 70
+      }
+    ],
+    "duration_ms": 1917,
+    "return_at": 2.6,
+    "source": {
+      "type": "generated-video-result",
+      "provider": "Muse",
+      "file": "C:\\Users\\Administrator\\Documents\\Codex\\2026-11-18\\e-zhanggenhua-temp-project-xubodang\\outputs\\goku-idle-context\\muse-video-v1\\original.mp4",
+      "role": "result only, never motion reference"
+    },
+    "motion_reference": {
+      "page": "https://www.fightersgeneration.com/characters5/goku-a.html",
+      "url": "https://www.fightersgeneration.com/nf2/char/dbfz/extreme-botuden/goku-ssjss-extreme-butoden-stance.gif",
+      "game": "Dragon Ball Z: Extreme Butoden",
+      "file": "source/original.gif",
+      "dimensions": [
+        94,
+        133
+      ],
+      "timing": "original downloaded GIF delays; not independently verified game engine timing",
+      "role": "motion reference; non-generated",
+      "look_not_transferred": "SSGSS blue hair and costume are not target identity. Only pose is used; fixed black-haired master owns all design."
+    },
+    "source_cut": {
+      "start": 28,
+      "end_exclusive": 74,
+      "fps": 24,
+      "decoded_frames": 240,
+      "segment_frames": 46,
+      "selected_frames": 12,
+      "native_seconds": 1.9166666666666667,
+      "sample_frames": [
+        28,
+        32,
+        36,
+        40,
+        43,
+        47,
+        51,
+        55,
+        59,
+        62,
+        66,
+        70
+      ],
+      "skipped": "Unused native in-betweens are omitted; footage at frame79 onward turns and is excluded."
+    },
+    "provenance_manifest": "C:\\Users\\Administrator\\Documents\\Codex\\2026-11-18\\e-zhanggenhua-temp-project-xubodang\\outputs\\goku-idle-context\\muse-video-v1\\manifest.json",
+    "note": "Muse 原片第28–73帧；12张选帧约1.917秒。统一画布变换，无手绘、无形变和插帧。"
+  }
+}

@@ -1,0 +1,35 @@
+{
+  "status": "reference-coverage-failed",
+  "fps": 24,
+  "first": 56,
+  "endExclusive": 123,
+  "timeFrames": 67,
+  "duration": 2.7916666666666665,
+  "sourcePoseFrames": [
+    56,
+    59,
+    62,
+    65,
+    68,
+    70,
+    72,
+    110,
+    114,
+    118,
+    120,
+    122
+  ],
+  "uniqueTouchups": 10,
+  "exposureSlots": 12,
+  "release": 72,
+  "guard": 120,
+  "limitations": [
+    "The full ten-second generated source contains multiple attacks. Only the selected interval is delivered.",
+    "The end is a high guard, not a seamless return to the original idle.",
+    "The open palm is held at native exposure for38/24 seconds.",
+    "The gameplay reference combines first anticipation with last recovery; candidate is a single-shot adaptation, not frame-for-frame tracing."
+  ],
+  "review": "Independent Sol selected native interval; final visual review recorded in acceptance.json.",
+  "previousStatus": "selected-after-touchup",
+  "reason": "Three sparse gameplay poses do not cover the source action transitions."
+}

@@ -1,0 +1,69 @@
+{
+  "thread": "https://muse.ai/thread/f268ae9a-59ea-411c-83cd-9ee573738b02",
+  "sourceManifest": "reference-selection.json",
+  "capability": {
+    "observedChatGalleryImages": 28,
+    "reportedActualTool": "media.generate_video",
+    "reportedImageItems": 28,
+    "reportedTextItems": 1,
+    "referenceMode": "ordered image soft references; not hard timeline conditioning",
+    "nativeVideoToVideo": false
+  },
+  "attempts": [
+    {
+      "round": 1,
+      "file": "muse-original.mp4",
+      "status": "downloaded-rejected",
+      "source": "https://muse.ai/thread/f268ae9a-59ea-411c-83cd-9ee573738b02",
+      "review": "review-01.json",
+      "toolReport": "28 image items +1 text, no image removed; one generation, not deterministic frame assembly",
+      "prompt": "prompt-01-submitted.txt"
+    },
+    {
+      "round": 2,
+      "status": "downloaded-rejected",
+      "inputImages": 28,
+      "referenceFrames": 27,
+      "change": "Same entire original reference and approved mother, compact repeated complete rightward cycles; do not use first rejected video as reference",
+      "file": "muse-refilm.mp4",
+      "review": "review-02.json",
+      "prompt": "prompt-02-submitted.txt"
+    },
+    {
+      "round": 3,
+      "status": "downloaded-rejected",
+      "inputImages": 29,
+      "referenceFrames": 27,
+      "masterAttachments": 2,
+      "change": "Same original mother repeated at both ends for identity emphasis; last image is identity-only, not a source recovery pose. All27 source frames retained.",
+      "file": "muse-identity.mp4",
+      "review": "review-03.json",
+      "prompt": "prompt-03-submitted.txt"
+    },
+    {
+      "round": 4,
+      "status": "downloaded-rejected",
+      "inputImages": 29,
+      "referenceFrames": 27,
+      "masterAttachments": 2,
+      "change": "New Muse side chat with no failed video context; one short rightward action and guard, no repeated cycles",
+      "file": "muse-single.mp4",
+      "review": "review-04.json",
+      "prompt": "prompt-04-submitted.txt",
+      "thread": "https://muse.ai/thread/e7176bce-26ca-49e9-9b9b-a92dbec31c27"
+    },
+    {
+      "round": 5,
+      "status": "downloaded-rejected",
+      "inputImages": 29,
+      "referenceFrames": 27,
+      "masterAttachments": 2,
+      "prompt": "prompt-05-submitted.txt",
+      "thread": "https://muse.ai/thread/e7176bce-26ca-49e9-9b9b-a92dbec31c27",
+      "change": "Explicit both feet planted through complete recovery and original guard, one action; same complete source frames",
+      "file": "muse-grounded.mp4",
+      "review": "review-05.json"
+    }
+  ],
+  "outcome": "No accepted complete native action interval after five actual full-reference generations. No selected/motion file or final cels are claimed."
+}

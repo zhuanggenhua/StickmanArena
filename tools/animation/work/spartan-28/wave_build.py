@@ -11,7 +11,7 @@ def build_wave(folder,page,runtime,shared,hub):
     page=page[:page.index('<article><a id="full"')]+'''<article><a href="dbfz-236s.mp4" target="_blank" id="num">实机动作</a>
     <canvas width="1040" height="740"></canvas></article>'''+page[page.index('</section>'):]
     page+=read('wave-ui.html')
-    library=Path('E:/zhanggenhua/temp/project/xubodang-vfx-web/outputs/dragon-vfx')
+    library=hub.parent/'vfx-web/outputs/dragon-vfx'
     local=hub.parent/'dragon-vfx/local/kame'
     shutil.copytree(library/'local/kame/side-meshes',local/'side-meshes',dirs_exist_ok=True)
     shutil.copyfile(library/'local/kame/kame-source-arena.mp4',local/'kame-source-arena.mp4')

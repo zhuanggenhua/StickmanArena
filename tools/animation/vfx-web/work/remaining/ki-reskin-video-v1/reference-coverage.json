@@ -1,0 +1,523 @@
+{
+  "status": "failed-incomplete-reference-input",
+  "sourceClip": "../ki-blast-reference/dbfz/ki-blast-37.6-39.7.mp4",
+  "sourceFps": 30,
+  "sourceDuration": 2.1,
+  "decodedFrameCount": 63,
+  "distinctActorPoseCount": null,
+  "distinctActorPoseCountNote": "Not yet counted; changing VFX or opponent pixels do not prove a distinct caster pose.",
+  "actualSubmittedActionReferences": 3,
+  "appearanceMasterAttachments": 2,
+  "sourceFrames": [
+    {
+      "frame": 1128,
+      "time": 37.6,
+      "file": "../ki-blast-reference/dbfz/frames/source-1128.webp",
+      "sha256": "35565398f98877b560b11b6ffbefdb0faaa0b8dd8b123aa1eb0884a578e6749c",
+      "submittedAs": null,
+      "coverage": "not-submitted; no verified duplicate-pose justification"
+    },
+    {
+      "frame": 1129,
+      "time": 37.63333333333333,
+      "file": "../ki-blast-reference/dbfz/frames/source-1129.webp",
+      "sha256": "362fdee03b86abeb64aa5be7fdb9e2cf3919fa6773fe6e54faaaf76550ef9f90",
+      "submittedAs": null,
+      "coverage": "not-submitted; no verified duplicate-pose justification"
+    },
+    {
+      "frame": 1130,
+      "time": 37.666666666666664,
+      "file": "../ki-blast-reference/dbfz/frames/source-1130.webp",
+      "sha256": "132095dd5c502231081a5a65a24f260d86dd0359e8c1f0de2f1bc473117c8bd8",
+      "submittedAs": null,
+      "coverage": "not-submitted; no verified duplicate-pose justification"
+    },
+    {
+      "frame": 1131,
+      "time": 37.7,
+      "file": "../ki-blast-reference/dbfz/frames/source-1131.webp",
+      "sha256": "6d30b13add28b88c72235a4a9ac6dbaa6f8d2649da69f82abddeefbd4576f427",
+      "submittedAs": null,
+      "coverage": "not-submitted; no verified duplicate-pose justification"
+    },
+    {
+      "frame": 1132,
+      "time": 37.733333333333334,
+      "file": "../ki-blast-reference/dbfz/frames/source-1132.webp",
+      "sha256": "6d0ae36911ec735930b99fb71ece7dc9b257d58ae1753afdd01c519cdc388a8e",
+      "submittedAs": null,
+      "coverage": "not-submitted; no verified duplicate-pose justification"
+    },
+    {
+      "frame": 1133,
+      "time": 37.766666666666666,
+      "file": "../ki-blast-reference/dbfz/frames/source-1133.webp",
+      "sha256": "4c74e6069e0738147f470e7f315c41e9c7a77cd082e0f4968cfd21ac7da7fa69",
+      "submittedAs": null,
+      "coverage": "not-submitted; no verified duplicate-pose justification"
+    },
+    {
+      "frame": 1134,
+      "time": 37.8,
+      "file": "../ki-blast-reference/dbfz/frames/source-1134.webp",
+      "sha256": "cae5af17cfb29ef242c0e87025b61228dd93478d5bf578187f1185dbe9171620",
+      "submittedAs": "loop-inputs/01-coil-source1134.png",
+      "coverage": "submitted"
+    },
+    {
+      "frame": 1135,
+      "time": 37.833333333333336,
+      "file": "../ki-blast-reference/dbfz/frames/source-1135.webp",
+      "sha256": "17b46bd68de2b6277d930e10fa91c92c0d38c33478d4939c5d313e634c0969cb",
+      "submittedAs": null,
+      "coverage": "not-submitted; no verified duplicate-pose justification"
+    },
+    {
+      "frame": 1136,
+      "time": 37.86666666666667,
+      "file": "../ki-blast-reference/dbfz/frames/source-1136.webp",
+      "sha256": "104d8dade99a131f9449ce1e9b33c59dc8b37a9d2d5a2271f6be5b46cbb45c60",
+      "submittedAs": null,
+      "coverage": "not-submitted; no verified duplicate-pose justification"
+    },
+    {
+      "frame": 1137,
+      "time": 37.9,
+      "file": "../ki-blast-reference/dbfz/frames/source-1137.webp",
+      "sha256": "585c2d55666a32cbd60bb67caf99639a2138873f6d206f80cff6bb8e76adce6b",
+      "submittedAs": null,
+      "coverage": "not-submitted; no verified duplicate-pose justification"
+    },
+    {
+      "frame": 1138,
+      "time": 37.93333333333333,
+      "file": "../ki-blast-reference/dbfz/frames/source-1138.webp",
+      "sha256": "e578f9c9bf0644d2ce5aa8ad9b159ca743403cd927426144330de2b7f141ad73",
+      "submittedAs": null,
+      "coverage": "not-submitted; no verified duplicate-pose justification"
+    },
+    {
+      "frame": 1139,
+      "time": 37.96666666666667,
+      "file": "../ki-blast-reference/dbfz/frames/source-1139.webp",
+      "sha256": "557ec8e2f83e08695562d2d8d39f025c36b946d8d031cd47be85d8fb4d664f0a",
+      "submittedAs": null,
+      "coverage": "not-submitted; no verified duplicate-pose justification"
+    },
+    {
+      "frame": 1140,
+      "time": 38.0,
+      "file": "../ki-blast-reference/dbfz/frames/source-1140.webp",
+      "sha256": "b0bccf464a49682c2c463eda1b4881c7c7ca84a72dd66efcfbbc0041ea465046",
+      "submittedAs": null,
+      "coverage": "not-submitted; no verified duplicate-pose justification"
+    },
+    {
+      "frame": 1141,
+      "time": 38.03333333333333,
+      "file": "../ki-blast-reference/dbfz/frames/source-1141.webp",
+      "sha256": "8be349c6a77d4d7ddf93b1caebac1d392d211c8170ca785c799947d56dbe7446",
+      "submittedAs": null,
+      "coverage": "not-submitted; no verified duplicate-pose justification"
+    },
+    {
+      "frame": 1142,
+      "time": 38.06666666666667,
+      "file": "../ki-blast-reference/dbfz/frames/source-1142.webp",
+      "sha256": "d963ee4a1c45c829eee9b781620c68d4114f6815d19248d875663a71e5424fe2",
+      "submittedAs": null,
+      "coverage": "not-submitted; no verified duplicate-pose justification"
+    },
+    {
+      "frame": 1143,
+      "time": 38.1,
+      "file": "../ki-blast-reference/dbfz/frames/source-1143.webp",
+      "sha256": "745fe02b279969cbaf56508f8cabb97b30834faa4eb0f40ac3a589b1c0996535",
+      "submittedAs": null,
+      "coverage": "not-submitted; no verified duplicate-pose justification"
+    },
+    {
+      "frame": 1144,
+      "time": 38.13333333333333,
+      "file": "../ki-blast-reference/dbfz/frames/source-1144.webp",
+      "sha256": "3e1c41bd59fe7e19069045566975c087876e47c0cacf3eb26f55dbef27bf9527",
+      "submittedAs": null,
+      "coverage": "not-submitted; no verified duplicate-pose justification"
+    },
+    {
+      "frame": 1145,
+      "time": 38.166666666666664,
+      "file": "../ki-blast-reference/dbfz/frames/source-1145.webp",
+      "sha256": "eae67536f8510e86c463b28f0659361708f4f46ff25fdb9759666957711f928e",
+      "submittedAs": null,
+      "coverage": "not-submitted; no verified duplicate-pose justification"
+    },
+    {
+      "frame": 1146,
+      "time": 38.2,
+      "file": "../ki-blast-reference/dbfz/frames/source-1146.webp",
+      "sha256": "3fc01672e19097492292f22def9a4f1b5d629af70fa9f5161dd0b5ae437e6ac9",
+      "submittedAs": null,
+      "coverage": "not-submitted; no verified duplicate-pose justification"
+    },
+    {
+      "frame": 1147,
+      "time": 38.233333333333334,
+      "file": "../ki-blast-reference/dbfz/frames/source-1147.webp",
+      "sha256": "90a39f20c70015f8f22033b41374e27440596fd5d5a747bf639eaf365b078ae1",
+      "submittedAs": null,
+      "coverage": "not-submitted; no verified duplicate-pose justification"
+    },
+    {
+      "frame": 1148,
+      "time": 38.266666666666666,
+      "file": "../ki-blast-reference/dbfz/frames/source-1148.webp",
+      "sha256": "be9f3b9f86e58ea376d082dd20c971518a384a41e2ea217a0d6893159a78ccb1",
+      "submittedAs": null,
+      "coverage": "not-submitted; no verified duplicate-pose justification"
+    },
+    {
+      "frame": 1149,
+      "time": 38.3,
+      "file": "../ki-blast-reference/dbfz/frames/source-1149.webp",
+      "sha256": "fbcb8a176339c15434337f4b323be2d71de0ead36613768076e6010d012b9e90",
+      "submittedAs": null,
+      "coverage": "not-submitted; no verified duplicate-pose justification"
+    },
+    {
+      "frame": 1150,
+      "time": 38.333333333333336,
+      "file": "../ki-blast-reference/dbfz/frames/source-1150.webp",
+      "sha256": "6f2b6759b7047d0f6b28d50bb757a7815d32b81aeda8d826b85272884d0b69c1",
+      "submittedAs": null,
+      "coverage": "not-submitted; no verified duplicate-pose justification"
+    },
+    {
+      "frame": 1151,
+      "time": 38.36666666666667,
+      "file": "../ki-blast-reference/dbfz/frames/source-1151.webp",
+      "sha256": "5a3d3e92baf01f671b18a18a47a5645427c45ea6aab5e08544277bc1a834d07d",
+      "submittedAs": null,
+      "coverage": "not-submitted; no verified duplicate-pose justification"
+    },
+    {
+      "frame": 1152,
+      "time": 38.4,
+      "file": "../ki-blast-reference/dbfz/frames/source-1152.webp",
+      "sha256": "94c7a2e491517d030ff1455ed201cde7d1141bbdf5407f88684c69b8a71487a7",
+      "submittedAs": null,
+      "coverage": "not-submitted; no verified duplicate-pose justification"
+    },
+    {
+      "frame": 1153,
+      "time": 38.43333333333333,
+      "file": "../ki-blast-reference/dbfz/frames/source-1153.webp",
+      "sha256": "d086b909c910e519a3d46d48461600fbcd7ae4b35d5c233ae2c0c5c9e80b7c69",
+      "submittedAs": null,
+      "coverage": "not-submitted; no verified duplicate-pose justification"
+    },
+    {
+      "frame": 1154,
+      "time": 38.46666666666667,
+      "file": "../ki-blast-reference/dbfz/frames/source-1154.webp",
+      "sha256": "4ecc68233734c6fbcd72eef5cb2f568a8f99c53aaacf26803292475240aa9d1d",
+      "submittedAs": null,
+      "coverage": "not-submitted; no verified duplicate-pose justification"
+    },
+    {
+      "frame": 1155,
+      "time": 38.5,
+      "file": "../ki-blast-reference/dbfz/frames/source-1155.webp",
+      "sha256": "ea7b07b64092d4ebdd01bf7f5d749cd9d52b0c96c3830d4ab952194e019b2579",
+      "submittedAs": null,
+      "coverage": "not-submitted; no verified duplicate-pose justification"
+    },
+    {
+      "frame": 1156,
+      "time": 38.53333333333333,
+      "file": "../ki-blast-reference/dbfz/frames/source-1156.webp",
+      "sha256": "13a73d2e1d859191500ad797f64206ae8f606f7feb00ea7aaa9c492dbdafaf6c",
+      "submittedAs": null,
+      "coverage": "not-submitted; no verified duplicate-pose justification"
+    },
+    {
+      "frame": 1157,
+      "time": 38.56666666666667,
+      "file": "../ki-blast-reference/dbfz/frames/source-1157.webp",
+      "sha256": "fa556ae49b2963166675868becc5debd7198dcc5b8dcf8d0869026cc4e21aaa5",
+      "submittedAs": null,
+      "coverage": "not-submitted; no verified duplicate-pose justification"
+    },
+    {
+      "frame": 1158,
+      "time": 38.6,
+      "file": "../ki-blast-reference/dbfz/frames/source-1158.webp",
+      "sha256": "84adf8a0533f04cccb41cf480e9df9020157eebdff65744a43faf843d10eb1e7",
+      "submittedAs": null,
+      "coverage": "not-submitted; no verified duplicate-pose justification"
+    },
+    {
+      "frame": 1159,
+      "time": 38.63333333333333,
+      "file": "../ki-blast-reference/dbfz/frames/source-1159.webp",
+      "sha256": "d713fe7702e64b7eff53341b9989710450e1aba72b0093f23b02d06c360524ce",
+      "submittedAs": null,
+      "coverage": "not-submitted; no verified duplicate-pose justification"
+    },
+    {
+      "frame": 1160,
+      "time": 38.666666666666664,
+      "file": "../ki-blast-reference/dbfz/frames/source-1160.webp",
+      "sha256": "d837987d546d48f90d4f27cdf7444233d99ee9251300ad9c0719e69d2530f70d",
+      "submittedAs": null,
+      "coverage": "not-submitted; no verified duplicate-pose justification"
+    },
+    {
+      "frame": 1161,
+      "time": 38.7,
+      "file": "../ki-blast-reference/dbfz/frames/source-1161.webp",
+      "sha256": "29139d0ce8d373fd906903d6841123a24dac84efa5f2d25f6150592cf1ef8cfc",
+      "submittedAs": null,
+      "coverage": "not-submitted; no verified duplicate-pose justification"
+    },
+    {
+      "frame": 1162,
+      "time": 38.733333333333334,
+      "file": "../ki-blast-reference/dbfz/frames/source-1162.webp",
+      "sha256": "691fba030be0f158b3a96d706a65469eb7ae0f28a44dda7c18a9dfae03b4a89c",
+      "submittedAs": null,
+      "coverage": "not-submitted; no verified duplicate-pose justification"
+    },
+    {
+      "frame": 1163,
+      "time": 38.766666666666666,
+      "file": "../ki-blast-reference/dbfz/frames/source-1163.webp",
+      "sha256": "1986a82688bae36d1c6bbbf912e3865d9fe4a84411a10029c1dc5c1b75dbf556",
+      "submittedAs": null,
+      "coverage": "not-submitted; no verified duplicate-pose justification"
+    },
+    {
+      "frame": 1164,
+      "time": 38.8,
+      "file": "../ki-blast-reference/dbfz/frames/source-1164.webp",
+      "sha256": "060a01e02c2f30015d9d61ae11eb6c8e0474f6ca2b6b24a62736832edd0bbde8",
+      "submittedAs": null,
+      "coverage": "not-submitted; no verified duplicate-pose justification"
+    },
+    {
+      "frame": 1165,
+      "time": 38.833333333333336,
+      "file": "../ki-blast-reference/dbfz/frames/source-1165.webp",
+      "sha256": "029172ad1ad5593e0f1267a7de3331f6269137b0bac98a7ca32d3ed1433d3da8",
+      "submittedAs": null,
+      "coverage": "not-submitted; no verified duplicate-pose justification"
+    },
+    {
+      "frame": 1166,
+      "time": 38.86666666666667,
+      "file": "../ki-blast-reference/dbfz/frames/source-1166.webp",
+      "sha256": "648713747fd770f927e91610da114ad7c2cdfaf23ca4fe02b6b0388dc9b2e44c",
+      "submittedAs": "loop-inputs/02-open-palm-source1166.png",
+      "coverage": "submitted"
+    },
+    {
+      "frame": 1167,
+      "time": 38.9,
+      "file": "../ki-blast-reference/dbfz/frames/source-1167.webp",
+      "sha256": "a166c749290fcb4817a0a95e53508ebec8c97d321baa2eb254c438250e3bf142",
+      "submittedAs": null,
+      "coverage": "not-submitted; no verified duplicate-pose justification"
+    },
+    {
+      "frame": 1168,
+      "time": 38.93333333333333,
+      "file": "../ki-blast-reference/dbfz/frames/source-1168.webp",
+      "sha256": "daa5704de6f5d4c36bc75af60c30ad1c8a5808c3218b7ae701ad1c3ca2ed3c45",
+      "submittedAs": null,
+      "coverage": "not-submitted; no verified duplicate-pose justification"
+    },
+    {
+      "frame": 1169,
+      "time": 38.96666666666667,
+      "file": "../ki-blast-reference/dbfz/frames/source-1169.webp",
+      "sha256": "2e69ccca42ff3e6a10dd662a1e2ead48967a9ddc109eb087295638bb70fbca6f",
+      "submittedAs": null,
+      "coverage": "not-submitted; no verified duplicate-pose justification"
+    },
+    {
+      "frame": 1170,
+      "time": 39.0,
+      "file": "../ki-blast-reference/dbfz/frames/source-1170.webp",
+      "sha256": "8c76b48c9dbc8f7ed7915173c4747156d5f0e006a45bef22b40ef68e5608f7af",
+      "submittedAs": null,
+      "coverage": "not-submitted; no verified duplicate-pose justification"
+    },
+    {
+      "frame": 1171,
+      "time": 39.03333333333333,
+      "file": "../ki-blast-reference/dbfz/frames/source-1171.webp",
+      "sha256": "62df336cc286fa90e50e117df668c9e8cc17cbcf787b739dda28534d7d479d66",
+      "submittedAs": "loop-inputs/03-retract-source1171.png",
+      "coverage": "submitted"
+    },
+    {
+      "frame": 1172,
+      "time": 39.06666666666667,
+      "file": "../ki-blast-reference/dbfz/frames/source-1172.webp",
+      "sha256": "3a85cdd8b4f974a4f2a7b37e1bd5ae010192833cc7962010c7c81718f3e9f33a",
+      "submittedAs": null,
+      "coverage": "not-submitted; no verified duplicate-pose justification"
+    },
+    {
+      "frame": 1173,
+      "time": 39.1,
+      "file": "../ki-blast-reference/dbfz/frames/source-1173.webp",
+      "sha256": "e9790c65bb54c1d600d46717902bc0413cf707ededad3b390abb233d11a48cfd",
+      "submittedAs": null,
+      "coverage": "not-submitted; no verified duplicate-pose justification"
+    },
+    {
+      "frame": 1174,
+      "time": 39.13333333333333,
+      "file": "../ki-blast-reference/dbfz/frames/source-1174.webp",
+      "sha256": "cf5ddc6b821a53f2f577ac7464a6040a3d1f2a23c9b9da57d582251d89b055d2",
+      "submittedAs": null,
+      "coverage": "not-submitted; no verified duplicate-pose justification"
+    },
+    {
+      "frame": 1175,
+      "time": 39.166666666666664,
+      "file": "../ki-blast-reference/dbfz/frames/source-1175.webp",
+      "sha256": "9df2d3b9657c49b7d3ba4a3e612033911d295ccddbd3be1dada2e0f05a113d8e",
+      "submittedAs": null,
+      "coverage": "not-submitted; no verified duplicate-pose justification"
+    },
+    {
+      "frame": 1176,
+      "time": 39.2,
+      "file": "../ki-blast-reference/dbfz/frames/source-1176.webp",
+      "sha256": "09d8cbd69790a624c7c99fb31161131514101dbd18cbe3fe71e71de178639c13",
+      "submittedAs": null,
+      "coverage": "not-submitted; no verified duplicate-pose justification"
+    },
+    {
+      "frame": 1177,
+      "time": 39.233333333333334,
+      "file": "../ki-blast-reference/dbfz/frames/source-1177.webp",
+      "sha256": "7ec406af7cb485c4a99676c800df6b30819bf2ba4574161e2c22d6eaf4a6bf43",
+      "submittedAs": null,
+      "coverage": "not-submitted; no verified duplicate-pose justification"
+    },
+    {
+      "frame": 1178,
+      "time": 39.266666666666666,
+      "file": "../ki-blast-reference/dbfz/frames/source-1178.webp",
+      "sha256": "72a653505de241241d9631017a5c0667cc2c49760c7c319dd4309fc8347e5a8a",
+      "submittedAs": null,
+      "coverage": "not-submitted; no verified duplicate-pose justification"
+    },
+    {
+      "frame": 1179,
+      "time": 39.3,
+      "file": "../ki-blast-reference/dbfz/frames/source-1179.webp",
+      "sha256": "e6198836515f5f56c59f9f4d0f12bdecd598b7591c161d6aecb3e8fa4beee480",
+      "submittedAs": null,
+      "coverage": "not-submitted; no verified duplicate-pose justification"
+    },
+    {
+      "frame": 1180,
+      "time": 39.333333333333336,
+      "file": "../ki-blast-reference/dbfz/frames/source-1180.webp",
+      "sha256": "97f8e1185479c13a14f7680d493229f5a3a0760a74baa2fe148565760b0cc00f",
+      "submittedAs": null,
+      "coverage": "not-submitted; no verified duplicate-pose justification"
+    },
+    {
+      "frame": 1181,
+      "time": 39.36666666666667,
+      "file": "../ki-blast-reference/dbfz/frames/source-1181.webp",
+      "sha256": "a2d48d551325d0390a93119f10e673699ec5c14421a7f92f3d2b1c26d468681b",
+      "submittedAs": null,
+      "coverage": "not-submitted; no verified duplicate-pose justification"
+    },
+    {
+      "frame": 1182,
+      "time": 39.4,
+      "file": "../ki-blast-reference/dbfz/frames/source-1182.webp",
+      "sha256": "065218325c8060ba98e499d33cb048ccdb70fe6dd5d782edd503c2fc2a8fe95e",
+      "submittedAs": null,
+      "coverage": "not-submitted; no verified duplicate-pose justification"
+    },
+    {
+      "frame": 1183,
+      "time": 39.43333333333333,
+      "file": "../ki-blast-reference/dbfz/frames/source-1183.webp",
+      "sha256": "482fa474effd9b5ae6b4620d37a6175275e8d8d27b4dcedcada2dab8ade935a4",
+      "submittedAs": null,
+      "coverage": "not-submitted; no verified duplicate-pose justification"
+    },
+    {
+      "frame": 1184,
+      "time": 39.46666666666667,
+      "file": "../ki-blast-reference/dbfz/frames/source-1184.webp",
+      "sha256": "2de381ce2f3d0bbb307bccfe08a91e8b85e6e2d0bca526af0dbf646aff953c2d",
+      "submittedAs": null,
+      "coverage": "not-submitted; no verified duplicate-pose justification"
+    },
+    {
+      "frame": 1185,
+      "time": 39.5,
+      "file": "../ki-blast-reference/dbfz/frames/source-1185.webp",
+      "sha256": "def65cc0cf7196ede2187d8794ef58b745e9da895f2042ba429cf4ac45b608ef",
+      "submittedAs": null,
+      "coverage": "not-submitted; no verified duplicate-pose justification"
+    },
+    {
+      "frame": 1186,
+      "time": 39.53333333333333,
+      "file": "../ki-blast-reference/dbfz/frames/source-1186.webp",
+      "sha256": "f84047c914c90eac343a4364349a203518767afdc09d2a58429f270584c26d3a",
+      "submittedAs": null,
+      "coverage": "not-submitted; no verified duplicate-pose justification"
+    },
+    {
+      "frame": 1187,
+      "time": 39.56666666666667,
+      "file": "../ki-blast-reference/dbfz/frames/source-1187.webp",
+      "sha256": "0bef815f3d18ed870e85c3009d70f3dc57535d3411201b14bd88a93f1beac87f",
+      "submittedAs": null,
+      "coverage": "not-submitted; no verified duplicate-pose justification"
+    },
+    {
+      "frame": 1188,
+      "time": 39.6,
+      "file": "../ki-blast-reference/dbfz/frames/source-1188.webp",
+      "sha256": "a48b8f36231dd7c584c400996558ab0905ef225abf52b08638a447111a5754d1",
+      "submittedAs": null,
+      "coverage": "not-submitted; no verified duplicate-pose justification"
+    },
+    {
+      "frame": 1189,
+      "time": 39.63333333333333,
+      "file": "../ki-blast-reference/dbfz/frames/source-1189.webp",
+      "sha256": "e36c827ad9315f111ba148e1e54ed4a1146db19b6333da3384f68e86239cd091",
+      "submittedAs": null,
+      "coverage": "not-submitted; no verified duplicate-pose justification"
+    },
+    {
+      "frame": 1190,
+      "time": 39.666666666666664,
+      "file": "../ki-blast-reference/dbfz/frames/source-1190.webp",
+      "sha256": "6a848d4ee261f6f5153bc9a4494fc29b94b97a4b2330493926299e464018a594",
+      "submittedAs": null,
+      "coverage": "not-submitted; no verified duplicate-pose justification"
+    }
+  ],
+  "failures": [
+    "Final Muse submission used source1134,1166,1171 only; intermediate actor changes were not covered.",
+    "Mother was repeated as an imposed endpoint, not original source recovery.",
+    "No recorded complete-input coverage check or verified attachment-capacity basis for reducing to three poses."
+  ],
+  "outputReviewBoundary": "Prior pose consistency / runtime checks remain evidence for output only; they do not approve reference coverage or completion of the requested redo."
+}

@@ -1,0 +1,254 @@
+{
+  "sourcePage": "https://www.youtube.com/watch?v=uzK8tccqFh8",
+  "title": "The Sunglasses effects in Dragon Ball Z Tenkaichi 3 (Tips & Tricks in DBZ BT3)",
+  "author": "grognougnou",
+  "acquisition": "Paused YouTube player frame steps; full video viewport screenshots, NOT native decoded frames. Controls/subtitles remain visible. Source video file not acquired.",
+  "displaySize": [
+    873,
+    496
+  ],
+  "reportedVideoSize": [
+    634,
+    360
+  ],
+  "sourceFps": null,
+  "sampleStepApprox": 0.03333333333333333,
+  "first": 6.484278,
+  "last": 7.884265,
+  "frames": [
+    {
+      "file": "bt3-000.webp",
+      "time": 6.484278,
+      "duration": 0.033332999999999835
+    },
+    {
+      "file": "bt3-001.webp",
+      "time": 6.517611,
+      "duration": 0.03333300000000072
+    },
+    {
+      "file": "bt3-002.webp",
+      "time": 6.550944,
+      "duration": 0.033332999999999835
+    },
+    {
+      "file": "bt3-003.webp",
+      "time": 6.584277,
+      "duration": 0.033332999999999835
+    },
+    {
+      "file": "bt3-004.webp",
+      "time": 6.61761,
+      "duration": 0.033332999999999835
+    },
+    {
+      "file": "bt3-005.webp",
+      "time": 6.650943,
+      "duration": 0.033332999999999835
+    },
+    {
+      "file": "bt3-006.webp",
+      "time": 6.684276,
+      "duration": 0.03333300000000072
+    },
+    {
+      "file": "bt3-007.webp",
+      "time": 6.717609,
+      "duration": 0.033332999999999835
+    },
+    {
+      "file": "bt3-008.webp",
+      "time": 6.750942,
+      "duration": 0.033332999999999835
+    },
+    {
+      "file": "bt3-009.webp",
+      "time": 6.784275,
+      "duration": 0.033332999999999835
+    },
+    {
+      "file": "bt3-010.webp",
+      "time": 6.817608,
+      "duration": 0.033332999999999835
+    },
+    {
+      "file": "bt3-011.webp",
+      "time": 6.850941,
+      "duration": 0.033332999999999835
+    },
+    {
+      "file": "bt3-012.webp",
+      "time": 6.884274,
+      "duration": 0.03333300000000072
+    },
+    {
+      "file": "bt3-013.webp",
+      "time": 6.917607,
+      "duration": 0.033332999999999835
+    },
+    {
+      "file": "bt3-014.webp",
+      "time": 6.95094,
+      "duration": 0.033332999999999835
+    },
+    {
+      "file": "bt3-015.webp",
+      "time": 6.984273,
+      "duration": 0.033332999999999835
+    },
+    {
+      "file": "bt3-016.webp",
+      "time": 7.017606,
+      "duration": 0.033332999999999835
+    },
+    {
+      "file": "bt3-017.webp",
+      "time": 7.050939,
+      "duration": 0.03333300000000072
+    },
+    {
+      "file": "bt3-018.webp",
+      "time": 7.084272,
+      "duration": 0.033332999999999835
+    },
+    {
+      "file": "bt3-019.webp",
+      "time": 7.117605,
+      "duration": 0.033332999999999835
+    },
+    {
+      "file": "bt3-020.webp",
+      "time": 7.150938,
+      "duration": 0.033332999999999835
+    },
+    {
+      "file": "bt3-021.webp",
+      "time": 7.184271,
+      "duration": 0.033332999999999835
+    },
+    {
+      "file": "bt3-022.webp",
+      "time": 7.217604,
+      "duration": 0.03333300000000072
+    },
+    {
+      "file": "bt3-023.webp",
+      "time": 7.250937,
+      "duration": 0.033332999999999835
+    },
+    {
+      "file": "bt3-024.webp",
+      "time": 7.28427,
+      "duration": 0.033332999999999835
+    },
+    {
+      "file": "bt3-025.webp",
+      "time": 7.317603,
+      "duration": 0.033332999999999835
+    },
+    {
+      "file": "bt3-026.webp",
+      "time": 7.350936,
+      "duration": 0.033332999999999835
+    },
+    {
+      "file": "bt3-027.webp",
+      "time": 7.384269,
+      "duration": 0.033332999999999835
+    },
+    {
+      "file": "bt3-028.webp",
+      "time": 7.417602,
+      "duration": 0.03333300000000072
+    },
+    {
+      "file": "bt3-029.webp",
+      "time": 7.450935,
+      "duration": 0.033332999999999835
+    },
+    {
+      "file": "bt3-030.webp",
+      "time": 7.484268,
+      "duration": 0.033332999999999835
+    },
+    {
+      "file": "bt3-031.webp",
+      "time": 7.517601,
+      "duration": 0.033332999999999835
+    },
+    {
+      "file": "bt3-032.webp",
+      "time": 7.550934,
+      "duration": 0.033333999999999975
+    },
+    {
+      "file": "bt3-033.webp",
+      "time": 7.584268,
+      "duration": 0.033332999999999835
+    },
+    {
+      "file": "bt3-034.webp",
+      "time": 7.617601,
+      "duration": 0.03333300000000072
+    },
+    {
+      "file": "bt3-035.webp",
+      "time": 7.650934,
+      "duration": 0.033332999999999835
+    },
+    {
+      "file": "bt3-036.webp",
+      "time": 7.684267,
+      "duration": 0.033332999999999835
+    },
+    {
+      "file": "bt3-037.webp",
+      "time": 7.7176,
+      "duration": 0.033332999999999835
+    },
+    {
+      "file": "bt3-038.webp",
+      "time": 7.750933,
+      "duration": 0.033332999999999835
+    },
+    {
+      "file": "bt3-039.webp",
+      "time": 7.784266,
+      "duration": 0.03333300000000072
+    },
+    {
+      "file": "bt3-040.webp",
+      "time": 7.817599,
+      "duration": 0.033332999999999835
+    },
+    {
+      "file": "bt3-041.webp",
+      "time": 7.850932,
+      "duration": 0.033332999999999835
+    },
+    {
+      "file": "bt3-042.webp",
+      "time": 7.884265,
+      "duration": 0.03333333333333333
+    }
+  ],
+  "selected": [
+    12,
+    19,
+    24,
+    35,
+    38,
+    42
+  ],
+  "events": {
+    "begin": 6.484278,
+    "prepare": 6.884278,
+    "flare": 7.117613,
+    "spread": 7.217612,
+    "exposed": 7.484268,
+    "white": 7.650934,
+    "recover": 7.750945,
+    "clear": 7.884278
+  },
+  "limits": "First cast only. Recovery overlaps camera cut. Second cast starts around 8.084; later counterattack excluded. No captures were submitted to image generation."
+}

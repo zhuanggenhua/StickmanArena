@@ -1,0 +1,50 @@
+{
+  "110": {
+    "file": "Dodge.gif",
+    "source": "xubodang/assets/presentation/fighters/qi/motion.tres · Dodge",
+    "note": "项目角色源动作 Dodge，3 张姿势，时长 0.505 秒。静帧补充：替身木原道具",
+    "detail": "110.png"
+  },
+  "112": {
+    "file": "Bo.gif",
+    "source": "xubodang/assets/presentation/fighters/qi/motion.tres · Bo",
+    "note": "项目角色源动作 Bo，4 张姿势，时长 0.505 秒。静帧补充：追踪波与基础波共用 Bo 弹体；转向按网页目标重排",
+    "detail": "112.png"
+  },
+  "113": {
+    "file": "Bo.gif",
+    "source": "xubodang/assets/presentation/fighters/qi/motion.tres · Bo",
+    "note": "项目角色源动作 Bo，4 张姿势，时长 0.505 秒。静帧补充：原版出手姿势",
+    "detail": "113.png"
+  },
+  "120": {
+    "file": "Sun.gif",
+    "source": "xubodang/assets/presentation/fighters/qi/motion.tres · Sun",
+    "note": "项目角色源动作 Sun，4 张姿势，时长 0.460 秒。静帧补充：原版太阳拳起手",
+    "detail": "120.png"
+  },
+  "121": {
+    "file": "Bo.gif",
+    "source": "xubodang/assets/presentation/fighters/qi/motion.tres · Bo",
+    "note": "项目角色源动作 Bo，4 张姿势，时长 0.505 秒。本次示例复制对手 Bo，姿势取自被复制动作。静帧补充：原技能图标，仅对照技能标识；本次复制示例取对方的波",
+    "detail": "121.png"
+  },
+  "122": {
+    "file": "WuKong.gif",
+    "source": "xubodang/assets/presentation/fighters/qi/motion.tres · WuKong",
+    "note": "项目角色源动作 WuKong，4 张姿势，时长 0.580 秒。静帧补充：原版舞空动作",
+    "detail": "122.png"
+  },
+  "133": {
+    "file": "clone.gif",
+    "source": "xubodang/assets/presentation/fighters/qi/motion.tres · clone",
+    "note": "项目角色源动作 clone，3 张姿势，时长 0.610 秒。静帧补充：原版影分身出现与消失的素材",
+    "detail": "133.png"
+  },
+  "141": {
+    "file": "Transform.gif",
+    "source": "xubodang/assets/presentation/fighters/qi/motion.tres · Transform",
+    "note": "项目角色源动作 Transform，5 张姿势，时长 0.960 秒。静帧补充：项目定稿的变身气焰序列",
+    "detail": "141.png"
+  }
+}

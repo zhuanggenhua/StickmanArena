@@ -1,0 +1,12 @@
+{
+  "status": "rejected",
+  "file": "muse-single.mp4",
+  "inputImages": 29,
+  "reviewAgent": "Sol",
+  "method": "Native000..063 full-frame, native051..062 enlarged; not independent live playback.",
+  "failures": [
+    "Native054 starts retracting elbow. Native055 front foot is airborne;056..061 goes directly into jump. No settled recovered guard in between.",
+    "Native013..017 generated effect covers palm; later beam/jump and clothing drift not usable."
+  ],
+  "selection": "No complete first/end interval. Do not splice guard near215 into first action."
+}

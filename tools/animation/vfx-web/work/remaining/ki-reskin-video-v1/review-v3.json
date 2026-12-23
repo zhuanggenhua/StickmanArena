@@ -1,0 +1,9 @@
+{
+  "status": "rejected",
+  "fps": 24,
+  "failures": [
+    "首尾未按已提交时间段回架",
+    "末段长期维持出掌，无法选出完整收势"
+  ],
+  "reviewMode": "primary whole-frame sample inspection; no final selection"
+}

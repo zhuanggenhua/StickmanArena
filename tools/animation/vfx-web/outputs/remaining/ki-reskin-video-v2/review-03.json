@@ -1,0 +1,13 @@
+{
+  "status": "rejected",
+  "file": "muse-identity.mp4",
+  "inputImages": 29,
+  "reviewAgent": "Sol",
+  "method": "every6 native frame full-view and native148..165,203..226; not independent real-time viewing",
+  "failures": [
+    "Alternating whole-body left/right attacks throughout; no isolated complete rightward action.",
+    "148..155 left extension;156..157 left retract;158..161 cross-guard turn, not independent rightward preparation.",
+    "162..207 long right palm hold; recovered guard only221..222.",
+    "Shoulder/calf mass and orange belt/garment drift from mother."
+  ]
+}

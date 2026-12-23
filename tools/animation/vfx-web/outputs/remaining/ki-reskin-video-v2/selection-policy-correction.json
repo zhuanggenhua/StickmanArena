@@ -1,0 +1,28 @@
+{
+  "status": "prior-timing-and-whole-video-rejection-withdrawn",
+  "userCorrection": "The only current defect is that the generated identity is not the approved stick figure.",
+  "inputAccounting": {
+    "nativeReferenceDecoded": 27,
+    "actualMotionAttachments": 27,
+    "masterCopiesFirstTwoTrials": 1,
+    "masterCopiesLastThreeTrials": 2,
+    "actualTotalLastThreeTrials": 29,
+    "newDefaultMaximumMotionFrames": 12,
+    "masterCountedSeparately": true
+  },
+  "currentAcceptance": "Judge the selected sprite sequence against the approved stick-figure master; unused periods and different duration do not invalidate usable frames.",
+  "withdrawnCriteria": [
+    "generated full clip must be correct",
+    "must preserve all native frames and exposure",
+    "must match rapid source duration",
+    "long hold or later jump by itself rejects all selected frames"
+  ],
+  "identityEvidence": {
+    "muse-refilm.mp4": "ordinary human Goku and tail instead of the approved black stick figure",
+    "muse-single.mp4": "early segment retains black simplified identity; later frames60+ progressively acquire ordinary orange trousers and human figure; assess only chosen frames",
+    "muse-identity.mp4": "black body does not by itself prove master match: broad orange chest, belt tails and limb proportions drift",
+    "muse-grounded.mp4": "baggy and enlarged limb silhouette and changed garment blocks require identity review of actual chosen frames"
+  },
+  "actualNewGeneration": false,
+  "selectedFinal": null
+}

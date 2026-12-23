@@ -1,0 +1,41 @@
+{
+  "revision": "optical-v5-single-closeup",
+  "newGenerationCalls": 0,
+  "assets": [
+    {
+      "file": "art/sharingan/cinematic-v2/frame-005.png",
+      "sha256": "4a11affbe44c0b3427cfc628378bed9d4954bf0e23488b56f6ee09c405fb61eb"
+    },
+    {
+      "file": "art/sharingan/iris.png",
+      "sha256": "8dc7d3ec49090f59d7782dea82de121e18e3f52af943ba18745d66aa21bd0dc8"
+    }
+  ],
+  "sourceIdentityRecords": [
+    "art/sharingan/cinematic-v2/generation.json",
+    "art/sharingan/generation.json"
+  ],
+  "sourceEffectAnalysis": "sharingan-reference/un2/effect-analysis.json",
+  "actualImplementation": [
+    "Single fixed 1.50-scale eye close-up at pupil [480,200], 0.28s smooth opacity fade with spatial alpha gradient and faint contour echoes. No initial white exposure or medium/near recut.",
+    "actual iris texture sampled/rotated in WebGL2; no analytic tomoe drawing",
+    "7 weighted angular samples and small spatial optical blur",
+    "RGBA8 offscreen base, horizontal and vertical bilinear Gaussian blur, optical composite; not HDR",
+    "constant ellipse projection ratio .72, center [480,200], gradual enlargement, no dynamic warp",
+    "separate white and red exposure layers; reference time mapping by event"
+  ],
+  "unverified": "No source game shader or engine project was obtained; rendering method is a reconstruction from visible output, not a claimed original port.",
+  "timeline": {
+    "entryAddedSeconds": 0.4,
+    "previewDuration": 4.4,
+    "sourceExample": 2.05,
+    "copyExample": 2.85,
+    "stateEnd": 1.89,
+    "mode": "Prior iris/muzzle/impact motion retained at local t = current t - .4"
+  },
+  "presentationOverride": {
+    "reason": "User explicitly requests one eye close-up with soft fade-in",
+    "sourceShots": "Reference 054–065 opening/exposure cut is not reproduced; 066–084 remains appearance/optical-reference only",
+    "unchanged": "Later iris, glow, transition and copied-ki effects; 4.4-second total duration"
+  }
+}

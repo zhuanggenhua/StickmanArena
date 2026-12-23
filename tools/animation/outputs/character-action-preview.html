@@ -147,6 +147,7 @@ body:has(iframe[src*="v=stage12"],iframe[src*="martial-light/"],iframe[src*="nin
 <header>
   <div class="topbar">
     <div><h1>角色与动作预览</h1><p class="project">蓄波挡</p></div>
+    <a class="top-link" href="vfx-web/outputs/index.html">网页特效工作台</a>
 
   </div>
 </header>
@@ -286,7 +287,7 @@ for(const role of Object.keys(roles)){
   const entries=catalog[role]
   for(const [id,item] of Object.entries(entries)){
     const rebuilt=['attack','run'].includes(id) && window.localCaptures?.includes(item.pages[0].split('/')[0]);
-    const standalone=id==='substitution' && window.localCaptures?.includes('ninja-substitution.html');
+    const standalone=window.localCaptures?.includes(item.pages?.[0]?.split('?')[0]);
     if(!rebuilt&&!standalone)delete entries[id]
   }
   if(!Object.keys(entries).length){delete roles[role];delete catalog[role]}

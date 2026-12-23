@@ -1,0 +1,16 @@
+{
+  "tool": "image_gen built-in",
+  "referenceImages": [
+    "work/remaining/ki-blast-reference/dbfz/frames/source-1139.webp"
+  ],
+  "referenceRole": "lower foreground luminous pressure sheet only",
+  "prompt": "Transparent PNG animation sprite atlas, 2 columns x 2 rows, FOUR distinct consecutive frames. Original side-view anime game energy-impact FOREGROUND arc layer only, inspired by the lower bright sweeping energy in the attached reference. Pure white and brilliant lemon yellow, crisp cel shapes, NO gray, black, brown, smoke, borders or background. No people or setting. A short broken curved pressure sheet sweeping UNDER an EMPTY impact center and up its right side. Thick luminous sheet with irregular torn tips, not a complete ring or circle, not an outline. Fixed impact origin at center of every square tile. Each whole shape including glow must fit within central 60 percent of its tile, at least 20 percent completely transparent padding on all four sides. Frame 1 small compressed white splash just below center. Frame 2 a broad luminous lower C arc unfurls down and right from the same center, bright white face with narrow yellow outer edge, a few asymmetric pointed tears. Frame 3 it splits through its middle into two irregular thinner curved light sheets moving outward from the SAME origin. Frame 4 separated small tapering yellow-white fragments further outward, mostly empty. No central explosion puff, no projectile, no rear dark arc. Restrained tiny soft yellow halo hugging the WHITE sheet; do not fill empty areas with glow. The effect is a luminous surface sweeping in front of a separate explosion, not a curved sword. All four shapes visibly different and temporally connected, no rotated duplicates. Genuine transparent alpha throughout empty space.",
+  "output": "front-pressure.png",
+  "transparentBackground": true,
+  "phaseCount": 4,
+  "layout": [
+    2,
+    2
+  ],
+  "status": "已接正式网页，实际曝光与视觉复核见 work/remaining/ki-pressure-sequence.md"
+}

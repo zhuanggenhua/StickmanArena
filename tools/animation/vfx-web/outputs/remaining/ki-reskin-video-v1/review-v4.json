@@ -1,0 +1,8 @@
+{
+  "status": "rejected",
+  "fps": 24,
+  "failures": [
+    "Native46 gives a readable open palm, then53..55 retract, but56..66 does not return to a stable ready pose before the next cast at70.",
+    "No complete usable single-shot interval; no fabricated missing recovery."
+  ]
+}

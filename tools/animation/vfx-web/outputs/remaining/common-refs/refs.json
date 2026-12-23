@@ -1,0 +1,22 @@
+{
+  "000": {
+    "file": "AncientSwordAttack.gif",
+    "source": "《奇怪的蓄波挡》shinobi/motion.tres · AncientSwordAttack",
+    "note": "采用持剑起手、前伸发力和收手的完整源帧。页面的接近位移按横版试演编排，造型采用已认可的火柴人母版。"
+  },
+  "001": {
+    "file": "Jump.gif",
+    "source": "《奇怪的蓄波挡》shinobi/motion.tres · Jump",
+    "note": "原工程动作全画布，按原帧时长播放。用于姿势对照；网页的位移和特效另由事件驱动。"
+  },
+  "002": {
+    "file": "Guard.gif",
+    "source": "《奇怪的蓄波挡》shinobi/motion.tres · Guard",
+    "note": "原工程动作全画布，按原帧时长播放。用于姿势对照；网页的位移和特效另由事件驱动。"
+  },
+  "003": {
+    "file": "Xu.gif",
+    "source": "《奇怪的蓄波挡》shinobi/motion.tres · Xu",
+    "note": "原工程动作全画布，按原帧时长播放。用于姿势对照；网页的位移和特效另由事件驱动。"
+  }
+}

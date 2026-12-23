@@ -1,7 +1,7 @@
 from pathlib import Path
 import sys,json,cv2,numpy as np,shutil
 p=Path(__file__).resolve().parents[2]/'outputs/charge-godot/muse25'
-g=Path('E:/zhanggenhua/temp/project/xubodang')
+g=Path(__file__).resolve().parents[3]
 sys.path.insert(0,str(g/'tools/rig'))
 import export_charge as e
 d=json.loads((p/'manifest.json').read_text())

@@ -1,0 +1,29 @@
+{
+  "url": "https://www.bilibili.com/video/BV1SC4114711/",
+  "title": "【4K60帧】龙珠斗士Z《孙悟空 超级赛亚人》技能展示（9）",
+  "acquiredResolution": [
+    1280,
+    720
+  ],
+  "acquiredFps": 30,
+  "acquiredFormat": "30064 AVC video only",
+  "sourceRange": [
+    37.6,
+    39.7
+  ],
+  "events": {
+    "gather": 37.667,
+    "palmGather": 37.8,
+    "release": 37.867,
+    "flight": 37.9,
+    "contact": 37.933,
+    "firstPeak": 38.0,
+    "lastDecay": [
+      39.0,
+      39.3
+    ]
+  },
+  "adoption": "首发起手/飞行/首触，末发退场顺序；半径/持续/轻击退为单发适配",
+  "limitations": "连续多发，首发飞行瞬态，末段叠加；不能声称原生孤立单发",
+  "review": "Luna采集，主代理复看，Sol独立阶段准入"
+}

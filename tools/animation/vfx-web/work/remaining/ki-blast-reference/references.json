@@ -1,0 +1,11 @@
+[
+  {
+    "label":"弹体补参 · 街霸II短飞（无人体命中）",
+    "url":"street-fighter/sf2-ryu-hadouken-0.240-0.960.mp4",
+    "source":"Tenor · Street Fighter II Ryu Hadouken",
+    "sourceStart":0.24,
+    "frames":[["street-fighter/frames/frame-001.webp",0.06],["street-fighter/frames/frame-002.webp",0.06],["street-fighter/frames/frame-003.webp",0.06],["street-fighter/frames/frame-004.webp",0.06],["street-fighter/frames/frame-005.webp",0.06],["street-fighter/frames/frame-006.webp",0.06],["street-fighter/frames/frame-007.webp",0.06],["street-fighter/frames/frame-008.webp",0.06],["street-fighter/frames/frame-009.webp",0.06],["street-fighter/frames/frame-010.webp",0.06],["street-fighter/frames/frame-011.webp",0.06],["street-fighter/frames/frame-012.webp",0.06]],
+    "eventMap":[["prepare",0.24],["release",0.36],["referenceFlight",0.42],["impactEnd",0.42]],
+    "note":"只采用0.360离手和0.420短直线飞行。0.480后对手主动发波、两弹消散，0.840是主动跳踢，均不作为人体命中。阶段模式停留最后可信的飞行帧，原始时长可看全部12帧。命中碎光由本项目设计，不声称来自此段。"
+  }
+]

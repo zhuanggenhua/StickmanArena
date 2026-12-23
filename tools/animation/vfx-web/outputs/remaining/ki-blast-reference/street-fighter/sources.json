@@ -1,0 +1,37 @@
+{
+  "id": "sf2-ryu-hadouken-supplement",
+  "status": "accepted_supplementary_reference",
+  "purpose": "blue-white projectile release and short horizontal travel only; no body-hit or hit-response evidence",
+  "source": {
+    "platform": "Tenor",
+    "source_page": "https://tenor.com/view/street-fighter-hadoken-fireball-sonic-boom-projectiles-gif-16781810",
+    "direct_media": "https://media.tenor.com/mv7ye61_Yk0AAAPo/street-fighter-hadoken.mp4",
+    "source_duration_seconds": 9.3,
+    "source_resolution": "640x508",
+    "source_frame_rate": "50/3 fps"
+  },
+  "selected_clip": {
+    "file": "sf2-ryu-hadouken-0.240-0.960.mp4",
+    "source_start_seconds": 0.24,
+    "source_end_seconds": 0.96,
+    "duration_seconds": 0.72,
+    "resolution": "640x508",
+    "source_view_preserved": true,
+    "audio": "none in selected excerpt"
+  },
+  "events": [
+    {"source_seconds": 0.24, "event": "pre-release stance"},
+    {"source_seconds": 0.36, "keyframe": "keyframes/frame_006_release_0.360.png", "event": "blue-white projectile leaves Ryu's palm"},
+    {"source_seconds": 0.42, "event": "verified short horizontal flight"},
+    {"source_seconds": 0.48, "keyframe": "keyframes/frame_008_contact_0.480.png", "event": "opponent starts separate counter-projectile; NOT a body hit; filename is an old incorrect label"},
+    {"source_seconds": 0.66, "event": "inter-projectile dissipation, not a body hit"},
+    {"source_seconds": 0.84, "keyframe": "keyframes/frame_014_hit-reaction_0.840.png", "event": "Guile actively jumps and kicks; NOT hit reaction; filename is an old incorrect label"}
+  ],
+  "usage_boundaries": [
+    "Use the blue-white Hadouken body and straight horizontal travel as an auxiliary projectile comparison.",
+    "The brief travel distance provides no long-flight, fly-off or body-hit reference.",
+    "Do not use Ryu or Guile body animation, character identity, game HUD, stage, or the yellow-white contact arc as the 113 effect shape.",
+    "Use the project's Bo animation for Goku's release pose.",
+    "Prior contact and hit-response labels were rejected after independent full-frame review: no body contact or visible health loss supports them."
+  ]
+}

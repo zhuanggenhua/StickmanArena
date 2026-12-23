@@ -1,1 +1,13 @@
-window.localCaptures=['ninja-substitution.html'];
+window.localCaptures=[
+  'kaioken-05.html',
+  'martial-light/index.html',
+  'gi-dash/index.html',
+  'spartan-28-layers.html',
+  'spartan-run/index.html',
+  'spartan-thrust/index.html',
+  'ninja-clone.html',
+  'ninja-punch/index.html',
+  'ninja-run/index.html',
+  'ninja-substitution.html',
+  'ninja-sharingan.html',
+];
