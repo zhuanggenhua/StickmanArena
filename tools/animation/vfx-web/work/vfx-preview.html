@@ -1,0 +1,284 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:,">
+<title>特效预览</title>
+<style>
+  :root{color-scheme:dark;font:15px "Microsoft YaHei",system-ui,sans-serif;background:#131a1b;color:#e9ece9;--line:#384446;--panel:#1b2425;--muted:#a4b4b2;--accent:#a2e3d1}
+  *{box-sizing:border-box}body{margin:0}a{color:var(--accent)}
+  .layout{height:100dvh;overflow:hidden;max-width:1800px;margin:auto;display:grid;grid-template-columns:192px minmax(0,1fr)}
+  .catalog{background:var(--panel);border-right:1px solid var(--line);padding:18px 12px 12px;display:flex;flex-direction:column;min-height:0;overflow:hidden}
+  h1{font-size:21px;margin:0 8px 6px;font-weight:750}
+  .worklist{display:inline-block;font-size:13px;margin:1px 8px 9px;text-underline-offset:3px}
+  .group:first-child{margin-top:5px}.group{margin-top:12px}.group h2{font-size:12px;color:var(--muted);margin:0 8px 4px;font-weight:600}
+  .group a{display:block;padding:7px 9px;margin:2px 0;border-radius:5px;color:#e9ece9;text-decoration:none;white-space:nowrap}
+  .group a:hover{background:#2b393a}.group a[aria-current=true]{background:#35524e;color:#d8fff3;font-weight:700}
+  :focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+  .workspace{min-width:0;min-height:0;display:flex;flex-direction:column}
+  .bar{min-height:52px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;padding:8px 15px;border-bottom:1px solid var(--line)}
+  .mode-switch{display:flex;gap:4px}
+  .mode-switch a{padding:5px 8px;border-radius:5px;text-decoration:none;font-size:13px;white-space:nowrap}
+  .mode-switch a[aria-current=page],.mode-switch a:hover{background:#35524e;color:#d8fff3}
+  .bar h2{font-size:17px;margin:0}.bar label{display:flex;align-items:center;gap:8px;color:var(--muted);font-size:13px}
+  select{color:inherit;background:var(--panel);border:1px solid var(--line);border-radius:5px;font:inherit;padding:5px 8px;max-width:100%}
+  .surface{min-height:0;flex:1;overflow:hidden}
+  iframe{display:block;border:0;width:100%;height:100%;background:#101719}
+  .animation{display:grid;place-items:center;height:100%;padding:14px}
+  .animation img{display:block;max-width:100%;max-height:100%;object-fit:contain}
+  [hidden]{display:none!important}
+  #catalog{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-gutter:stable;padding-right:3px}
+  .search-box{display:block;margin:8px 0 12px;font-size:12px;color:var(--muted)}
+  #search{display:block;width:100%;margin-top:7px;padding:9px;background:#121b1c;color:inherit;border:1px solid var(--line);border-radius:6px;font:inherit}
+  #result-count{display:block;margin:6px 2px 0;font-size:11px;color:var(--muted)}
+  .group a{white-space:normal;overflow-wrap:anywhere}
+  @media(max-width:660px){
+    .layout{grid-template-columns:148px minmax(0,1fr)}.catalog{padding:12px 7px}
+    h1{font-size:17px;margin-left:4px}.worklist{font-size:12px;margin-left:4px}
+    .group a{padding:7px 5px;font-size:12px}.group h2{margin-left:4px}
+    .bar{padding:7px 9px}.bar h2{font-size:15px}.bar label{max-width:100%}
+  }
+
+</style>
+</head>
+<body>
+<div class="layout">
+  <aside class="catalog">
+    <h1>特效预览</h1>
+    <a class="worklist" href="vfx-worklist.md">制作清单</a>
+    <label class="search-box">查找特效<input id="search" type="search" placeholder="名称、编号或分类" aria-label="搜索特效"><span id="result-count" aria-live="polite"></span></label>
+    <nav id="catalog" aria-label="特效分类"></nav>
+  </aside>
+  <main class="workspace">
+    <div class="bar">
+      <h2 id="effect-title" aria-live="polite">元气弹</h2>
+      <nav id="spirit-modes" class="mode-switch" aria-label="元气弹预览方式" hidden>
+        <a href="#spirit/anime-burst">2D 擂台</a>
+        <a href="#spirit/anime-study">独立 3D</a>
+      </nav>
+      <nav id="planet-modes" class="mode-switch" aria-label="陨石术预览方式" hidden>
+        <a href="#planets/story">完整演出（含远景）</a>
+        <a href="#planets/arena">场内检查</a>
+      </nav>
+      <label id="version-control">版本 <select id="version"></select></label>
+    </div>
+    <div class="surface">
+      <iframe id="player" title="特效播放器" allow="autoplay; fullscreen"></iframe>
+      <div class="animation" id="animation" hidden><img id="animation-image" alt=""></div>
+    </div>
+  </main>
+</div>
+<script>
+  const categories = [
+    ['全场冲击', [
+      ['planets', '陨石术', [
+        ['2D 完整擂台', 'planet-collision.html?view=arena&spell=meteor', 'arena'],
+        ['独立 3D · 陨石与落点', 'planet-collision.html?view=study&spell=meteor', 'study'],
+        ['历史 · 小天体 2D', 'planet-collision.html?view=arena&scale=legacy&spell=planet', 'legacy'],
+        ['完整演出 · 远景 → 触地 → 实体碎裂', 'planet-collision.html?view=story&spell=meteor', 'story'],
+        ['历史 · 行星右侧压近', 'planet-collision.html?view=arena&approach=right&spell=planet', 'right'],
+        ['历史 · 行星中央下砸', 'planet-collision.html?view=arena&spell=planet', 'planet'],
+      ]],
+    ]],
+    ['能量攻击', [
+      ...[['bijuu','尾兽玉'],['kikoho','气功炮']].map(([id,name])=>[id,name,[
+        ['2D 完整擂台', 'anime-trio.html?fx='+id+'&view=arena', 'arena'],
+        ['独立 3D', 'anime-trio.html?fx='+id+'&view=study', 'study'],
+      ]]),
+      ['amaterasu', '天照', [
+        ['2D 完整擂台 · 动画与实机参考', 'amaterasu.html?view=arena', 'arena'],
+        ['独立 3D · 黑炎形态检查', 'amaterasu.html?view=study', 'study'],
+        ['历史 · 手游黑红 2D', 'amaterasu.html?view=arena&take=mobile&reference=quick', 'mobile-arena'],
+        ['历史 · 手游黑红 3D', 'amaterasu.html?view=study&take=mobile&reference=quick', 'mobile-study'],
+        ['历史 · 首版 2D', 'amaterasu.html?view=arena&take=initial', 'initial-arena'],
+        ['历史 · 首版 3D', 'amaterasu.html?view=study&take=initial', 'initial-study'],
+      ]],
+      ['spirit', '元气弹', [
+        ['独立 3D · 撞地冲击', 'dragon-vfx.html?fx=spirit&study=1', 'study'],
+        ['2D 横版 · 旧版撞地冲击', 'dragon-vfx.html?fx=spirit&arena=1', 'arena'],
+        ['2D 横版 · 实时追踪元气弹', 'dragon-vfx.html?fx=spirit&arena=1&anime-burst=1', 'anime-burst'],
+        ['独立 3D · 实时追踪元气弹', 'dragon-vfx.html?fx=spirit&study=1&anime-burst=1', 'anime-study'],
+        ['V17 · 横版擂台', 'dragon-vfx.html?fx=spirit', 'arena-legacy'],
+        ...[11,10,9,8,7,6,5,4,3,2].map(n => ['V'+n+' · 历史方案', 'spirit-bomb-v'+n+'.html']),
+      ]],
+      ['kame', '龟波气功', [
+        ['历史版 · 网页候选与原视频', 'dragon-vfx.html?fx=kame'],
+        ['pixelfx 风格对照', 'kame-pixelfx-styles.html'],
+        ['特效分层工作台', 'kame-vfx-studio.html'],
+        ['实时束身试验', 'kame-laser-study.html'],
+        ['分层特效 V5', 'kame-vfx-v5.gif'],
+        ['CC0 素材对照', 'kame-free-vfx-comparison.gif'],
+        ['早期试片对照', 'kame-vfx-comparison.gif'],
+        ['同角度 3D 检查', 'dragon-vfx.html?fx=kame&ref=3d&at=2.767', '3d'],
+        ['原视频对照 · 束身关键帧', 'dragon-vfx.html?fx=kame&at=2.767', 'source'],
+        ['独立 3D · 材质与原片对照', 'dragon-vfx.html?fx=kame&study=1', 'study'],
+        ['当前 · 原材质 2D 擂台', 'dragon-vfx.html?fx=kame&arena=1', 'arena'],
+      ]],
+    ]],
+    ['剑系', [
+      ['wanjian', '万剑归宗', [
+        ['重构 · 每回合一剑', 'sword-domain.html?move=wanjian&fx=silver','silver'],
+        ['重构 · 齐射、落剑与召回', 'sword-domain.html?move=swarm&fx=silver','silver-swarm'],
+        ['旧版 · 每回合一剑', 'sword-domain.html?move=wanjian','legacy'],
+        ['旧版 · 平射、落剑与召回', 'sword-domain.html?move=swarm','legacy-swarm'],
+      ]],
+      ['fate', '无限剑制', [
+        ['逐层扩张 · 冷暖火浪', 'sword-domain.html?move=fate','wave'],
+        ['旧版 · 从脚下扩张', 'sword-domain.html?move=fate&domain=classic','classic'],
+        ['上一版 · 全场火浪', 'sword-domain.html?move=fate&domain=wash','wash']
+      ]],
+      ['myriad', '万剑诀', [['汇流与剑雨', 'sword-domain.html?move=myriad']]],
+    ]],
+    ['强化状态', [
+      ['kaioken', '界王拳', [
+        ['2D 完整擂台', 'anime-trio.html?fx=kaioken&view=arena', 'arena'],
+        ['独立 3D', 'anime-trio.html?fx=kaioken&view=study', 'study'],
+      ]],
+    ]],
+    ['防御与召唤', [
+      ['rashomon', '三重罗生门', [
+        ['V8 · 擂台与实机选帧', 'rashomon-v8.html'],
+        ...[7,6,5,4,3,2,1].map(n => ['V'+n+' · 历史方案', 'rashomon-v'+n+'.html']),
+      ]],
+    ]],
+    /* NUMBERED_MOVES */
+    ['通用与动作试片', [
+      ['stock', '通用战斗特效', [['12 组通用战斗特效', 'xubodang-vfx-preview.html']]],
+      ['scythe', '露比挥镰', [
+        ['斩击特效与动作对照', 'ruby-spin-vfx-comparison.gif'],
+        ['独立斩击试片', 'ruby-spin-vfx.gif'],
+        ['地面镰斩试片', 'ruby-mod-5b-imagegen.html'],
+      ]],
+      ['sword', '火柴人剑士', [['斩击试片', 'ember-attack-preview.gif']]],
+    ]],
+    ['技术对照', [
+      ['runtime', 'pixelfx 移植', [
+        ['库移植预览', 'pixelfx-library-comparison.html'],
+        ['光束算法对照', 'pixelfx-native-comparison.html'],
+      ]],
+    ]],
+  ];
+  const catalog = document.getElementById('catalog');
+  const title = document.getElementById('effect-title');
+  const select = document.getElementById('version');
+  const spiritModes = document.getElementById('spirit-modes');
+  const planetModes = document.getElementById('planet-modes');
+  const defaults = {spirit:'anime-burst',kame:'arena',planets:'story',amaterasu:'study','113':'wide'};
+  const player = document.getElementById('player');
+  const image = document.getElementById('animation-image');
+  const animation = document.getElementById('animation');
+  const effects = new Map();
+  for (const [category, entries] of categories) {
+    const group = document.createElement('section');
+    const heading = document.createElement('h2');
+    const items = document.createElement('div');
+    group.className = 'group';
+    heading.textContent = category;
+    for (const [key, name, versions] of entries) {
+      const link = document.createElement('a');
+      link.href = '#'+key;
+      link.textContent = name;
+      items.append(link);
+      effects.set(key, {name, versions, link});
+    }
+    group.append(heading, items);
+    catalog.append(group);
+  }
+
+  function filterCatalog(){
+    const q=document.getElementById('search').value.trim().toLowerCase();let count=0;
+    for(const group of catalog.querySelectorAll('.group')){
+      let visible=0;const category=group.querySelector('h2').textContent;
+      for(const a of group.querySelectorAll('a')){
+        const match=(category+' '+a.textContent+' '+a.hash).toLowerCase().includes(q);
+        a.hidden=!match;if(match){visible++;count++;}
+      }
+      group.hidden=visible===0;
+    }
+    document.getElementById('result-count').textContent=count+' 项'+(q?'匹配':'特效');
+  }
+  document.getElementById('search').addEventListener('input',filterCatalog);filterCatalog();
+
+  function showEffect() {
+    let [key, rawVersion] = location.hash.slice(1).split('/');
+    if (key === 'swordArts') {
+      const oldKey = [['wanjian','0'], ['wanjian','1'], ['fate','0'], ['myriad','0']];
+      [key, rawVersion] = oldKey[rawVersion] || oldKey[0];
+    }
+    if (!effects.has(key)) key = 'spirit';
+    const {name, versions} = effects.get(key);
+    const named = rawVersion ? versions.findIndex(([, ,id])=>id===rawVersion) : -1;
+    const numbered = Number.parseInt(rawVersion,10);
+    const defaultVersion = versions.findIndex(([, ,id])=>id&&id===defaults[key]);
+    const requested = named>=0?named:Number.isNaN(numbered)?defaultVersion:numbered;
+    const index = Math.max(0, Math.min(versions.length-1, requested));
+    const [label, url, versionId] = versions[index];
+    spiritModes.hidden = key !== 'spirit';
+    planetModes.hidden = key !== 'planets';
+    if (!planetModes.hidden) {
+      for (const link of planetModes.querySelectorAll('a')) {
+        if (link.hash === '#planets/'+versionId) link.setAttribute('aria-current','page');
+        else link.removeAttribute('aria-current');
+      }
+    }
+    if (!spiritModes.hidden) {
+      for (const link of spiritModes.querySelectorAll('a')) {
+        if (link.hash === '#spirit/'+versionId) link.setAttribute('aria-current','page');
+        else link.removeAttribute('aria-current');
+      }
+    }
+    title.textContent = name;
+    document.title = name + ' · 特效预览';
+    for (const [id, effect] of effects) {
+      if (id === key) effect.link.setAttribute('aria-current', 'true');
+      else effect.link.removeAttribute('aria-current');
+    }
+    select.replaceChildren(...versions.map(([version], i) => new Option(version, i, false, i === index)));
+    select.onchange = () => {
+      const selected = versions[Number(select.value)];
+      location.hash = key + '/' + (selected[2] ?? select.value);
+    };
+    document.getElementById('version-control').hidden = versions.length < 2;
+
+    const gif = url.endsWith('.gif');
+    player.hidden = gif;
+    animation.hidden = !gif;
+    if (gif) {
+      player.removeAttribute('src');
+      image.alt = name + ' · ' + label;
+      if (image.getAttribute('src') !== url) image.src = url;
+    } else {
+      image.removeAttribute('src');
+      const dragon = url.startsWith('dragon-vfx.html?');
+      const planet = url.startsWith('planet-collision.html?');
+      const amaterasu = url.startsWith('amaterasu.html?');
+      const animeTrio = url.startsWith('anime-trio.html?');
+      const compact = dragon || planet || amaterasu || animeTrio || url.startsWith('sword-domain.html?');
+      const playerUrl = compact ? url + '&embedded=1' : url;
+      const source = dragon || planet || amaterasu || animeTrio || url.startsWith('sword-domain.html?') || url.startsWith('remaining.html?') ? playerUrl + '&rev=__DRAGON_PREVIEW_BUILD__' : playerUrl;
+      player.title = name + ' · ' + label;
+      if (player.getAttribute('src') !== source) player.src = source;
+    }
+  }
+
+  addEventListener('hashchange', showEffect);
+  async function start() {
+    const isLocalServer = ['127.0.0.1','localhost','[::1]'].includes(location.hostname);
+    const wantsUnity = location.hash === '#kame/unity';
+    if (!isLocalServer || !wantsUnity) showEffect();
+    if (!isLocalServer) return;
+    try {
+      const source = await fetch('dragon-vfx/local/kame/author-unity-demo.mp4', {method:'HEAD'});
+      if (source.ok) {
+        effects.get('kame').versions.push(['作者 Unity 原场景 · 实录对照',
+          'dragon-vfx.html?fx=kame&study=1&unity-demo=1', 'unity']);
+      }
+    } finally {
+      if (location.hash.startsWith('#kame')) showEffect();
+    }
+  }
+  start().catch(console.error);
+</script>
+</body>
+</html>
