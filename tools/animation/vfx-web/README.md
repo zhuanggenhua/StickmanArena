@@ -26,6 +26,12 @@ python -X utf8 work/spartan-28/ninja05.py --sharingan-only
 
 The sharingan page embeds the local `ki-blast-fx.js`, `sharingan-material.js`, `sharingan.js`, selected original frames, and the project Bo frames. Its effect status remains a preview candidate; presence in this bundle does not mark it visually approved.
 
+## 111 天照与 112 操气弹源码核对
+
+- **111 天照：源码与可运行页都在仓库。** 新工作台实现源码在 `outputs/amaterasu/` 和 `outputs/dragon-vfx/`，姿势与整合页生成器在 `../work/spartan-28/`；旧动画目录页 `../outputs/ninja-amaterasu.html` 已生成并加入 `../outputs/captures.js`。依赖和重建入口见 [`work/amaterasu/README.md`](work/amaterasu/README.md)。
+- **112 操气弹：完整源码和工作台页都在仓库。** 入口是 `outputs/index.html#112`，页面是 `outputs/remaining.html`；其绘制器、动作数据、运行时代码、特效、参考原片/帧和重建说明在 `work/remaining/` 与 `outputs/remaining/`。这项没有旧版单独的 `wave-05.html`，不应把龟波气功页面当作它的入口。
+- 因而，先前“111/112 缺渲染源码”这一说法对 112 不成立；111 的效果源码也已在，缺口是旧动画目录的独立整合页，现已补建。原先的迁移清单仍有其他历史页面缺失，不能据此声称全部旧网页都迁完。
+
 The migrated snapshot came from the existing `xubodang-vfx-web` working tree, including its pending edits. The source working tree itself was left untouched. Older standalone iteration pages that are not linked by the current VFX entry page were not copied.
 
-The main animation catalog still has 28 historical page URLs without matching generated HTML in either available working tree. `tools/animation/outputs/captures.js` therefore exposes only the 11 existing standalone previews; the catalog links to this VFX workbench for the current 25-move set. Those 28 old per-action pages are not part of this migration and need their old generated artifacts or a separate rebuild from their individual sources.
+The main animation catalog still has 27 historical page URLs without matching generated HTML in either available working tree after adding the 111 page. `tools/animation/outputs/captures.js` exposes 12 existing standalone previews; the catalog links to this VFX workbench for the current 25-move set. Those 27 old per-action pages are not part of this migration and need their old generated artifacts or a separate rebuild from their individual sources.

@@ -2,6 +2,7 @@ from pathlib import Path
 import sys
 p=Path('work/spartan-28')
 sharingan_only='--sharingan-only' in sys.argv
+amaterasu_only='--amaterasu-only' in sys.argv
 s=Path('outputs/ninja-substitution.html').read_text('utf8')
 import json
 base=s.split('<script>',1)[1].split('const source=',1)[0]
@@ -81,10 +82,10 @@ async function init(){
 """+js[js.index(' function tick'):]
 js=js.replace("el('pace').textContent","document.body.dataset.pace")
 feet=(p/'feet05.js').read_text('utf8')+'\n'
-if not sharingan_only:
+if not sharingan_only and not amaterasu_only:
     Path('outputs/ninja-05.html').write_text(html+'<script>'+base+'const source='+json.dumps(data,separators=(',',':'))+';'+js.replace('function overlay',feet+'function overlay')+'</script>', 'utf8')
 from gi05 import build_gi, gi_renderer
-if not sharingan_only:
+if not sharingan_only and not amaterasu_only:
     build_gi(p,html,stock_renderer,data,js,feet)
 
 import base64
@@ -387,7 +388,9 @@ def build_sharingan_only():
     player=js[js.index('  const tones='):js.index("  if(el('bones')")].replace("el('cloth').checked","true").replace("if(el('band').checked)","")
     build_copy(page,code,player,compact)
 
-if sharingan_only:
+if amaterasu_only:
+    build_summon(True)
+elif sharingan_only:
     build_sharingan_only()
 else:
     if (p/'rashomon-player.js').exists():build_summon()

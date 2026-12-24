@@ -9,5 +9,6 @@ window.localCaptures=[
   'ninja-punch/index.html',
   'ninja-run/index.html',
   'ninja-substitution.html',
+  'ninja-amaterasu.html',
   'ninja-sharingan.html',
 ];
