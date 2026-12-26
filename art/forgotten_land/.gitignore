@@ -3,3 +3,8 @@
 prologue/layout.js
 fracture/paths.js
 *.blend1
+preview/
+prologue/review-stills/
+prologue/references.html
+*.mp4
+*.webm
