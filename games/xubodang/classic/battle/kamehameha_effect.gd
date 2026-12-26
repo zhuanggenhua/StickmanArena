@@ -56,9 +56,7 @@ func _release() -> void:
 	_caster.hold_beam_pose(true)
 	var origin: Vector2 = _anchor(true)
 	var width: float = 130.0 if _caster.kame_is_super() else 115.0
-	var edge_x: float = ArenaGround.WIDTH + 24.0 if _caster.facing > 0.0 else -24.0
-	var target: Vector2 = _impact_point() if _hit else Vector2(edge_x, origin.y)
-	StageFx.beam(self, origin, target, width, 0.47 * _pace, Color.WHITE)
+	preload("world_beam.gd").new().start(_caster, _rival, self, width, .47, Color.WHITE, _hit, true)
 	var muzzle: AnimatedSprite2D = StageFx.track(self, MUZZLE, &"Muzzle", Vector2(120, 120), 0.18 * _pace)
 	muzzle.name = "MuzzleFlash"
 	muzzle.position = origin
@@ -71,7 +69,7 @@ func _hit_flash() -> void:
 
 
 func _impact_point() -> Vector2:
-	return to_local(_rival.global_position) + Vector2(0.0, -107.0)
+	return to_local(_rival.screen_point(Vector2(0.0, -107.0)))
 
 
 func _anchor(release: bool = false) -> Vector2:

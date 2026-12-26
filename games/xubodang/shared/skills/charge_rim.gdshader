@@ -2,6 +2,7 @@ shader_type spatial;
 render_mode blend_add, unshaded, cull_disabled, depth_draw_never, shadows_disabled;
 uniform sampler2D actor_tex : source_color, filter_linear, repeat_disable;
 uniform float phase;
+uniform float brightness = 1.0;
 uniform bool ki = false;
 uniform bool chakra = false;
 void fragment(){
@@ -33,5 +34,6 @@ void fragment(){
 		ALBEDO = vec3(0.04,0.75,1.0);
 		ALPHA = seal*(0.52*(outer-body)+0.24*(body-inner)+0.10*body+0.38*body*focus)*(0.87+0.13*ripple);
 	}
+	ALBEDO *= brightness;
 }
 

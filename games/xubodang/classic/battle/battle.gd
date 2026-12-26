@@ -144,7 +144,15 @@ func _try_start() -> void:
 	$Canvas/RoomBanner.hide()
 	await _stage.depart().finished
 	if _phase != Phase.PICK: return
+	_mount_duel()
+
+
+func _create_fighters() -> void:
 	_fighters = [DuelRules.Fighter.new(_chosen, session.profile, _life), DuelRules.Fighter.new(_rival_choice, _rival, _life)]
+
+
+func _mount_duel() -> void:
+	_create_fighters()
 	_stage.hide()
 	_camera.environment = _stage.cam.environment
 	_camera.current = true
@@ -321,6 +329,12 @@ func _try_resolve() -> void:
 	if round_result.is_empty():
 		_mark_disconnected("回合指令无效，结算已停止")
 		return
+	# A newly copied or remote clone cast can become known after the local submission.
+	if round_result.prepared.any(func(state: Dictionary) -> bool: return state.clones > 0) and is_equal_approx(_camera.size, _front_size):
+		_frame_duel(false, true)
+		await _pan.finished
+		if _phase != Phase.RESOLVING:
+			return
 	var moves: Array = round_result["moves"]
 	_status.text = "%s   对   %s" % [moves[0]["name"], moves[1]["name"]]
 	_arena.play_round(_fighters, round_result, 2.0 / session.animation_speed, _clock, _hud)
@@ -355,16 +369,18 @@ func _finish_duel(result: String, winner: int) -> void:
 	_end.present(result, winner, _turn + 1, _fighters, _hud.names)
 
 
-func _frame_duel(choosing: bool) -> void:
+func _frame_duel(choosing: bool, clone_cast: bool = false) -> void:
 	if _pan:
 		_pan.kill()
 	_pan = create_tween().set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN_OUT)
 	# Return to the authored front frustum before sampling the action timeline.
+	var formation := clone_cast or _actions.has("133") or _fighters.any(func(actor: DuelRules.Fighter) -> bool: return actor.clones > 0)
+	var framing := 1.14 if formation else 1.0
 	_pan.set_parallel()
-	_pan.tween_property(_camera,"position",Vector3(-1.3,4.5,3.25) if choosing else _front.origin,.36)
-	_pan.tween_property(_camera,"rotation",Vector3(deg_to_rad(-44),deg_to_rad(-34),0) if choosing else _front.basis.get_euler(),.36)
-	_pan.tween_property(_camera,"size",.44 if choosing else _front_size,.36)
-	_pan.tween_property(_camera,"frustum_offset",Vector2.ZERO if choosing else _front_offset,.36)
+	_pan.tween_property(_camera,"position",Vector3(-1.3,2.12,5.06) if choosing else _front.origin,.36)
+	_pan.tween_property(_camera,"rotation",Vector3(deg_to_rad(-21),deg_to_rad(-9),0) if choosing else _front.basis.get_euler(),.36)
+	_pan.tween_property(_camera,"size",.44 if choosing else _front_size * framing,.36)
+	_pan.tween_property(_camera,"frustum_offset",Vector2(.094,.056) if choosing else _front_offset * framing,.36)
 
 
 func _update_turn() -> void:

@@ -1,0 +1,14 @@
+[remap]
+
+importer="glsl"
+type="RDShaderFile"
+uid="uid://csk11kyputgbb"
+path="res://.godot/imported/sunlight.glsl-1c02248f6515f6452024230e747b1189.res"
+
+[deps]
+
+source_file="res://assets/presentation/fx/sunlight/sunlight.glsl"
+dest_files=["res://.godot/imported/sunlight.glsl-1c02248f6515f6452024230e747b1189.res"]
+
+[params]
+

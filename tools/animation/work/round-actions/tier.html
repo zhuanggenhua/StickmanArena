@@ -1,0 +1,147 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>斯巴达 · 第一批技能实录</title>
+<style>
+*{box-sizing:border-box}body{margin:0 auto;padding:3vw;max-width:1900px;color:#e9ecee;background:#11151a;font:16px/1.6 system-ui}
+main{display:grid;grid-template-columns:1.3fr 1.3fr 1fr;gap:12px;align-items:start}
+h1{font-size:23px;letter-spacing:.04em;margin:0 0 18px}header,nav,footer{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:16px 0}
+button,select{background:#232b35;border:1px solid #414a55;padding:9px 16px;border-radius:6px;color:inherit;font:inherit;cursor:pointer}
+button.active,button:hover{background:#f5c36e;color:#14161a}video,img{display:block;width:100%;object-fit:contain;aspect-ratio:16/9;background:#0c1014}
+section{background:#1d252e;border-radius:9px;overflow:hidden}b,small{display:block;padding:9px 14px}small,p{color:#b6c4ce}
+input{flex:1;min-width:150px;accent-color:#f5c36e}output{font-variant-numeric:tabular-nums;color:#f5c36e}
+@media(max-width:1000px){main{grid-template-columns:1fr 1fr}section:first-child{grid-column:1/-1}}
+</style>
+<h1>斯巴达　/　经典单机 · 技能实录</h1>
+<header><button>010　爱心盾挡箭</button><button>011　挖地避箭</button><button>012　十字弩命中</button></header>
+<main>
+<section><b>本版 · Godot 正式回合</b><video id="v" controls playsinline preload="auto"></video><small id="actual"></small></section>
+<section><b id="oldTitle">上一版 · 实机</b><img id="old" alt="旧版实机"><small id="oldTime"></small></section>
+<section><b id="refName"></b><img id="ref" alt="动作参考"><small id="refTime"></small></section>
+</main>
+<footer><button id="prev">− 1 帧</button><input type="range" min="0" value="0" id="seek"><button id="next">+ 1 帧</button><output></output>
+<select id="rate"><option value="1">原速</option><option value=".5">半速</option><option value=".25">四分之一速</option></select></footer>
+<nav></nav><select id="track"><option value="motion">动作参考</option><option value="fx">特效参考</option></select>
+<p id="note"></p><p id="scope"></p><p>主画面按实际播放时钟采集，每秒 30 帧，保留顿帧。声音按同一回合的事件时间混合。参考按阶段切换，片段外定格。可用方向键逐帧查看。</p>
+<!--source-->
+<script>
+const data=/*EVENTS*/,root='/*ROOT*/',get=x=>document.querySelector(x)
+const v=get('video'),seek=get('#seek'),tabs=[...document.querySelectorAll('header button')]
+const pad=(x,n)=>String(x).padStart(n,'0'),sec=x=>x.toFixed(3)+' s'
+let job,slot
+const shields=!!data[0].oldClock
+const parts={},canvas=document.createElement('canvas')
+let ready=false
+if(shields){
+  tabs.forEach((b,i)=>b.textContent=['013　反射盾','020　尖刺盾','021　蓄力一击'][i])
+  canvas.width=960;canvas.height=400;canvas.style.cssText="width:100%;display:block;aspect-ratio:16/9;object-fit:contain"
+  get('#track').add(new Option('原网页实现 · 迁移对照','web'))
+  get('#ref').after(canvas)
+  canvas.style.display='none'
+  Promise.all([window.warriorReady,...['stage','idle','attack','hurt','charge'].map(name=>{
+    const img=parts[name]=new Image();img.src=root+'/'+name+'.webp';return img.decode()
+  })]).then(()=>{ready=true;show()}).catch(()=>get('#refTime').textContent='网页参考载入失败')
+}
+function shieldCompare(t){
+  const prior=job.oldClock
+  let old=t+prior.impact-job.impact, web=t+1.54-job.impact
+  if(slot===0){
+    const event=job.intercept, time=job.impact
+    const start=prior.intercept
+    const edge=270+34+28*Math.sqrt(1-(18/(28*156/128))**2)
+    const at=.94+(680-57-edge)/1800
+    const map=(launch,hit,end)=>t<=1.2?t*launch/1.2:t<event?launch+(t-1.2)*(hit-launch)/(event-1.2):t<time?hit+(t-event)*(end-hit)/(time-event):end+t-time
+    old=map(1.2,start,prior.impact)
+    web=map(.94,at,at+(680-15-edge)/1800)
+  }
+  const when=prior.holds.reduce((x,h)=>x+(old>h.at+.000001?h.extra:0),old)
+  const [stamp,url]=job.before[Math.min(job.before.length-1,Math.round(when*30))]
+  get('#old').src=url;get('#oldTime').textContent=sec(stamp)+' · 按接触对齐'
+  if(get('#track').value!=='web'||!ready)return
+  const ctx=canvas.getContext('2d')
+  ctx.drawImage(parts.stage,0,0,960,400);ctx.save()
+  window.drawWarrior({ctx,x:270,y:330,target:680,mode:'hit',fighter(x,y,pose,opts){
+    ctx.save();ctx.translate(x,y);ctx.scale(opts.flip?-1:1,1);ctx.drawImage(parts[pose],-75.6,-150.78,151.2,151.2);ctx.restore()
+  }},job.pair.slice(0,3),web)
+  ctx.restore();get('#refTime').textContent=sec(web)+' · 原网页时间'
+}
+function show(){
+  let t=v.currentTime
+  for(const h of job.holds)t-=Math.min(h.extra,Math.max(0,t-h.at))
+  get('output').textContent='播放 '+sec(v.currentTime)
+  get('#actual').textContent='动作 '+sec(t)+'　·　F'+Math.round(t*60)
+  seek.value=Math.round(v.currentTime*30)
+  if(shields){
+    const web=get('#track').value==='web'
+    canvas.style.display=web?'block':'none'
+    get('#ref').style.display=web?'none':'block'
+    if(web){
+      get('#refName').textContent='项目网页 · 迁移对照'
+      get('#scope').textContent='场地和对手配置与实战有差异。'
+    }
+    shieldCompare(t)
+    if(web)return
+  }else{
+  const stampTime=job.continuous?v.currentTime:t
+  const [stamp,url]=job.before.reduce((a,b)=>Math.abs(stampTime-b[0])<Math.abs(stampTime-a[0])?b:a)
+  get('#old').src=url
+  get('#oldTime').textContent=sec(stamp)+(job.continuous?' · 同步播放':' · 定格')
+  }
+  let frame,path,label
+  if(slot===0&&!shields){
+    const target=57.372+t-job.impact
+    const [time,url]=job.guard.reduce((a,b)=>Math.abs(a[0]-target)<Math.abs(b[0]-target)?a:b)
+    path=url
+    label=sec(time)+(target<job.guard[0][0]||target>job.guard.at(-1)[0]?' · 片段外，定格':' · 右侧持盾者，按接触对齐')
+  }else{
+    const bank=job[get('#track').value],tick=t*60
+    const source=bank.reduce((prev,s)=>tick>=s.keys[0][0]?s:prev,bank[0])
+    const keys=source.keys
+    let n=keys[0][1]
+    for(let i=1;i<keys.length;i++){
+      const [a,b]=keys[i-1],[x,y]=keys[i]
+      if(tick<a)break
+      n=b+(y-b)*Math.min(1,(tick-a)/(x-a))
+    }
+    frame=Math.round(n)
+    path=source.frames[frame-source.start]
+    label='原帧 F'+frame+(tick<keys[0][0]||tick>keys.at(-1)[0]?' · 定格':' · 事件对齐')
+    get('#refName').textContent=source.name
+    get('#scope').textContent=source.review+'　'+source.source
+  }
+  get('#ref').src=path
+  get('#refTime').textContent=label
+}
+function go(t){v.pause();v.currentTime=Math.max(0,Math.min(t,+seek.max/30));show()}
+function load(i){
+  slot=i;job=data[i];v.pause();v.src=job.video;v.playbackRate=+get('#rate').value
+  tabs.forEach((b,k)=>b.classList.toggle('active',k===i))
+  get('#refName').textContent=shields?'原片':['002 防御 · Combat Tips','挖掘','弩射 · 奎因'][i]
+  get('#oldTitle').textContent=job.continuous?'上一版 · 同一播放时刻':'上一版 · 最近采样帧'
+  get('#track').hidden=i===0&&!shields
+  get('#scope').textContent=''
+  get('#note').textContent=['010 保留 002 普通防御，观察来自右侧的弩箭。','观察左侧提铲跃出、屈膝落地和回站。对照上一版落地时的第二次下铲。','观察辅手牵弦、弩臂弯曲、压箭、离弦和后坐。'][i]
+  seek.max=Math.ceil((job.length+job.holds.reduce((s,h)=>s+h.extra,0))*30-1e-6)-1
+  get('nav').replaceChildren()
+  const marks=[[['举盾',.23],['回血',.85],['挡击',job.impact+.04]],[['抬铲',.3],['铲地',.5],['抛土',.67],['下潜',.92],['避箭',job.impact],['出土',1.97],['提铲',124/60],['落地',134/60],['回站',154/60]],[['牵弦',.34],['装弩',.72],['瞄准',1.13],['离弦',1.2],['飞行',1.29],['命中',job.impact+.02],['收势',1.9]]][i]
+  if(shields){
+    get('#oldTitle').textContent='上一版 · Godot'
+    get('#note').textContent=['反射盾对十字弩。观察盾面折返和射手受击。','尖刺盾保留三层盾，反伤仅在真实近战接触时触发。','蓄力一击对普通防御。观察破盾、受力和腾空撤回。'][i]
+    marks.splice(0,marks.length,...[[['举盾',.55],['离弦',1.2],['拦截',job.intercept],['反弹命中',job.impact]],[['起刺',.6],['接触',job.impact],['反伤',job.impact+.08],['回稳',2.25]],[['蓄力',.73],['蹬地',1.1],['破盾',job.impact],['回撤',2.28],['落地',2.54]]][i])
+  }
+  for(const [name,t] of marks){
+    const b=document.createElement('button');b.textContent=name
+    b.onclick=()=>go(Math.round((t+job.holds.reduce((s,h)=>s+(t>h.at?h.extra:0),0))*30)/30)
+    get('nav').append(b)
+  }
+  show()
+}
+tabs.forEach((b,i)=>b.onclick=()=>load(i))
+get('#rate').onchange=e=>v.playbackRate=+e.target.value
+seek.oninput=()=>go(+seek.value/30)
+get('#prev').onclick=()=>go((+seek.value-1)/30)
+get('#next').onclick=()=>go((+seek.value+1)/30)
+document.onkeydown=e=>{if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();go((+seek.value+(e.key==='ArrowRight'?1:-1))/30)}}
+v.onseeked=show;v.onloadeddata=show
+function loop(){if(!v.paused)show();requestAnimationFrame(loop)}
+get('#track').onchange=show
+load(shields?Math.max(0,data.findIndex(j=>location.hash==='#'+j.pair.slice(0,3))):location.hash==='#012'?2:location.hash==='#010'?0:1);loop()
+</script></html>

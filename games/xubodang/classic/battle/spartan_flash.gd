@@ -21,18 +21,27 @@ func start(source: DuelFighter, effects: CanvasItem) -> void:
 
 
 func contact_frame(tick: int) -> Transform3D:
-	var figure := actor._model.figure
-	var shaft := actor._body.global_transform * actor._body.thrust_shaft(tick)
+	return tip_frame(actor,tick)
+
+
+static func tip_frame(source: DuelFighter, tick: int) -> Transform3D:
+	var figure := source._model.figure
+	var shaft := source._body.global_transform * source._body.thrust_shaft(tick)
 	var axis := Vector3(shaft.x.x,-shaft.x.y,0).normalized()
-	var up := Vector3(-axis.y,axis.x,0)*actor.facing
+	var up := Vector3(-axis.y,axis.x,0)*source.facing
 	var point := shaft * Vector2(TIP,0) - figure.texture.get_size()*.5
 	return Transform3D(Basis(axis,up,Vector3.BACK)*(shaft.x.length()*figure.pixel_size),
 			Vector3(point.x,-point.y,0)*figure.pixel_size)
 
 
 func _process(_dt: float) -> void:
-	if not is_instance_valid(actor) or not is_instance_valid(layer) or actor._body.motion()!=&"SpartanThrust":
+	if not is_instance_valid(actor) or not is_instance_valid(layer):
 		queue_free()
+		return
+	if actor._body.motion()!=&"SpartanThrust":
+		# A reversible round owns the wind until MeleeEngagement.cancel().
+		if get_meta(&"round_clock_owned",false):hide()
+		else:queue_free()
 		return
 	var tick: int = actor._body._frame
 	var i := tick-10

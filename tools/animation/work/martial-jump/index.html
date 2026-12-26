@@ -1,0 +1,427 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>001 跳 · 龙珠舞装 Godot 实机对照</title>
+<link rel="icon" href="data:,">
+<style>
+  :root {
+    color-scheme: dark;
+    --paper: #101923;
+    --panel: #192735;
+    --line: #344758;
+    --muted: #abc0d0;
+    --right: #ff965b;
+    --left: #48d5da;
+    font: 15px/1.55 "Microsoft YaHei UI","PingFang SC",system-ui,sans-serif;
+    background: var(--paper);
+    color: #f4f7fa;
+    accent-color: var(--left);
+  }
+  * { box-sizing: border-box }
+  body, h1, h2, p, figure { margin: 0 }
+  main { max-width: 1500px; margin: auto; padding: 18px clamp(12px,2vw,32px) 48px }
+  .embedded main { padding: 0 0 16px }
+  .embedded header { display: none }
+  header, .row, .legend, .controls, .transport, label, h1, .details, .tools {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px;
+  }
+  header, .row, .controls { justify-content: space-between }
+  header { margin-bottom: 15px }
+  h1 { font-size: 23px; gap: 12px }
+  h1 span, h2 span { color: var(--left); font: 600 .82em Consolas,monospace; letter-spacing: .04em }
+  h2 { font-size: 17px; font-weight: 600 }
+  a { color: var(--left); text-underline-offset: 4px }
+  small, .legend, .details, p { color: var(--muted); font-size: 13px }
+  main[data-layout=stage] #travelOption { display:none }
+  .tools { gap: 8px 13px }
+  .jump-tools button { padding: 4px 8px }
+  .jump-tools button[aria-pressed=true] { border-color: var(--left); color: var(--left) }
+  #stageStatus:not([hidden]) {
+    position: absolute; inset: 0; display: grid; place-items: center;
+    background: #101923de; padding: 20px; overflow-wrap: anywhere; text-align: center;
+  }
+  .legend { justify-content: center; gap: 5px 12px; margin-top: 7px; font-size: 12px }
+  .legend span::before {
+    content: ""; display: inline-block; width: 16px; margin-right: 6px;
+    vertical-align: middle; border-top: 3px solid var(--right);
+  }
+  .legend span:nth-child(2)::before { border-color: var(--left) }
+  .legend span:nth-child(3)::before { border-top: 2px dashed currentColor }
+
+  .mirrored :is(.board > svg, nav img) { transform: scaleX(-1) }
+  figure { background: var(--panel); border: 1px solid #273a4b; border-radius: 10px; overflow: hidden }
+  figcaption { padding: 7px 2px 0; text-align: center; font-size: 13px; font-weight: 600 }
+
+  .jump-grid #original { background: #45596a }
+  .jump-grid #trace { background: #2c4051 }
+  #trace.bare .figure image { visibility: hidden }
+  .review { padding: 10px 1px 0 }
+  .review p { margin-top: 4px; font-size: 13px; color: #d2dfe8; min-height: 3.1em }
+  .details { gap: 4px 10px; font-size: 12px }
+  .deck { margin-top: 12px; border-block: 1px solid var(--line); padding: 10px 0 12px }
+  .transport { gap: 7px }
+  button, select {
+    border: 1px solid #405568; font: inherit; color: inherit; background: var(--panel);
+    font-size: 14px; padding: 6px 12px; border-radius: 6px; cursor: pointer;
+  }
+  button:hover, select:hover { border-color: var(--left) }
+  :focus-visible { outline: 2px solid #fcdbaa; outline-offset: 2px }
+  #play { background: var(--left); color: #0b232e; border-color: var(--left); font-weight: 700; min-width: 76px }
+  #play:hover { background: #8cebee }
+  label { font-size: 13px; gap: 6px; cursor: pointer }
+  input { margin: 0; cursor: pointer }
+  input[type=checkbox] { width: 15px; height: 15px }
+  output { font: 15px/1.5 Consolas,monospace; font-variant-numeric: tabular-nums; color: var(--left) }
+  #seek { display: block; width: 100%; height: 28px; margin: 5px 0 }
+  nav { display: grid; grid-template-columns: repeat(var(--count),minmax(0,1fr)); gap: 3px }
+  nav button { padding: 2px 0 4px; border-color: transparent; font: 12px Consolas,monospace; color: #c2d3df }
+  nav img { display: block; width: 100%; height: clamp(36px,4.5vw,64px); object-fit: contain; pointer-events: none }
+  nav button[aria-current] { background: #23414c; color: white; border-color: var(--left); box-shadow: inset 0 -2px var(--left) }
+  #timing { margin-top: 12px }
+  details { color: var(--muted); font-size: 14px; margin-top: 18px }
+  summary { cursor: pointer; color: var(--left) }
+  details p { margin-top: 8px }
+  section { margin-top: 25px }
+  #effects { margin: 12px 0; background: var(--panel); border-radius: 8px; overflow-x: auto }
+  #effects svg { display: block; min-width: 860px; width: 100%; height: auto }
+  #effects g[data-ring] { cursor: pointer; outline: none }
+  #effects g[data-ring] rect { fill: transparent; stroke: transparent; stroke-width: 2 }
+  #effects g[data-ring]:is(:hover,:focus-visible,[aria-current]) rect { stroke: var(--left); fill: #48d5da14 }
+  .cue { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 4px 10px; margin-top: 7px; color: var(--muted); font-size: 12px }
+  .cue button { font-size: 12px; padding: 3px 8px }
+  #ringNow { color: var(--left) }
+  #identity { padding: 14px; border-radius: 9px; background: #192735 }
+  #identity h2 { margin-bottom: 10px }
+  #wardrobe { display:grid; grid-template-columns: repeat(6,minmax(0,1fr)); gap: 5px }
+  #wardrobe figure { border: 0; border-radius: 5px; background: #293a49; text-align: center }
+  #wardrobe img { display:block; width:100%; background:#c3d2dc }
+  #wardrobe figcaption { padding: 6px 0 }
+  #wardrobe figure:first-child figcaption { color:var(--left) }
+  #identity p { margin-top: 8px }
+  @media(max-width: 740px) { #wardrobe {grid-template-columns: repeat(3,minmax(0,1fr))} }
+  .error { color: #ffc89c; padding: 16px 0 }
+  @media (max-width: 920px) {
+    nav { grid-template-columns: repeat(auto-fit,minmax(52px,1fr)) }
+
+    .review .row { gap: 3px 10px }
+
+    .legend { gap: 5px 9px }
+  }
+  @media (max-width: 600px) {
+    main { padding: 13px 9px 32px }
+    h1 { font-size: 20px }
+    .legend { gap: 6px 10px; font-size: 12px }
+    figcaption { font-size: 12px; text-align: center }
+    .transport { gap: 6px }
+    button, select { padding: 7px 8px }
+    #play { min-width: 66px }
+    .details { gap: 5px 10px }
+    .review { padding-block: 10px }
+  }
+</style>
+<link rel="stylesheet" href="../rig-preview/comparison.css">
+</head>
+<body>
+<main style="--source-ratio:.67fr;--rig-ratio:.67fr;--trace-ratio:.67fr;--source-shape:2/3">
+  <header>
+    <div>
+      <h1><span>001</span>跳 · 龙珠舞装</h1>
+      <p>普通垂直跳　/　原始动画资源逐姿对照　/　经典战斗实机与原始动作帧</p>
+    </div>
+    <a href="../../outputs/character-action-preview.html#goku/jump">统一动作预览 ↗</a>
+  </header>
+  <p class="error" id="error" hidden></p>
+  <div class="jump-toolbar">
+    <div data-layout-picker role="group" aria-label="对照方式"></div>
+    <div class="jump-tools">
+      <select id="view" aria-label="舞台机位">
+        <option value="front">正面全景</option><option value="angle">斜侧全景</option><option value="close">跟随近景</option>
+      </select>
+      <label><input id="fx" type="checkbox" checked>特效</label>
+      <label><input id="bones" type="checkbox">参考叠骨架</label>
+      <button id="flip" aria-pressed="false" title="舞台与参考参考换边">同步换边</button>
+      <label id="travelOption"><input id="motion" type="checkbox" checked>参考完整起落</label>
+      <label data-requires-guides><input id="bare" type="checkbox">隐藏描线底图</label>
+    </div>
+  </div>
+  <div class="jump-grid">
+  <article data-pane="battle">
+    <div class="pane-head"><b>Godot 实机 · 经典单机</b><small id="battleStatus">载入完整战斗…</small></div>
+    <div class="pane-image"><img id="battleFrame" alt="Godot 正式战斗全幅画面，玩家跳跃，对手蓄气"></div>
+  </article>
+    <article data-pane="stage">
+      <div class="pane-head"><b>网页参考</b><small id="phase"></small></div>
+      <div class="pane-image">
+        <div id="stage" aria-label="武道会网页三维舞台"></div>
+        <p id="stageStatus" role="status">正在载入武道会舞台…</p>
+      </div>
+      <div class="pane-foot"><span>武道会 · 龙珠舞装</span><span id="ringNow"></span></div>
+    </article>
+    <article data-pane="rig">
+      <div class="pane-head"><b>骨架适配</b><small>05_03</small></div>
+      <div class="pane-image board" id="rig"></div>
+      <div class="pane-foot">原骨长</div>
+    </article>
+    <article data-pane="trace">
+      <div class="pane-head"><b>原片描线</b></div>
+      <div class="pane-image board" id="trace"></div>
+      <div class="pane-foot">原帧关节链</div>
+    </article>
+    <article data-pane="source">
+      <div class="pane-head"><b>原始动作帧</b><small id="poseId"></small></div>
+      <div class="pane-image board" id="original"></div>
+      <div class="pane-foot"><span id="action"></span><span id="hold"></span></div>
+    </article>
+  </div>
+  <div class="legend" data-requires-guides>
+    <span>角色右侧</span><span>角色左侧</span><span>遮挡推断</span>
+  </div>
+  <div class="cue">
+    <div class="tools" id="events" aria-label="关键事件"></div>
+    <div class="details" id="info"></div>
+  </div>
+  <div class="review" data-requires-guides><p id="note"></p></div>
+  <div class="deck">
+    <div class="controls">
+      <div class="transport">
+        <button id="play">播放</button>
+        <button id="prev" title="键盘左方向键">上一拍</button>
+        <button id="next" title="键盘右方向键">下一拍</button>
+        <select id="speed" aria-label="播放速度">
+          <option value="0.1">0.1×</option><option value="0.25">0.25×</option>
+          <option value="0.5">0.5×</option><option value="1" selected>1×</option>
+        </select>
+        <label><input type="checkbox" id="loop" checked>循环</label>
+      </div>
+      <output id="clock" for="seek" aria-live="off"></output>
+    </div>
+    <input id="seek" type="range" value="0" min="0" step="1" aria-label="动作进度">
+    <nav aria-label="按原曝光顺序跳转到各姿态" id="poses"></nav>
+    <p id="timing"></p>
+  </div>
+  <section id="identity">
+    <div class="row"><h2>龙珠舞装 · 同尺度对照</h2><span id="facingLabel" class="details"></span></div>
+    <div id="wardrobe"></div>
+    <p>第一格由正式待机单独采样。跳跃首拍与收势分别对照同方向的待机，均已逐像素核对。这里固定脚下原点，关闭了位移和特效。</p>
+  </section>
+  <section>
+    <div class="row"><h2>落地薄环　<span>17100</span></h2><a id="source" target="_blank" rel="noopener">查看动作来源 ↗</a></div>
+    <div id="effects"></div>
+    <p id="fxNote"></p>
+    <details>
+      <summary>查看原帧来源、推算方法与适配说明</summary>
+      <p>取自项目交接包中 Team Z2 的 Goku Z2 常态原动画。对照<a href="https://network.mugenguild.com/balthazar/HDBZ/chars60/GokuZ2.rar">作者角色包（RAR）</a>，goku.air 统一换行后与仓库文件一致。原画来自 goku.sff，未使用生成试片。编号按「图组,帧号」显示。</p>
+      <p>动作顺序为 40 → 41 → 44 → 47。根据 constants.cns 和 override.cns 的普通原地跳分支，初速度 −10，每拍加 0.51，竖直速度大于 −2 时切到动作 44。41,4 为保持帧，41,8 和 41,9 循环至落地。按先移位、再加重力估算，未计受击或中途取消。</p>
+      <p>state-2-3.cns 中的落地状态 52 在第 1 拍调用 17100。helpers.cns 将特效挂在角色后方。这里只展示该角色明确调用的效果，没有模拟引擎可能附加的通用效果。</p>
+      <p>原帧以脚下原点对齐。网页使用正式播放器 DuelBody 的 05_03 武道服透明采样，右肩到手为 7 → 10 → 46，左侧为 16 → 19 → 45。遮挡处按相邻帧推断，前俯由原骨架转动表现，手掌沿用原形。换边时切换播放器对应朝向，颜色仍按角色自身左右标记。</p>
+    </details>
+  </section>
+</main>
+<script src="./study.js"></script>
+<script src="../spartan-28/three-bundle.js"></script>
+<script src="../spartan-28/arena-break.js"></script>
+<script src="../spartan-28/tournament.js"></script>
+<script src="../rig-preview/player.js"></script>
+<script src="./landing.js"></script>
+<script src="./stage.js"></script>
+<script src="../rig-preview/comparison.js"></script>
+<script>
+(() => {
+'use strict';
+const el = id => document.getElementById(id);
+if (new URLSearchParams(location.search).has('embed')) document.body.classList.add('embedded');
+function startStudy({fps, poses, track, timing, fx, fxNote, source, height, landing, touch, body}) {
+  mountComparison();
+  let total = 0;
+  const shots = track.map(row => {
+    if (!poses[row.index] || !Number.isInteger(row.ticks) || row.ticks < 1) {
+      throw new Error('曝光表中的姿势或时长无效');
+    }
+    const first = total;
+    total += row.ticks;
+    return {...row, first, pose: poses[row.index]};
+  });
+  let replay;
+  const jump = t => replay?.seek(t);
+  el('timing').textContent = timing;
+  el('effects').innerHTML = fx;
+  el('fxNote').textContent = fxNote;
+  const {cels,sequence} = landing;
+  const cues = Array.from(el('effects').querySelectorAll('g[data-ring]'));
+  const ringStarts = cels.map((_,i) => landing.first + sequence.indexOf(i));
+  for (const [i, cue] of cues.entries()) {
+    cue.onclick = () => jump(ringStarts[i]);
+    cue.onkeydown = e => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        e.stopPropagation();
+        cue.onclick();
+      }
+    };
+  }
+  for (const [label,time] of [['待机',0],['压低',shots.find(s=>s.action===40).first],['离地',height.findIndex(y=>y>0)],
+                            ['顶点',height.indexOf(Math.max(...height))],['触地',touch],['薄环',ringStarts[0]]]) {
+    const btn=document.createElement('button');
+    btn.textContent=label;
+    btn.onclick=()=>jump(time);
+    el('events').append(btn);
+  }
+  el('source').href = source;
+  el('bare').onchange = () => el('trace').classList.toggle('bare', el('bare').checked);
+  el('motion').onchange = () => positionBoards(Math.floor(tick));
+  let stage, facing = 1;
+  function showIdentity() {
+    const side=facing>0?'r':'l';
+    const idle=body.hashes.indexOf(body.idle[side]);
+    const at=id=>shots.find(s=>s.pose.id===id).first;
+    const samples=body[side];
+    el('facingLabel').textContent='05_03　/　DuelBody　/　'+(facing>0?'朝右':'朝左');
+    el('wardrobe').replaceChildren();
+    for (const [title,index] of [['正式待机',idle],['跳跃首拍',samples[0]],['离地提膝',samples[at('41,0')]],
+        ['空中收膝',samples[at('41,4')]],['落地缓冲',samples[at('11,2')]],['回到待机',samples.at(-1)]]) {
+      const card=document.createElement('figure'),img=new Image(),label=document.createElement('figcaption');
+      label.textContent=title;
+      img.alt=title;
+      img.src=body.images[index];
+      card.append(img,label);
+      el('wardrobe').append(card);
+    }
+  }
+  showIdentity();
+  function failStage(error) {
+    replay?.pause();
+    stage = null;
+    el('stageStatus').hidden = false;
+    el('stageStatus').textContent = '武道会网页演出加载失败。' + error.message;
+    el('stage').dataset.ready = 'error';
+    console.error(error);
+  }
+  function showStage(t) {
+    if (!stage) return;
+    try {
+      stage.show(t, {
+        view: el('view').value, facing,
+        fx: el('fx').checked, bones: el('bones').checked
+      });
+      el('stage').dataset.sample=stage.actor.verify(t,facing);
+    } catch (err) {
+      failStage(err);
+    }
+  }
+  async function loadStage() {
+    stage = await createJumpStage(el('stage'), window.STUDY);
+    showStage(Math.floor(tick));
+    if (stage) {
+      el('stageStatus').hidden = true;
+      el('stage').dataset.ready = 'true';
+    }
+  }
+  el('bones').onchange = () => showStage(Math.floor(tick));
+  el('view').onchange = () => {
+    el('motion').checked = el('view').value !== 'close';
+    positionBoards(Math.floor(tick));
+    showStage(Math.floor(tick));
+  };
+  el('fx').onchange = () => {
+    positionBoards(Math.floor(tick));
+    showStage(Math.floor(tick));
+  };
+  el('flip').onclick = () => {
+    facing *= -1;
+    el('flip').setAttribute('aria-pressed', String(facing < 0));
+    document.body.classList.toggle('mirrored', facing < 0);
+    showIdentity();
+    showStage(Math.floor(tick));
+  };
+  function positionBoards(t) {
+    const full = el('motion').checked;
+    const lift = height[t] * 2.17;
+    const baseline = '<path d="M-24 326H344" stroke="#6c869c" stroke-width="1.4"/>';
+    const cel = el('fx').checked ? sequence[t-landing.first] : undefined;
+    const ring = cels[cel]?.board || '';
+    cues.forEach((cue,i)=>{
+      if(cel===i) cue.setAttribute('aria-current','step');
+      else cue.removeAttribute('aria-current');
+    });
+    el('ringNow').textContent = !el('fx').checked ? '特效已隐藏' : ring ?
+      '17100,'+cel+'　触地 +'+(t-touch)+' 拍' : t===touch ? '触地 · 下一拍出环' : '';
+    for (const view of ['original','trace','rig']) {
+      const board = el(view);
+      board.querySelector('svg').setAttribute('viewBox',full ? '-40 -210 400 600' : '0 0 320 355');
+      board.querySelector('.axis').style.display = full ? 'none' : '';
+      board.querySelector('.figure').setAttribute('transform',full ? 'translate(0 '+(-lift)+')' : '');
+      const floor = board.querySelector('.travel');
+      const markup = full ? baseline+ring : '';
+      if (floor._last !== markup) {floor.innerHTML = markup; floor._last = markup}
+    }
+  }
+
+  // 按曝光分段定位。同一张原帧可以在不同时刻重复出现。
+  const nav = el('poses');
+  nav.style.setProperty('--count', shots.length);
+  const buttons = shots.map(({pose, first}, i) => {
+    const button = document.createElement('button');
+    const img = document.createElement('img');
+    img.alt = '';
+    img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(pose.rig);
+    button.append(img, pose.id);
+    button.title = (i+1) + ' · ' + pose.phase + ' · ' + pose.id;
+    button.setAttribute('aria-label', button.title);
+    button.onclick = () => jump(first);
+    nav.append(button);
+    return button;
+  });
+
+  let tick = 0, active = -1;
+  function render(position) {
+    const previous = Math.floor(tick);
+    tick = position >= total ? total-1 : Math.max(0, position);
+    const t = Math.floor(tick);
+    if (active !== -1 && previous === t) return;
+    showStage(t);
+    const i = shots.findIndex(s => t < s.first + s.ticks);
+    if (active === i) {
+      positionBoards(t);
+      return;
+    }
+    if (active >= 0) buttons[active].removeAttribute('aria-current');
+    active = i;
+    buttons[i].setAttribute('aria-current', 'step');
+    const {pose, action, ticks, info} = shots[i];
+    for (const view of ['original','trace','rig']) el(view).innerHTML = pose[view];
+    positionBoards(t);
+    el('poseId').textContent = pose.id;
+    const rising = i>0 && shots[i-1].action===47 && action===47 && shots[i-1].index>shots[i].index;
+    el('phase').textContent = rising ? '缓冲回升' : pose.phase;
+    el('action').textContent = 'AIR ' + action;
+    el('hold').textContent = '显示 ' + ticks + ' 拍';
+    el('info').textContent = info.replace(' · 定轴','');
+    el('note').textContent = rising ? '由最低点向上回收，后脚尖和前脚掌支撑不变，沿原作重复曝光回到戒备。' : '原帧 · '+pose.note;
+  }
+  document.addEventListener('keydown', e => {
+    if (e.altKey || e.ctrlKey || e.metaKey || e.target.tagName === 'SELECT') return;
+    if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+      e.preventDefault();
+      el(e.key === 'ArrowLeft' ? 'prev' : 'next').click();
+    } else if (e.code === 'Space' && !e.target.matches('button,input')) {
+      e.preventDefault();
+      el('play').click();
+    }
+  });
+  render(0);
+  playBattle('martial',total,render).then(player=>{replay=player});
+  loadStage().catch(failStage);
+}
+try {
+  startStudy(window.STUDY);
+} catch (err) {
+  el('error').hidden = false;
+  el('error').textContent = '未能加载动作稿，请检查 study.js 和曝光表。';
+  throw err;
+}
+})();
+</script>
+</body>
+</html>

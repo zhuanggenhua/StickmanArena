@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+ <!-- The existing 05_03 body UVs, mesh and weights are unchanged. The rear gi
+      has a high collar and an uninterrupted back, without the front lapel. -->
+ <path fill="#ff771b" stroke="#09070b" stroke-width="11" stroke-linejoin="round" d="M80 446 Q98 417 141 416 Q188 411 204 445 L211 491 Q198 518 204 571 L205 599 Q214 618 227 656 Q169 683 69 661 Q79 626 91 602 L93 568 Q104 526 80 487Z"/>
+ <path fill="#db520f" d="M87 451 Q100 474 102 511 L114 551 L99 567 L91 531Z M195 445 L208 491 L196 529 L194 552 L182 547 L189 503Z M89 607 L113 612 L91 666 L72 661Z M191 608 L222 654 L207 659Z"/>
+ <path fill="none" stroke="#172d75" stroke-width="10" stroke-linecap="round" d="M111 424 Q147 413 181 423"/>
+ <path fill="#172d75" stroke="#09070b" stroke-width="8" stroke-linejoin="round" d="M90 557 Q145 572 206 554 C213 554 213 564 210 571 Q214 580 211 587 Q215 598 209 604 Q157 619 88 605 Q82 600 86 590 Q82 581 87 574 Q83 564 90 557Z"/>
+ <path fill="none" stroke="#09070b" stroke-width="2.6" d="M88 575 Q143 589 210 570 M87 591 Q147 605 211 587"/>
+</svg>

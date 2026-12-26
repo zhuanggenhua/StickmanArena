@@ -1,0 +1,734 @@
+{
+  "version": 1,
+  "action": "Solar Flare / 太阳拳",
+  "identity": "adult normal Goku, orange gi, no held equipment",
+  "source_manifest": "tools/animation/vfx-web/outputs/remaining/solar-reference/source.json",
+  "source_page": "https://www.youtube.com/watch?v=uzK8tccqFh8",
+  "source_segment": [
+    6.484278,
+    7.884265
+  ],
+  "source_format": "Paused YouTube player frame steps; full video viewport screenshots, NOT native decoded frames. Controls/subtitles remain visible. Source video file not acquired.",
+  "source_size": [
+    873,
+    496
+  ],
+  "source_fps": null,
+  "sample_step": 0.03333333333333333,
+  "source_files": {
+    "tools/animation/vfx-web/outputs/remaining/solar-reference/bt3-000.webp": "7d6b2565332a238b3d32cd31f7b9bf04eda7735a41faac179bf229b6491fa9f2",
+    "tools/animation/vfx-web/outputs/remaining/solar-reference/bt3-001.webp": "47a7cb04b6b4a3a69c597d0415c5f5b3a9c4c91f75ba0989c5ebe16abac7460d",
+    "tools/animation/vfx-web/outputs/remaining/solar-reference/bt3-002.webp": "4f9e5e779e186cbb20c6daa76d8f4a88c896b6559ce0a1338951eb36614b442f",
+    "tools/animation/vfx-web/outputs/remaining/solar-reference/bt3-003.webp": "960bf180a4fde7e177d2bda6d732405e751a9f44c64787816e4e8fca72dbc70d",
+    "tools/animation/vfx-web/outputs/remaining/solar-reference/bt3-004.webp": "6d5e3f0e6474605fecbb22d565f1428889eb13fcba22dc834f2ba3e00f499f82",
+    "tools/animation/vfx-web/outputs/remaining/solar-reference/bt3-005.webp": "552dda4f7febbc8b3eb155f36393d6b54756ebc06501d4fb5a96d44cd9ce62cc",
+    "tools/animation/vfx-web/outputs/remaining/solar-reference/bt3-006.webp": "5b15f4ce8b509887036046593deb5953cab47b349393fa887a7dd6c5b6ba1842",
+    "tools/animation/vfx-web/outputs/remaining/solar-reference/bt3-007.webp": "b40a40cb3a7a0a879a1700c96327f3ba6c6e2ca0eecfad659675a19820bf0431",
+    "tools/animation/vfx-web/outputs/remaining/solar-reference/bt3-008.webp": "87b47bf3cff3598cd696c31bf323e3d1ac44c5d07b918bdfa85aa113f3923c67",
+    "tools/animation/vfx-web/outputs/remaining/solar-reference/bt3-009.webp": "9cebd69f2945da51d00123a97ef803b99a8105f2aa4622d49973800f108b0887",
+    "tools/animation/vfx-web/outputs/remaining/solar-reference/bt3-010.webp": "4f933f762f818dee0da1bcacf731f09e1799810eace1b6f60eb32ed342cbebcb",
+    "tools/animation/vfx-web/outputs/remaining/solar-reference/bt3-011.webp": "3af702a0dbe307e364836c6804f78317a9b8f0fa21a511b8316bafeda008b9a7",
+    "tools/animation/vfx-web/outputs/remaining/solar-reference/bt3-012.webp": "e81d09810369749703cded2836a4e9872fec28a201ba2ba9365c28eb7ca69129",
+    "tools/animation/vfx-web/outputs/remaining/solar-reference/bt3-013.webp": "6d0fa5a5ccf1da2f82c8b353541930ea9ec6779caa9e1e359432670d80ffceb7",
+    "tools/animation/vfx-web/outputs/remaining/solar-reference/bt3-014.webp": "5386a8bb0235349e27a6ea8d2ec27745d14f500493f476ed3ef9d396872e2059",
+    "tools/animation/vfx-web/outputs/remaining/solar-reference/bt3-015.webp": "9072125da4f71cd1a7c15594a49583d476414ec3a5979e2b16920ae28b1c8a6f",
+    "tools/animation/vfx-web/outputs/remaining/solar-reference/bt3-016.webp": "ad345080d2794e365ad97cc9ed0b087a3d64c78a0b76043a8518bc2c619b74fc",
+    "tools/animation/vfx-web/outputs/remaining/solar-reference/bt3-017.webp": "167cbae03a7f8b49129752232851868919b3435ff02d00517f9282211e653a3a",
+    "tools/animation/vfx-web/outputs/remaining/solar-reference/bt3-018.webp": "ca77b5d6d8c002ca7a2c82fafff6cad13ce8a8767522be65fd0516bf050dfe0b",
+    "tools/animation/vfx-web/outputs/remaining/solar-reference/bt3-019.webp": "ec057d7bbd2d3343aa5f0e69d7376efdef7e3e2c850a60447e9decd5e56bc9de",
+    "tools/animation/vfx-web/outputs/remaining/solar-reference/bt3-020.webp": "0fb61057f93f614b86d9911e6b3eed74769887b4e2b779ab599d483446b785b2",
+    "tools/animation/vfx-web/outputs/remaining/solar-reference/bt3-021.webp": "b20add324c73503ebf2112880f080c9693801a3172c4c1d5177a1dcafd576004",
+    "tools/animation/vfx-web/outputs/remaining/solar-reference/bt3-022.webp": "ac8f1ca151d2473b5a680e2ad6d0c035edb99aca34c9f06a6c0bd7c9f735d686",
+    "tools/animation/vfx-web/outputs/remaining/solar-reference/bt3-023.webp": "580656e92e792f8b4743e42ed2f31963d4d677b37149f4116d78a5adbb0a4930",
+    "tools/animation/vfx-web/outputs/remaining/solar-reference/bt3-024.webp": "48889a1569e935c185c9731f0b2a9e83ec2d71d69dc38c93c398fea606bf66ef",
+    "tools/animation/vfx-web/outputs/remaining/solar-reference/bt3-025.webp": "49a9d435634c71530abf213721be5ef7129458cd9a6111a94c016a8a684e784c",
+    "tools/animation/vfx-web/outputs/remaining/solar-reference/bt3-026.webp": "14455ae08e3a6b034a3541020bc7550b6495e99454e8cd993c5ee926f2ce435d",
+    "tools/animation/vfx-web/outputs/remaining/solar-reference/bt3-027.webp": "3deb6b9ea2b51857b2d9a9fc8814d4ca386a43f000f786218f135b2746ceb159",
+    "tools/animation/vfx-web/outputs/remaining/solar-reference/bt3-028.webp": "921d722d41216ac6938edc29c2e88744f4e2116d6960fb3af23a68c4c20ab66b",
+    "tools/animation/vfx-web/outputs/remaining/solar-reference/bt3-029.webp": "849f46e770937cf0d7a18c5780ad7aceec45db54258958290cfb3e998477f847",
+    "tools/animation/vfx-web/outputs/remaining/solar-reference/bt3-030.webp": "e0044c359db61ce9eceb7c25709fd998913d398db04c25437a309017a7a583fb",
+    "tools/animation/vfx-web/outputs/remaining/solar-reference/bt3-031.webp": "68881948c16bb22f2c4e0100dc279f7f4795815f43f062d1b3818702a4bd4d33",
+    "tools/animation/vfx-web/outputs/remaining/solar-reference/bt3-032.webp": "68881948c16bb22f2c4e0100dc279f7f4795815f43f062d1b3818702a4bd4d33",
+    "tools/animation/vfx-web/outputs/remaining/solar-reference/bt3-033.webp": "68881948c16bb22f2c4e0100dc279f7f4795815f43f062d1b3818702a4bd4d33",
+    "tools/animation/vfx-web/outputs/remaining/solar-reference/bt3-034.webp": "68881948c16bb22f2c4e0100dc279f7f4795815f43f062d1b3818702a4bd4d33",
+    "tools/animation/vfx-web/outputs/remaining/solar-reference/bt3-035.webp": "d78e5a00b819c3bee7022d53803aedf91fcbafd7f4a5769da27c12c145bb2012",
+    "tools/animation/vfx-web/outputs/remaining/solar-reference/bt3-036.webp": "43c29146f869366152be644e4c56c6dec726151ea9225901e9660a8ce8ec85ba",
+    "tools/animation/vfx-web/outputs/remaining/solar-reference/bt3-037.webp": "000c44bca217a9272b4c078be07207b796bb8d765264e1b52fa361a21ca1636d",
+    "tools/animation/vfx-web/outputs/remaining/solar-reference/bt3-038.webp": "bdd325288fd187e8a34af25f46cb186026de32e6c9952f8503d37436b5c3434c",
+    "tools/animation/vfx-web/outputs/remaining/solar-reference/bt3-039.webp": "44299a3644cc53b784356e88cbfa3e0f1463572076731c1bb3d2f2bbc06cf773",
+    "tools/animation/vfx-web/outputs/remaining/solar-reference/bt3-040.webp": "6c449edce94cf645229915abea0ce7cda2ed657a46111caa811544f0f72239c6",
+    "tools/animation/vfx-web/outputs/remaining/solar-reference/bt3-041.webp": "4c6d4b1911e3389419e6d9a38890944b550c57c3f2cfa34bbf3ac8c56125900e",
+    "tools/animation/vfx-web/outputs/remaining/solar-reference/bt3-042.webp": "061e8fdaf38d74ec64f4cb1f4968e54b8cb74146def6a92c2fd02e8fc6859832"
+  },
+  "rig": "05_03_PF",
+  "point_order": [
+    "shoulder",
+    "elbow",
+    "wrist",
+    "palm"
+  ],
+  "arm_identity": "Front facing throughout the observed Solar Flare. Anatomical right is viewport left/orange; anatomical left is viewport right/cyan. Never swap chains.",
+  "excluded": {
+    "000-003": "Dust obscures the initial posture.",
+    "024-038": "Visible hand release and turn/continuation under exposure; not copied into stationary project recovery.",
+    "039-042": "Unadopted continuation; 042 clearly starts a following melee attack."
+  },
+  "project_adaptation": {
+    "lead": 0.2,
+    "recover": [
+      1.6,
+      2.0
+    ],
+    "duration": 4.0,
+    "feet": "Keep the established floor contacts. Foot depth/camera displacement in the source is not an extra ground slide.",
+    "temples": "Preserve both palm contacts on the actual target head. Shoulder origins inherit the torso. Native bone lengths are fixed.",
+    "entry": "Approved project idle joins the first readable open-arm source pose during the dust-obscured entry; this is an adaptation, not an observed original pose.",
+    "occlusion": {
+      "arm_groups": [
+        {
+          "side": "left",
+          "nodes": [
+            43,
+            45,
+            20
+          ]
+        },
+        {
+          "side": "right",
+          "nodes": [
+            44,
+            46,
+            14
+          ]
+        }
+      ],
+      "head": "above whole forearms and sleeves; only original rounded palm caps at actual temple contacts may overlap the face",
+      "transition": "Use elbow opening in the torso frame; never source-frame sign."
+    },
+    "source_end": 23,
+    "hold": "Source readable temple hold is adopted through 023; native hold is extended to 1.6s for the uploaded optical timeline.",
+    "temple_calibration": {
+      "method": "Actual Godot head mesh plus approved gi hair; outer facial-opening samples whose 3x3 rendered pixel neighborhood is white. Target-style calibration, not original motion observations.",
+      "points": {
+        "right": [
+          [
+            -0.69,
+            0.0
+          ],
+          [
+            -0.69,
+            0.02
+          ],
+          [
+            -0.69,
+            0.04
+          ],
+          [
+            -0.71,
+            0.06
+          ],
+          [
+            -0.71,
+            0.08
+          ],
+          [
+            -0.71,
+            0.1
+          ],
+          [
+            -0.73,
+            0.12
+          ],
+          [
+            -0.73,
+            0.14
+          ],
+          [
+            -0.73,
+            0.16
+          ],
+          [
+            -0.73,
+            0.18
+          ],
+          [
+            -0.73,
+            0.2
+          ]
+        ],
+        "left": [
+          [
+            0.95,
+            -0.16
+          ],
+          [
+            0.95,
+            -0.14
+          ],
+          [
+            0.95,
+            -0.12
+          ],
+          [
+            0.95,
+            -0.1
+          ],
+          [
+            0.95,
+            -0.08
+          ],
+          [
+            0.95,
+            -0.06
+          ],
+          [
+            0.95,
+            -0.04
+          ],
+          [
+            0.97,
+            -0.02
+          ],
+          [
+            0.97,
+            0.0
+          ],
+          [
+            0.97,
+            0.02
+          ],
+          [
+            0.95,
+            0.04
+          ],
+          [
+            0.95,
+            0.06
+          ],
+          [
+            0.95,
+            0.08
+          ],
+          [
+            0.95,
+            0.1
+          ],
+          [
+            0.95,
+            0.12
+          ],
+          [
+            0.95,
+            0.14
+          ],
+          [
+            0.95,
+            0.16
+          ]
+        ]
+      },
+      "assets": {
+        "assets/rigs/martial/rig.json": "3741ada8071867f4692723c3a5d8f85ee2563bdac1a658672a19c07f6e7a8d38",
+        "assets/rigs/martial/gi_hair.svg": "9a96c6463e9e8314390b7a0f149fee834ee5272b8366cabddbe25040fd711ea5",
+        "assets/rigs/martial/sheet_0.png": "bb0498e8c51b24dae6e16c295ede27f2a0df3dfa6528812e3672c09af18d447c"
+      },
+      "face_axes": {
+        "center": [
+          0.4350000000000003,
+          -0.54
+        ],
+        "x": [
+          1.0099999999999998,
+          -4.163336342344337e-16
+        ],
+        "y": [
+          4.625929269271486e-16,
+          -1.0100000000000002
+        ]
+      },
+      "evidence": {
+        "head.png": "eb54323410cf205e7f3692985855711e573a09a9f0d592c88e1c81b9bf531343",
+        "grid.json": "d7296dc00a51b0521a81e20139abf85a0327126f0362f6a7c0ff7f498b5da481"
+      }
+    },
+    "key_pose_gate": {
+      "status": "passed",
+      "pose_sha256": "6b8b418d837d66bc2a8636904f00fcd6a3443b21ba0a7bbb8315826fa41f7198",
+      "evidence": {
+        "tools/animation/work/spartan-28/solar-key-review/full-4.png": "21d72f01fef4a3b2658c49b65d66471edf058107c5522c10521e5b07f7143804",
+        "tools/animation/work/spartan-28/solar-key-review/close-4.png": "7214bbfc6a8295baaf9607d5113651db5e32c8bac352b9659aec82235a37341d",
+        "tools/animation/work/spartan-28/solar-key-review/full-8.png": "52e5f3b5e34af72874350d303e68526945e8c6ef6dbdea0e3d619e96d33659ac",
+        "tools/animation/work/spartan-28/solar-key-review/close-8.png": "5c6385ae9bdc3cecfbf2b7de9276a3d4a3d2e1ee9f4f7c8d5e4f05c2244c13db",
+        "tools/animation/work/spartan-28/solar-key-review/full-11.png": "c0fdc53d45140bb143af1b82eb4bbcff79708c88b22208281d9a5f062d109db1",
+        "tools/animation/work/spartan-28/solar-key-review/close-11.png": "fe095fe497aedda97f40c04329d5545081955d92795c3097809a9df99348d74b",
+        "tools/animation/work/spartan-28/solar-key-review/full-12.png": "456d03c7fd7183ff2fec014b3adbe2fb328e48f26102e726494d1ef853c903f0",
+        "tools/animation/work/spartan-28/solar-key-review/close-12.png": "2a97f3a5b0e352f4f95d31a92815b6f8d0ed5403a3f1e72f41be44742c92c95c",
+        "tools/animation/work/spartan-28/solar-key-review/full-18.png": "cde7f4f1d06e325eee5f05eabe6c28517b99033c7f125dd6bc14784aa5917880",
+        "tools/animation/work/spartan-28/solar-key-review/close-18.png": "43fb636659e6632d221a8277c3c4c114e695ab5281705a1cad898adbaa4e03a9"
+      },
+      "scope": "Independent source/pose/depth review of 004/008/011/012/018, full viewport and inspection close view. Continuous motion and formal entry require separate review. Key contract covers joints, skin bindings and depth. Secondary cloth motion depends on the whole trajectory and remains subject to non-inverted-mesh checks and independent continuous review."
+    }
+  },
+  "observations": [
+    {
+      "frame": 4,
+      "time": 6.61761,
+      "phase": "spread",
+      "torso_facing": "front",
+      "head": [
+        431,
+        201
+      ],
+      "neck": [
+        433,
+        228
+      ],
+      "hip": [
+        435,
+        295
+      ],
+      "arms": {
+        "right": [
+          [
+            390,
+            224
+          ],
+          [
+            353,
+            208
+          ],
+          [
+            332,
+            193
+          ],
+          [
+            322,
+            183
+          ]
+        ],
+        "left": [
+          [
+            473,
+            224
+          ],
+          [
+            508,
+            202
+          ],
+          [
+            536,
+            177
+          ],
+          [
+            547,
+            163
+          ]
+        ]
+      },
+      "legs": {
+        "right": [
+          [
+            384,
+            350
+          ],
+          [
+            383,
+            400
+          ],
+          [
+            367,
+            411
+          ]
+        ],
+        "left": [
+          [
+            480,
+            347
+          ],
+          [
+            488,
+            403
+          ],
+          [
+            506,
+            411
+          ]
+        ]
+      },
+      "uncertainty": "Original dust and motion blur obscure shoulder surfaces, knee centers and the wrist/palm boundary; those landmarks are estimates. Palm-at-temple and both floor contacts are visible in 012-018.",
+      "occlusion": {
+        "torso_facing": "front",
+        "arms": "Both shoulder-to-elbow-to-palm chains remain on their own anatomical side; sleeves cover forearm roots.",
+        "temples": "Both elbows and wrists remain outboard of the face."
+      }
+    },
+    {
+      "frame": 8,
+      "time": 6.750942,
+      "phase": "raise",
+      "torso_facing": "front",
+      "head": [
+        431,
+        214
+      ],
+      "neck": [
+        433,
+        242
+      ],
+      "hip": [
+        437,
+        302
+      ],
+      "arms": {
+        "right": [
+          [
+            390,
+            235
+          ],
+          [
+            350,
+            208
+          ],
+          [
+            333,
+            188
+          ],
+          [
+            326,
+            176
+          ]
+        ],
+        "left": [
+          [
+            474,
+            235
+          ],
+          [
+            509,
+            205
+          ],
+          [
+            537,
+            177
+          ],
+          [
+            547,
+            161
+          ]
+        ]
+      },
+      "legs": {
+        "right": [
+          [
+            384,
+            354
+          ],
+          [
+            378,
+            403
+          ],
+          [
+            364,
+            413
+          ]
+        ],
+        "left": [
+          [
+            485,
+            355
+          ],
+          [
+            494,
+            404
+          ],
+          [
+            510,
+            414
+          ]
+        ]
+      },
+      "uncertainty": "Original dust and motion blur obscure shoulder surfaces, knee centers and the wrist/palm boundary; those landmarks are estimates. Palm-at-temple and both floor contacts are visible in 012-018.",
+      "occlusion": {
+        "torso_facing": "front",
+        "arms": "Both shoulder-to-elbow-to-palm chains remain on their own anatomical side; sleeves cover forearm roots.",
+        "temples": "Both elbows and wrists remain outboard of the face."
+      }
+    },
+    {
+      "frame": 11,
+      "time": 6.850941,
+      "phase": "fold",
+      "torso_facing": "front",
+      "head": [
+        432,
+        225
+      ],
+      "neck": [
+        433,
+        254
+      ],
+      "hip": [
+        437,
+        309
+      ],
+      "arms": {
+        "right": [
+          [
+            392,
+            246
+          ],
+          [
+            354,
+            222
+          ],
+          [
+            352,
+            205
+          ],
+          [
+            359,
+            193
+          ]
+        ],
+        "left": [
+          [
+            475,
+            245
+          ],
+          [
+            504,
+            220
+          ],
+          [
+            508,
+            202
+          ],
+          [
+            510,
+            190
+          ]
+        ]
+      },
+      "legs": {
+        "right": [
+          [
+            384,
+            352
+          ],
+          [
+            376,
+            401
+          ],
+          [
+            363,
+            410
+          ]
+        ],
+        "left": [
+          [
+            488,
+            355
+          ],
+          [
+            498,
+            402
+          ],
+          [
+            512,
+            411
+          ]
+        ]
+      },
+      "uncertainty": "Original dust and motion blur obscure shoulder surfaces, knee centers and the wrist/palm boundary; those landmarks are estimates. Palm-at-temple and both floor contacts are visible in 012-018.",
+      "occlusion": {
+        "torso_facing": "front",
+        "arms": "Both shoulder-to-elbow-to-palm chains remain on their own anatomical side; sleeves cover forearm roots.",
+        "temples": "Both elbows and wrists remain outboard of the face."
+      }
+    },
+    {
+      "frame": 12,
+      "time": 6.884274,
+      "phase": "temples",
+      "torso_facing": "front",
+      "head": [
+        432,
+        230
+      ],
+      "neck": [
+        433,
+        258
+      ],
+      "hip": [
+        437,
+        309
+      ],
+      "arms": {
+        "right": [
+          [
+            392,
+            249
+          ],
+          [
+            353,
+            226
+          ],
+          [
+            367,
+            218
+          ],
+          [
+            385,
+            211
+          ]
+        ],
+        "left": [
+          [
+            475,
+            248
+          ],
+          [
+            505,
+            225
+          ],
+          [
+            494,
+            218
+          ],
+          [
+            479,
+            212
+          ]
+        ]
+      },
+      "legs": {
+        "right": [
+          [
+            383,
+            352
+          ],
+          [
+            376,
+            400
+          ],
+          [
+            364,
+            409
+          ]
+        ],
+        "left": [
+          [
+            486,
+            352
+          ],
+          [
+            499,
+            401
+          ],
+          [
+            513,
+            409
+          ]
+        ]
+      },
+      "uncertainty": "Original dust and motion blur obscure shoulder surfaces, knee centers and the wrist/palm boundary; those landmarks are estimates. Palm-at-temple and both floor contacts are visible in 012-018.",
+      "occlusion": {
+        "torso_facing": "front",
+        "arms": "Both shoulder-to-elbow-to-palm chains remain on their own anatomical side; sleeves cover forearm roots.",
+        "temples": "Source palms meet the facial sides; exact hair/finger boundary remains partly obscured by dust."
+      }
+    },
+    {
+      "frame": 18,
+      "time": 7.084272,
+      "phase": "hold",
+      "torso_facing": "front",
+      "head": [
+        433,
+        235
+      ],
+      "neck": [
+        434,
+        262
+      ],
+      "hip": [
+        438,
+        313
+      ],
+      "arms": {
+        "right": [
+          [
+            392,
+            251
+          ],
+          [
+            353,
+            226
+          ],
+          [
+            367,
+            218
+          ],
+          [
+            385,
+            212
+          ]
+        ],
+        "left": [
+          [
+            475,
+            251
+          ],
+          [
+            505,
+            226
+          ],
+          [
+            494,
+            218
+          ],
+          [
+            479,
+            213
+          ]
+        ]
+      },
+      "legs": {
+        "right": [
+          [
+            383,
+            354
+          ],
+          [
+            376,
+            400
+          ],
+          [
+            364,
+            409
+          ]
+        ],
+        "left": [
+          [
+            487,
+            354
+          ],
+          [
+            499,
+            401
+          ],
+          [
+            513,
+            409
+          ]
+        ]
+      },
+      "uncertainty": "Original dust and motion blur obscure shoulder surfaces, knee centers and the wrist/palm boundary; those landmarks are estimates. Palm-at-temple and both floor contacts are visible in 012-018.",
+      "occlusion": {
+        "torso_facing": "front",
+        "arms": "Both shoulder-to-elbow-to-palm chains remain on their own anatomical side; sleeves cover forearm roots.",
+        "temples": "Source palms meet the facial sides; exact hair/finger boundary remains partly obscured by dust."
+      }
+    }
+  ]
+}

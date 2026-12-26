@@ -3,6 +3,7 @@ render_mode unshaded, cull_disabled, depth_draw_never, shadows_disabled;
 // Port of remaining/charge-volume.js (003, volume). The rig origin is at
 // the feet. Only the ground sparks need their old negative offset removed.
 uniform float phase;
+uniform float brightness = 1.0;
 uniform float peak;
 uniform bool rear;
 uniform vec3 actor_normal = vec3(0.0,0.0,1.0);
@@ -177,6 +178,6 @@ float off=max(0.0,age-cut);
       a*=1.0-smoothstep(0.005,0.16,off+0.15*n*step(0.001,off));
       if(layer!=5)a*=smoothstep(-48.0,-31.0,point.y);
 
-    ALBEDO=tint;
+    ALBEDO=tint*brightness;
     ALPHA=clamp(a,0.0,1.0);
 }

@@ -26,7 +26,7 @@ func _panel(c: CanvasItem, coords: Array, color: Color, outline := 0.0) -> void:
 		c.draw_polyline(points, ink, outline, true)
 
 
-func body(c: Node2D, neck: Vector2, hip: Vector2) -> void:
+func body(c: Node2D, neck: Vector2, hip: Vector2, front: bool = true) -> void:
 	var down := neck.direction_to(hip)
 	var length := neck.distance_to(hip)
 	if length < 1.0:
@@ -53,10 +53,11 @@ func body(c: Node2D, neck: Vector2, hip: Vector2) -> void:
 	c.draw_polyline(PackedVector2Array([Vector2(-24,70),Vector2(-9,73),
 		Vector2(9,74),Vector2(23,71)]),ink,2.1,true)
 	_panel(c, [-17,-6,19,-6,19,11,10,15,-13,11],trim.lightened(.06),2.4)
-	var zip := PackedVector2Array([Vector2(10,13),Vector2(11,33),Vector2(10,51),
-		Vector2(12,64),Vector2(10,74),Vector2(10,81)])
-	c.draw_polyline(zip,ink,2.6,true)
-	c.draw_line(Vector2(10,15),Vector2(10,20),piping,2.7,true)
+	if front:
+		var zip := PackedVector2Array([Vector2(10,13),Vector2(11,33),Vector2(10,51),
+			Vector2(12,64),Vector2(10,74),Vector2(10,81)])
+		c.draw_polyline(zip,ink,2.6,true)
+		c.draw_line(Vector2(10,15),Vector2(10,20),piping,2.7,true)
 	c.draw_set_transform(Vector2.ZERO)
 
 

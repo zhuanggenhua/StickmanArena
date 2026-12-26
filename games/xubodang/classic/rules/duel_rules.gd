@@ -1,6 +1,9 @@
 class_name DuelRules
 extends RefCounted
 
+const CloneLayout := preload("../../shared/skills/clone_layout.gd")
+const Clones := preload("../../shared/skills/clone_policy.gd")
+
 class Fighter:
 	var actor: String
 	var player_id: String
@@ -11,7 +14,14 @@ class Fighter:
 	var buffs: Dictionary[String, String] = {}
 	var shields: Array[Dictionary] = []
 	var location: String = "0"
-	var clones: int = 0
+	# Stable summon slots. Their number belongs to the summoning skill, not the renderer.
+	var clone_energy: PackedInt32Array = PackedInt32Array()
+	var clones: int:
+		get:
+			var alive: int = 0
+			for energy: int in clone_energy:
+				alive += int(energy >= 0)
+			return alive
 	var door_hp: int = 0
 	var arrows: int = 0
 
@@ -38,8 +48,11 @@ class Fighter:
 
 
 static func cost(actor: Fighter, id: String) -> int:
-	var skill: Dictionary = DuelData.SKILLS[id]
-	var price: int = int(id[1])
+	return _price(actor, id, DuelData.SKILLS[id])
+
+
+static func _price(actor: Fighter, id: String, skill: Dictionary) -> int:
+	var price: int = Clones.price(id, skill)
 	if actor.buffs.has("赛亚人") and str(skill["name"]).contains("波") or actor.buffs.has("城墙") and id == "012":
 		price -= 1
 	return maxi(0, price)
@@ -68,7 +81,7 @@ static func _snapshot(fighters: Array[Fighter]) -> Array[Dictionary]:
 	var states: Array[Dictionary] = []
 	for f: Fighter in fighters:
 		states.append({"id": f.player_id, "hp": f.hp, "power": f.power, "door": f.door_hp,
-			"shields": f.shields.duplicate(true), "clones": f.clones, "buffs": f.buffs.duplicate(),
+			"shields": f.shields.duplicate(true), "clones": f.clones, "clone_energy": Array(f.clone_energy), "buffs": f.buffs.duplicate(),
 			"location": f.location, "arrows": f.arrows})
 	return states
 
@@ -77,12 +90,15 @@ static func resolve(fighters: Array[Fighter], ids: PackedStringArray) -> Diction
 	# 两边都合法后才扣费，无效回合不改变任何一方。
 	if fighters.size() != 2 or ids.size() != 2 or not can_use(fighters[0], ids[0]) or not can_use(fighters[1], ids[1]):
 		return {}
+	var moves: Array[Dictionary] = [DuelData.SKILLS[ids[0]].duplicate(true), DuelData.SKILLS[ids[1]].duplicate(true)]
+	return _resolve_moves(fighters, ids, moves)
+
+
+static func _resolve_moves(fighters: Array[Fighter], ids: PackedStringArray, moves: Array[Dictionary]) -> Dictionary:
 	var before: Array[Dictionary] = _snapshot(fighters)
 	var effective: PackedStringArray = ids.duplicate()
 	var events: Array[Dictionary] = []
-	var moves: Array[Dictionary] = [DuelData.SKILLS[ids[0]].duplicate(true), DuelData.SKILLS[ids[1]].duplicate(true)]
 	var active_swords: Array[bool] = [fighters[0].buffs.has("无限"), fighters[1].buffs.has("无限")]
-	var clones: PackedInt32Array = PackedInt32Array([fighters[0].clones, fighters[1].clones])
 	var order: Array[int] = [0, 1]
 	if fighters[0].player_id > fighters[1].player_id:
 		order.reverse()
@@ -92,7 +108,7 @@ static func resolve(fighters: Array[Fighter], ids: PackedStringArray) -> Diction
 	for side: int in order:
 		var actor: Fighter = fighters[side]
 		if not actor.cheats:
-			actor.power -= cost(actor, ids[side])
+			actor.power -= _price(actor, ids[side], moves[side])
 	var spent: Array[Dictionary] = _snapshot(fighters)
 	var disaster: bool = moves[0].get("special") == "灾害" or moves[1].get("special") == "灾害"
 	if disaster:
@@ -105,13 +121,47 @@ static func resolve(fighters: Array[Fighter], ids: PackedStringArray) -> Diction
 				effective[side] = ids[1 - side]
 				moves[side] = original[1 - side].duplicate(true)
 	for side: int in order:
-		_prepare(fighters[side], moves[side], clones[side])
+		_prepare(fighters[side], moves[side])
+	var clone_casts: Array[PackedInt32Array] = [PackedInt32Array(), PackedInt32Array()]
+	for side: int in order:
+		if Clones.permits(effective[side], moves[side]):
+			for unit: int in fighters[side].clone_energy.size():
+				var energy: int = fighters[side].clone_energy[unit]
+				var price: int = Clones.price(effective[side], moves[side])
+				if energy >= price and energy > 0:
+					clone_casts[side].append(unit)
+					fighters[side].clone_energy[unit] -= price
 	var prepared: Array[Dictionary] = _snapshot(fighters)
 	for side: int in order:
 		if active_swords[side]:
+			var target_unit: int = _target_units(fighters[1 - side])[0]
+			var sword_feedback: Array[Dictionary]=[]
 			sword_hits[side] = _apply_attack(fighters[side], fighters[1 - side],
-				{"damage": 1, "range": ["0", "1"], "longrang": true, "bullet": "Sword"}, moves[1 - side])
-			events.append({"source": side, "kind": &"sword", "after": _snapshot(fighters)})
+				{"damage": 1, "range": ["0", "1"], "longrang": true, "bullet": "Sword"}, moves[1 - side],sword_feedback,target_unit)
+			events.append({"source": side, "source_unit": -1, "target": 1 - side, "target_unit": target_unit,
+				"kind": &"sword", "hit": sword_hits[side], "delay": 0.0, "after": _snapshot(fighters)})
+			_attach_feedback(events.back(),sword_feedback,side)
+	var simultaneous_melee: bool = effective[0] == "000" and effective[1] == "000" and not clone_casts[0].is_empty() and not clone_casts[1].is_empty()
+	var melee_pairs: Array[Dictionary] = [{}, {}]
+	if simultaneous_melee:
+		var paired: Array[PackedInt32Array] = [clone_casts[0].duplicate(), clone_casts[1].duplicate()]
+		for side: int in 2:
+			if paired[side].size() > clone_casts[1 - side].size():
+				paired[side] = CloneLayout.outer_units(clone_casts[side], fighters[side].clone_energy.size(), side, clone_casts[1 - side].size())
+		for pair_index: int in mini(paired[0].size(), paired[1].size()):
+			var left: int = paired[0][pair_index]
+			var right: int = paired[1][pair_index]
+			melee_pairs[0][left] = right
+			melee_pairs[1][right] = left
+		# In an unequal exchange the outnumbered body also counters a distinct
+		# clone. All three opponents therefore land their reserved attacks.
+		for side: int in 2:
+			if clone_casts[side].size() >= clone_casts[1 - side].size():
+				continue
+			for unit: int in clone_casts[1 - side]:
+				if not melee_pairs[1 - side].has(unit):
+					melee_pairs[side][-1] = unit
+					break
 	var attack_order: Array[int] = order.duplicate()
 	attack_order.sort_custom(func(a: int, b: int) -> bool: return int(moves[a].get("speed", 0)) > int(moves[b].get("speed", 0)))
 	for side: int in attack_order:
@@ -119,24 +169,57 @@ static func resolve(fighters: Array[Fighter], ids: PackedStringArray) -> Diction
 		var move: Dictionary = moves[side]
 		if 1 not in move["type"]:
 			continue
-		if moves[other].get("special") == "反射" and move.has("bullet"):
-			reflected[side] = true
-			hit[side] = _apply_attack(fighters[other], fighters[side], move, move)
-		else:
-			hit[side] = _apply_attack(fighters[side], fighters[other], move, moves[other])
-		events.append({"source": side, "kind": &"reflect" if reflected[side] else &"attack",
-			"after": _snapshot(fighters)})
+		reflected[side] = moves[other].get("special") == "反射" and move.has("bullet")
+		var target_side: int = side if reflected[side] else other
+		var targets: PackedInt32Array = _target_units(fighters[target_side])
+		var attackers: PackedInt32Array = PackedInt32Array([-1])
+		attackers.append_array(clone_casts[side])
+		if attackers.size() > 1 and targets.size() > 1:
+			# Match bodies and lanes in a group exchange; one incoming attacker still hits a copy first.
+			targets.reverse()
+		var serial: int = 0
+		for unit: int in attackers:
+			# Intent and energy were reserved before the simultaneous exchange.
+			# Match copies once. Surplus copies attack the body, never recycle a defeated copy.
+			var target_unit: int = targets[serial % targets.size()]
+			if simultaneous_melee:
+				target_unit = melee_pairs[side].get(unit, -1)
+			if not simultaneous_melee and target_unit >= 0 and fighters[target_side].clone_energy[target_unit] < 0:
+				target_unit = _target_units(fighters[target_side])[0]
+			var feedback: Array[Dictionary]=[]
+			var landed: bool = _apply_attack(fighters[other] if reflected[side] else fighters[side],
+				fighters[target_side], move, move if reflected[side] else moves[other],feedback,target_unit,unit)
+			hit[side] = hit[side] or landed
+			var delay: float = Clones.MELEE_STAGGER * (unit + 1) if unit >= 0 and not move.get("longrang", false) else 0.0
+			events.append({"source": side, "source_unit": unit, "target": target_side, "target_unit": target_unit,
+				"kind": &"reflect" if reflected[side] else &"attack", "hit": landed, "delay": delay,
+				"after": _snapshot(fighters)})
+			_attach_feedback(events.back(),feedback,other if reflected[side] else side)
+			serial += 1
+	var exhausted: Array[PackedInt32Array] = [PackedInt32Array(), PackedInt32Array()]
+	for side: int in order:
+		for unit: int in fighters[side].clone_energy.size():
+			if fighters[side].clone_energy[unit] == 0:
+				exhausted[side].append(unit)
+				fighters[side].clone_energy[unit] = -1
 	var winner := _winner(fighters, moves)
 	return {"selected": ids.duplicate(), "effective": effective, "before": before, "spent": spent,
 		"prepared": prepared, "events": events, "moves": moves, "swords": active_swords, "sword_hits": sword_hits, "hits": hit, "reflected": reflected,
+		"clone_casts": clone_casts, "exhausted": exhausted,
 		"disaster": disaster, "result": _result_label(fighters, winner), "winner": winner}
 
 
-static func _prepare(actor: Fighter, move: Dictionary, clones: int) -> void:
+static func _target_units(actor: Fighter) -> PackedInt32Array:
+	var units: PackedInt32Array = PackedInt32Array()
+	for unit: int in range(actor.clone_energy.size() - 1, -1, -1):
+		if actor.clone_energy[unit] >= 0:
+			units.append(unit)
+	units.append(-1)
+	return units
+
+
+static func _prepare(actor: Fighter, move: Dictionary) -> void:
 	var kinds: Array = move["type"]
-	for field: String in ["power", "damage", "defense"]:
-		if move.has(field):
-			move[field] = int(move[field]) * (1 + clones)
 	if 0 in kinds and actor.power < 4:
 		actor.power += int(move.get("power", 0))
 	if 3 in kinds or move.get("special") == "气功":
@@ -152,7 +235,8 @@ static func _prepare(actor: Fighter, move: Dictionary, clones: int) -> void:
 		if "门" in move.get("buff", []):
 			actor.door_hp = 6
 		if "分身" in move.get("buff", []):
-			actor.clones = 2
+			actor.clone_energy.resize(int(move.get("summons", Clones.SUMMON_COUNT)))
+			actor.clone_energy.fill(Clones.ENERGY)
 
 
 static func _misses(actor: Fighter, defender: Fighter, move: Dictionary, counter: Dictionary) -> bool:
@@ -169,28 +253,46 @@ static func _misses(actor: Fighter, defender: Fighter, move: Dictionary, counter
 	return not zones.any(func(zone: String) -> bool: return zone.contains(defender.location))
 
 
-static func _apply_attack(actor: Fighter, defender: Fighter, move: Dictionary, counter: Dictionary) -> bool:
+static func _attach_feedback(event: Dictionary,feedback: Array[Dictionary],side: int) -> void:
+	if feedback.is_empty():return
+	for effect: Dictionary in feedback:effect.side=side
+	event.feedback=feedback
+
+
+static func _apply_attack(actor: Fighter, defender: Fighter, move: Dictionary, counter: Dictionary,
+		feedback: Array[Dictionary],target_unit: int = -1, source_unit: int = -1) -> bool:
 	var damage: int = int(move.get("damage", 0))
 	if int(move.get("target", 0)) == 1:
+		var before: int=actor.hp
 		actor.change_hp(-damage)
+		feedback.append({"kind":&"heal","amount":actor.hp-before,"unit":-1})
 		return false
 	var ranged: bool = bool(move.get("longrang", false))
 	var special: String = str(move.get("special", ""))
 	if not ranged and defender.buffs.has("陷阱"):
 		defender.buffs.erase("陷阱")
-		actor.change_hp(-2)
+		if source_unit < 0:
+			var before: int=actor.hp
+			actor.change_hp(-2)
+			feedback.append({"kind":&"trap","amount":before-actor.hp,"unit":-1})
+		else:
+			var present: bool=actor.clone_energy[source_unit]>=0
+			actor.clone_energy[source_unit] = -1
+			feedback.append({"kind":&"trap","amount":0,"unit":source_unit,"removed":present})
 		return false
-	if special == "冲撞":
+	if special == "冲撞" and source_unit < 0:
 		damage += actor.shields.size() * 2
-	if actor.buffs.has("城墙") and move.get("bullet") == "Crossbow":
+	if source_unit < 0 and actor.buffs.has("城墙") and move.get("bullet") == "Crossbow":
 		damage += defender.arrows
-	if actor.buffs.has("赛亚人") and move.get("name") == "龟波气功":
+	if source_unit < 0 and actor.buffs.has("赛亚人") and move.get("name") == "龟波气功":
 		damage += 2
-	if actor.buffs.has("斯巴达"):
+	if source_unit < 0 and actor.buffs.has("斯巴达"):
 		damage += 1
-	if actor.buffs.has("双倍"):
+	if source_unit < 0 and actor.buffs.has("双倍"):
 		damage *= 2
+		var before: int=actor.hp
 		actor.change_hp(-1)
+		feedback.append({"kind":&"sacrifice","amount":before-actor.hp,"unit":-1})
 	if special == "灾害":
 		damage = defender.hp
 	if defender.buffs.has("斯巴达"):
@@ -205,24 +307,36 @@ static func _apply_attack(actor: Fighter, defender: Fighter, move: Dictionary, c
 	if _misses(actor, defender, move, counter):
 		return false
 	if move.get("pierce", false):
-		defender.change_hp(-damage)
+		if target_unit >= 0 and damage > 0:
+			defender.clone_energy[target_unit] = -1
+		else:
+			defender.change_hp(-damage)
 		return true
-	var remaining: int = _break_shields(actor, defender, damage, int(move.get("broken", 0)), ranged)
-	if remaining > 0 and defender.clones > 0:
-		var lost_clones: int = mini(remaining, defender.clones)
-		defender.clones -= lost_clones
-		remaining -= lost_clones
+	var remaining: int = _break_shields(actor, defender, damage, int(move.get("broken", 0)),ranged,feedback,source_unit)
+	if remaining > 0 and target_unit >= 0:
+		defender.clone_energy[target_unit] = -1
+		remaining = 0
 	defender.change_hp(-remaining)
 	if move.get("bullet") == "Crossbow" and remaining > 0:
 		defender.arrows += 1
-	if actor.buffs.has("吸血") and not ranged:
+	if source_unit < 0 and actor.buffs.has("吸血") and not ranged:
+		var before: int=actor.hp
 		actor.change_hp(damage)
+		feedback.append({"kind":&"heal","amount":actor.hp-before,"unit":-1})
 	return true
 
 
-static func _break_shields(actor: Fighter, defender: Fighter, damage: int, broken: int, ranged: bool) -> int:
+static func _break_shields(actor: Fighter, defender: Fighter, damage: int, broken: int, ranged: bool,
+		feedback: Array[Dictionary],source_unit: int = -1) -> int:
 	if not defender.shields.is_empty() and defender.buffs.has("尖刺") and not ranged:
-		actor.change_hp(-1)
+		if source_unit < 0:
+			var before: int=actor.hp
+			actor.change_hp(-1)
+			feedback.append({"kind":&"counter","amount":before-actor.hp,"unit":-1})
+		else:
+			var present: bool=actor.clone_energy[source_unit]>=0
+			actor.clone_energy[source_unit] = -1
+			feedback.append({"kind":&"counter","amount":0,"unit":source_unit,"removed":present})
 	for index: int in range(defender.shields.size() - 1, -1, -1):
 		var shield: Dictionary = defender.shields[index]
 		var points: int = int(shield["points"]) + int(defender.buffs.has("坚固"))

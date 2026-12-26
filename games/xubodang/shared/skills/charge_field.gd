@@ -60,6 +60,12 @@ func _layer(mesh: Mesh) -> MeshInstance3D:
 	return node
 
 
+func tune(field: float, rim: float) -> void:
+	_material.set_shader_parameter("brightness",field)
+	if _rear: _rear.set_shader_parameter("brightness",field)
+	if _light: _light.set_shader_parameter("brightness",rim)
+
+
 func sample(phase: float, plane: Basis, anchor: Vector2) -> void:
 	_anchor = anchor
 	align_to_actor(plane)

@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>石中剑 · 贯穿演出</title>
+  <link rel="stylesheet" href="lab.css">
+  <script src="../../spartan-28/three-bundle.js"></script>
+  <script type="module" src="player.js?v=steady1"></script>
+</head>
+<body data-ready="false">
+<main>
+  <nav>
+    <div class="line">
+      <strong>石中剑</strong><span class="tag">网页试作</span>
+      <a href="../../../outputs/character-action-preview.html#spartan/sunlight" target="_top">实机与骨架描线 ↗</a>
+    </div>
+    <div class="line">
+      <select id="pace" aria-label="演出时长" disabled><option value="long">演出节奏 · 10 秒</option><option value="short">战斗节奏 · 3.6 秒</option></select>
+      <label for="source">对照</label>
+      <select id="source" disabled aria-label="选择对照画面"></select>
+      <button id="solo" aria-pressed="false">只看试作</button>
+    </div>
+  </nav>
+  <div id="views">
+    <figure id="work">
+      <figcaption><select id="view" aria-label="剑气机位"><option value="game">竞技场 · 光柱冲击波</option><option value="values">黑白 · 动势</option><option value="side">密度 · 侧面</option><option value="oblique">密度 · 斜侧</option><option value="axis">密度 · 轴向</option></select><span id="status">准备底片…</span></figcaption>
+      <canvas id="stage" width="1280" height="720" aria-label="石中剑网页光效与战斗全幅"></canvas>
+    </figure>
+    <aside>
+      <figure>
+        <figcaption><b id="title">游戏选帧</b><span id="stamp"></span></figcaption>
+        <div id="reference"></div>
+      </figure>
+      <div class="credit">
+        <span id="coverage"></span>
+        <a id="origin" target="_blank" rel="noopener noreferrer" hidden>原片此处 ↗</a>
+      </div>
+      <p id="note"></p>
+    </aside>
+  </div>
+  <p id="error" hidden role="alert"></p>
+  <div id="events">
+    <div id="beats" role="group" aria-label="演出节点"></div>
+    <label class="toggle"><input type="checkbox" id="segment">本段循环</label>
+  </div>
+  <div class="controls">
+    <button id="prev" disabled>上一帧</button>
+    <button id="play" disabled>播放</button>
+    <button id="next" disabled>下一帧</button>
+    <input type="range" id="seek" min="0" max="216" step="1" value="104" disabled aria-label="试作进度">
+    <output id="clock" for="seek"></output>
+    <select id="speed" aria-label="播放速度">
+      <option>0.1</option><option>0.25</option><option>0.5</option>
+      <option selected>1</option><option>1.5</option><option>2</option>
+    </select>
+    <label class="toggle"><input id="loop" type="checkbox" checked>循环</label>
+  </div>
+  <div id="mix">
+    <div id="layers" role="group" aria-label="效果分层">
+      <label><input type="checkbox" id="charge" checked>蓄力</label>
+      <label><input type="checkbox" id="beam" checked>光柱</label>
+      <label><input type="checkbox" id="recoil" checked>反冲</label>
+      <label><input type="checkbox" id="shock" checked>冲击前沿</label>
+      <label><input type="checkbox" id="ground" checked>地面</label>
+      <label><input type="checkbox" id="impact" checked>爆发</label>
+      <label><input type="checkbox" id="sparks" checked>粒子</label>
+    </div>
+    <div id="sliders">
+      <label>亮度<input id="brightness" type="range" min="0.3" max="1.8" step="0.05" value="1"><output for="brightness">100%</output></label>
+      <label>波宽<input id="width" type="range" min="0.4" max="1.8" step="0.05" value="1"><output for="width">100%</output></label>
+      <label>粒子强度<input id="density" type="range" min="0" max="2" step="0.05" value="1"><output for="density">100%</output></label>
+    </div>
+    <button id="reset">恢复默认</button>
+  </div>
+</main>
+</body>
+</html>

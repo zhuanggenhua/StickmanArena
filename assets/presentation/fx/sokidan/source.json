@@ -1,0 +1,14 @@
+{
+  "source": "tools/animation/vfx-web/outputs/remaining/sokidan.js",
+  "sha256": "008706576ddbfb6040567e76bd67840fb38eac4f2f45bbfe15409be06416e671",
+  "cell": 256,
+  "columns": 6,
+  "chargeFrames": 21,
+  "impactFrames": 11,
+  "sourceFPS": 60,
+  "origin": [
+    128,
+    128
+  ],
+  "chargeWidth": 54
+}

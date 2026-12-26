@@ -1,6 +1,7 @@
 shader_type spatial;
 render_mode blend_add, unshaded, cull_disabled, depth_draw_never, shadows_disabled;
 uniform float phase;
+uniform float brightness = 1.0;
 varying float floor_layer;
 void vertex() {
 	floor_layer = abs(NORMAL.y)>0.8 ? 1.0 : (abs(NORMAL.y)>0.02 ? 2.0 : 0.0);
@@ -50,6 +51,6 @@ void fragment() {
 			*flicker*(1.0+hit)*(1.0-smoothstep(0.55,0.96,r))
 			*smoothstep(0.30,0.39,t)*(1.0-smoothstep(0.72,0.79,t));
 	}
-	ALBEDO = mix(vec3(1.0,0.46,0.04),vec3(1.0,0.94,0.64),smoothstep(0.3,1.6,intensity));
+	ALBEDO = brightness * mix(vec3(1.0,0.46,0.04),vec3(1.0,0.94,0.64),smoothstep(0.3,1.6,intensity));
 	ALPHA = clamp(intensity,0.0,1.0);
 }

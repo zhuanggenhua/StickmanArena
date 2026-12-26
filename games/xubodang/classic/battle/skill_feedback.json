@@ -1,0 +1,380 @@
+{
+  "010.heal": {"stop":0,"kick":0,"zoom":0,"decay":1,"sound":"guard","gain":-16,"pitch":1.85},
+  "011.enter": {"stop":0,"kick":1.9,"zoom":0.2,"decay":8,"sound":"floor","gain":-8,"pitch":1.12},
+  "011.exit": {"stop":0,"kick":2.4,"zoom":0.3,"decay":10,"sound":"step","gain":-5,"pitch":0.83},
+  "012.fire": {"stop":1,"kick":2.6,"zoom":0.45,"decay":7,"sound":"pierce","gain":-7,"pitch":1.48},
+  "012.hit": {"stop":4,"kick":4.8,"zoom":1.2,"decay":12,"sound":"pierce","gain":-4,"pitch":0.87},
+  "012.reflect": {"stop":2,"kick":2.5,"zoom":0.4,"decay":7,"sound":"guard","gain":-7,"pitch":1.36},
+  "013.raise": {"stop":0,"kick":0,"zoom":0.26,"decay":10,"sound":"guard","gain":-15,"pitch":1.56},
+  "013.reflect": {"stop":3,"kick":4.6,"zoom":1.25,"decay":10,"sound":"guard","gain":-4,"pitch":1.23},
+  "020.raise": {"stop":0,"kick":1.4,"zoom":0.3,"decay":7,"sound":"guard","gain":-10,"pitch":0.78},
+  "020.counter": {"stop":4,"kick":5.4,"zoom":1.5,"decay":12,"sound":"pierce","gain":-3,"pitch":0.83},
+  "021.charge": {"stop":0,"kick":0,"zoom":1,"decay":29,"sound":"guard","gain":-15,"pitch":0.64},
+  "021.push": {"stop":0,"kick":2,"zoom":0.35,"decay":7,"sound":"step","gain":-7,"pitch":0.86},
+  "021.hit": {"stop":5,"kick":7.2,"zoom":2.1,"decay":14,"sound":"punch","gain":-2,"pitch":0.81},
+  "021.break": {"stop":6,"kick":8,"zoom":2.5,"decay":15,"sound":"guard","gain":-2,"pitch":0.62},
+  "021.block": {"stop":3,"kick":3.8,"zoom":0.9,"decay":9,"sound":"guard","gain":-5,"pitch":0.92},
+  "sequences": {
+    "casts": {
+      "010": {
+        "duration":90, "gain":30,
+        "heal": {"start":0,"length":55,"scale":1,"count":9,"color":"ffb739"}
+      },
+      "011": {
+        "duration":166, "buried":66, "emerge":108, "margin":5,
+        "cut": {"start":29,"length":22,"scale":1,"count":9,"color":"91644b"},
+        "enter": {"start":47,"length":31,"scale":1,"count":11,"color":"947360"},
+        "exit": {"start":109,"length":36,"scale":1.08,"count":16,"color":"ac8865"},
+        "rim": {"start":30,"length":124,"scale":1,"count":17,"color":"805440"}
+      },
+      "012": {
+        "duration":140, "kick":0, "recover":14,
+        "fire": {"start":0,"length":11,"scale":1,"count":7,"color":"ffd063"},
+        "trail": {"length":2.7,"scale":1,"color":"ffb323"},
+        "hit": {"start":0,"length":16,"scale":1,"count":10,"color":"ff872b"}
+      },
+      "013": {
+        "duration":142, "ward":{"start":23.4,"length":31.8,"scale":1.12},
+        "reflect":{"length":14.4,"scale":1.24}
+      },
+      "020": {
+        "duration":142, "ward":{"start":23.4,"length":31.8,"scale":1},
+        "parry":{"start":0,"length":10.8,"scale":1.12},
+        "counter":{"start":2.4,"length":15.6,"scale":1.24}
+      },
+      "021": {
+        "duration":180, "retreat":{"start":123,"profile":"hop","tuck_pose":22,"landing_pose":70},
+        "charge":{"start":25.2,"length":37.8,"scale":1.1},
+        "dust":{"start":60,"length":34.2,"scale":1.12},
+        "slash":{"start":90.6,"length":19.2,"scale":1},
+        "impact":{"start":0,"length":27.6,"scale":1.1}
+      }
+    },
+    "version": 1,
+    "fps": 60,
+    "layers": {},
+    "returns": {
+      "hop": {
+        "plant":4, "flight_base":8, "units_per_frame":34,
+        "flight_min":10, "flight_max":22, "rise_per_unit":0.15, "height_limit":62,
+        "settle":8, "feedback":"000.return"
+      }
+    },
+    "skills": {
+      "000.martial": [
+        {
+          "track": "motion",
+          "asset": "strike",
+          "motion":"MartialLight", "miss_motion":"MartialWhiff", "contact_pose":8,
+          "approach":{"curve":"linear","hold_ratio":0.1111111111111111,"rush":true},
+          "reach":{"offset":13,"clash":-46},
+          "retreat":{"profile":"hop"},
+          "start": 18,
+          "length": 29,
+          "anchor": "cast"
+        },
+        {
+          "track": "fx",
+          "asset": "contact",
+          "start": -1,
+          "length": 13,
+          "anchor": "hit"
+        },
+        {
+          "track": "camera",
+          "asset": "impulse",
+          "start": 0,
+          "length": 10,
+          "anchor": "hit"
+        },
+        {
+          "track": "audio",
+          "asset": "impact",
+          "start": 0,
+          "length": 1,
+          "anchor": "hit"
+        }
+      ],
+      "000.ninja": [
+        {
+          "track": "motion",
+          "asset": "strike",
+          "motion":"NinjaPunch", "miss_motion":"NinjaPunch", "contact_pose":10,
+          "approach":{"curve":"quad","hold_ratio":0,"rush":false},
+          "reach":{"offset":13,"clash":-46},
+          "retreat":{"profile":"hop"},
+          "start": 18,
+          "length": 26,
+          "anchor": "cast"
+        },
+        {
+          "track": "fx",
+          "asset": "contact",
+          "start": -1,
+          "length": 11,
+          "anchor": "hit"
+        },
+        {
+          "track": "camera",
+          "asset": "impulse",
+          "start": 0,
+          "length": 10,
+          "anchor": "hit"
+        },
+        {
+          "track": "audio",
+          "asset": "impact",
+          "start": 0,
+          "length": 1,
+          "anchor": "hit"
+        }
+      ],
+      "000.spartan": [
+        {
+          "track": "motion",
+          "asset": "strike",
+          "motion":"SpartanThrust", "miss_motion":"SpartanThrust", "contact_pose":10,
+          "approach":{"curve":"quad","hold_ratio":0,"rush":false},
+          "reach":{"offset":215,"clash":101},
+          "retreat":{"profile":"hop","tuck_pose":22,"landing_pose":70},
+          "start": 18,
+          "length": 26,
+          "anchor": "cast"
+        },
+        {
+          "track": "fx",
+          "asset": "contact",
+          "start": -1,
+          "length": 11,
+          "anchor": "hit"
+        },
+        {
+          "track": "camera",
+          "asset": "impulse",
+          "start": 0,
+          "length": 10,
+          "anchor": "hit"
+        },
+        {
+          "track": "audio",
+          "asset": "impact",
+          "start": 0,
+          "length": 1,
+          "anchor": "hit"
+        },
+        {"track":"weapon","asset":"spear","start":18,"length":26,"anchor":"cast","amount":1,"width":1,"curve":"smooth","peak":50}
+      ],
+      "040.spartan": [
+        {
+          "track": "motion",
+          "asset": "arc_pose",
+          "start": 0,
+          "length": 216,
+          "anchor": "cast"
+        },
+        {
+          "track": "fx",
+          "asset": "arc_field",
+          "start": 0,
+          "length": 216,
+          "anchor": "cast"
+        },
+        {
+          "track": "camera",
+          "asset": "arc_lens",
+          "start": 0,
+          "length": 216,
+          "anchor": "cast"
+        },
+        {"track":"weapon","asset":"sword","start":14,"length":185,"anchor":"cast","amount":1,"width":1,"curve":"smooth","peak":50},
+        {"track":"arc_pool","asset":"arc_pool","start":15,"length":80,"anchor":"cast","amount":1,"scale":1},
+        {"track":"arc_motes","asset":"arc_motes","start":16,"length":65,"anchor":"cast","amount":1,"scale":1,"density":1},
+        {"track":"arc_blade","asset":"arc_blade","start":15,"length":68,"anchor":"cast","amount":1,"scale":1},
+        {"track":"arc_sweep","asset":"arc_sweep","start":75,"length":10,"anchor":"cast","amount":1,"scale":1},
+        {"track":"arc_recoil","asset":"arc_recoil","start":79,"length":10,"anchor":"cast","amount":1,"scale":1},
+        {"track":"arc_beam","asset":"arc_beam","start":80,"length":102,"anchor":"cast","amount":1,"scale":1},
+        {"track":"arc_stream","asset":"arc_stream","start":79,"length":54,"anchor":"cast","amount":1,"scale":1,"density":1},
+        {"track":"arc_trail","asset":"arc_trail","start":80,"length":102,"anchor":"cast","amount":1,"scale":1},
+        {"track":"arc_contact","asset":"arc_contact","start":0,"length":20,"anchor":"hit","amount":1,"scale":1},
+        {"track":"arc_floor","asset":"arc_floor","start":0,"length":63,"anchor":"hit","amount":1,"scale":1},
+        {"track":"arc_debris","asset":"arc_debris","start":0,"length":90,"anchor":"hit","amount":1,"scale":1,"density":1},
+        {"track":"arc_burst","asset":"arc_burst","start":4,"length":63,"anchor":"hit","amount":1,"scale":1},
+        {"track":"arc_jet","asset":"arc_jet","start":14,"length":48,"anchor":"hit","amount":1,"scale":1},
+        {"track":"arc_sparks","asset":"arc_sparks","start":15,"length":53,"anchor":"hit","amount":1,"scale":1,"density":1},
+        {"track":"arc_smoke","asset":"arc_smoke","start":36,"length":37,"anchor":"hit","amount":1,"scale":1}
+      ]
+    }
+  },
+  "003.martial": {"light": 1, "rim": 1},
+  "003.ninja": {"light": 1, "rim": 1},
+  "003.spartan": {"light": 1, "rim": 1},
+  "000.martial": {
+    "stop": 3,
+    "kick": 4,
+    "zoom": 1.6,
+    "decay": 10,
+    "fx": 1,
+    "life": 1,
+    "sound": "punch",
+    "gain": -6,
+    "pitch": 1.07
+  },
+  "000.ninja": {
+    "stop": 4,
+    "kick": 5,
+    "zoom": 2,
+    "decay": 11,
+    "fx": 1,
+    "life": 1,
+    "sound": "punch",
+    "gain": -5,
+    "pitch": 0.92
+  },
+  "000.spartan": {
+    "stop": 4,
+    "kick": 5.5,
+    "zoom": 2.2,
+    "decay": 11,
+    "fx": 1.1,
+    "life": 1,
+    "sound": "pierce",
+    "gain": -5,
+    "pitch": 1
+  },
+  "000.martial.ko": {
+    "stop": 6,
+    "kick": 9,
+    "zoom": 4,
+    "decay": 16,
+    "fx": 1.25,
+    "life": 1.1,
+    "sound": "punch",
+    "gain": -3,
+    "pitch": 0.84
+  },
+  "000.ninja.ko": {
+    "stop": 6,
+    "kick": 9,
+    "zoom": 4,
+    "decay": 16,
+    "fx": 1.18,
+    "life": 1.1,
+    "sound": "punch",
+    "gain": -3,
+    "pitch": 0.8
+  },
+  "000.spartan.ko": {
+    "stop": 6,
+    "kick": 9,
+    "zoom": 4,
+    "decay": 16,
+    "fx": 1.25,
+    "life": 1.1,
+    "sound": "pierce",
+    "gain": -3,
+    "pitch": 0.83
+  },
+  "002.block": {
+    "stop": 2,
+    "kick": 2.6,
+    "zoom": 0.6,
+    "decay": 8,
+    "fx": 1,
+    "life": 1,
+    "sound": "guard",
+    "gain": -8,
+    "pitch": 1
+  },
+  "002.shield": {
+    "stop": 3,
+    "kick": 3.2,
+    "zoom": 0.8,
+    "decay": 9,
+    "fx": 1,
+    "life": 1,
+    "sound": "guard",
+    "gain": -6,
+    "pitch": 0.72
+  },
+  "001.land": {
+    "stop": 0,
+    "kick": 1.2,
+    "zoom": 0,
+    "decay": 7,
+    "fx": 1,
+    "sound": "step",
+    "gain": -13,
+    "pitch": 1
+  },
+  "000.return": {
+    "stop": 0,
+    "kick": 0,
+    "zoom": 0,
+    "decay": 6,
+    "sound": "step",
+    "gain": -16,
+    "pitch": 1.08
+  },
+  "000.floor": {
+    "stop": 1,
+    "kick": 5,
+    "zoom": 1.1,
+    "decay": 11,
+    "fx": 1,
+    "life": 1,
+    "sound": "floor",
+    "gain": -5,
+    "pitch": 1
+  },
+  "113.hit": {
+    "fx": 1,
+    "stop": 3,
+    "kick": 4,
+    "zoom": 1.5,
+    "decay": 12,
+    "sound": "punch",
+    "gain": -6,
+    "pitch": 0.85
+  },
+  "040.hit": {
+    "light": 1,
+    "push": 18,
+    "stop": 0,
+    "kick": 0,
+    "zoom": 0,
+    "decay": 10,
+    "sound": "floor",
+    "gain": -4,
+    "pitch": 0.74
+  },
+  "000.group": {
+    "stop": 0,
+    "kick": 1,
+    "zoom": 0,
+    "decay": 6,
+    "sound": "punch",
+    "gain": -14,
+    "pitch": 1.06
+  },
+  "reaction.martial": {
+    "peak": 5,
+    "hold": 2,
+    "launch": 9,
+    "landing": 22,
+    "ground": 30
+  },
+  "reaction.ninja": {
+    "peak": 5,
+    "hold": 2,
+    "launch": 9,
+    "landing": 22,
+    "ground": 33
+  },
+  "reaction.spartan": {
+    "peak": 7,
+    "hold": 2,
+    "launch": 9,
+    "landing": 22,
+    "ground": 34
+  }
+}

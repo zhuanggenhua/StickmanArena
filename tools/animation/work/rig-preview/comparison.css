@@ -1,0 +1,62 @@
+/* Match the pixel aspect of the two wide views and give each schematic
+   its own fixed, full-travel coordinate system. The stage drives row height. */
+.jump-toolbar,.jump-tools,[data-layout-picker],.pane-head,.pane-foot {
+  display:flex;align-items:center;flex-wrap:wrap;gap:7px 12px
+}
+.jump-toolbar {justify-content:space-between;margin:3px 0 12px}
+.jump-tools {font-size:13px}
+.jump-tools label {display:inline-flex;align-items:center;gap:5px;white-space:nowrap;cursor:pointer}
+.jump-tools input {margin:0}
+[data-layout-picker] {gap:3px;background:#0d1114;padding:3px;border:1px solid #30373b;border-radius:8px}
+.jump-toolbar select,body [data-layout-picker] button {font-size:13px;padding:5px 10px;line-height:1.45}
+body [data-layout-picker] button {background:transparent;border:1px solid transparent;color:#bcc7cc;border-radius:5px}
+body [data-layout-picker] button[aria-pressed=true] {color:#ffcd9c!important;background:#382d25!important;border-color:#70513a}
+.jump-grid {
+  display:grid;grid-template-columns:minmax(0,1.778fr) minmax(0,var(--rig-ratio,.7fr)) minmax(0,var(--trace-ratio,.7fr)) minmax(0,var(--source-ratio,1.778fr));
+  gap:9px;align-items:stretch;margin:0 auto
+}
+.jump-grid>[data-pane] {margin:0;min-width:0;overflow:hidden;border-radius:9px;
+  background:#1b2228;border:1px solid #323a40;display:flex;flex-direction:column}
+.jump-grid>[data-pane=battle] {border-color:#45857d}
+main[data-layout=all] .jump-grid>[data-pane=battle] {grid-column:1/-1;justify-self:center;width:min(100%,800px)}
+[data-pane=battle] .pane-image {aspect-ratio:16/9}
+#battleFrame {position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:contain}
+.jump-tools::before {content:"参考视图";color:#a7b8c4}
+main:not([data-layout=all]) :is(.jump-tools,.tabs,[data-pane=stage]) {display:none}
+.pane-head,.pane-foot {justify-content:space-between;gap:4px 8px;line-height:1.4;padding:8px 10px}
+.pane-head {font-size:14px;min-height:36px;background:#1e272e;color:#f4f7fa}
+[data-pane=battle] .pane-head b {color:#79e6d5}
+.pane-head small,.pane-foot {font-size:12px;color:#afbec6;font-weight:400;font-variant-numeric:tabular-nums}
+.pane-foot {min-height:32px;padding-block:6px}
+.pane-image {width:100%;flex:1 0 auto;min-height:0;position:relative;background:#0c1822}
+.pane-image>svg,.pane-image #stage,.pane-image #stage canvas {
+  display:block;position:absolute;inset:0;width:100%;height:100%;object-fit:contain
+}
+[data-pane=stage] .pane-image {aspect-ratio:16/9;background:#10171c}
+[data-pane=source] .pane-image {background:#0a1116}
+.jump-grid .detail {display:block;width:100%;height:clamp(68px,7vw,128px);background:#0a141e;object-fit:contain;border-top:1px solid #303b45}
+main.hide .detail,main:not([data-layout=all]) [data-requires-guides],
+main:not([data-layout=all]) .jump-grid>[data-pane=rig],main:not([data-layout=all]) .jump-grid>[data-pane=trace],
+main[data-layout=stage] .jump-grid>[data-pane=source] {display:none}
+main[data-layout=pair] .jump-grid {grid-template-columns:minmax(0,1.778fr) minmax(0,var(--source-ratio,1.778fr))}
+main[data-layout=stage] .jump-grid {grid-template-columns:minmax(0,1fr);max-width:1100px}
+main[data-layout=pair] .jump-grid {max-width:1760px}
+@media(max-width:1050px) {
+ .jump-grid {gap:6px}
+ .pane-head,.pane-foot {padding:6px 7px;font-size:12px}
+ .pane-head small,.pane-foot {font-size:11px}
+ .jump-grid :is([data-pane=rig],[data-pane=trace]) .pane-head small {display:none}
+}
+@media(max-width:800px) {
+ main[data-layout=all] .jump-grid {grid-template-columns:repeat(2,minmax(0,1fr))}
+ main[data-layout=all] [data-pane=stage],main[data-layout=all] [data-pane=source] {grid-column:1/-1}
+ main[data-layout=all] .jump-grid :is([data-pane=rig],[data-pane=trace]) .pane-image {height:clamp(196px,53vw,300px)}
+ main[data-layout=all] .jump-grid [data-pane=source] .pane-image {aspect-ratio:var(--source-shape,16/9);max-height:440px}
+ .jump-toolbar {gap:9px;margin-bottom:9px}
+ .jump-tools {gap:6px 10px;font-size:12px}
+ .jump-toolbar select,body [data-layout-picker] button {font-size:12px;padding:5px 8px}
+}
+@media(max-width:570px) {
+ main[data-layout=pair] .jump-grid {grid-template-columns:1fr}
+ main[data-layout=pair] .jump-grid [data-pane=source] .pane-image {aspect-ratio:var(--source-shape,16/9);max-height:400px}
+}

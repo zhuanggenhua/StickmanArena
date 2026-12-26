@@ -51,6 +51,7 @@ func equip(source: JSON) -> void:
 	if not _loaded.has(source):
 		_loaded[source] = Library.new(source)
 	_library = _loaded[source]
+	_matrices = []
 	_matrices.resize(_library.bones)
 	play_clip(&"Idle")
 
@@ -150,12 +151,21 @@ func _skin_part(id: int) -> PackedVector2Array:
 func _draw() -> void:
 	if _frame < 0:
 		return
-	var f: PackedFloat32Array = _clip.frames
-	var offset: int = _frame * _library.bones * 6
-	for i: int in _library.bones:
-		_matrices[i] = Transform2D(Vector2(f[offset], f[offset+1]), Vector2(f[offset+2], f[offset+3]), Vector2(f[offset+4], f[offset+5]))
-		offset += 6
-	_skinned.clear()
+	# Immutable model-space geometry is identical for all actors playing the
+	# same frame. Keep world placement, facing and drawing on each instance.
+	var samples: Dictionary = _clip.get_or_add("_render_frames", {})
+	if samples.has(_frame):
+		_matrices = samples[_frame].matrices
+		_skinned = samples[_frame].parts
+	else:
+		var f: PackedFloat32Array = _clip.frames
+		var offset: int = _frame * _library.bones * 6
+		_matrices = []
+		for i: int in _library.bones:
+			_matrices.append(Transform2D(Vector2(f[offset], f[offset+1]), Vector2(f[offset+2], f[offset+3]), Vector2(f[offset+4], f[offset+5])))
+			offset += 6
+		_skinned = {}
+		samples[_frame] = {"matrices": _matrices, "parts": _skinned}
 	for id: float in _clip.orders[_frame]:
 		_draw_part(int(id))
 		_after_part(int(id))

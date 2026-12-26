@@ -26,6 +26,17 @@ func _joint(clip: Dictionary, stride: int, tick: int, bone: int) -> Transform2D:
 	return Transform2D(Vector2(f[i], f[i+1]), Vector2(f[i+2], f[i+3]), Vector2(f[i+4], f[i+5]))
 
 
+func _sleeve_vertices(clip: Dictionary, stride: int, tick: int, slot: String) -> PackedVector2Array:
+	var vertices:=PackedVector2Array()
+	for row: Array in clip.cloth_weights[slot]:
+		var point:=Vector2.ZERO
+		for weight: Array in row:
+			point+=(_joint(clip,stride,tick,int(weight[0]))*Vector2(weight[1],weight[2]))*weight[3]
+		var delta: Array=clip.cloth_delta[slot][tick][vertices.size()]
+		vertices.append(point+Vector2(delta[0],delta[1]))
+	return vertices
+
+
 func _check_guard() -> void:
 	var body := DuelBody.new()
 	body.dress(&"martial", false)
@@ -61,21 +72,30 @@ func _check_guard() -> void:
 		var idle_offsets: Array = guard.cloth_delta[slot]
 		var charge_offsets: Array = charge.cloth_delta[slot]
 		_check(idle_offsets.size() == guard.orders.size() and charge_offsets.size() == charge.orders.size(), "cloth sample count")
-		_check(idle_offsets[0] == charge_offsets.front() and idle_offsets[0] == charge_offsets.back(), "cloth continuity")
+		var rest:=_sleeve_vertices(guard,stride,0,slot)
+		for tick: int in [0,charge.orders.size()-1]:
+			var seam:=_sleeve_vertices(charge,stride,tick,slot)
+			_check(rest.size()==seam.size(),"matching sleeve topology")
+			for i: int in rest.size():_check(rest[i].distance_to(seam[i])<.002,"cloth continuity")
 		_check(idle_offsets[0] != idle_offsets[20] and charge_offsets[0] != charge_offsets[8], "dynamic cuffs")
 	var trace: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://tools/rig/guard_trace.json"))
 	var ticks := [0,7,13,20,27,33]
 	# 05_03 slots: 7 = far (node 20), 8 = coat, 12 = near (node 14).
-	# Only the crossed overhead pose intentionally brings both cuffs forward.
+	# Forearms use local contact faces in front of the hair. Keep whole limbs below the head.
+	_check(PackedInt32Array(charge.reference_frames.slice(6,16))==PackedInt32Array([2,2,0,0,0,1,1,1,1,1]),"AIR 500 startup")
+	_check(charge.temple_contacts.size()==6,"both arm contact groups")
 	for clip: Dictionary in [guard, charge]:
 		for tick in clip.orders.size():
 			var order := PackedInt32Array(clip.orders[tick])
 			_check(order.has(7) and order.has(8) and order.has(9) and order.has(12), "05_03 clothing slots")
-			if is_same(clip, charge) and tick >= 4 and tick <= 14:
-				_check(order.find(9) < mini(order.find(7), order.find(12)), "raised cuffs in front")
+			if is_same(clip,charge) and order.find(7)>order.find(8):
+				_check(order.find(8)<order.find(11) and order.find(11)<order.find(12) and order.find(12)<order.find(6) and order.find(6)<order.find(7) and order.find(7)<order.find(9),"crossed arms under head with local contacts")
 			else:
-				_check(order.find(7) < order.find(8) and order.find(8) < order.find(12)
-						and order.find(12) < order.find(9), "05_03 far cuff, coat, near cuff, head")
+				_check(order.find(7)<order.find(8) and order.find(8)<order.find(12) and order.find(12)<order.find(9),"05_03 far cuff, coat, near cuff, head")
+			if is_same(clip,charge):
+				for contact: Dictionary in charge.temple_contacts:
+					if charge.reference_frames[tick] in [0.0,1.0]:_check(contact.active[tick],"crossing contact lost")
+					if charge.reference_frames[tick] in [3.0,4.0]:_check(not contact.active[tick],"palm left over face")
 			if is_same(clip, guard):
 				_check(order.has(11) and order.find(8) < order.find(11) and order.find(11) < order.find(12), "near arm under cuff")
 	for pair in [[7, 14, 10], [16, 20, 19]]:
