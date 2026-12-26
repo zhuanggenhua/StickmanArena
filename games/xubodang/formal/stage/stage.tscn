@@ -1,0 +1,121 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://games/xubodang/formal/stage/stage.gd" id="director"]
+[ext_resource type="PackedScene" path="res://assets/court/forgotten/promenade.glb" id="props"]
+[ext_resource type="Texture2D" path="res://assets/court/forgotten/travertine.png" id="stone"]
+[ext_resource type="Texture2D" path="res://assets/court/forgotten/horizon.png" id="vista"]
+[ext_resource type="Shader" path="res://assets/court/forgotten/horizon.gdshader" id="sky"]
+
+[sub_resource type="ShaderMaterial" id="beyond"]
+shader = ExtResource("sky")
+shader_parameter/vista = ExtResource("vista")
+
+[sub_resource type="QuadMesh" id="veil"]
+material = SubResource("beyond")
+size = Vector2(59.75, 33.61)
+
+[sub_resource type="StandardMaterial3D" id="slabs"]
+roughness = 0.86
+albedo_color = Color(0.85, 0.85, 0.86, 1)
+albedo_texture = ExtResource("stone")
+texture_filter = 5
+uv1_scale = Vector3(0.948, 0.858, 1)
+uv1_offset = Vector3(0.026, 0.069, 0)
+
+[sub_resource type="PlaneMesh" id="floor"]
+material = SubResource("slabs")
+size = Vector2(14.27, 4.084)
+
+[sub_resource type="StandardMaterial3D" id="mote"]
+shading_mode = 0
+transparency = 1
+vertex_color_use_as_albedo = true
+billboard_mode = 1
+billboard_keep_scale = true
+
+[sub_resource type="QuadMesh" id="fleck"]
+size = Vector2(0.022, 0.031)
+material = SubResource("mote")
+
+[sub_resource type="Gradient" id="light"]
+offsets = PackedFloat32Array(0, 0.24, 0.69, 1)
+colors = PackedColorArray(1, 0.84, 0.61, 0, 1, 0.97, 0.86, 0.94, 1, 0.94, 0.78, 0.78, 1, 0.95, 0.80, 0)
+
+[sub_resource type="Environment" id="day"]
+background_mode = 1
+background_color = Color(0.89, 0.9, 0.91, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.69, 0.79, 0.86, 1)
+ambient_light_energy = 0.39
+
+[node name="Court" type="SubViewportContainer"]
+script = ExtResource("director")
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+stretch = true
+
+[node name="World" type="SubViewport" parent="."]
+own_world_3d = true
+size = Vector2i(1280, 720)
+msaa_3d = 2
+render_target_update_mode = 4
+
+[node name="Arena" type="Node3D" parent="World"]
+
+[node name="Horizon" type="MeshInstance3D" parent="World/Arena"]
+position = Vector3(0, -6.15, -20.566)
+rotation_degrees = Vector3(-14, 0, 0)
+mesh = SubResource("veil")
+cast_shadow = 0
+
+[node name="Court5" type="MeshInstance3D" parent="World/Arena"]
+position = Vector3(0, 0, -0.65)
+mesh = SubResource("floor")
+cast_shadow = 0
+
+[node name="Architecture" parent="World" instance=ExtResource("props")]
+position = Vector3(0, 0, -0.64)
+scale = Vector3(0.552, 0.38, 0.34)
+
+[node name="Motes" type="CPUParticles3D" parent="World"]
+position = Vector3(0, 1.12, -3.48)
+amount = 122
+lifetime = 10.0
+preprocess = 10.0
+mesh = SubResource("fleck")
+cast_shadow = 0
+emission_shape = 3
+emission_box_extents = Vector3(7.8, 2.5, 1.47)
+direction = Vector3(0.8, 0.65, 0)
+spread = 23.0
+gravity = Vector3(0.006, 0.004, 0)
+initial_velocity_min = 0.12
+initial_velocity_max = 0.31
+scale_amount_min = 0.38
+scale_amount_max = 1.25
+angle_min = -35.0
+angle_max = 35.0
+color_ramp = SubResource("light")
+
+[node name="Sun" type="DirectionalLight3D" parent="World"]
+rotation_degrees = Vector3(-38.35, -61.5, 0)
+light_color = Color(1, 0.916, 0.8, 1)
+light_energy = 0.46
+shadow_enabled = true
+shadow_bias = 0.045
+shadow_normal_bias = 0.65
+directional_shadow_mode = 0
+directional_shadow_max_distance = 16.0
+sky_mode = 1
+
+[node name="Front" type="Camera3D" parent="World"]
+position = Vector3(0, 2.605308, 10.449346)
+rotation = Vector3(-0.2443461, 0, 0)
+projection = 0
+fov = 14.0
+near = 0.5
+far = 185.0
+
+environment = SubResource("day")
+current = true

@@ -1,7 +1,7 @@
 [gd_scene format=3]
 
 [ext_resource type="Theme" path="res://games/xubodang/classic/classic.tres" id="theme"]
-[ext_resource type="PackedScene" path="res://games/xubodang/shared/court.tscn" id="court"]
+[ext_resource type="PackedScene" path="res://games/xubodang/classic/battle/forgotten_court.tscn" id="court"]
 [ext_resource type="Texture2D" path="res://assets/presentation/ui/hand-normal.png" id="hands"]
 [ext_resource type="Script" path="res://games/xubodang/shared/playback/timeline.gd" id="track"]
 [ext_resource type="Script" path="res://games/xubodang/classic/battle/battle_skill_tray.gd" id="battle_skill_tray"]

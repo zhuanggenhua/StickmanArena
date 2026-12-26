@@ -377,10 +377,13 @@ func _frame_duel(choosing: bool, clone_cast: bool = false) -> void:
 	var formation := clone_cast or _actions.has("133") or _fighters.any(func(actor: DuelRules.Fighter) -> bool: return actor.clones > 0)
 	var framing := 1.14 if formation else 1.0
 	_pan.set_parallel()
-	_pan.tween_property(_camera,"position",Vector3(-1.3,2.12,5.06) if choosing else _front.origin,.36)
+	# Match the narrowed front frustum at the centre of the floor. Keep the pick
+	# angle and the projected feet stable while reducing near/far magnification.
+	var lens_ratio := _front_size / .404026
+	_pan.tween_property(_camera,"position",Vector3(-1.3,2.12,5.06) / lens_ratio if choosing else _front.origin,.36)
 	_pan.tween_property(_camera,"rotation",Vector3(deg_to_rad(-21),deg_to_rad(-9),0) if choosing else _front.basis.get_euler(),.36)
-	_pan.tween_property(_camera,"size",.44 if choosing else _front_size * framing,.36)
-	_pan.tween_property(_camera,"frustum_offset",Vector2(.094,.056) if choosing else _front_offset * framing,.36)
+	_pan.tween_property(_camera,"size",.44 * lens_ratio if choosing else _front_size * framing,.36)
+	_pan.tween_property(_camera,"frustum_offset",Vector2(.094,.056) * lens_ratio if choosing else _front_offset * framing,.36)
 
 
 func _update_turn() -> void:

@@ -14,7 +14,7 @@ static func apply(camera: Camera3D, points: PackedVector2Array, count: int) -> v
 	for x: float in [low.x - .65, high.x + .65]:
 		for z: float in [low.y - .45, high.y + .45]:
 			for y: float in [0.0, 1.75]: corners.append(Vector3(x, y, z))
-	camera.size = .404026
+	# Keep the active stage's authored lens for larger formations too.
 	camera.frustum_offset = Vector2.ZERO
 	var pitch: float = deg_to_rad(24.0 if count <= 3 else 34.0)
 	var safe := Rect2(70, 125, 1140, 490)
