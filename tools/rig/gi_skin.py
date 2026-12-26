@@ -94,9 +94,12 @@ def simulate(target, triangles, free, loop):
     return delta
 
 
-def bake_sleeves(rig, frames, fitted, loop, idle=None):
+def bake_sleeves(rig, frames, fitted, loop, idle=None, orientation=None):
     matrices = frames.reshape(len(frames), rig["bones"], 3, 2)
     result = {}
+    parity = np.ones((len(frames), 1)) if orientation is None else np.asarray(orientation).reshape(-1, 1)
+    if parity.shape != (len(frames), 1) or not np.isin(parity, [-1, 1]).all():
+        raise ValueError('Expected one front/back parity per frame')
     for slot, rows in fitted.items():
         part = rig["parts"][int(slot)]
         tris = np.array(part["indices"]).reshape(-1, 3)
@@ -109,7 +112,7 @@ def bake_sleeves(rig, frames, fitted, loop, idle=None):
         goal = np.stack(positions,axis=1)
         uv = np.array(part["uv"])*1024
         source = _areas(uv,tris)
-        if not np.all(_areas(goal,tris)/source > 1e-5):
+        if not np.all(_areas(goal,tris)/source * parity > 1e-5):
             raise ValueError(f"Collapsed base mesh in sleeve {slot}")
         cap,cuff = AXES[part["node"]]
         axis = np.subtract(cuff,cap)
@@ -121,7 +124,7 @@ def bake_sleeves(rig, frames, fitted, loop, idle=None):
                 for idx in (j,-1-j):
                     delta[idx] = (j/4)*delta[idx]+(1-j/4)*np.array(idle[slot][0])
         delta = np.round(delta,4)
-        if not np.all(_areas(goal+delta,tris)/source > 1e-5) or np.any(delta[:,free==0]):
+        if not np.all(_areas(goal+delta,tris)/source * parity > 1e-5) or np.any(delta[:,free==0]):
             raise ValueError(f"Invalid simulated sleeve {slot}")
         result[slot] = delta.tolist()
     return result

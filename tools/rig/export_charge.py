@@ -10,7 +10,6 @@ from shutil import copyfile
 import numpy as np
 from spartan_guard import EXPOSURES, target
 from martial_guard import GUARD_KEYS, SHOULDER_SHIFT
-from playwright.sync_api import sync_playwright
 
 OUT = Path(__file__).resolve().parents[2] / "assets/rigs"
 WEB = Path("outputs")
@@ -45,6 +44,8 @@ def save(name, rig, frames, orders, source, loop=False, candidate=None):
 
 
 def ninja(rig):
+    from playwright.sync_api import sync_playwright
+
     # Import the actual 05_03 seal pose, including cloth and ankle transforms.
     html = (WEB / "ninja-clone.html").read_text("utf8")
     src = html[html.index("const radians"):html.index("async function prepareOpponent")]
@@ -320,38 +321,8 @@ def ninja_guard():
 def martial():
     gi=load("martial")
     bake("martial",gi,GUARD_KEYS,"Extreme Butoden stance GIF 00..05, 110 ms each",loop=True)
-    martial_power_charge(gi)
-
-
-def martial_power_charge(gi):
-    # Projected joints for the stock 05_03 skin. Muse gi26, 24 fps, is
-    # a pose study of group 200 (2/0/1/3/4), not the combat clock.
-    # hip, torso degrees, knees/ankles, elbows/hands, relative head turn.
-    # The obscured forearm at #86 follows the sweep between #85 and #87.
-    lift = [-3,-88,5, -25,-49,-50,-10, 40,-55,36,-10,
-            -32,-202,-17,-249, 62,-201,39,-246,-4]
-    cross = [-2,-94,4, -21,-54,-36,-10, 26,-52,32,-10,
-             -31,-190,27,-233, 55,-191,35,-235,-3]
-    high = [0,-96,2, -18,-54,-29,-10, 21,-54,28,-10,
-             -29,-191,29,-236, 54,-195,36,-239,-3]
-    settle = [-5,-65,15, -51,-51,-66,-10, 49,-56,65,-10,
-              -38,-120,-60,-86, 72,-109,72,-151,0]
-    brace = [-9,-56,23, -54,-49,-70,-10, 53,-52,70,-10,
-             -33,-111,-52,-80, 76,-98,103,-122,2]
-    breath = [-8,-60,21, -53,-51,-70,-10, 52,-53,70,-10,
-              -34,-116,-55,-83, 76,-101,102,-124,1]
-    bake("martial",gi,[
-        (5,lift),(7,[-3,-91,5,-23,-52,-42,-10,33,-54,34,-10,
-                      -28,-198,12,-240,63,-197,41,-245,-4]),
-        (9,cross),(12,high),
-        (13,[-1,-90,5,-26,-51,-37,-10,29,-53,36,-10,
-             -25,-189,16,-234,60,-191,47,-230,-2]),
-        (14,[-2,-81,9,-36,-50,-49,-10,38,-54,48,-10,
-             -39,-167,-52,-206,66,-161,61,-201,-1]),
-        (15,[-4,-73,12,-44,-50,-59,-10,43,-55,57,-10,
-             -42,-143,-77,-130,70,-130,68,-173,-1]),
-        (16,settle),(18,brace),(25,breath),(34,brace),(43,breath),(51,brace),(53,breath)
-    ],"05_03 martial / Power Charge group 200 / gi26 pose study 0,28,34,40,48,85-88,104,120,143 / project guard blend")
+    import subprocess, sys
+    subprocess.run([sys.executable, str(Path(__file__).with_name("bake_power_charge.py")), "--publish"], check=True)
 
 
 def spartan_charge():

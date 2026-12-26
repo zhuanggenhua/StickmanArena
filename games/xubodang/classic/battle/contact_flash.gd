@@ -10,12 +10,25 @@ const DURATIONS := [.16, .18, .19, .22, .21]
 var actor: DuelFighter
 var rival: DuelFighter
 var layer: CanvasItem
+var _anchor: Transform3D
+var _elapsed: float = 0.0
+var round_age: float = NAN
+var _last_transform: Transform3D
 var motion: StringName
 var kind: Type
 var landed := false
+var contact_pose:=10
 var tint: Sprite3D
 var stamp: Sprite3D
 var ink: ShaderMaterial
+var _life := 1.0
+
+
+func configure(key: String) -> void:
+	var p: Dictionary = preload("skill_feedback.json").data[key]
+	if not p.has("fx"): return
+	_life = p.life
+	_anchor.basis = _anchor.basis.scaled(Vector3.ONE * float(p.fx))
 
 
 static func hand_frame(source: DuelFighter,tick: int) -> Transform3D:
@@ -69,7 +82,8 @@ func start(source: DuelFighter, target: DuelFighter, effects: CanvasItem,
 	kind = type
 	motion = actor._body.motion()
 	process_priority = -1
-	transform = anchor
+	_anchor = anchor
+	_elapsed = 0.0
 	name = "PunchImpact" if kind == Type.BLUNT else "SpearImpact"
 	ink = ShaderMaterial.new()
 	ink.render_priority = 4
@@ -103,27 +117,68 @@ func start(source: DuelFighter, target: DuelFighter, effects: CanvasItem,
 		tint.hide()
 		add_child(tint)
 	hide()
-	source._model.figure.add_child(self)
+	source._model.get_parent().add_child(self)
+	global_transform = source._model.figure.global_transform * _anchor
+	_last_transform = global_transform
 
 
-func _process(_dt: float) -> void:
-	if not is_instance_valid(actor) or not is_instance_valid(rival) or not is_instance_valid(layer) or actor._body.motion()!=motion:
+static func visible_age(source: DuelFighter, attack: StringName, elapsed: float, dt: float) -> float:
+	# Priority -1 sees the same pose as the SubViewport texture on this draw.
+	# Continue detached effects after their source has changed motion.
+	if not is_instance_valid(source):
+		return elapsed
+	if source._body.motion() == attack:
+		return maxi(0, source._body._frame) / 60.0
+	return elapsed + dt * source.playback_speed
+
+
+func _process(dt: float) -> void:
+	if not is_nan(round_age):
+		sample_melee(round_age)
+	elif motion in [&"SpartanThrust", &"NinjaPunch"]:
+		sample_melee(visible_age(actor, motion, _elapsed, dt))
+	else:
+		sample_melee(_elapsed + dt * actor.playback_speed if is_instance_valid(actor) else _elapsed)
+
+
+func sample_melee(seconds: float) -> void:
+	if not is_instance_valid(actor) or not is_instance_valid(rival) or not is_instance_valid(layer):
 		queue_free()
 		return
-	var tick: int = actor._body._frame
+	_elapsed = seconds
+	var tick: int = maxi(0, int(_elapsed * 60.0))
 	var light := motion == &"MartialLight"
-	var age := tick-(8 if light else 10)
-	if age>=0 and not landed:
-		var contact := global_transform
-		top_level = true
-		global_transform = contact
-		landed = true
-	visible = layer.visible and age>=0 and age<(13 if light else 11)
+	var finish: int = 13 if light else 11
+	var age := tick - (8 if light else 10)
+	if age >= 0: age = floori(age / _life)
+	if get_meta(&"round_clock_owned", false) and age < 0:
+		landed = false
+		top_level = false
+	if age >= finish:
+		if get_meta(&"round_clock_owned", false): hide()
+		else: queue_free()
+		return
+	# Anchor while the punch is still active; after a motion change, keep the
+	# last world transform and let the impact sequence finish independently.
+	if not landed and actor._body.motion() == motion:
+		if motion == &"SpartanThrust":
+			# The weapon can change length between anticipation and contact.
+			# Keep the authored flash size, then freeze the world point on hit.
+			_anchor.origin = preload("spartan_flash.gd").tip_frame(actor,contact_pose).origin
+		_last_transform = actor._model.figure.global_transform * _anchor
+		global_transform = _last_transform
+		if age >= 0:
+			landed = true
+			top_level = true
+			global_transform = _last_transform
+	else:
+		global_transform = _last_transform
+	visible = layer.visible and age >= 0 and age < finish
 	if light:
 		ink.set_shader_parameter("tick",float(age))
 		return
 	if stamp:
-		var phase := floori(tick*25./60.)-4
+		var phase := floori((age+10)*25./60.)-4
 		stamp.visible = phase>=0 and phase<4
 		if stamp.visible:
 			stamp.region_rect = Rect2((phase%2)*627,(phase>>1)*627,627,627)

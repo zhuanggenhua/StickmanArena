@@ -1,6 +1,7 @@
 shader_type spatial;
 render_mode unshaded, cull_back, depth_draw_never, shadows_disabled;
 uniform float phase;
+uniform float brightness = 1.0;
 uniform vec3 actor_normal = vec3(0.,0.,1.);
 uniform bool rear = false;
 varying vec3 entry;
@@ -76,4 +77,5 @@ void fragment(){
   ALBEDO=mix(vec3(.01,.30,1.),vec3(.07,.88,1.),smoothstep(.035,.36,heat+.18*density));
   ALPHA=1.-exp(-density*k);
  }
+ ALBEDO *= brightness;
 }

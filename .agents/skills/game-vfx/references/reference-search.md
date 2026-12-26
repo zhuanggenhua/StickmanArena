@@ -1,5 +1,7 @@
 # 特效参考检索与筛选
 
+检索触发、缺项处理与批次检查统一走[项目参考核验](../../game-graphics/animation-reference.md#action-reference-search)。
+
 本页负责找得到、看得见并挑出适用的来源；[参考准入](reference-selection.md)负责它究竟证明了哪个阶段。优先用后台搜索、公开来源与当前宿主工具，不预设某个MCP、登录态或模型可用。
 
 ## 按当前指定选入口

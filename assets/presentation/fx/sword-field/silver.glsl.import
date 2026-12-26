@@ -1,0 +1,14 @@
+[remap]
+
+importer="glsl"
+type="RDShaderFile"
+uid="uid://t17m03y8v0r3"
+path="res://.godot/imported/silver.glsl-a28d430cdbdcd227d0bfb0217c82d933.res"
+
+[deps]
+
+source_file="res://assets/presentation/fx/sword-field/silver.glsl"
+dest_files=["res://.godot/imported/silver.glsl-a28d430cdbdcd227d0bfb0217c82d933.res"]
+
+[params]
+

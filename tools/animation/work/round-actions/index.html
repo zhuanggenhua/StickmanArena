@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>经典单机 · 回合实录</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#11171d;color:#e9f0f7;font:15px/1.5 system-ui,sans-serif}
+main{max-width:1280px;margin:auto}
+header,nav,.controls{display:flex;gap:8px;align-items:center;padding:9px 12px;flex-wrap:wrap;background:#1c262f}
+#clock{margin-left:auto;font-variant-numeric:tabular-nums}
+button,select{font:inherit;color:inherit;background:#28343e;border:1px solid #495862;padding:4px 12px;border-radius:5px;cursor:pointer}
+button[aria-current=true]{color:#102125;background:#9de5db}
+img{display:block;width:100%;aspect-ratio:16/9}
+#status{font-size:13px;color:#afc2ca;margin-left:auto}
+#seek{flex:1;accent-color:#8ae3cc}
+</style>
+<main>
+<header><b id="title"></b><select hidden id="scene" aria-label="对局"><option value="000">格挡</option><option value="miss">替身避开</option></select><output id="clock"></output></header>
+<img id="battle" alt="Godot 经典单机全幅实录">
+<nav id="marks"><button id="sound" hidden>开启音效</button></nav>
+<div class="controls"><button id="prev">上一帧</button><button disabled id="play">播放</button><button id="next">下一帧</button>
+<input disabled id="seek" aria-label="实录帧" type="range" min="0" value="0" step="1">
+<select id="speed" aria-label="倍速"><option value=".25">¼×</option><option value=".5">½×</option><option value="1" selected>1×</option></select>
+<label><input type="checkbox" id="loop" checked>循环</label></div>
+</main>
+<script type="module">
+const el=id=>document.getElementById(id)
+const seek=el('seek'),play=el('play'),scene=el('scene'),marks=el('marks')
+const params=new URLSearchParams(location.search)
+const outfit=params.get('outfit'), action=params.get('id')
+scene.hidden=!(outfit==='martial'&&action==='000')
+let frames=[],events=[],fps=60,request=0,origin=0
+const mix=new Audio(),sound=el('sound')
+let enabled=false
+function syncAudio(){
+  mix.pause()
+  if(!enabled||sound.hidden||!request)return
+  mix.currentTime=Number(seek.value)/fps
+  mix.playbackRate=Number(el('speed').value)
+  mix.play().catch(err=>{if(err.name!=='AbortError'){enabled=false;sound.textContent='开启音效'}})
+}
+sound.onclick=()=>{enabled=!enabled;sound.textContent=enabled?'关闭音效':'开启音效';syncAudio()}
+function stop(){
+  mix.pause()
+  cancelAnimationFrame(request)
+  request=0
+  play.textContent='播放'
+}
+function show(index){
+  if(!frames.length)return
+  const i=Math.max(0,Math.min(frames.length-1,index))
+  seek.value=i
+  el('battle').src=frames[i].src
+  const current=events.filter(([,frame])=>frame<=i).at(-1)
+  for(const node of marks.querySelectorAll('button'))node.setAttribute('aria-current',node.textContent===current[0])
+  el('clock').value=current[0]+'　F'+i+'　'+(i/fps).toFixed(2)+' s'
+  document.body.dataset.frame=i
+}
+function advance(now){
+  const frame=Math.floor((now-origin)*fps*Number(el('speed').value)/1000)
+  if(frame>=frames.length&&!el('loop').checked){show(frames.length-1);stop();return}
+  const i=frame%frames.length
+  const restart=i<Number(seek.value)
+  if(i!==Number(seek.value))show(i)
+  if(restart)syncAudio()
+  request=requestAnimationFrame(advance)
+}
+function resetTime(){origin=performance.now()-Number(seek.value)*1000/(fps*Number(el('speed').value))}
+play.onclick=()=>{
+  if(request){stop();return}
+  if(seek.value===seek.max)show(0)
+  play.textContent='暂停'
+  resetTime()
+  request=requestAnimationFrame(advance)
+  syncAudio()
+}
+el('prev').onclick=()=>{stop();show(Number(seek.value)-1)}
+el('next').onclick=()=>{stop();show(Number(seek.value)+1)}
+seek.oninput=()=>{stop();show(Number(seek.value))}
+el('speed').onchange=()=>{resetTime();syncAudio()}
+async function load(key){
+  stop()
+  scene.disabled=seek.disabled=play.disabled=true
+  frames=[]
+  const status=document.createElement('span')
+  status.id='status'
+  sound.hidden=true
+  marks.replaceChildren(status,sound)
+  status.textContent='载入实录…'
+  const base='../../outputs/round-actions/'+outfit+'/'+key+'/'
+  try{
+    const m=await (await fetch(base+'manifest.json')).json()
+    fps=m.fps
+    sound.hidden=!m.audio
+    if(m.audio)mix.src=base+'mix.wav'
+    const label={martial:'龙珠',ninja:'忍者',spartan:'斯巴达'}[outfit]
+    const titles={hit:'蓄气中受击',defeat:'击败倒地', '003':'003 蓄气','000':'000 普攻回位'}
+    el('title').textContent=label+' · '+titles[action]+'　/　对手 '+m.rival
+    const count=Math.max(...Object.values(m.marks))+1
+    if(!Number.isInteger(count)||count<2)throw Error('无效的实录帧数')
+    const images=Array.from({length:count},(_,i)=>{
+      const img=new Image()
+      img.src=base+String(i).padStart(4,'0')+'.webp'
+      return img
+    })
+    el('battle').src=images[0].src
+    await Promise.all(images.map(img=>img.decode()))
+    frames=images
+    events=Object.entries(m.marks)
+    for(const [name,i] of events){
+      const button=document.createElement('button')
+      button.textContent=name
+      button.onclick=()=>{stop();show(i)}
+      marks.insertBefore(button,status)
+    }
+    seek.max=frames.length-1
+    show(0)
+    status.textContent='Godot 经典单机 · 左侧角色 · 60 帧/秒'
+    seek.disabled=play.disabled=false
+  }catch(error){
+    status.textContent='实录加载失败'
+    console.error(error)
+  }finally{scene.disabled=false}
+}
+scene.onchange=()=>load(scene.value)
+load(action)
+</script></html>

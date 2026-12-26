@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>斯巴达 040 · 石中剑</title>
+<link rel="stylesheet" href="../duel-study/review.css">
+<body data-layout="all">
+<main>
+  <nav>
+    <div class="switches">
+      <b>石中剑对蓄</b><a class="ref-link" href="https://www.bilibili.com/video/BV1RA411x7AE/?t=24" target="_blank" rel="noreferrer">B 站原片 ↗</a>
+      <a class="ref-link" href="../../outputs/character-action-preview.html#spartan/sunlight-lab" target="_top">新版运镜与贯穿 ↗</a>
+      <a class="ref-link" href="../../outputs/character-action-preview.html#spartan/sunlight-web" target="_top">早期网页存档</a>
+    </div>
+    <div class="switches">
+      <button data-mode="all" aria-pressed="true">同步对照</button>
+      <button data-mode="compare" aria-pressed="false">改前改后</button>
+      <button data-mode="pair" aria-pressed="false">实机与原片</button>
+      <button data-mode="solo" aria-pressed="false">只看实机</button>
+    </div>
+  </nav>
+  <div id="grid">
+    <figure id="primary">
+      <div class="bar"><b>Godot 实机 · 经典单机</b><span id="status">加载中…</span></div>
+      <img id="battle" alt="正式战斗全幅画面">
+    </figure>
+    <figure id="previous">
+      <div class="bar"><b>上一版 · 固定镜头</b><span id="oldTime"></span></div>
+      <img id="oldBattle" alt="改前的实机全幅画面">
+    </figure>
+    <div id="more">
+      <figure><div class="bar"><b>骨架适配 · 28_02</b><span id="pose"></span></div><div class="media" id="rig"></div></figure>
+      <figure><div class="bar"><b>原片描线</b><span id="segment"></span></div><div class="media" id="trace"></div></figure>
+      <figure><div class="bar"><b>B 站原片 · 选帧</b><span id="stamp"></span></div><div class="media"><img id="source" alt="同步原片全幅"></div></figure>
+    </div>
+  </div>
+  <div class="controls">
+    <button id="prev">上一帧</button><button id="play" disabled>播放</button><button id="next">下一帧</button>
+    <input type="range" id="seek" min="0" max="1" step="1" value="0" aria-label="实机进度"><output id="clock">0.000 s</output>
+    <select id="speed" aria-label="播放速度"><option>0.1</option><option>0.25</option><option>0.5</option><option selected>1</option><option>1.5</option><option>2</option></select>
+    <label><input type="checkbox" id="loop" checked>循环</label>
+  </div>
+  <div class="keys"><span>远侧肢体</span><span>近侧肢体</span>
+    <small>按事件同步。B 站片段含弹幕，41.25 至 64 秒跳切。侧视参考补足特写遮挡处。</small>
+  </div>
+  <p id="note"></p>
+</main>
+
+<script src="view.js?v=arc10" type="module"></script>
+</body></html>

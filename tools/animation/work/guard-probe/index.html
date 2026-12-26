@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>斯巴达 · 举盾压矛验证</title>
+<style>
+*{box-sizing:border-box}body{margin:0;padding:8px;color:#eee;background:#141719;font:14px/1.6 system-ui,"Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}
+nav,header,footer,.controls{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+header{justify-content:space-between;padding:8px 10px}b,small{color:#f2c28d}
+button,select{background:#232a31;color:#eee;border:1px solid #43494f;border-radius:5px;padding:6px 10px;cursor:pointer;font:inherit}
+button[aria-pressed=true],button:hover{border-color:#f2b67b;color:#f2c28d}
+#grid{display:grid;grid-template-columns:1fr 1fr 2.7fr;gap:8px;margin:10px 0}
+article{min-width:0;overflow:hidden;border-radius:7px;background:#202831}
+svg{width:100%;display:block;background:#102031;aspect-ratio:1/1.28}
+#stage{aspect-ratio:16/9;width:100%}#plot{aspect-ratio:12/1.1;width:100%;margin-top:10px}nav span{margin-right:auto}
+footer{color:#bac3cb}#seek{flex:1}input{accent-color:#f2b67b}
+#metrics{margin:10px 0;color:#dce8ef}
+@media(max-width:820px){#grid{grid-template-columns:1fr 1fr}#result{grid-column:1/-1}svg{aspect-ratio:1/1}header{font-size:12px;padding:5px;flex-wrap:wrap}button,select{font-size:12px;padding:4px}#plot{aspect-ratio:6/1}}
+</style>
+<nav><span><b>28_02</b>　受控动作测试 · 双脚固定，盾随左手，矛随右手</span>
+<select id="view" aria-label="机位"><option value="close">近景</option><option value="front">全景</option><option value="angle">斜角</option></select>
+<label><input type="checkbox" id="bones">叠骨架</label><label><input type="checkbox" id="mirror">反向</label></nav>
+<div id="grid">
+<article><header>设计轨迹<small>稠密基准</small></header><svg id="goal"></svg></article>
+<article><header>压缩后回读<small id="keys"></small></header><svg id="fit"></svg></article>
+<article id="result"><header>举盾压矛 · 网页验证<small id="phase"></small></header><div id="stage"></div></article>
+</div>
+<nav id="events"></nav><div id="metrics"></div>
+<svg id="plot" viewBox="0 0 720 66" preserveAspectRatio="none" aria-label="每帧七组标志点最大位置误差，点击跳转"></svg>
+<footer>蓝线为每帧最大位置误差，橙线为本次测试上限 1.5 模型单位，顶部短线标出控制键。</footer>
+<p id="summary"></p>
+<div class="controls"><button id="prev">上一帧</button><button id="play">播放</button><button id="next">下一帧</button>
+<input id="seek" aria-label="同步进度" type="range" min="0" max="71" value="0"><output id="clock"></output>
+<select id="speed" aria-label="速度"><option value=".25">¼×</option><option value=".5">½×</option><option value="1" selected>1×</option></select>
+<label><input id="loop" type="checkbox" checked>循环</label></div>
+<footer>基准来自独立设计的盾心、躯干和持矛轨迹，无来源录像。使用原舞装播放器采样。此页只验证动作求解与压缩，不含战斗判定或格挡特效。</footer>
+<script src="study.js"></script>
+<script src="../spartan-28/three-bundle.js"></script>
+<script src="../spartan-28/arena-break.js"></script>
+<script src="../spartan-28/tournament.js"></script>
+<script src="../rig-preview/player.js"></script>
+<script src="../spartan-jump/guide.js"></script>
+<script src="../martial-jump/stage.js"></script>
+<script src="play.js"></script>
+</html>

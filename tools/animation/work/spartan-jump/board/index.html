@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>斯巴达 001 · 背盾原地跳同步对照</title>
+<link rel="stylesheet" href="../../rig-preview/comparison.css">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#141719;color:#eef2f5;font:14px/1.5 system-ui,"Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums;accent-color:#efaa76}
+main{max-width:1880px;margin:auto;padding:5px 8px}
+a,.gold{color:#f6d579}.near{color:#ff945c}.far{color:#66d7f8}.new{color:#79e6d5}
+button,select{font:inherit;padding:5px 9px;background:#242b31;color:inherit;border:1px solid #41494f;border-radius:6px;cursor:pointer}
+button:hover,button[aria-pressed=true]{color:#ffd0a5;border-color:#ecae79;background:#3c2f27}
+:focus-visible{outline:2px solid #ffca92;outline-offset:2px}
+.legend,.controls,.tabs,#events,.tools{display:flex;flex-wrap:wrap;gap:7px 12px;align-items:center}
+.legend{color:#b6c4cf;font-size:12px}.tools{margin:11px 0 14px;justify-content:space-between}
+.tabs{gap:5px;font-size:12px;color:#bed0da}.tabs button{padding:3px 7px}
+#status{color:#a9bdca}#events{gap:5px}
+#events button{font-size:12px;padding:5px 8px}
+#notes{margin-top:10px;display:grid;gap:6px 14px;grid-template-columns:auto 1fr;padding:10px 12px;background:#1b2228;border-radius:7px;font-size:13px}
+#notes div{color:#d1dbe1}
+#seek{flex:1}.controls,details{margin-top:12px}summary{cursor:pointer}
+#full{max-width:100%;display:block;margin:auto}p,details{font-size:13px;color:#adbec8}
+#history{margin:8px 0}#old,#oldDetail{width:100%;max-width:420px;background:#101b26}
+#historical{display:flex;align-items:start;gap:12px;flex-wrap:wrap}
+#old{aspect-ratio:1.24}#oldDetail{aspect-ratio:3.5}
+#exposure,#nowInfo{font-size:11px}
+[data-pane=source] .pane-head small{color:#cedbe5}
+@media(max-width:650px){main{padding:3px}.legend{gap:4px 8px}#notes{font-size:12px;padding:7px}#events button{padding:4px 6px}}
+</style>
+<main class="hide">
+<div class="jump-toolbar">
+  <div data-layout-picker role="group" aria-label="对照方式"></div>
+  <div class="jump-tools">
+    <select id="view" aria-label="舞台机位"><option value="front">正面全景</option><option value="angle">斜侧全景</option><option value="close">跟随近景</option></select>
+    <label><input id="fx" type="checkbox" checked>落地尘</label>
+    <label><input id="bones" type="checkbox">参考叠骨架</label>
+    <label><input id="mirror" type="checkbox">参考镜像</label>
+  </div>
+</div>
+<section id="panes" class="jump-grid">
+  <article data-pane="battle">
+    <div class="pane-head"><b>Godot 实机 · 经典单机</b><small id="battleStatus">载入完整战斗…</small></div>
+    <div class="pane-image"><img id="battleFrame" alt="Godot 正式战斗全幅画面，玩家跳跃，对手蓄气"></div>
+  </article>
+  <article id="arena" data-pane="stage">
+    <div class="pane-head"><b>网页参考</b><small id="phase"></small></div>
+    <div class="pane-image"><div id="stage"></div></div>
+    <canvas class="detail" width="900" height="230" id="sampleDetail"></canvas>
+    <div class="pane-foot"><span id="state"></span><span id="side"></span></div>
+  </article>
+  <article data-pane="rig">
+    <div class="pane-head"><b>骨架适配</b><small>28_02</small></div>
+    <div class="pane-image"><svg id="now"></svg></div><svg id="nowDetail" class="detail"></svg>
+    <div class="pane-foot" id="nowInfo"></div>
+  </article>
+  <article data-pane="trace">
+    <div class="pane-head"><b>原片描线</b><small id="exposure"></small></div>
+    <div class="pane-image"><svg id="trace"></svg></div><svg id="traceDetail" class="detail"></svg>
+    <div class="pane-foot" id="refInfo"></div>
+  </article>
+  <article data-pane="source">
+    <div class="pane-head"><b>原片</b><small><span id="frameId"></span> · <span id="stamp"></span></small></div>
+    <div class="pane-image"><svg id="raw"></svg></div><svg id="rawDetail" class="detail"></svg>
+    <div class="pane-foot"><span id="rawInfo"></span><a id="fullLink" target="_blank" rel="noopener">查看原图 ↗</a></div>
+  </article>
+</section>
+<div class="tools">
+  <div class="legend" data-requires-guides><span class="near">● 右手持矛</span><span class="far">● 左臂平衡</span><span class="gold">━ 矛杆</span><span>┄ 遮挡推估</span><label><input id="xray" type="checkbox">透视双臂</label></div>
+  <div class="tabs" role="group" aria-label="局部放大"><span>局部放大</span><button id="none">关闭</button><button id="auto">随姿势</button><button id="hand">握点</button><button id="helmet">头盔</button><button id="feet">脚下</button></div>
+</div>
+<div id="events" aria-label="跳转至关键帧"></div>
+<div id="notes"><b class="new">适配</b><div id="choice"></div><b class="gold">原片</b><div id="seen"></div></div>
+<div class="controls"><button id="prev">上一帧</button><button id="play">播放</button><button id="next">下一帧</button><input id="seek" type="range" min="0" max="83" step="1" value="0" aria-label="同步帧号"><output id="clock"></output>
+<select id="speed" aria-label="速度"><option value=".25">0.25×</option><option value=".5">0.5×</option><option value="1" selected>1×</option></select><label><input id="loop" type="checkbox" checked>循环</label></div>
+
+<p id="status" role="status">正在载入角色采样…</p>
+<details><summary>姿势量测与旧稿</summary>
+<p id="values"></p><p>握点从矛尖起算。适配稿脚尖为支撑参考，成品按舞装实际脚底校准。参考段背盾，实机在动作前后切换持盾和背盾。</p>
+<button id="history" aria-expanded="false">查看已撤回骨架</button>
+<div id="past" hidden><div id="historical"><svg id="old"></svg><svg id="oldDetail"></svg><span id="oldInfo"></span></div></div>
+</details>
+<details><summary>展开同帧 1920 × 1080 原片</summary><img id="full" alt="原片完整画幅"></details>
+<p>F020–103 · <a target="_blank" href="https://rutube.ru/video/67c538e8d4d12c3db63e9fa78dc33a14/?t=249">GAMEMAGAZ《战神：斯巴达之子》首跳</a>。原片近侧持矛臂映射到舞装右手。</p>
+</main>
+<script src="../../rig-preview/comparison.js"></script>
+<script src="sheet.js"></script><script src="../action.js"></script>
+<script src="../../spartan-28/three-bundle.js"></script>
+<script src="../../spartan-28/arena-break.js"></script>
+<script src="../../spartan-28/tournament.js"></script>
+<script src="../../rig-preview/player.js"></script>
+<script src="../dust.js"></script>
+<script src="../../martial-jump/stage.js"></script>
+<script src="../../rig-preview/stage-panel.js"></script>
+<script src="view.js"></script>
+</html>

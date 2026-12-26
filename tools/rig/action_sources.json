@@ -1,0 +1,738 @@
+{
+  "013": {
+    "motion": {"required":["举盾","承力","回稳"],"segments":[]},
+    "fx": {"required":["起盾","拦截","折返","反弹命中"],"segments":[]},
+    "implementation": {
+      "motion": {"reuse":"GuardWeb","clip":"assets/rigs/spartan_guard.json","source":"Guard.gif","gif":"tools/animation/vfx-web/outputs/remaining/warrior-refs/Guard.gif","span":[0,2,3],"required":["待机","举臂","回站"],"observed":{"待机":0,"举臂":1,"回站":2},"review":"沿用网页 F26 防守站姿和握盾手。反射由真实来箭触发。"},
+      "fx": {"source":"tools/animation/vfx-web/outputs/remaining/warrior.js","web_cast":"013","required":["fx-ward","fx-parry","fx-hit"],"review":"原网页固定双人位置依次起盾、拦截、反击。实战拦截和命中取两段弹道，空守不出反击。"}
+    }
+  },
+  "020": {
+    "motion": {"required":["架盾","接触","卸力","回稳"],"segments":[]},
+    "fx": {"required":["起刺","接触","反伤","消退"],"segments":[]},
+    "implementation": {
+      "motion": {"reuse":"GuardWeb","clip":"assets/rigs/spartan_guard.json","source":"Guard.gif","gif":"tools/animation/vfx-web/outputs/remaining/warrior-refs/Guard.gif","span":[0,2,3],"required":["待机","举臂","回站"],"observed":{"待机":0,"举臂":1,"回站":2},"review":"沿用当前 warrior.js 中 020 与 013 共用的 guard 持盾姿势。历史 Xu 不作为举盾依据。"},
+      "fx": {"source":"tools/animation/vfx-web/outputs/remaining/warrior.js","web_cast":"020","required":["fx-ward","fx-parry","fx-hit"],"review":"沿用三尖刺和护符。反伤接触闪、随后 0.04 秒的亮核取自原时间轴，只绑定实际反伤事件。"}
+    }
+  },
+  "021": {
+    "motion": {"required":["蓄力","蹬地","出拳","接触","收拳","回撤"],"segments":[]},
+    "fx": {"required":["聚能","蹬地扬尘","出拳扫光","命中","消散"],"segments":[]},
+    "implementation": {
+      "motion": {"reuse":"ShieldMeleeWeb","clip":"assets/rigs/spartan_shield_melee.json","source":"ShieldImpact.gif","gif":"tools/animation/vfx-web/outputs/remaining/warrior-refs/ShieldImpact.gif","span":[0,3,4],"required":["预备","前压","卸力","复位"],"observed":{"预备":0,"前压":1,"卸力":2,"复位":3},"review":"只参考前压和重心回收。沿用网页 windup、run 和 shield-impact，正式 021 用拳，023 才持盾。"},
+      "fx": {"source":"tools/animation/vfx-web/outputs/remaining/warrior.js","web_cast":"021","required":["fx-charge","fx-dust","fx-slash","fx-hit"],"review":"蓄气、蹬地扬尘、出拳扫光、接触分层。格挡用 parry，未接触不触发受击。"}
+    }
+  },
+  "010": {
+    "motion": {
+      "reuse": "002",
+      "clip": "assets/rigs/spartan_block.json",
+      "source": "https://www.youtube.com/watch?v=TgkxVAIAEcw&t=56s",
+      "frames": "tools/animation/outputs/guard-godot/combat-tips",
+      "span": [
+        56.546,
+        58.561,
+        52
+      ],
+      "required": [
+        "防御",
+        "接触",
+        "卸力",
+        "稳住"
+      ],
+      "observed": {
+        "防御": 56.546,
+        "接触": 57.372,
+        "卸力": 57.553,
+        "稳住": 57.751
+      },
+      "review": "右侧持盾者面左，左盾右矛。复用002原有待机衔接、盾边接触和高低挡，禁止另做饮药、收瓶或换盾。"
+    },
+    "fx": {
+      "source": "https://tenor.com/view/estus-dark-souls-estus-chug-chug-drink-gif-21015426",
+      "gif": "tools/animation/vfx-web/outputs/remaining/potion-reference/estus-sip.gif",
+      "span": [
+        0,
+        16,
+        17
+      ],
+      "required": [
+        "暖光",
+        "上升",
+        "持续"
+      ],
+      "observed": {
+        "暖光": 0,
+        "上升": 6,
+        "持续": 16
+      },
+      "review": "仅取恢复暖光与上升微光。是否回血以规则增量为准，持物与角色姿势不从此片提取。"
+    }
+  },
+  "011": {
+    "motion": {
+      "required": [
+        "抬铲",
+        "下铲",
+        "入地",
+        "出土",
+        "收势"
+      ],
+      "segments": [
+        {
+          "source": "https://tenor.com/view/barney-rubble-the-flintstones-digging-dirt-dig-with-shovel-digs-a-hole-gif-8719073484265438800",
+          "frames": "tools/animation/work/round-actions/source/scoop",
+          "suffix": ".webp",
+          "span": [
+            0,
+            22,
+            23
+          ],
+          "fps": 30,
+          "required": [
+            "抬铲",
+            "下铲",
+            "铲底承重",
+            "掀土"
+          ],
+          "observed": {
+            "抬铲": 7,
+            "下铲": 12,
+            "铲底承重": 15,
+            "掀土": 16
+          },
+          "review": "朝右侧身，后手抬肘带柄，前手压下，髋后移折腰，随后铲面带土向前翻。双脚支撑。",
+          "keys": [
+            [
+              0,
+              0
+            ],
+            [
+              12,
+              7
+            ],
+            [
+              22,
+              10
+            ],
+            [
+              28,
+              12
+            ],
+            [
+              31,
+              15
+            ],
+            [
+              39,
+              17
+            ],
+            [
+              41,
+              21
+            ]
+          ]
+        },
+        {
+          "source": "https://tenor.com/view/artc-dig-your-own-grave-jump-in-and-die-death-dig-gif-5844709960965978289",
+          "frames": "tools/animation/work/round-actions/source/drop",
+          "suffix": ".webp",
+          "span": [
+            12,
+            24,
+            13
+          ],
+          "fps": 13,
+          "required": [
+            "屈腿",
+            "入地",
+            "没顶"
+          ],
+          "observed": {
+            "屈腿": 16,
+            "入地": 19,
+            "没顶": 22
+          },
+          "review": "观察短促上提后脚先过坑沿、头最后没入。只取身体重心相位，铲随本作双手，不丢铲。",
+          "keys": [
+            [
+              41,
+              12
+            ],
+            [
+              44,
+              16
+            ],
+            [
+              52,
+              19
+            ],
+            [
+              66,
+              23
+            ]
+          ]
+        },
+        {
+          "source": "https://www.leagueoflegends.com/en-us/champions/reksai/",
+          "frames": "tools/animation/work/round-actions/source/breach",
+          "suffix": ".webp",
+          "span": [
+            65,
+            103,
+            39
+          ],
+          "fps": 30,
+          "required": [
+            "出土",
+            "抬升"
+          ],
+          "observed": {
+            "出土": 75,
+            "抬升": 80
+          },
+          "review": "只取整体由下向上快速破土的时间关系，肢体复位另按 Spade。",
+          "keys": [
+            [
+              100,
+              65
+            ],
+            [
+              111,
+              75
+            ],
+            [
+              119,
+              80
+            ],
+            [
+              126,
+              87
+            ]
+          ]
+        },
+        {
+          "gif": "tools/animation/vfx-web/outputs/remaining/warrior-refs/Spade.gif",
+          "source": "Spade.gif",
+          "span": [
+            0,
+            3,
+            4
+          ],
+          "required": [
+            "扶地",
+            "收势"
+          ],
+          "observed": {
+            "扶地": 0,
+            "收势": 3
+          },
+          "review": "只取低位到直立的重心变化。项目衔接为跃出时双手提铲、落地屈膝缓冲，铲尖保持在后手上方，不再翻腕下铲。",
+          "keys": [
+            [
+              126,
+              0
+            ],
+            [
+              134,
+              1
+            ],
+            [
+              144,
+              2
+            ],
+            [
+              151,
+              3
+            ]
+          ]
+        }
+      ]
+    },
+    "fx": {
+      "required": [
+        "地面破开",
+        "没入",
+        "破土",
+        "土块飞起",
+        "尘落"
+      ],
+      "segments": [
+        {
+          "source": "https://www.leagueoflegends.com/en-us/champions/reksai/",
+          "frames": "tools/animation/work/round-actions/source/burrow",
+          "suffix": ".webp",
+          "span": [
+            165,
+            200,
+            36
+          ],
+          "fps": 30,
+          "required": [
+            "贴地",
+            "地面破开",
+            "没入"
+          ],
+          "observed": {
+            "贴地": 178,
+            "地面破开": 181,
+            "没入": 196
+          },
+          "review": "只取暗色地缝先开，土屑向两侧散落和坑口留下的先后，不取背鳍或紫色。",
+          "keys": [
+            [
+              27,
+              165
+            ],
+            [
+              35,
+              181
+            ],
+            [
+              56,
+              196
+            ],
+            [
+              60,
+              200
+            ]
+          ]
+        },
+        {
+          "source": "https://www.leagueoflegends.com/en-us/champions/reksai/",
+          "frames": "tools/animation/work/round-actions/source/breach",
+          "suffix": ".webp",
+          "span": [
+            65,
+            103,
+            39
+          ],
+          "fps": 30,
+          "required": [
+            "破土",
+            "土块飞起",
+            "尘落"
+          ],
+          "observed": {
+            "破土": 75,
+            "土块飞起": 81,
+            "尘落": 101
+          },
+          "review": "取破口向上翻出、碎块随后落回。对方击飞和技能紫光不属于本作防御。",
+          "keys": [
+            [
+              96,
+              65
+            ],
+            [
+              110,
+              75
+            ],
+            [
+              120,
+              81
+            ],
+            [
+              146,
+              103
+            ]
+          ]
+        }
+      ]
+    }
+  },
+  "012": {
+    "motion": {
+      "required": [
+        "装弩",
+        "瞄准",
+        "离弦",
+        "后坐",
+        "收势"
+      ],
+      "segments": [
+        {
+          "source": "https://tenor.com/view/z-crossbow-reloading-gif-8450276372570787312",
+          "frames": "tools/animation/work/round-actions/source/reload",
+          "suffix": ".webp",
+          "span": [
+            0,
+            25,
+            26
+          ],
+          "fps": 8,
+          "required": [
+            "抬弩",
+            "拉弦",
+            "装弩",
+            "压箭",
+            "转平"
+          ],
+          "observed": {
+            "抬弩": 1,
+            "拉弦": 5,
+            "装弩": 14,
+            "压箭": 16,
+            "转平": 20
+          },
+          "review": "镜头朝前，执柄手保持，辅手先牵弦再置箭回托。只取手弦关系与弩倾角。",
+          "keys": [
+            [
+              0,
+              0
+            ],
+            [
+              12,
+              2
+            ],
+            [
+              22,
+              5
+            ],
+            [
+              29,
+              9
+            ],
+            [
+              36,
+              12
+            ],
+            [
+              46,
+              16
+            ],
+            [
+              54,
+              18
+            ],
+            [
+              62,
+              21
+            ]
+          ]
+        },
+        {
+          "source": "https://tenor.com/view/shooting-kendall-gray-pointing-crossbow-gif-19276269",
+          "frames": "tools/animation/work/round-actions/source/release",
+          "suffix": ".webp",
+          "span": [
+            0,
+            21,
+            22
+          ],
+          "fps": 12.5,
+          "required": [
+            "瞄准",
+            "离弦",
+            "后坐",
+            "回稳"
+          ],
+          "observed": {
+            "瞄准": 3,
+            "离弦": 6,
+            "后坐": 8,
+            "回稳": 17
+          },
+          "review": "从右肩后看弦由后向前，托肩后退幅度很小。只取抖动后复稳，不把镜头偏移当人物滑动。",
+          "keys": [
+            [
+              62,
+              0
+            ],
+            [
+              70,
+              4
+            ],
+            [
+              72,
+              6
+            ],
+            [
+              75,
+              8
+            ],
+            [
+              86,
+              17
+            ],
+            [
+              90,
+              21
+            ]
+          ]
+        },
+        {
+          "frames": "tools/animation/vfx-web/outputs/remaining/crossbow-reference",
+          "prefix": "quinn-",
+          "suffix": ".webp",
+          "source": "https://www.leagueoflegends.com/en-us/champions/quinn/",
+          "span": [
+            0,
+            30,
+            31
+          ],
+          "fps": 30,
+          "required": [
+            "支撑",
+            "收势"
+          ],
+          "observed": {
+            "支撑": 9,
+            "收势": 26
+          },
+          "review": "右上角施术者。放箭后髋与肩回正，武器放低。只取全身支撑及收势，不取连射。",
+          "keys": [
+            [
+              90,
+              9
+            ],
+            [
+              102,
+              18
+            ],
+            [
+              116,
+              26
+            ],
+            [
+              125,
+              30
+            ]
+          ]
+        }
+      ]
+    },
+    "fx": {
+      "source": "https://www.leagueoflegends.com/en-us/champions/quinn/",
+      "frames": "tools/animation/vfx-web/outputs/remaining/crossbow-reference",
+      "prefix": "quinn-",
+      "suffix": ".webp",
+      "span": [
+        0,
+        30,
+        31
+      ],
+      "required": [
+        "出射",
+        "飞行",
+        "接触",
+        "余光"
+      ],
+      "observed": {
+        "出射": 5,
+        "飞行": 8,
+        "接触": 11,
+        "余光": 20
+      },
+      "review": "原片 1.30 秒起按 30 fps 选帧。只参考单支飞矢亮尖、拖线与命中衰减，不用于装弩动作。"
+    }
+  },
+  "111": {
+    "motion": {
+      "query": "火影忍者手游 天照 掩眼 Amaterasu cast",
+      "source": "https://www.taptap.cn/moment/680616244126157791",
+      "gif": "tools/animation/vfx-web/outputs/amaterasu/reference/cast.gif",
+      "span": [
+        0,
+        60,
+        61
+      ],
+      "required": [
+        "起手",
+        "掩眼",
+        "保持",
+        "松手"
+      ],
+      "observed": {
+        "起手": 0,
+        "掩眼": 5,
+        "保持": 12,
+        "松手": 20
+      },
+      "review": "同一手游天照，近脸手抬到眼旁，肘在外，白闪后仍在，手落回腰侧。"
+    },
+    "fx": {
+      "query": "火影忍者手游 天照 掩眼 Amaterasu cast",
+      "source": "https://www.taptap.cn/moment/680616244126157791",
+      "gif": "tools/animation/vfx-web/outputs/amaterasu/reference/cast.gif",
+      "span": [
+        0,
+        60,
+        61
+      ],
+      "required": [
+        "眼侧红光",
+        "闪白",
+        "瞳印",
+        "黑炎"
+      ],
+      "observed": {
+        "眼侧红光": 8,
+        "闪白": 9,
+        "瞳印": 12,
+        "黑炎": 15
+      },
+      "review": "掩眼手内侧一小点红光。黑痕后闪白，红黑瞳印在对面转出，下有黑影，转为黑炎。原片未穿项目护额，眼睑形状为项目适配。"
+    }
+  },
+  "131": {
+    "motion": {
+      "query": "晓大蛇丸 三重罗生门 手游 Rashomon",
+      "source": "https://www.bilibili.com/video/BV1NUDmYVE1P/?t=1",
+      "frames": "tools/rig/references/ninja/rashomon",
+      "suffix": ".jpg",
+      "span": [
+        36,
+        149,
+        23
+      ],
+      "required": [
+        "站立",
+        "压身",
+        "落手",
+        "起身"
+      ],
+      "observed": {
+        "站立": 36,
+        "压身": 37,
+        "落手": 39,
+        "起身": 50
+      },
+      "review": "同源手游原帧，俯身压地，右侧白尘遮手，第一门起来后站起。"
+    },
+    "fx": {
+      "query": "晓大蛇丸 三重罗生门 手游 Rashomon",
+      "source": "https://www.bilibili.com/video/BV1NUDmYVE1P/?t=1",
+      "frames": "tools/rig/references/ninja/rashomon",
+      "suffix": ".jpg",
+      "span": [
+        36,
+        149,
+        23
+      ],
+      "required": [
+        "破地",
+        "蓝门",
+        "绿门",
+        "红门",
+        "成阵",
+        "退场"
+      ],
+      "observed": {
+        "破地": 42,
+        "蓝门": 49,
+        "绿门": 73,
+        "红门": 110,
+        "成阵": 125,
+        "退场": 149
+      },
+      "review": "三门先后升出，蓝门可见弧顶黑瓦、侧山墙、锁链、红梁、长角和鬼面。绿门和红门依次遮住右侧，红门尖冠，碎岩遮住底脚。背面无原片，按建筑延伸。"
+    }
+  },
+  "142": {
+    "motion": {
+      "query": "火影忍者手游 单发尾兽玉 bijuudama mobile",
+      "source": "https://game.xiaomi.com/viewpoint/1214995289_1683990962783_100",
+      "frames": "tools/rig/references/ninja/mobile-single",
+      "suffix": ".png",
+      "span": [
+        0,
+        50,
+        51
+      ],
+      "required": [
+        "现身",
+        "抬臂",
+        "包入",
+        "光遮",
+        "恢复"
+      ],
+      "observed": {
+        "现身": 9,
+        "抬臂": 11,
+        "包入": 17,
+        "光遮": 26,
+        "恢复": 48
+      },
+      "review": "手游单发，角色伸臂，半身包入张开的兽口，亮光切镜，余火后重现。中间姿势不作可见事实。"
+    },
+    "fx": {
+      "required": [
+        "显形",
+        "张口",
+        "暗球",
+        "内吸",
+        "增大",
+        "出射",
+        "爆炸",
+        "余火"
+      ],
+      "segments": [
+        {
+          "query": "火影忍者手游 单发尾兽玉 bijuudama mobile",
+          "source": "https://game.xiaomi.com/viewpoint/1214995289_1683990962783_100",
+          "frames": "tools/rig/references/ninja/mobile-single",
+          "suffix": ".png",
+          "span": [
+            0,
+            50,
+            51
+          ],
+          "required": [
+            "显形",
+            "张口"
+          ],
+          "observed": {
+            "显形": 9,
+            "张口": 17
+          },
+          "review": "手游原片 12.5 fps，金色头形在身后显现，口前形成弹体。仅参考人物与嘴的位置。"
+        },
+        {
+          "query": "kurama naruto minato bijudama tailed beast bomb",
+          "source": "https://tenor.com/view/kurama-naruto-minato-bijudama-tailed-beast-bomb-gif-25925786",
+          "frames": "tools/rig/references/ninja/charge",
+          "suffix": ".png",
+          "span": [
+            0,
+            25,
+            26
+          ],
+          "required": [
+            "暗球",
+            "内吸",
+            "增大"
+          ],
+          "observed": {
+            "暗球": 0,
+            "内吸": 12,
+            "增大": 25
+          },
+          "review": "同源动画全 26 帧，每帧 0.12 秒。暗靛紫球径约 150 到 320，靠嘴侧近乎不动，向外上方增长。蓝红小滴自口边飞近，球前仍可见，变小没入，未见亮核、长尾或出射。"
+        },
+        {
+          "query": "火影忍者手游 单发尾兽玉 bijuudama mobile",
+          "source": "https://game.xiaomi.com/viewpoint/1214995289_1683990962783_100",
+          "frames": "tools/rig/references/ninja/mobile-single",
+          "suffix": ".png",
+          "span": [
+            0,
+            50,
+            51
+          ],
+          "required": [
+            "出射",
+            "爆炸",
+            "余火"
+          ],
+          "observed": {
+            "出射": 24,
+            "爆炸": 27,
+            "余火": 39
+          },
+          "review": "手游单发向右出射，切到强光与爆炸，后段火星消散。颜色以指定蓄力动画延续。"
+        }
+      ]
+    }
+  }
+}

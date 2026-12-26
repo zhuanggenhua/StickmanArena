@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>忍者舞装 · 001 跳</title>
+<link rel="stylesheet" href="../rig-preview/comparison.css">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#141719;color:#eee;font:14px/1.5 system-ui,"Microsoft Yahei",sans-serif;accent-color:#efaa76}
+main{max-width:1760px;margin:auto;padding:6px;--source-ratio:1.333fr;--source-shape:4/3;--rig-ratio:.56fr;--trace-ratio:.56fr}
+.controls,#events{display:flex;align-items:center;flex-wrap:wrap;gap:7px}
+button,select{font:inherit;background:#242b31;color:inherit;border:1px solid #41494f;border-radius:5px;padding:5px 9px;cursor:pointer}
+button:hover,button[aria-pressed=true]{color:#ffc492!important;border-color:#ffb472;background:#3c3026!important}
+a{color:#ffc492}footer,p,details,.legend{font-size:13px;color:#adbcc8}
+.legend,#events{margin:10px 0}#hint{min-height:21px;color:#e1e6e8}
+footer{padding-top:9px;border-top:1px solid #384047}
+#seek{flex:1}.controls{padding:12px}details{margin-top:12px}summary{cursor:pointer}
+#guards{display:grid;grid-template-columns:repeat(5,1fr);text-align:center}#guards img{width:100%;display:block;background:#748ba0}
+#whole{max-width:100%;margin:10px auto;display:block}
+@media(max-width:600px){#guards{grid-template-columns:repeat(2,1fr)}button,select{font-size:12px;padding:4px 6px}}
+</style>
+<main>
+<div class="jump-toolbar">
+<div data-layout-picker role="group" aria-label="对照方式"></div>
+<div class="jump-tools">
+<select id="view" aria-label="机位"><option value="front">正面全景</option><option value="angle">斜侧全景</option><option value="close">跟随近景</option></select>
+<label><input type="checkbox" id="fx" checked>特效</label>
+<label><input type="checkbox" id="bones">参考叠骨架</label>
+<label><input type="checkbox" id="mirror">参考镜像</label>
+</div></div>
+<div id="grid" class="jump-grid">
+  <article data-pane="battle">
+    <div class="pane-head"><b>Godot 实机 · 经典单机</b><small id="battleStatus">载入完整战斗…</small></div>
+    <div class="pane-image"><img id="battleFrame" alt="Godot 正式战斗全幅画面，玩家跳跃，对手蓄气"></div>
+  </article>
+<article id="arena" data-pane="stage"><div class="pane-head"><b>网页参考</b><small id="phase"></small></div><div class="pane-image"><div id="stage"></div></div><div class="pane-foot"><span id="vfx"></span><span>忍者 · 001 跳</span></div></article>
+<article data-pane="rig"><div class="pane-head"><b>骨架适配</b><small>05_03</small></div><div class="pane-image"><svg id="rig"></svg></div><div class="pane-foot">原骨长</div></article>
+<article data-pane="trace"><div class="pane-head"><b>原片描线</b></div><div class="pane-image"><svg id="trace"></svg></div><div class="pane-foot">右腿绑带 · 近侧</div></article>
+<article data-pane="source"><div class="pane-head"><b>原片</b><small id="frame"></small></div><div class="pane-image"><svg id="source"></svg></div><div class="pane-foot"><span id="sourceTime"></span><a target="_blank" rel="noopener" id="full">查看原图 ↗</a></div></article>
+</div>
+<div class="legend" data-requires-guides><span style="color:#ff965b">● 人体右侧</span>　<span style="color:#48d5da">● 人体左侧</span>　虚线为遮挡推估</div>
+<section id="events"></section>
+<p id="hint"></p>
+<div class="controls">
+<button id="prev">上一帧</button><button id="play">播放</button><button id="next">下一帧</button>
+<input id="seek" type="range" min="0" max="89" step="1" value="0" aria-label="同步进度"><output id="clock"></output>
+<select id="speed" aria-label="速度"><option value=".25">0.25×</option><option value=".5">0.5×</option><option value="1" selected>1×</option></select><label><input id="loop" type="checkbox" checked>循环</label>
+</div>
+<footer><a href="https://www.snokido.com/game/bleach-vs-naruto" target="_blank" rel="noopener">5Dplay · 死神 VS 火影 3.3 ↗</a>训练模式 · 普通鸣人 · 单按 K。网页角色为原舞装骨骼动作采样。原帧按时间戳排序，重复采样标为定格。</footer>
+<details><summary>同步全幅原帧</summary><img id="whole" alt="训练场原画面"></details>
+<details id="identity"><summary>同尺度对照 · 正式待机与动作采样</summary><div id="guards"></div></details>
+</main>
+<script src="study.js"></script>
+<script src="../spartan-28/three-bundle.js"></script>
+<script src="../spartan-28/arena-break.js"></script>
+<script src="../spartan-28/tournament.js"></script>
+<script src="../rig-preview/player.js"></script>
+<script src="guide.js"></script>
+<script src="dust.js"></script>
+<script src="../martial-jump/stage.js"></script>
+<script src="../rig-preview/comparison.js"></script>
+<script src="play.js"></script>
+</html>

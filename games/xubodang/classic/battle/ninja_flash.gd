@@ -9,6 +9,9 @@ var actor: DuelFighter
 var layer: CanvasItem
 var sprite := Sprite3D.new()
 var previous := -1
+var elapsed: float = 0.0
+var round_age: float = NAN
+var _last_transform: Transform3D
 
 
 func start(source: DuelFighter, effects: CanvasItem) -> void:
@@ -28,27 +31,39 @@ func start(source: DuelFighter, effects: CanvasItem) -> void:
 	sprite.material_override = ink
 	sprite.hide()
 	add_child(sprite)
-	actor._model.figure.add_child(self)
+	actor._model.get_parent().add_child(self)
 
 
 func contact_frame(tick: int) -> Transform3D:
 	return preload("contact_flash.gd").hand_frame(actor,tick)
 
 
-func _process(_dt: float) -> void:
-	if not is_instance_valid(actor) or not is_instance_valid(layer) or actor._body.motion() != &"NinjaPunch":
+func _process(dt: float) -> void:
+	sample_melee(round_age if not is_nan(round_age) else preload("contact_flash.gd").visible_age(actor, &"NinjaPunch", elapsed, dt))
+
+
+func sample_melee(seconds: float) -> void:
+	if not is_instance_valid(actor) or not is_instance_valid(layer):
 		queue_free()
 		return
+	elapsed = seconds
 	visible = layer.visible
-	var tick: int = actor._body._frame
+	var tick: int = maxi(0, int(elapsed * 60.0))
+	var phase := floori(elapsed * 25.0) - 3
+	if phase >= 4:
+		if get_meta(&"round_clock_owned", false): hide()
+		else: queue_free()
+		return
+	# Keep the last valid punch transform after the actor changes motion.
+	if actor._body.motion() == &"NinjaPunch":
+		_last_transform = actor._model.figure.global_transform * contact_frame(tick)
+	global_transform = _last_transform
 	if tick == previous:
 		return
 	previous = tick
-	var phase := floori(tick*25.0/60.0) - 3
 	sprite.visible = phase >= 0 and phase < 4
 	if not sprite.visible:
 		return
-	transform = contact_frame(tick)
 	var rect: Rect2 = WIND_CELLS[phase]
 	var origin: Vector2 = WIND_ANCHORS[phase]
 	sprite.region_rect = rect

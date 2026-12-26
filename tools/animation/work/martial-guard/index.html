@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>龙珠 002 · 挡</title>
+<link rel="stylesheet" href="../duel-study/review.css">
+<body data-layout="all">
+<main>
+  <nav>
+    <div class="switches">
+      <select id="scene" aria-label="格挡场景"><option value="block">近身格挡</option><option value="ready">原地空挡</option></select>
+      <button id="replay">原片连播</button>
+    </div>
+    <div class="switches">
+      <button data-mode="all" aria-pressed="true">同步对照</button>
+      <button data-mode="pair" aria-pressed="false">实机与原片</button>
+      <button data-mode="solo" aria-pressed="false">只看实机</button>
+    </div>
+  </nav>
+  <div id="grid">
+    <figure id="primary">
+      <div class="bar"><b>Godot 实机 · 经典单机</b><span id="status">加载中…</span></div>
+      <img id="battle" alt="正式战斗全幅画面">
+    </figure>
+    <div id="more">
+      <figure><div class="bar"><b>骨架适配 · 05_03</b><span id="pose"></span></div><div class="media" id="rig"></div></figure>
+      <figure><div class="bar"><b>原片描线</b><span id="segment"></span></div><div class="media" id="trace"></div></figure>
+      <figure><div class="bar"><b>《幻想纹章 2.2》原片</b><span id="stamp"></span></div><div class="media"><img id="source" alt="同步原片全幅"></div></figure>
+    </div>
+  </div>
+  <div class="controls">
+    <button id="prev">上一帧</button><button id="play" disabled>播放</button><button id="next">下一帧</button>
+    <input type="range" id="seek" min="0" max="1" step="1" value="0" aria-label="实机进度"><output id="clock">0.000 s</output>
+    <select id="speed" aria-label="播放速度"><option>0.1</option><option>0.25</option><option>0.5</option><option selected>1</option><option>1.5</option><option>2</option></select>
+    <label><input type="checkbox" id="loop" checked>循环</label>
+  </div>
+  <div class="keys"><span>左侧肢体</span><span>右侧肢体</span>
+    <small>徒手护额，来招接触前臂时闪光。虚线表示原片遮挡处的推测。</small>
+  </div>
+  <p id="note"></p>
+</main>
+<dialog id="original"><div class="bar">原片全幅 · 按采集时间连播<span id="rawTime"></span><button id="close">关闭</button></div><img alt="原片全幅" id="raw"></dialog>
+<script src="view.js" type="module"></script>
+</body></html>

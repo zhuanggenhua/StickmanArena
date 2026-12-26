@@ -440,7 +440,7 @@ const SKILLS: Dictionary = {
 		"buff": [
 			"分身"
 		],
-		"desc": "召唤两个分身，重复自身动作，抵挡一点伤害后消失。分身不保留状态",
+		"desc": "召唤两个分身，各储存2点蓝，仅复制原始消耗不超过1点的攻击。普攻免费，蓝量耗尽或被击中后消失；分身不继承增益状态",
 		"special": "反射",
 		"particle": "animeMan/relationship-bounds",
 		"animal": "clone"

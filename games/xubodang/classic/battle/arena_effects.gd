@@ -4,46 +4,77 @@ extends Node2D
 const Impact := preload("contact_flash.gd")
 
 const GroundRush := preload("martial_dash.gd")
+const Substitution := preload("substitution_effect.gd")
+const Kaioken := preload("kaioken_effect.gd")
 const Charge := preload("../../shared/skills/charge.gd")
 const QI_LIGHT: Color = Color("79d9e6")
 const SWORD_LIGHT: Color = Color("e9ba76")
-const MOON: Texture2D = preload("res://assets/presentation/props/moon.png")
-const METEOR: Texture2D = preload("res://assets/presentation/props/meteor.png")
 const BOLT: Texture2D = preload("res://assets/presentation/props/bolt.png")
 const BLADE: Texture2D = preload("res://assets/presentation/props/blade.png")
-const LOG: Texture2D = preload("res://assets/presentation/props/substitution.png")
 const STAND_HEIGHT: Vector2 = Vector2(0.0, 107.0)
 
 
+func _unit(actors: Array[DuelFighter], side: int, index: int) -> DuelFighter:
+	return actors[side] if index < 0 else actors[side]._clones.units[index]
+
+
 func play_turn(actors: Array[DuelFighter], turn: Dictionary, pace: float) -> void:
-	if turn["disaster"]:
-		_play_disaster(pace)
+	if turn.disaster:
+		assert(turn.events.all(func(event: Dictionary) -> bool:return event.has("_native_contact")),"Disaster must have one native scene owner")
 		return
-	var moves: Array = turn["moves"]
-	var clash: bool = _is_melee(moves[0]) and _is_melee(moves[1])
-	var midpoint: float = (actors[0].position.x + actors[1].position.x) / 2.0
-	for i: int in range(2):
-		var actor: DuelFighter = actors[i]
-		var opponent: DuelFighter = actors[1 - i]
-		if turn["swords"][i]:
-			_projectile("Sword", _chest(actor), _chest(opponent), 0.28, pace, false, turn["sword_hits"][i], actor.facing)
-		if turn["effective"][i] == Charge.ID:
+	var clash: bool = _is_melee(turn.moves[0]) and _is_melee(turn.moves[1])
+	for side: int in actors.size():
+		if side in turn.get("_native_visuals",[]): continue
+		var move: Dictionary = turn.moves[side]
+		# The arena samples charge and jump directly on its round clock.
+		if turn.effective[side] in [Charge.ID, "001"] or 1 in move.type:
 			continue
-		var attack_x: float = midpoint - actor.facing * 57.0 if clash else opponent.position.x - actor.facing * 116.0
-		var move: Dictionary = moves[i]
-		if actor.outfit == &"spartan" and turn.effective[i] == "000":
-			move = move.duplicate()
-			move["animal"] = "SpartanThrust"
-			attack_x -= actor.facing * (99.0 if not clash else 44.0)
-		elif actor.outfit in [&"ninja",&"martial"] and turn.effective[i] == "000":
-			move = move.duplicate()
-			move["animal"] = "MartialLight" if actor.outfit == &"martial" else "NinjaPunch"
-			# Hold the first touch at the same surface on either facing.
-			var reach := float((DuelBody.LIGHT if actor.outfit == &"martial" else DuelBody.PUNCH).data.contact_reach)
-			var target_x := midpoint if clash else opponent.position.x
-			var offset := -46.0 if clash else 13.0
-			attack_x = target_x - actor.facing * (reach + offset)
-		_play_move(actor, opponent, move, turn["hits"][i], turn["reflected"][i], attack_x, pace)
+		if int(move.get("missType", -1)) == 3:
+			var lead: float = 0.0
+			if turn.effective[1 - side] == "000" and not turn.hits[1 - side]:
+				for incoming: Dictionary in turn.events:
+					if incoming.kind==&"attack" and incoming.source==1-side and incoming.target==side:
+						lead=maxf(0.0,BattleArena.event_contact(incoming,0)-1.0/60.0-.04)
+						break
+			_substitute(actors[side], lead, pace)
+		else:
+			_play_move(actors[side], actors[1 - side], move, false, false, 0.0, pace)
+	for event: Dictionary in turn.events:
+		if event.get("_melee_managed", false) or event.has("_ranged_contact") or event.has("_native_contact"):
+			continue
+		var caster: DuelFighter = _unit(actors, event.source, event.source_unit)
+		var target: DuelFighter = _unit(actors, event.target, event.target_unit)
+		if event.kind == &"sword":
+			preload("world_projectile.gd").new().start(caster, target, self, "Sword", .28, event.hit)
+			continue
+		if event.delay > 0.0:
+			var windup: Tween = create_tween()
+			windup.tween_interval(event.delay * pace)
+			windup.tween_callback(_cast_event.bind(actors, turn, event, clash, pace))
+		else:
+			_cast_event(actors, turn, event, clash, pace)
+
+
+func _cast_event(actors: Array[DuelFighter], turn: Dictionary, event: Dictionary, clash: bool, pace: float) -> void:
+	var actor: DuelFighter = _unit(actors, event.source, event.source_unit)
+	var rival: DuelFighter = _unit(actors, event.target, event.target_unit)
+	var reflected: bool = event.kind == &"reflect"
+	var victim: DuelFighter = rival
+	if reflected:
+		rival = actors[1 - int(event.source)]
+	var move: Dictionary = turn.moves[event.source]
+	var contact: float = (actor.home.x + rival.home.x) * .5 if clash else rival.home.x
+	if clash:
+		# Each pair has a separate contact pocket along the stage, rather than a six-body pile.
+		contact += ((actor.lane_z + rival.lane_z) * .5) * 85.0
+	var attack_x: float = contact - actor.facing * (57.0 if clash else 116.0)
+	if turn.effective[event.source] == "000":
+		move = move.duplicate()
+		var strike:=Score.find(Score.clips("000."+str(actor.outfit)),"strike")
+		move.animal=strike.motion
+		attack_x=contact-actor.facing*Score.strike_plan(strike,event.hit,clash).reach
+	var contact_z: float = (actor.lane_z + rival.lane_z) * .5 if clash else rival.lane_z + clampf(actor.lane_z - rival.lane_z, -.28, .28)
+	_play_move(actor, rival, move, event.hit, reflected, attack_x, pace, contact_z, victim if reflected else null)
 
 
 func _is_melee(move: Dictionary) -> bool:
@@ -51,7 +82,7 @@ func _is_melee(move: Dictionary) -> bool:
 
 
 func _play_move(actor: DuelFighter, rival: DuelFighter, move: Dictionary, hit: bool,
-		reflected: bool, attack_x: float, pace: float) -> void:
+		reflected: bool, attack_x: float, pace: float, contact_z: float = 0.0, bounce: DuelFighter = null) -> void:
 	var kinds: Array = move["type"]
 	var special: String = str(move.get("special", ""))
 	var motion: StringName = _body_motion(move, kinds, special)
@@ -62,7 +93,7 @@ func _play_move(actor: DuelFighter, rival: DuelFighter, move: Dictionary, hit: b
 		actor.play_animation(motion)
 		return
 	if _is_melee(move):
-		_melee(actor, rival, motion, special, attack_x, hit, pace, Impact.classify(move,motion))
+		_melee(actor, rival, motion, special, attack_x, hit, pace, Impact.classify(move,motion), contact_z)
 		return
 	actor.play_animation(motion)
 	if motion == &"QiGong":
@@ -73,43 +104,36 @@ func _play_move(actor: DuelFighter, rival: DuelFighter, move: Dictionary, hit: b
 	var windup: Tween = create_tween()
 	var delay: float = 0.145 if move.get("bullet") == "Crossbow" else 0.230
 	windup.tween_interval(delay * pace)
-	windup.tween_callback(_release_ranged.bind(actor, rival, move, motion, hit, reflected, pace))
+	windup.tween_callback(_release_ranged.bind(actor, rival, move, motion, hit, reflected, pace, bounce))
 
 
 func _move_vertically(actor: DuelFighter, motion: StringName, move: Dictionary, pace: float) -> void:
 	match motion:
-		&"Jump", &"WuKong":
+		&"WuKong":
 			var hop: Tween = actor.create_tween().set_trans(Tween.TRANS_QUAD)
-			var airborne: bool = actor.position.y < actor.home.y
-			if motion == &"Jump" and airborne:
-				hop.tween_property(actor, "position:y", actor.home.y, 0.24 * pace)
-			else:
-				hop.tween_property(actor, "position:y", actor.position.y - (200.0 if motion == &"Jump" else 150.0), 0.24 * pace)
-				if motion == &"Jump":
-					hop.tween_property(actor, "position:y", actor.position.y, 0.28 * pace)
-			if motion == &"Jump":
-				hop.tween_callback(_dust.bind(actor, pace))
+			hop.tween_property(actor, "position:y", actor.position.y - 150.0, 0.24 * pace)
 		&"Spade":
 			if "城墙" not in move.get("buff", []):
 				actor.create_tween().tween_property(actor, "position:y", actor.position.y + 100.0, 0.35 * pace)
 			_dust(actor, pace)
-	if int(move.get("missType", -1)) == 3:
-		var log_sprite: Sprite2D = _sprite(LOG, _chest(actor), 132.0)
-		actor.modulate.a = 0.15
-		StageFx.burst(self, &"smoke", actor.position, 225.0, 0.46 * pace)
-		var substitute: Tween = create_tween()
-		substitute.tween_property(log_sprite, "modulate:a", 0.0, 0.46 * pace)
-		substitute.tween_callback(log_sprite.queue_free)
+
+
+func _substitute(actor: DuelFighter, lead: float, pace: float) -> void:
+	actor.play_animation(&"Substitution")
+	Substitution.new().start(actor, self, lead, pace)
 
 
 func _body_accent(actor: DuelFighter, move: Dictionary, motion: StringName, pace: float) -> void:
 	var facing: float = actor.facing
 	var kinds: Array = move["type"]
 	var buffs: Array = move.get("buff", [])
-	if motion == &"Transform" or "双倍" in buffs or "吸血" in buffs:
+	if motion == &"Kaioken":
+		Kaioken.new().start(actor,self,pace)
+	elif motion == &"Transform" or "吸血" in buffs:
 		StageFx.burst(self, &"aura", actor.position, 318.0, 0.76 * pace, facing, SWORD_LIGHT)
 	elif "分身" in buffs:
-		StageFx.burst(self, &"smoke", actor.position, 260.0, 0.40 * pace)
+		# The clone group samples the original two smoke layers on the round clock.
+		pass
 	elif 2 in kinds or "尖刺" in buffs or "护盾保留" in buffs:
 		StageFx.burst(self, &"ward", _chest(actor) + Vector2(facing * 39.0, 28.0),
 			161.0, 0.40 * pace, facing, Color("e4e8df"))
@@ -120,10 +144,15 @@ func _body_accent(actor: DuelFighter, move: Dictionary, motion: StringName, pace
 		StageFx.burst(self, &"aura", actor.position, 186.0, 0.42 * pace, facing, Color("c8ecf0"))
 
 
+const Score:=preload("skill_score.gd")
+
 func _melee(actor: DuelFighter, rival: DuelFighter, motion: StringName, special: String,
-		attack_x: float, hit: bool, pace: float, kind: Impact.Type) -> void:
-	var origin: Vector2 = actor.position
-	var grounded_rush := actor.outfit == &"martial" and is_equal_approx(origin.y, actor.home.y) and special != "打断"
+		attack_x: float, hit: bool, pace: float, kind: Impact.Type, contact_z: float = 0.0) -> void:
+	var strike:=Score.find(Score.clips("000."+str(actor.outfit)),"strike")
+	var recovery := preload("melee_return.gd").new(actor, Vector2(attack_x, actor.position.y), contact_z,strike.retreat)
+	var grounded := is_equal_approx(actor.position.y, actor.home.y)
+	var basic: bool=motion==strike.motion
+	var grounded_rush: bool = strike.approach.rush and grounded and special != "打断"
 	if special == "打断":
 		actor.play_animation(&"Sun")
 		StageFx.burst(self, &"arc", _chest(actor), 255.0, 0.25 * pace, actor.facing, SWORD_LIGHT)
@@ -132,30 +161,28 @@ func _melee(actor: DuelFighter, rival: DuelFighter, motion: StringName, special:
 		if grounded_rush:
 			GroundRush.new().start(actor, self)
 	var dash: Tween = actor.create_tween().set_trans(Tween.TRANS_QUAD)
-	var travel := .30 * pace
-	if grounded_rush:
-		# AIR 100,0 holds for two ticks before the constant-speed rush.
-		var hold := minf(2.0 / (60.0 * actor.playback_speed), travel)
+	var travel: float = (strike.start/60.0 if basic else .30) * pace
+	if grounded_rush or (basic and strike.approach.hold_ratio>0):
+		var hold: float=travel*strike.approach.hold_ratio
 		dash.tween_interval(hold)
 		travel -= hold
 	var advance := dash.tween_property(actor, "position", Vector2(attack_x, actor.position.y), travel)
-	if grounded_rush:
+	dash.parallel().tween_property(actor, "lane_z", contact_z, travel)
+	if strike.approach.curve=="linear" and (grounded_rush or basic):
 		advance.set_trans(Tween.TRANS_LINEAR)
-	if motion == &"MartialLight":
-		dash.tween_callback(actor.play_animation.bind(motion if hit else &"MartialWhiff"))
-		if hit:
+	if basic:
+		var plan:=Score.strike_plan(strike,hit,false)
+		dash.tween_callback(func(): actor._body.play(plan.motion,actor.playback_speed/plan.stretch))
+		if motion==&"MartialLight" and hit:
 			dash.tween_callback(func():
-				Impact.new().start(actor,rival,self,kind,Impact.hand_frame(actor,8))
+				Impact.new().start(actor,rival,self,kind,Impact.hand_frame(actor,plan.pose))
 			)
-		dash.tween_interval((29.0 if hit else 23.0)/60.0 * pace)
-		dash.tween_property(actor, "position", origin, .20 * pace)
+		elif motion in [&"SpartanThrust", &"NinjaPunch"]:
+			dash.tween_callback(_weapon_contact.bind(actor,rival,motion,kind,hit,plan.pose))
+		dash.tween_interval((plan.finish-strike.start)/60.0 * pace)
+		dash.tween_method(recovery.sample.bind(actor), 0.0, recovery.duration, recovery.duration * pace).set_trans(Tween.TRANS_LINEAR)
 		return
 	dash.tween_callback(actor.play_animation.bind(&"Kan" if special == "打断" else motion))
-	if motion in [&"SpartanThrust", &"NinjaPunch"]:
-		dash.tween_callback(_weapon_contact.bind(actor,rival,motion,kind,hit))
-		dash.tween_interval(26.0 / 60.0 * pace)
-		dash.tween_property(actor, "position", origin, .20 * pace)
-		return
 	dash.tween_interval(0.07 * pace)
 	dash.tween_callback(func() -> void:
 		StageFx.burst(self, &"slash", _chest(actor) + Vector2(actor.facing * 37.0, 28.0),
@@ -164,26 +191,23 @@ func _melee(actor: DuelFighter, rival: DuelFighter, motion: StringName, special:
 			Impact.play(self,kind,_chest(rival),actor.facing,pace)
 	)
 	dash.tween_interval(0.22 * pace)
-	dash.tween_property(actor, "position", origin, 0.20 * pace)
+	dash.tween_method(recovery.sample.bind(actor), 0.0, recovery.duration, recovery.duration * pace).set_trans(Tween.TRANS_LINEAR)
 
 
 func _release_ranged(actor: DuelFighter, rival: DuelFighter, move: Dictionary,
-		motion: StringName, hit: bool, reflected: bool, pace: float) -> void:
-	var origin: Vector2 = to_local(actor.hand_position())
+		motion: StringName, hit: bool, reflected: bool, pace: float, bounce: DuelFighter = null) -> void:
 	var target: Vector2 = _chest(rival)
-	var edge: Vector2 = Vector2(ArenaGround.WIDTH + 52.0 if actor.facing > 0.0 else -52.0, origin.y)
 	if move.has("bullet"):
-		_projectile(str(move["bullet"]), origin, target if hit or reflected else edge, 0.27, pace,
-			reflected, hit, actor.facing, _chest(actor))
+		preload("world_projectile.gd").new().start(actor, rival, self, str(move.bullet), .27, hit, bounce)
 	elif move.get("special") == "火":
-		StageFx.burst(self, &"flame", rival.position, 228.0, 0.55 * pace, actor.facing)
+		StageFx.burst(self, &"flame", _chest(rival), 228.0, 0.55 * pace, actor.facing)
 		if hit:
 			Impact.play(self,Impact.classify(move,motion),target,actor.facing,pace)
 	elif motion == &"yuanqidan":
-		_projectile("Spirit", origin, target if hit else edge, 0.32, pace, false, hit, actor.facing)
+		preload("world_projectile.gd").new().start(actor, rival, self, "Spirit", .32, hit)
 	else:
 		actor.play_animation(&"AncientSwordAttack")
-		StageFx.beam(self, origin, target if hit else edge, 94.0, 0.37 * pace, SWORD_LIGHT)
+		preload("world_beam.gd").new().start(actor, rival, self, 94.0, .37, SWORD_LIGHT, hit)
 		if hit:
 			var impact: Tween = create_tween()
 			impact.tween_interval(0.115 * pace)
@@ -212,7 +236,7 @@ func _body_motion(move: Dictionary, kinds: Array, special: String) -> StringName
 
 
 func _chest(actor: DuelFighter) -> Vector2:
-	return to_local(actor.global_position) - STAND_HEIGHT
+	return to_local(actor.screen_point(-STAND_HEIGHT))
 
 
 func _sprite(texture: Texture2D, at: Vector2, width: float) -> Sprite2D:
@@ -225,7 +249,7 @@ func _sprite(texture: Texture2D, at: Vector2, width: float) -> Sprite2D:
 
 
 func _dust(actor: DuelFighter, pace: float) -> void:
-	StageFx.burst(self, &"dust", actor.position, 195.0, 0.31 * pace, actor.facing, Color("ded5c6"))
+	StageFx.burst(self, &"dust", to_local(actor.screen_point(Vector2.ZERO)), 195.0, 0.31 * pace, actor.facing, Color("ded5c6"))
 
 
 func _projectile(kind: String, at: Vector2, target: Vector2, seconds: float, pace: float, reflected: bool,
@@ -259,22 +283,14 @@ func _projectile(kind: String, at: Vector2, target: Vector2, seconds: float, pac
 	move.tween_callback(sprite.queue_free)
 
 
-func _play_disaster(pace: float) -> void:
-	var moon: Sprite2D = _sprite(MOON, Vector2(520, -165), 392.0)
-	var meteor: Sprite2D = _sprite(METEOR, Vector2(685, -670), 279.0)
-	var impact: Tween = create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN)
-	impact.tween_property(meteor, "position", Vector2(520, -255), 0.60 * pace)
-	impact.tween_callback(func() -> void:
-		StageFx.burst(self, &"crash", Vector2(515, -155), 641.0, 0.49 * pace, 1.0, Color("ffdbb4"))
-		meteor.queue_free()
-	)
-	impact.tween_property(moon, "modulate:a", 0.0, 0.26 * pace)
-	impact.tween_callback(moon.queue_free)
-
-
 func _weapon_contact(actor: DuelFighter, rival: DuelFighter, motion: StringName,
-		kind: Impact.Type, hit: bool) -> void:
+		kind: Impact.Type, hit: bool, pose:=10) -> Array[Node]:
 	var wind = preload("ninja_flash.gd").new() if motion == &"NinjaPunch" else preload("spartan_flash.gd").new()
 	wind.start(actor, self)
+	var result: Array[Node] = [wind]
 	if hit:
-		Impact.new().start(actor, rival, self, kind, wind.contact_frame(10))
+		var impact := Impact.new()
+		impact.contact_pose=pose
+		impact.start(actor, rival, self, kind, wind.contact_frame(pose))
+		result.append(impact)
+	return result
