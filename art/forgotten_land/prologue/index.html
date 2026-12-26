@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>英雄之旅 · 遗忘之地</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="prologue.css">
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <symbol id="arena" viewBox="0 0 32 32"><path d="M3 12Q16 17 29 12L27 25Q16 30 5 25ZM4 12V7Q17 1 28 7V12M9 26L9 20Q11 17 13 20V27M19 27V20Q21 17 23 20V26M10 6V13M16 5V14M22 6V13"/></symbol>
+  <symbol id="shield" viewBox="0 0 32 32"><circle cx="16" cy="16" r="13"/><circle cx="16" cy="16" r="10"/><path d="M10 21L16 10L22 21"/></symbol>
+  <symbol id="book" viewBox="0 0 32 32"><path d="M16 9Q12 4 3 6V25Q12 23 16 27Q20 23 29 25V6Q20 4 16 9V27Z"/></symbol>
+  <symbol id="duel" viewBox="0 0 32 32"><path d="M7 21L23 5L28 4L27 9L11 25M5 19L13 27M9 23L4 28M13 17L5 9L4 4L9 5L17 13M19 15L25 21M21 25L15 19M19 27L27 19M23 23L28 28"/></symbol>
+  <symbol id="back" viewBox="0 0 32 32"><path d="M11 7l-7 7 7 7M5 14h15c9 0 9 12 0 12h-3"/></symbol>
+  <symbol id="retry" viewBox="0 0 32 32"><path d="M5 6v8h8M6 13a11 11 0 1 1 1 10"/></symbol>
+  <symbol id="full" viewBox="0 0 32 32"><path d="M5 12V5h7m8 0h7v7m0 8v7h-7m-8 0H5v-7"/></symbol>
+  <symbol id="download" viewBox="0 0 32 32"><path d="M6 21v5h20v-5M16 4v16m-6-6 6 6 6-6"/></symbol>
+  <symbol id="arrow" viewBox="0 0 32 32"><path d="M3 16h25M19 7l9 9-9 9"/></symbol>
+  <symbol id="mark" viewBox="0 0 48 58"><path d="M23 5L6 26l17 25M26 51l16-25L26 5M24 1v56M1 26h45M14 33l10-17 10 17-10-4z"/><path fill="currentColor" d="M19 26l5-8 5 8-5 12z"/></symbol>
+
+  <symbol id="gem" viewBox="0 0 32 32"><path d="M3 12 9 5h14l6 7-13 15zM3 12h26M16 27l-6-15 6-7 6 7z"/></symbol>
+  <symbol id="tent" viewBox="0 0 32 32"><path d="M4 14l4-9h16l4 9q0 6-5 3-3 3-7 0-4 3-7 0-5 3-5-3zM4 14h24M7 19v8h18v-8M13 5l-2 9m8-9 2 9"/></symbol>
+  <symbol id="chest" viewBox="0 0 32 32"><path d="M4 26V11q0-5 5-5h14q5 0 5 5v15zM4 15h24M10 6v20M22 6v20M15 16h2v4h-2z"/></symbol>
+  <symbol id="bottle" viewBox="0 0 32 32"><path d="m19 4 9 7M21 6l-6 7q-4-2-8 3l-4 6 8 7 7-7q4-4 2-7l6-6M6 19l10 4"/></symbol>
+  <symbol id="coin" viewBox="0 0 32 32"><circle cx="16" cy="16" r="12"/><path d="m16 8 6 8-6 8-6-8z"/></symbol>
+  <symbol id="check" viewBox="0 0 32 32"><path d="m5 16 7 7L27 8"/></symbol>
+  <symbol id="eye" viewBox="0 0 32 32"><path d="M2 16Q16-4 30 16 16 36 2 16z"/><circle cx="16" cy="16" r="5"/></symbol>
+  <symbol id="sword" viewBox="0 0 32 32"><path d="M28 4l-1 7-15 13-5-5L21 5zM4 16l12 12M5 27l5-5"/></symbol>
+  <symbol id="medal" viewBox="0 0 32 32"><path d="M6 3h20l-6 10h-8zM11 3l5 9 5-9"/><circle cx="16" cy="21" r="8"/><path d="m16 16 3 5-3 5-3-5z"/></symbol>
+  <symbol id="bag" viewBox="0 0 32 32"><path d="M11 6V3h10v3M7 7h18l3 6v14l-12 2-12-2V13zM4 12l12 4 12-4M15 16h2v5h-2zM8 22v4m16-4v4"/></symbol>
+  <symbol id="gate" viewBox="0 0 32 32"><path d="M3 28h26M7 28V10l9-7 9 7v18M11 28V12l5-4 5 4v16M16 15v8M13 19h6"/></symbol>
+  <symbol id="helm" viewBox="0 0 32 32"><path d="M8 28V16a9 9 0 1 1 17 1l-8 3-1 8-3-11-5-1m2 1-1 9M6 13l-3-2Q10-3 25 5l-2 4"/></symbol>
+  <symbol id="gi" viewBox="0 0 32 32"><path d="M7 6l5-3 8 0 5 3 4 11-5 2-3-6v15H11V13l-3 6-5-2zM11 4l7 10M21 4l-10 14m0 2h10M11 23h10m-4 0 2 6"/></symbol>
+  <symbol id="wind" viewBox="0 0 32 32"><path d="M3 13h18a5 5 0 1 0-5-5M6 18h20a3 3 0 1 0 0-6M3 23h11a3 3 0 1 1-3 3"/></symbol>
+  <symbol id="close" viewBox="0 0 32 32"><path d="M7 7l18 18M25 7 7 25"/></symbol>
+  <symbol id="unknown" viewBox="0 0 32 32"><path d="M9 11a7 7 0 1 1 11 5.7c-3.7 2-4 3-4 5"/><circle cx="16" cy="26" r="1"/></symbol>
+  <symbol id="compass" viewBox="0 0 32 32"><circle cx="16" cy="16" r="12"/><path d="m9 23 4-10 10-4-4 10zM13 13l6 6M16 1v4m0 22v4"/></symbol>
+  <symbol id="rail" viewBox="0 0 32 32"><rect x="6" y="3" width="20" height="21" rx="5"/><path d="M6 14h20M16 4v10m-6 5h1m10 0h1M11 24l-5 5m15-5 5 5M10 28h12"/></symbol>
+  <symbol id="lamp" viewBox="0 0 32 32"><path d="M9 12h14l-1 12H10zM7 27h18M8 12l8-8 8 8M16 16v5"/></symbol>
+</defs></svg>
+<div id="surround"></div>
+<main id="shell" aria-label="遗忘之地 · 英雄之旅">
+  <section id="cast" hidden aria-label="选择初始舞装">
+    <div class="shade"></div>
+    <div class="heading">
+      <small class="ribbon">遗忘之地　·　接触概念</small>
+      <h1>选择初始舞装</h1>
+      <span>你选择的舞装，将决定第一幕在哪里开演。</span>
+    </div>
+    <div id="troupe" role="group" aria-label="三套舞装"></div>
+    <button class="gilt" id="depart" disabled>请选择一套舞装</button>
+  </section>
+  <section id="map">
+    <div id="world">
+      <canvas id="coast" width="1920" height="1080" hidden aria-hidden="true"></canvas>
+      <div id="board">
+        <img id="landscape" alt="遗忘之地的悬空长廊">
+        <canvas id="rift" width="480" height="520" hidden aria-hidden="true"></canvas>
+        <div id="figures"></div>
+        <img id="booth" hidden alt="温泉关的行军补给摊">
+        <div id="old" hidden class="actor right" role="img" aria-label="落败的老兵"><span class="sprite"></span></div>
+        <svg id="paths" viewBox="0 0 1920 1080" aria-hidden="true"></svg>
+        <div id="walker" class="actor" role="img"><span class="sprite"></span></div>
+        <aside id="roadTalk" aria-live="polite" hidden></aside>
+        <div id="stops" role="group" aria-label="沿途地点"></div>
+      </div>
+      <canvas id="weather" width="1920" height="1080"></canvas>
+      <div class="shade"></div>
+    </div>
+    <header><span id="banner">序</span><div><small id="chapter">英雄之旅　/　序幕</small><h1 id="region">遗忘之地</h1></div></header>
+    <div id="objective" aria-live="polite" hidden></div>
+    <aside id="navigate" aria-label="眺望前路">
+      <button id="panLeft" aria-label="向左看"><svg><use href="#arrow"/></svg></button>
+      <button id="center" title="回到角色所在位置"><svg><use href="#mark"/></svg><span>回到角色</span></button>
+      <button id="panRight" aria-label="向右看"><svg><use href="#arrow"/></svg></button>
+    </aside>
+    <div id="inventory"><button id="pack" title="查看行囊"></button></div>
+    <div id="caption" aria-live="polite"></div>
+    <button id="loadout" title="查看舞装和行囊"></button>
+    <section id="event" hidden aria-labelledby="eventName">
+      <small id="eventMeta"></small>
+      <h2 id="eventName"></h2><p id="story"></p>
+      <div id="reward"></div>
+      <button id="accept" class="gilt"></button>
+      <button id="alternative" class="textbtn" hidden></button>
+    </section>
+  </section>
+  <section id="destinations" hidden aria-labelledby="nextHeading">
+    <div id="prospects" aria-hidden="true"></div>
+    <small class="ribbon" id="exitAct"></small>
+    <h2 id="nextHeading">选择下一幕</h2>
+    <div id="windows" role="group" aria-label="三个可前往的舞台"></div>
+    <p id="handoff" aria-live="polite"></p>
+    <button id="transfer" class="gilt" disabled>选择一个舞台</button>
+  </section>
+  <section id="pit" hidden aria-label="罗马角斗场">
+    <div id="boutHeading"><small>随机遭遇　 /　单挑</small><h2>罗马角斗场</h2></div>
+    <div id="performer" class="actor"><span class="sprite"></span></div>
+    <div id="challenger" class="actor right"><span class="sprite"></span></div>
+    <div id="scoreboard">
+      <div><strong id="versus"></strong><span id="pot" aria-live="polite"></span></div>
+      <div id="prizes"></div>
+      <div id="boutActions"><button class="gilt" id="duelNow"></button><button class="textbtn" id="cashOut"></button></div>
+    </div>
+  </section>
+  <section id="market" hidden aria-labelledby="marketTitle">
+    <div id="boothClose"><img id="shopArt" alt="白头火柴人在暗红篷布下卖陶壶、短剑和圆盾"><div id="goods"></div></div>
+    <article>
+      <small class="eyebrow"><span id="shopRegion"></span>　/　和平主义者</small>
+      <h2 id="marketTitle">关隘补给摊</h2>
+      <p id="speech"></p>
+      <div id="wallet"></div>
+      <div id="description" aria-live="polite"></div>
+      <button class="gilt" id="buy"></button>
+      <button class="textbtn" id="leave">离开摊位 <svg><use href="#arrow"/></svg></button>
+    </article>
+  </section>
+  <aside id="details" hidden>
+    <article><small class="eyebrow" id="detailNote"></small><h2 id="detailName"></h2>
+      <p id="detailCopy"></p>
+      <div id="contents"></div>
+      <button class="gilt" id="resume"></button>
+      <button class="textbtn" id="secondary"></button>
+    </article>
+  </aside>
+  <nav id="controls">
+    <button id="reset" hidden title="重新出发" aria-label="重新出发"><svg><use href="#retry"/></svg></button>
+    <button id="clear" hidden title="切换地图标记" aria-label="切换地图标记" aria-pressed="false"><svg><use href="#eye"/></svg></button>
+    <a id="refs" href="references.html" target="_blank" rel="noopener"><svg><use href="#book"/></svg>参考图集</a>
+    <!--download-->
+    <button id="fullbtn" title="全屏" aria-label="切换全屏"><svg><use href="#full"/></svg></button>
+  </nav>
+  <canvas id="light" width="1920" height="1080"></canvas>
+  <div id="veil"></div>
+  <div id="toast" hidden role="status"></div>
+</main>
+<noscript>请启用 JavaScript 打开本地预览。</noscript>
+<script src="layout.js"></script>
+<script src="rules.js"></script>
+<script src="prologue.js"></script>
+</body>
+</html>

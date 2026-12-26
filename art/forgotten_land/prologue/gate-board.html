@@ -1,0 +1,145 @@
+<!-- gate-board-start -->
+<div id="gate-board">
+<style>
+#gate-board{display:none}
+body:has(#gate-board:target)>:not(#gate-board){display:none!important}
+body:has(#gate-board:target){max-width:none;overflow-y:auto;padding:0;margin:0}
+#gate-board:target{display:block}
+#gate-board{--ink:#f5ead3;--quiet:#adafae;--gold:#e7bb73;--line:#dabc7d3e;background:radial-gradient(ellipse at 53% 0%,#1c2c34 0%,transparent 30%),#0b1117;color:var(--ink);font:16px/1.55 'Microsoft Yahei UI','PingFang SC',sans-serif;min-height:100vh;padding:26px clamp(16px,4vw,74px) 100px}
+#gate-board .gb-wrap{margin:auto;max-width:1720px}
+#gate-board .gb-top,#gate-board .gb-row,#gate-board .gb-control{display:flex;align-items:center;flex-wrap:wrap;gap:12px;justify-content:space-between}
+#gate-board .gb-top{border-bottom:1px solid var(--line);padding-bottom:16px}
+#gate-board b,#gate-board .gb-meta{color:var(--gold);font-size:13px;letter-spacing:.14em}
+#gate-board h1,#gate-board h2,#gate-board h3{font-family:'Songti SC',SimSun,serif;font-weight:650;margin:0;letter-spacing:.035em;line-height:1.3;color:var(--ink)}
+#gate-board h1{font-size:clamp(34px,3.1vw,51px);margin:20px 0 6px}
+#gate-board h2{font-size:clamp(24px,2vw,32px)}
+#gate-board h3{font-size:21px;display:flex;align-items:center;gap:10px}
+#gate-board h3 b{font:italic 600 23px Georgia;letter-spacing:.06em}
+#gate-board p{font:14px/1.72 'Microsoft YaHei UI',sans-serif;color:var(--quiet);margin:6px 0 0;max-width:none}
+#gate-board button,#gate-board a{line-height:1.5;font-family:inherit;font-size:14px;letter-spacing:.02em;cursor:pointer;color:var(--ink);background:#131e25;border:1px solid #a5baca3d;border-radius:5px;padding:7px 14px;transition:border-color .15s,color .15s}
+#gate-board button:hover,#gate-board a:hover,#gate-board button:focus-visible{border-color:var(--gold);color:#f9d795;text-decoration:none}
+#gate-board button[aria-pressed=true]{background:#f0d298;color:#17202b;border-color:#f0d298;font-weight:bold}
+#gate-board .gb-row{margin:30px 0 14px;scroll-margin-top:85px}
+#gate-board .gb-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px}
+#gate-board .gb-card{display:block;background:#121b22;border:1px solid #adbcc32b;overflow:hidden;border-radius:8px;padding:0;margin:0;position:relative}
+#gate-board .gb-card.marked{border-color:var(--gold);box-shadow:0 0 0 1px #dfb575}
+#gate-board .gb-frame{display:block;position:relative;border:0;padding:0;width:100%;aspect-ratio:16/9;background:#071017;overflow:hidden;border-radius:0}
+#gate-board img{display:block;width:100%;height:100%;object-fit:contain;max-height:none}
+#gate-board .gb-frame:after{content:'放大 ↗';background:#080f16cf;border:1px solid #dee4da4a;color:#fff0d7;position:absolute;right:12px;top:12px;font-size:12px;padding:4px 9px;border-radius:4px}
+#gate-board .gb-copy{padding:16px 18px 18px}
+#gate-board .gb-actions{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+#gate-board .gb-actions>*{margin:0}
+#gate-board .gb-picks{position:sticky;top:0;z-index:6;background:#101921f7;border:1px solid var(--line);padding:10px 14px;margin:18px 0 0;color:#eedab2;border-radius:6px}
+#gate-board .gb-picks small{font-size:13px;color:#a0b3bb;letter-spacing:0}
+#gate-board .gb-archive{grid-template-columns:repeat(3,minmax(0,1fr))}
+#gate-board dialog{background:#091016;color:#fff6df;border:1px solid #b99c62;width:min(96vw,1600px);max-width:96vw;padding:12px;max-height:96vh;border-radius:7px;margin:auto}
+#gate-board dialog::backdrop{background:#02060be8}
+#gate-board dialog img{width:100%;height:auto;max-height:79vh;object-fit:contain}
+#gate-board dialog .gb-control{padding:12px 0 0}
+@media(max-width:920px){#gate-board .gb-grid{grid-template-columns:1fr}#gate-board .gb-archive{grid-template-columns:repeat(2,minmax(0,1fr))}#gate-board .gb-row{margin-top:24px}#gate-board .gb-picks{position:relative}}
+@media(max-width:580px){#gate-board .gb-archive{grid-template-columns:1fr}}
+</style>
+<div class="gb-wrap">
+<div class="gb-top"><b>英雄之旅　 /　遗忘之地</b><div class="gb-actions"><button data-section="gb-halls">选幕大厅</button><button data-section="gb-exits">地图出口</button><button data-section="gb-court">战场</button><button data-section="gb-old">早期方案</button><a href="#portals">参考图集 ↗</a></div></div>
+<h1>传送门选稿</h1>
+<p>先挑进门后看到的大厅，再挑地图上的出口。点击画面可放大，方向键切换。两个选择可以自由搭配。</p>
+<div class="gb-picks gb-control"><strong id="gb-state" aria-live="polite"></strong><div class="gb-actions"><small>只保存在本机</small><button id="gb-reset">清空选择</button><button id="gb-copy">复制选择</button></div></div>
+<div id="gb-halls" class="gb-row"><div><h2>01　选幕大厅</h2><p>B 与 B2 只更换门框。切换舞台，同步对照选中效果。</p></div><div class="gb-actions" id="gb-tabs"></div></div>
+<div id="gb-hall-cards" class="gb-grid"></div>
+<p>采用原版 Blender 布景和 2D 舞装，在 Godot 中重排并采集视口。文字、光效和过渡与网页略有差异。可打开对应交互版体验实际选幕。</p>
+<div id="gb-exits" class="gb-row"><div><h2>02　地图出口</h2><p>进门前的造型单独选择。旧版光门和新版裂隙使用相同的温泉关构图。</p></div></div>
+<div id="gb-exit-cards" class="gb-grid"></div>
+<div id="gb-court" class="gb-row"><div><h2>03　遗忘之地战场</h2><p>正式 Godot 单机对战视口，固定角色与出招。“后”为当前采用的弱透视。</p></div><div class="gb-actions" id="gb-shots"></div></div>
+<div id="gb-fight-cards" class="gb-grid"></div>
+<div id="gb-old" class="gb-row"><div><h2>04　早期方案</h2><p>项目保留的构图和原始渲染。点“收藏”可把喜欢的画面一起记下来。</p></div></div>
+<div id="gb-archive-cards" class="gb-grid gb-archive"></div>
+</div>
+<dialog id="gb-view"><img id="gb-view-img" alt=""><div class="gb-control"><strong id="gb-caption"></strong><div class="gb-actions"><button id="gb-prev">← 上一张</button><button id="gb-next">下一张 →</button><button id="gb-close">关闭　Esc</button></div></div></dialog>
+</div>
+<script>
+(()=>{
+ const $=id=>document.getElementById('gb-'+id);
+ const photos=__PHOTOS__;
+ 
+ const halls=[['B','三联拱 · 原版','三个目的地一直可见，选中后只推近对应的门洞。','triple','?preview=portal&gate=arcade'],['B2','裂隙 · 斜切舞台','三道发光的裂隙通向不同舞台，保留 B 的舞装站位。','rift','?preview=portal&gate=rift'],['A','单拱 · 共用远景','选中一名舞装，整个拱门都切换到对应的世界。','single','?preview=portal&gate=classic']];
+ const exits=[['C','序幕 · 碎石裂隙','遗忘之地的初始出口。','origin0'],['D','旧版 · 椭圆光门','独立于建筑，悬在道路尽头。','oval0'],['E','新版 · 关隘裂隙','贴合原有石柱，通关后在门内亮起。','tear0','?preview=exit&story=ridge'],['F','早期 · 金色石门','早期台地原图，石阶尽头是一扇有实体门框的出口。','Preview']];
+ const fights=[['前','原镜头','原偏轴透视，距离较近。','old'],['后','弱透视','镜头后撤，收窄视角，保留二维舞装。','new']];
+ const past=__PAST__;
+ const groups=[halls,exits,fights,past];
+ const list=groups.flat(),info=new Map(),key='forgotten.gates.v1';
+ let picked={hall:'',exit:'',archive:[]},current=0;
+ try{Object.assign(picked,JSON.parse(localStorage.getItem(key)||'{}'))}catch{}
+ const tag=(kind,title,cls='')=>{const t=document.createElement(kind);t.textContent=title;t.className=cls;return t};
+ function showChoice(){
+   $('state').textContent='大厅 '+(picked.hall||'待选')+'　·　出口 '+(picked.exit||'待选')+(picked.archive.length?'　·　收藏 '+picked.archive.join(' / '):'');
+   for(const [code,{btn,card,group}] of info){
+     if(!btn)continue;
+     const on=picked.hall===code||picked.exit===code||picked.archive.includes(code);
+     btn.setAttribute('aria-pressed',String(on));card.classList.toggle('marked',on);
+     btn.textContent=group===3?(on?'已收藏':'收藏'):(on?'✓ 已选 '+code:'选 '+code);
+   }
+   try{localStorage.setItem(key,JSON.stringify(picked))}catch{}
+ }
+ function enlarge(n){
+   current=(n+list.length)%list.length;
+   const [id,title]=list[current],data=info.get(id);
+   $('view-img').src=data.img.src;$('view-img').alt=title;
+   $('caption').textContent=id+'　'+title+'　'+(data.frame||'');
+   if(!$('view').open)$('view').showModal();
+ }
+ function makeCard(entry,group){
+   const [code,title,caption,source,url]=entry;
+   const card=tag('div','','gb-card'),frame=tag('button','','gb-frame'),img=tag('img','');
+   img.alt=title;img.loading=group<2?'eager':'lazy';
+   if(group===1||group===3)img.src=photos[source];
+   frame.append(img);frame.onclick=()=>enlarge(list.indexOf(entry));
+   const copy=tag('div','','gb-copy'),control=tag('div','','gb-control'),label=tag('h3',''),actions=tag('div','','gb-actions');
+   label.append(tag('b',code),document.createTextNode(title));
+   if(url&&location.protocol==='http:'){const link=tag('a','体验 ↗');link.href='./'+url;link.target='_blank';link.rel='noopener';actions.append(link)}
+   let btn=null;
+   if(group!==2){
+     btn=tag('button','选 '+code);
+     btn.onclick=()=>{
+       if(group===3) picked.archive=picked.archive.includes(code)?picked.archive.filter(c=>c!==code):[...picked.archive,code];
+       else{const attr=group?'exit':'hall';picked[attr]=picked[attr]===code?'':code}
+       showChoice();
+     };
+     actions.append(btn);
+   }
+   control.append(label,actions);copy.append(control,tag('p',caption));card.append(frame,copy);
+   info.set(code,{img,card,btn,group});
+   $(['hall-cards','exit-cards','fight-cards','archive-cards'][group]).append(card);
+ }
+ groups.forEach((g,n)=>g.forEach(entry=>makeCard(entry,n)));
+ function tabs(where,g,labels,files){
+   const target=$(where);
+   labels.forEach((title,i)=>{
+     const button=tag('button',title);
+     button.onclick=()=>{
+       for(const b of target.children)b.setAttribute('aria-pressed',String(b===button));
+       for(const entry of g){
+         const data=info.get(entry[0]);data.frame=title;
+         data.img.src=photos[entry[3]+files[i]];
+       }
+     };
+     target.append(button);
+     if(!i)button.click();
+   });
+ }
+ tabs('tabs',halls,['初见','云庭武会','雾隐山道','纸海尽头'],[0,1,2,3]);
+ tabs('shots',fights,['正面','选招','蓄气','侧面 23°','多人取景'],['front','select','charge','side','wide']);
+ $('reset').onclick=()=>{picked={hall:'',exit:'',archive:[]};showChoice()};
+ $('copy').onclick=async()=>{
+    const msg=$('state').textContent;
+    try{await navigator.clipboard.writeText(msg);$('copy').textContent='已复制';setTimeout(()=>$('copy').textContent='复制选择',1500)}
+    catch{const range=document.createRange();range.selectNodeContents($('state'));const s=window.getSelection();s.removeAllRanges();s.addRange(range);$('copy').textContent='请按 Ctrl+C'}
+ };
+ $('prev').onclick=()=>enlarge(current-1);$('next').onclick=()=>enlarge(current+1);$('close').onclick=()=>$('view').close();
+ $('view').addEventListener('keydown',e=>{if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();enlarge(current+(e.key==='ArrowLeft'?-1:1))}});
+ for(const b of document.querySelectorAll('#gate-board [data-section]'))b.onclick=()=>document.getElementById(b.dataset.section).scrollIntoView({block:'start'});
+ const title=document.title;
+ const mode=()=>{const active=location.hash==='#gate-board';document.title=active?'传送门选稿 · 英雄之旅':title;if(active)window.scrollTo(0,0)};
+ window.addEventListener('hashchange',mode);mode();showChoice();
+})();
+</script>
+<!-- gate-board-end -->
