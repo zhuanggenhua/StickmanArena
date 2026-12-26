@@ -92,4 +92,5 @@ for name,(px,degrees) in settings.items():
         scene.render.resolution_percentage=100 if full else 25
         scene.render.filepath=str(folder/('Lens'+name+'.webp'))
         bpy.ops.render.render(write_still=True)
-    (folder/'lens.json').write_text(json.dumps(spec,indent=1)+'\n',encoding='utf8')
+    if 'only' not in sys.argv:
+        (folder/'lens.json').write_text(json.dumps(spec,indent=1)+'\n',encoding='utf8')

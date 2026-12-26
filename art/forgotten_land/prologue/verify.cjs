@@ -159,6 +159,8 @@ for(const role of game.roles){
 console.log('PASS 27 player-selected itineraries,',shops,'store states,',ends,'branch completions,',duels,'arena payout sets');
 const html=read('index.html'),bundled=read('Prologue-Offline.html');
 assert(!bundled.includes('/*__MEDIA__*/')&&!bundled.includes('<script src='));
+const hasBook=fs.existsSync(path.join(__dirname,'references.html'));
+if(hasBook){
 const gallery=read('references.html');
 assert.equal((gallery.match(/<figure data-work=/g)||[]).length,76);
 assert.equal((gallery.match(/data-work="300勇士"/g)||[]).length,11);
@@ -180,9 +182,11 @@ for(const [,type,data] of previews){
  assert(type==='png'?bytes.toString('ascii',1,4)==='PNG':bytes[0]===255&&bytes[1]===216);
 }
 for(const [,code] of gallery.matchAll(/<script>([\s\S]*?)<\/script>/g))new Function(code);
-assert.equal(bundled.split('const page=')[0].match(/data:image\/png;base64,/g).length,34);
 assert(bundled.includes('URL.createObjectURL'));
-assert.equal(bundled.match(/data:image\/webp;base64,/g).length,11);
+}else{
+  assert(!bundled.includes('id="refs"'));
+}
+assert.equal(bundled.split('const page=')[0].match(/data:image\/(?:png|webp);base64,/g).length,45);
 for(const key of ['HotGatesSky','StormGatesSky','LensHotGates','LensStormGates']){
   const raw=fs.readFileSync(path.join(__dirname,key+'.webp'));
   assert.equal(raw.toString('ascii',8,12),'WEBP');
@@ -196,6 +200,12 @@ const {ground:g,coastStand:m,localStand:l,sources}=new Function(read('layout.js'
 assert.equal(sources.Pit,'../fracture/Arena');assert.equal(sources.Overture,'Overture');
 assert(!sources.RopeWalk&&!sources.SteelWalk&&!html.includes('crossingArt'));
 for(const [key,v] of Object.entries(sources)){
+  if(!fs.existsSync(path.join(__dirname,v+'.png'))){
+    const fallback=fs.readFileSync(path.join(__dirname,'Lens'+v+'.webp'));
+    assert.equal(fallback.toString('ascii',8,12),'WEBP');
+    assert(bundled.includes(fallback.toString('base64')));
+    continue;
+  }
   const png=fs.readFileSync(path.join(__dirname,v+'.png'));
   const expected=({PassStall:m.mapSize,PassShop:m.shopSize,MistStall:l.mapSize,MistShop:l.shopSize,CourtStall:l.mapSize,CourtShop:l.shopSize,Courtyard:[6720,1080],MistPass:[6720,1080],Pit:[1920,1080],Overture:[1920,1080],PaperSea:[6720,1080],Terminus:[6720,1080],SeaShop:l.shopSize,RailShop:l.shopSize,SeaStall:l.mapSize,RailStall:l.mapSize,StormGates:[6720,1080],Verge:[3680,1080],HotGates:[6720,1080]})[key];
   assert.deepEqual([png.readUInt32BE(16),png.readUInt32BE(20)],expected||[1920,1440],key);

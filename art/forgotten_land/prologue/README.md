@@ -1,5 +1,18 @@
 # 英雄之旅 · 遗忘之地与三幕舞台
 
+## 换机重建
+
+先在本目录运行以下命令。Blender 4.4 只生成缺少的地图贴图，使用已提交的场景与相机。换机不需要录像、截图、离线网页或本机图集。没有本地图集时自动隐藏对应入口。
+
+```powershell
+blender -b --factory-startup --disable-autoexec --python-exit-code 1 -P rebuild_runtime.py
+node serve.cjs --build-only
+node verify.cjs
+node serve.cjs
+```
+
+打开 http://127.0.0.1:8770/。Godot 新战场可直接启动，不依赖上述地图构建。下文图集与截图对照只适用于已在本地生成评审资料的电脑。
+
 [世界观记录](../../../.spec/knowledge/features/forgotten-land.md)
 
 [图集目录](http://127.0.0.1:8770/references#catalog)收录 42 款游戏、《300勇士》和罗马斗兽场。可按作品名查找，点击两张图下方的「对照」并排查看。专题包括[传送门](http://127.0.0.1:8770/references#portals)、[舞台与队友](http://127.0.0.1:8770/references#companions)、[岔路](http://127.0.0.1:8770/references#fork)、[初始舞装](http://127.0.0.1:8770/references#initial)和[角斗场重建前后](http://127.0.0.1:8770/references#arena)。图集单独标注规则资料、游戏画面、建筑方案及项目渲染。
