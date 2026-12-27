@@ -1,30 +1,38 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://games/xubodang/formal/stage/stage.gd" id="director"]
+[ext_resource type="Script" path="res://games/xubodang/formal/stage/playbill.gd" id="board"]
 [ext_resource type="PackedScene" path="res://assets/court/forgotten/promenade.glb" id="props"]
-[ext_resource type="Texture2D" path="res://assets/court/forgotten/travertine.png" id="stone"]
-[ext_resource type="Texture2D" path="res://assets/court/forgotten/horizon.png" id="vista"]
-[ext_resource type="Shader" path="res://assets/court/forgotten/horizon.gdshader" id="sky"]
+[ext_resource type="Texture2D" path="res://assets/court/forgotten/Flagstones.png" id="stone"]
+[ext_resource type="PackedScene" path="res://assets/court/forgotten/Sanctum.glb" id="shrine"]
+[ext_resource type="Shader" path="res://games/xubodang/formal/stage/spatial_vista.gdshader" id="sky"]
+[ext_resource type="PackedScene" path="res://assets/court/forgotten/amphitheatre.glb" id="arena"]
+[ext_resource type="Shader" path="res://games/xubodang/formal/stage/spatial_court.gdshader" id="court"]
+
+[ext_resource type="Shader" path="res://games/xubodang/formal/stage/stage_light.gdshader" id="light"]
+
+[sub_resource type="ShaderMaterial" id="shade"]
+shader = ExtResource("light")
+resource_local_to_scene = true
 
 [sub_resource type="ShaderMaterial" id="beyond"]
 shader = ExtResource("sky")
-shader_parameter/vista = ExtResource("vista")
+resource_local_to_scene = true
+render_priority = -100
+
 
 [sub_resource type="QuadMesh" id="veil"]
 material = SubResource("beyond")
-size = Vector2(59.75, 33.61)
+size = Vector2(2, 2)
 
-[sub_resource type="StandardMaterial3D" id="slabs"]
-roughness = 0.86
-albedo_color = Color(0.85, 0.85, 0.86, 1)
-albedo_texture = ExtResource("stone")
-texture_filter = 5
-uv1_scale = Vector3(0.948, 0.858, 1)
-uv1_offset = Vector3(0.026, 0.069, 0)
+[sub_resource type="ShaderMaterial" id="slabs"]
+resource_local_to_scene = true
+shader = ExtResource("court")
+shader_parameter/tiles = ExtResource("stone")
 
 [sub_resource type="PlaneMesh" id="floor"]
 material = SubResource("slabs")
-size = Vector2(14.27, 4.084)
+size = Vector2(22.56, 10.2)
 
 [sub_resource type="StandardMaterial3D" id="mote"]
 shading_mode = 0
@@ -48,8 +56,17 @@ ambient_light_source = 2
 ambient_light_color = Color(0.69, 0.79, 0.86, 1)
 ambient_light_energy = 0.39
 
+[sub_resource type="StandardMaterial3D" id="base_tint"]
+shading_mode = 0
+albedo_color = Color(0.135, 0.112, 0.098, 1)
+
+[sub_resource type="BoxMesh" id="foundation"]
+size = Vector3(22.56, 1.1, 10.2)
+material = SubResource("base_tint")
+
 [node name="Court" type="SubViewportContainer"]
 script = ExtResource("director")
+material = SubResource("shade")
 anchor_right = 1.0
 anchor_bottom = 1.0
 mouse_filter = 2
@@ -64,22 +81,40 @@ render_target_update_mode = 4
 [node name="Arena" type="Node3D" parent="World"]
 
 [node name="Horizon" type="MeshInstance3D" parent="World/Arena"]
-position = Vector3(0, -6.15, -20.566)
-rotation_degrees = Vector3(-14, 0, 0)
+position = Vector3(0, 0, -20)
+extra_cull_margin = 64.0
 mesh = SubResource("veil")
 cast_shadow = 0
 
 [node name="Court5" type="MeshInstance3D" parent="World/Arena"]
-position = Vector3(0, 0, -0.65)
+position = Vector3(0, 0, 0)
 mesh = SubResource("floor")
 cast_shadow = 0
 
 [node name="Architecture" parent="World" instance=ExtResource("props")]
-position = Vector3(0, 0, -0.64)
-scale = Vector3(0.552, 0.38, 0.34)
+scale = Vector3(0.85, 0.85, 0.85)
+
+[node name="Foundation" type="MeshInstance3D" parent="World/Arena/Court5"]
+position = Vector3(0, -0.56, 0)
+mesh = SubResource("foundation")
+cast_shadow = 0
+
+[node name="Sanctum" parent="World" instance=ExtResource("shrine")]
+
+[node name="Sun" type="DirectionalLight3D" parent="World"]
+rotation_degrees = Vector3(-43, 126, 0)
+shadow_enabled = true
+shadow_bias = 0.025
+shadow_normal_bias = 0.45
+directional_shadow_max_distance = 52.0
+directional_shadow_blend_splits = true
+
+[node name="Colosseum" parent="World" instance=ExtResource("arena")]
+visible = false
+scale = Vector3(0.56, 0.56, 0.56)
 
 [node name="Motes" type="CPUParticles3D" parent="World"]
-position = Vector3(0, 1.12, -3.48)
+position = Vector3(0, 1.12, -4.82)
 amount = 122
 lifetime = 10.0
 preprocess = 10.0
@@ -98,24 +133,20 @@ angle_min = -35.0
 angle_max = 35.0
 color_ramp = SubResource("light")
 
-[node name="Sun" type="DirectionalLight3D" parent="World"]
-rotation_degrees = Vector3(-38.35, -61.5, 0)
-light_color = Color(1, 0.916, 0.8, 1)
-light_energy = 0.46
-shadow_enabled = true
-shadow_bias = 0.045
-shadow_normal_bias = 0.65
-directional_shadow_mode = 0
-directional_shadow_max_distance = 16.0
-sky_mode = 1
-
 [node name="Front" type="Camera3D" parent="World"]
-position = Vector3(0, 2.605308, 10.449346)
-rotation = Vector3(-0.2443461, 0, 0)
+position = Vector3(0, 11.1, 24.3)
+rotation = Vector3(-0.418879, 0, 0)
 projection = 0
-fov = 14.0
+fov = 24.0
 near = 0.5
 far = 185.0
 
 environment = SubResource("day")
 current = true
+
+[node name="Playbill" type="Control" parent="."]
+texture_filter = 4
+mouse_filter = 2
+offset_right = 1280.0
+offset_bottom = 720.0
+script = ExtResource("board")

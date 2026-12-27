@@ -1,98 +1,278 @@
 extends RefCounted
-## Disposable balance for the stage rehearsal. All resource changes live here.
-const CARDS: Array = [
-	["直拳", 1, "单体", "造成 2 点伤害", 2],
-	["螺旋丸", 3, "单体", "造成 5 点伤害", 5],
-	["手里剑", 2, "全体", "各造成 2 点伤害", 2],
-	["格挡", 1, "自身", "本轮抵挡 3 点", 0],
-	["连击", 2, "单体", "造成 3 点伤害", 3],
-	["调息", 1, "自身", "分身各补 2 气", 0],
-	["反击", 2, "自身", "挡 2，反击 2", 0],
-	["影分身", 2, "持续", "召唤两个分身", 0],
-	["风暴", 3, "全体", "各造成 4 点伤害", 4],
-	["替身术", 2, "自身", "本轮免伤", 0]
-]
-var hand: Array[int] = [0,1,2,3]
-var pile: Array[int] = [4,5,6]
-var aces: Array[int] = [7,8,9]
-var enemies: Array[int] = [9,10,8]
-var clones: Array[int] = []
-var hp: int = 15
-var energy: int = 5
-var guard: int = 0
-var counter: int = 0
+## One encounter only. Journey membership never changes when an actor falls or enters a duel.
+# UI and resolution both read the same effects. Slot 7–9 is the once-per-battle
+# reserve. A target describes who is affected, never the effect's duration.
+class Card:
+	var title: String
+	var cost: int
+	var target: String
+	var damage: int
+	var block: int
+	var counter: int
+	var restore: int
+	var summon: int
+	var immune: bool
+
+	func _init(label: String, price: int, recipients: String, hit := 0, effects := {}) -> void:
+		title = label
+		cost = price
+		target = recipients
+		damage = hit
+		block = effects.get("block",0)
+		counter = effects.get("counter",0)
+		restore = effects.get("restore",0)
+		summon = effects.get("summon",0)
+		immune = effects.get("immune",false)
+
+	func kind() -> String:
+		if damage: return "攻击"
+		if summon: return "召唤"
+		if restore: return "回气"
+		if counter: return "反制"
+		return "防御"
+
+	func effect() -> String:
+		if immune: return "本轮免伤"
+		if summon: return "召唤 %d 个分身" % summon
+		if restore and block: return "气回满，获得 %d 防护" % block
+		if restore: return ("分身各回复 %d 气" if target=="分身" else "回复 %d 气") % restore
+		if damage and block: return "%d 伤害，获得 %d 防护" % [damage,block]
+		if damage: return ("各造成 %d 点伤害" if target=="全体" else "造成 %d 点伤害") % damage
+		if counter: return "%d 防护，反击 %d" % [block,counter]
+		return ("全队各获 %d 防护" if target=="全队" else "获得 %d 防护") % block
+
+static var DECKS: Dictionary = {
+	&"ninja":[
+		Card.new("直拳",1,"单体",2), Card.new("螺旋丸",3,"单体",5),
+		Card.new("手里剑",2,"全体",2), Card.new("格挡",1,"自身",0,{"block":3}),
+		Card.new("连击",2,"单体",3), Card.new("调息",1,"分身",0,{"restore":2}),
+		Card.new("反击",2,"自身",0,{"block":2,"counter":2}),
+		Card.new("影分身",2,"自身",0,{"summon":2}), Card.new("风暴",3,"全体",4),
+		Card.new("替身术",2,"自身",0,{"immune":true})],
+	&"spartan":[
+		Card.new("矛刺",1,"单体",2), Card.new("盾击",2,"单体",2,{"block":2}),
+		Card.new("横扫",2,"全体",2), Card.new("举盾",1,"自身",0,{"block":4}),
+		Card.new("突刺",2,"单体",4), Card.new("结阵",1,"全队",0,{"block":1}),
+		Card.new("刺盾",2,"自身",0,{"block":3,"counter":2}),
+		Card.new("盾墙",3,"全队",0,{"block":4}), Card.new("箭雨",3,"全体",3),
+		Card.new("破阵",4,"单体",7)],
+	&"martial":[
+		Card.new("直拳",1,"单体",2), Card.new("崩拳",3,"单体",6),
+		Card.new("震波",2,"全体",2), Card.new("招架",1,"自身",0,{"block":3}),
+		Card.new("连拳",2,"单体",4), Card.new("聚气",1,"自身",0,{"restore":3}),
+		Card.new("反击",2,"自身",0,{"block":2,"counter":3}),
+		Card.new("爆气",0,"自身",0,{"restore":5,"block":2}), Card.new("气功炮",3,"全体",4),
+		Card.new("穿心拳",4,"单体",8)]
+}
+const CLONE_ENERGY := 4
+const LIFE: Dictionary = {&"ninja":15, &"spartan":17, &"martial":14}
+const MAX_ENERGY: int = 5
+const ENEMY_DAMAGE: int = 2
+const BANNER_GUARD: int = 2
+const BANNER_COOLDOWN: int = 2
+
+var members: Array[Dictionary] = []
+var active: int = 0
+var enemies: Array[int] = []
+var max_enemies: Array[int] = []
+var banner: bool = false
+var banner_cd: int = 0
 var round_number: int = 1
 var enemies_turn: bool = false
 
+# These views always follow the turn. Members own their cards, defences and summons.
+var hand: Array[int]:
+	get: return members[active].hand
+var pile: Array[int]:
+	get: return members[active].pile
+var aces: Array[int]:
+	get: return members[active].aces
+var clones: Array[int]:
+	get: return members[active].clones
+var hp: int:
+	get: return members[active].hp
+var energy: int:
+	get: return members[active].energy
+var guard: int:
+	get: return members[active].guard
+
+func _init(team: Array[StringName] = [&"ninja"], foes: Array[int] = [9,10,8],
+		with_banner: bool = false, duel: bool = false) -> void:
+	assert(not team.is_empty() and not foes.is_empty())
+	banner = with_banner and not duel
+	for outfit: StringName in team:
+		var regular: Array[int] = [0,1,2,3]
+		var draw: Array[int] = [4,5,6]
+		var special: Array[int] = [7,8,9]
+		var shadows: Array[int] = []
+		members.append({
+			"outfit":outfit, "hp":LIFE[outfit], "max_hp":LIFE[outfit],
+			"guard":0, "counter":0, "energy":MAX_ENERGY,
+			"hand":regular, "pile":draw, "aces":special, "clones":shadows
+		})
+		if duel: break
+	enemies.assign(foes.slice(0,1) if duel else foes)
+	max_enemies = enemies.duplicate()
+
+func cards(who: int = -1) -> Array:
+	return DECKS[members[active if who < 0 else who].outfit]
+
+func _next_living(start: int) -> int:
+	for i: int in range(start, members.size()):
+		if members[i].hp > 0: return i
+	return -1
+
+func won() -> bool:
+	return enemies.max() <= 0 and _next_living(0) >= 0
+
 func ended() -> bool:
-	return hp <= 0 or enemies.max() <= 0
+	return enemies.max() <= 0 or _next_living(0) < 0
+
+func next_actor() -> bool:
+	if enemies_turn or ended(): return false
+	var next: int = _next_living(active+1)
+	if next < 0: return false
+	active = next
+	return true
 
 func legal(id: int) -> bool:
-	return not ended() and not enemies_turn and (id in hand or id in aces) and energy >= CARDS[id][1]
+	if enemies_turn or ended() or hp <= 0 or not (id in hand or id in aces): return false
+	if cards()[id].target == "分身" and clones.is_empty(): return false
+	return energy >= cards()[id].cost
 
-func hit(id: int, target: int, actor: int) -> Dictionary:
-	var damage: int = CARDS[id][4]
-	var affected: Array[int] = []
-	for i: int in enemies.size():
-		if enemies[i] > 0 and (i == target or CARDS[id][2] == "全体"):
-			enemies[i] = maxi(0, enemies[i] - damage)
-			affected.append(i)
-	return {"actor":actor,"victims":affected,"card":id,"damage":damage}
+func _protect_team(amount: int) -> void:
+	for member: Dictionary in members:
+		if member.hp > 0: member.guard += amount
+
+func assist() -> bool:
+	if not banner or banner_cd > 0 or enemies_turn or ended(): return false
+	_protect_team(BANNER_GUARD)
+	banner_cd = BANNER_COOLDOWN
+	return true
+
+# Actor and victim indices are local to their side. A clone index is local to its owner.
+func _event(actor: int, id: int, cost: int) -> Dictionary:
+	var victims: Array[int] = []
+	return {"actor":actor, "enemy":false, "clone":-1, "victims":victims, "card":id,
+		"damage":0, "counter":0, "cost":cost, "fallback":false}
+
+# Preview and play run the same sequence, using a copy of the enemy health for preview.
+func _sequence(id: int, target: int, health: Array[int]) -> Array[Dictionary]:
+	var events: Array[Dictionary] = []
+	if not legal(id): return events
+	var deck: Array = cards()
+	var price: int = deck[id].cost
+	if deck[id].damage == 0:
+		events.append(_event(active, id, price))
+		return events
+	if target < 0 or target >= health.size() or health[target] <= 0: return events
+	for source: int in range(-1, clones.size()):
+		# Even a sweep needs a primary target. Stop copying as soon as it falls.
+		if health[target] <= 0: break
+		var fallback: bool = source >= 0 and clones[source] < price
+		var move: int = 0 if fallback else id
+		var hit: Dictionary = _event(active, move, 0 if fallback else price)
+		hit.clone = source
+		hit.fallback = fallback
+		hit.damage = deck[move].damage
+		for i: int in health.size():
+			if health[i] > 0 and (i == target or deck[move].target == "全体"):
+				health[i] = maxi(0, health[i] - hit.damage)
+				hit.victims.append(i)
+		events.append(hit)
+	return events
+
+func preview(id: int, target: int) -> Array[Dictionary]:
+	return _sequence(id, target, enemies.duplicate())
 
 func play(id: int, target: int) -> Array[Dictionary]:
-	var events: Array[Dictionary] = []
-	if not legal(id):
-		return events
-	if CARDS[id][4] > 0 and (target < 0 or target >= enemies.size() or enemies[target] <= 0):
-		return events
-	energy -= CARDS[id][1]
+	var events: Array[Dictionary] = _sequence(id, target, enemies)
+	if events.is_empty(): return events
+	var user: Dictionary = members[active]
+	user.energy -= events[0].cost
+	for hit: Dictionary in events:
+		if hit.clone >= 0: clones[hit.clone] -= hit.cost
 	if id in aces:
 		aces.erase(id)
 	else:
 		hand.erase(id)
 		pile.append(id)
-	match id:
-		3: guard += 3
-		5:
-			for i: int in clones.size(): clones[i] += 2
-		6:
-			guard += 2
-			counter += 2
-		7: clones.assign([4,4])
-		9: guard += 99
-		_:
-			events.append(hit(id,target,0))
-			for i: int in clones.size():
-				if enemies[target] == 0: break
-				var copy: int = id if clones[i] >= CARDS[id][1] else 0
-				if clones[i] >= CARDS[id][1]: clones[i] -= CARDS[id][1]
-				events.append(hit(copy,target,i+1))
-			return events
-	events.append({"actor":0,"card":id,"victims":[],"damage":0})
+	var card: Card = cards()[id]
+	if card.target=="全队": _protect_team(card.block)
+	else: user.guard += card.block
+	if card.immune: user.guard += 99
+	user.counter += card.counter
+	if card.summon:
+		clones.resize(card.summon)
+		clones.fill(CLONE_ENERGY)
+	if card.target=="分身":
+		for i: int in clones.size(): clones[i] += card.restore
+	elif card.restore:
+		user.energy = mini(MAX_ENERGY,energy+card.restore)
 	return events
+
+# Forecast consecutive hits so a later enemy never advertises an already fallen target.
+func intents(after: Array[Dictionary] = []) -> Array[int]:
+	var alive: Array[int] = enemies.duplicate()
+	for hit: Dictionary in after:
+		for victim: int in hit.victims:
+			alive[victim] -= hit.damage
+	var targets: Array[int] = []
+	var remaining: Array[int] = []
+	for member: Dictionary in members: remaining.append(member.hp + member.guard if member.hp > 0 else 0)
+	if not after.is_empty() and not after[0].enemy:
+		remaining[active] += cards()[after[0].card].block
+	for i: int in enemies.size():
+		targets.append(-1)
+		if alive[i] <= 0: continue
+		for offset: int in members.size():
+			var who: int = (i + round_number - 1 + offset) % members.size()
+			if remaining[who] <= 0: continue
+			targets[i] = who
+			remaining[who] -= ENEMY_DAMAGE
+			break
+	return targets
+
+func intent(enemy: int) -> int:
+	if enemy < 0 or enemy >= enemies.size(): return -1
+	return intents()[enemy]
 
 func enemy_phase() -> Array[Dictionary]:
 	var events: Array[Dictionary] = []
-	if ended() or enemies_turn: return events
+	if ended() or enemies_turn or _next_living(active+1) >= 0: return events
 	enemies_turn = true
+	var targets: Array[int] = intents()
 	for i: int in enemies.size():
-		if enemies[i] <= 0 or hp <= 0: continue
-		var damage: int = maxi(0,2-guard)
-		guard = maxi(0,guard-2)
-		hp = maxi(0,hp-damage)
-		if counter > 0: enemies[i] = maxi(0,enemies[i]-counter)
-		events.append({"actor":i+3,"card":-1,"victims":[0],"damage":damage,"counter":counter})
-		counter = 0
+		var who: int = targets[i]
+		if who < 0: continue
+		var victim: Dictionary = members[who]
+		var hit: Dictionary = _event(i, -1, 0)
+		hit.enemy = true
+		hit.victims.append(who)
+		hit.damage = maxi(0, ENEMY_DAMAGE - victim.guard)
+		hit.counter = victim.counter
+		victim.guard = maxi(0, victim.guard - ENEMY_DAMAGE)
+		victim.hp = maxi(0, victim.hp - hit.damage)
+		enemies[i] = maxi(0, enemies[i] - hit.counter)
+		victim.counter = 0
+		events.append(hit)
 	return events
 
 func upkeep() -> void:
 	if not enemies_turn or ended(): return
 	enemies_turn = false
 	round_number += 1
-	guard = 0
-	counter = 0
-	energy = 5
-	for i: int in range(clones.size()-1,-1,-1):
-		if clones[i] < 1: clones.remove_at(i)
-		else: clones[i] -= 1
-	while hand.size() < 4: hand.append(pile.pop_front())
+	active = _next_living(0)
+	banner_cd = maxi(0, banner_cd-1)
+	for member: Dictionary in members:
+		member.guard = 0
+		member.counter = 0
+		if member.hp <= 0:
+			member.clones.clear()
+			continue
+		member.energy = MAX_ENERGY
+		var shadows: Array[int] = member.clones
+		for i: int in range(shadows.size()-1, -1, -1):
+			if shadows[i] < 1: shadows.remove_at(i)
+			else: shadows[i] -= 1
+		while member.hand.size() < 4: member.hand.append(member.pile.pop_front())

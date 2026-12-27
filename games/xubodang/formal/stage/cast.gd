@@ -1,62 +1,287 @@
 extends Node3D
-## No legacy controllers. The costume renderer supplies only a transparent 2D surface.
+## The stage places the feet. A costume's existing player owns its rig and poses.
 const BODY: PackedScene = preload("res://games/xubodang/classic/battle/duel_body.tscn")
 const STAND: PackedScene = preload("res://games/xubodang/shared/playback/world_actor.tscn")
-const SHEETS: Dictionary = {
-	&"Idle":preload("res://assets/court/forgotten/cast/Plain.png"),
-	&"Run":preload("res://assets/court/forgotten/cast/Run.png"),
-	&"Hurt":preload("res://assets/court/forgotten/cast/Recoil.png"),
-	&"Attack":preload("res://assets/court/forgotten/cast/Strike.png")
+const UNIT: float = 0.00615
+const FOOTPRINT: Shader = preload("spatial_footprint.gdshader")
+const ACTOR_LIGHT: Shader = preload("spatial_actor.gdshader")
+# Sky fill and the backlight along the court's diagonal shaft, in encounter order.
+const SKY: Array[Color] = [Color("d2dce6"), Color("e1cfbe"), Color("d1dfdc"),
+	Color("eadacb"), Color("d2dce6"), Color("acced5")]
+const KEY: Array[Color] = [Color("fff0be"), Color("ffca83"), Color("fff0c9"),
+	Color("ffad62"), Color("ffeab9"), Color("def7ee")]
+const SHADOW_HEIGHT: float = 0.012 # Above the raised court inlay (0.009).
+const SPARTAN_SOLE: float = -4.0 # Ground row in 28_02_PF, before scaling.
+const Score := preload("res://games/xubodang/classic/battle/skill_score.gd")
+const Spear := preload("res://games/xubodang/classic/battle/spartan_flash.gd")
+var strike: Dictionary
+const ATTACKS: Dictionary[StringName, StringName] = {
+	&"ninja": &"NinjaPunch",
+	&"spartan": &"SpartanThrust",
+	&"martial": &"MartialLight"
 }
+const SHEETS: Dictionary[StringName, Texture2D] = {
+	&"Idle": preload("res://assets/court/forgotten/cast/Plain.png"),
+	&"Run": preload("res://assets/court/forgotten/cast/Run.png"),
+	&"Hurt": preload("res://assets/court/forgotten/cast/Recoil.png"),
+	&"Attack": preload("res://assets/court/forgotten/cast/Strike.png")
+}
+# Map companion, baked from art/forgotten_land/prologue/bake_route_roles.py.
+const BANNER: Texture2D = preload("res://assets/court/forgotten/cast/Companion.png")
+# Original round-head centres in the local spaces of 05_03 bone 30 and
+# 28_02 bone 5, respectively. Their unscaled white discs have unit radius.
+const HEAD_05 := Vector2(.442, -.546)
+const HEAD_28 := Vector2(.33, -.64)
+static var _baked_heads: Dictionary = {}
+static var _echo_ink: ShaderMaterial
 var stand: WorldActor
 var body: DuelBody
+var outfit: StringName
 var cue: StringName
 var clock: float = 0.0
+var _alpha: float = 1.0
+var _shadow: MeshInstance3D
+var _shade: ShaderMaterial
+var _light: ShaderMaterial
+var _courtyard: bool = false
 
-func setup(index: int, world: SubViewport) -> void:
+func setup(role: StringName, world: SubViewport, is_clone: bool, sacred: bool) -> void:
+	outfit = role
 	stand = STAND.instantiate()
 	add_child(stand)
+	_shadow = stand.get_node("Shadow")
 	stand.figure.billboard = BaseMaterial3D.BILLBOARD_FIXED_Y
-	if index < 3:
-		var surface: SubViewport = SubViewport.new()
-		surface.size = Vector2i(864,768)
-		surface.transparent_bg = true
-		surface.disable_3d = true
-		surface.render_target_update_mode = SubViewport.UPDATE_WHEN_VISIBLE
-		add_child(surface)
-		body = BODY.instantiate()
-		surface.add_child(body)
-		body.position = Vector2(432,600)
-		body.scale = Vector2.ONE*1.5
-		body.dress(&"ninja",false)
-		stand.attach(surface,0.00615)
-		RenderingServer.viewport_set_parent_viewport(surface.get_viewport_rid(), world.get_viewport_rid())
-		stand.place(0,0)
-		if index > 0:
-			stand.figure.modulate = Color("a4edffeb")
-			scale = Vector3.ONE*.88
+	if outfit in [&"lost", &"banner"]:
+		stand.figure.pixel_size = UNIT / 0.94
+		if outfit == &"banner":
+			scale = Vector3.ONE * 0.8
 	else:
-		stand.figure.pixel_size = .00615/.94
-		stand.figure.flip_h = true
-		stand.figure.offset = Vector2(-48,88)
+		assert(ATTACKS.has(outfit))
+		_attach_rig(world)
+		if is_clone:
+			assert(outfit == &"ninja")
+			body.material = _clone_material()
+			_alpha = 0.83
+			scale = Vector3.ONE * 0.78
+	# Keep the figure, projected silhouette and contact reach in the same units.
+	if sacred and outfit != &"banner":
+		scale *= .99 if is_clone else (1. if outfit == &"lost" else 1.04)
+	_prepare_materials()
 	play(&"Idle")
-	clock = index*.09
+	set_facing(outfit == &"lost")
+	set_opacity(1.0)
+	set_process(body == null)
+
+func set_lighting(act: int, sunlight: Vector3) -> void:
+	_courtyard = act == 0 or act == 4
+	var ray := Vector2(-0.53, 1.0) * (0.67 if act == 3 else 0.61)
+	if _courtyard:
+		# The displacement per unit of height comes from the actual world light.
+		ray = Vector2(sunlight.x,sunlight.z) / -sunlight.y
+	# The transparent spirit retains a cool fill even against the warm sand.
+	var spirit: bool = _alpha < 1.0
+	_light.set_shader_parameter(&"sky", SKY[act].lerp(Color("b1f2ff"), .68) if spirit else SKY[act])
+	_light.set_shader_parameter(&"key", KEY[act].lerp(Color("a6fbff"), .7) if spirit else KEY[act])
+	_light.set_shader_parameter(&"arena", act == 3)
+	_light.set_shader_parameter(&"courtyard", _courtyard)
+	_shade.set_shader_parameter(&"courtyard", _courtyard)
+	_light.set_shader_parameter(&"ray", ray)
+	_shade.set_shader_parameter(&"ray", ray)
+	_shade.set_shader_parameter(&"ink", Color("331820") if act in [1,3] else Color("080e21"))
+	# The rig advances at priority zero. Read its current pose before drawing.
+	if body:
+		process_priority = 1
+		set_process(_courtyard)
+	elif _courtyard:
+		_atlas_light()
+
+func emphasize(value: float, aiming: bool) -> void:
+	_light.set_shader_parameter("aiming",aiming)
+	_light.set_shader_parameter("aim_side",value)
+
+func set_impact_light(at: Vector3, tint: Color, strength: float) -> void:
+	# The strike event owns the timing and the point, even during camera moves.
+	if strength > 0.0:
+		_light.set_shader_parameter(&"impact_tint", tint)
+	_light.set_shader_parameter(&"impact", Vector4(at.x, at.y, at.z, strength))
+
+func _prepare_materials() -> void:
+	_light = ShaderMaterial.new()
+	_light.shader = ACTOR_LIGHT
+	stand.figure.material_override = _light
+	# One ground plane takes both the cast silhouette and per-foot contact.
+	# Replace this instance only. Other modes still use WorldActor's soft disc.
+	var patch: PlaneMesh = PlaneMesh.new()
+	patch.size = Vector2(5.6, 3.65)
+	patch.center_offset = Vector3(-0.56, 0, 0.54)
+	_shadow.mesh = patch
+	_shadow.position.y = SHADOW_HEIGHT / scale.y
+	# WorldActor shrinks its disc on lift. This projection already accounts for
+	# the actual shoe row, so its coordinates must stay in the same units.
+	_shadow.scale = Vector3.ONE
+	_shade = ShaderMaterial.new()
+	_shade.shader = FOOTPRINT
+	_shade.render_priority = -4
+	_shade.set_shader_parameter(&"spread", 0.81 if body else 0.54)
+	_shadow.material_override = _shade
+	if body:
+		# Live rigs draw into the same viewport texture for every action.
+		_pose_texture()
+
+func _pose_texture() -> void:
+	_light.set_shader_parameter(&"pose", stand.figure.texture)
+	_shade.set_shader_parameter(&"pose", stand.figure.texture)
+	_pose_frame()
+
+func _pose_frame() -> void:
+	var figure: Sprite3D = stand.figure
+	var grid: Vector2 = Vector2(figure.hframes, figure.vframes)
+	var cell: Vector2 = figure.frame_coords
+	var frame := Vector4(cell.x / grid.x, cell.y / grid.y, 1.0 / grid.x, 1.0 / grid.y)
+	_shade.set_shader_parameter(&"frame", frame)
+	_light.set_shader_parameter(&"frame", frame)
+	if not body and _courtyard: _atlas_light()
+
+func _head_uv(at: Vector2, radius: float, size: Vector2) -> void:
+	_light.set_shader_parameter(&"head_uv", Vector4(at.x / size.x, at.y / size.y, radius / size.x, radius / size.y))
+
+func _atlas_light() -> void:
+	# Reproduce bake_actors.py / bake_route_roles.py frame selection once per
+	# sheet. The atlas keeps playing its own cels, including recoil and run.
+	var figure: Sprite3D = stand.figure
+	var sheet: Texture2D = figure.texture
+	if not _baked_heads.has(sheet):
+		var banner := sheet == BANNER
+		var rig: Dictionary = DuelBody.SPARTAN.data if banner else DuelBody.MARTIAL.data
+		var clip: Dictionary = rig.motions[&"Attack01" if cue == &"Attack" else cue]
+		var poses: PackedFloat32Array = Marshalls.base64_to_raw(clip.frames).to_float32_array()
+		var cells: int = figure.hframes * figure.vframes
+		var centres := PackedVector3Array()
+		for cel: int in cells:
+			var sample: float = cel * float(clip.orders.size()) / cells
+			# The original Python baker rounds exact halves to the even sample.
+			var index := roundi(sample)
+			if index % 2 and index - sample == .5: index -= 1
+			var i: int = (index * int(rig.bones) + (5 if banner else 30)) * 6
+			var bone := Transform2D(Vector2(poses[i],poses[i+1]), Vector2(poses[i+2],poses[i+3]), Vector2(poses[i+4],poses[i+5]))
+			var centre := Vector2(192,328) + .94 * (bone * (HEAD_28 if banner else HEAD_05))
+			centres.append(Vector3(centre.x, centre.y, .94 * bone.x.length()))
+		_baked_heads[sheet] = centres
+	var head: Vector3 = _baked_heads[sheet][figure.frame]
+	_head_uv(Vector2(head.x, head.y), head.z, sheet.get_size() / Vector2(figure.hframes, figure.vframes))
+
+func _attach_rig(world: SubViewport) -> void:
+	var surface: SubViewport = SubViewport.new()
+	surface.size = Vector2i(864, 768)
+	surface.transparent_bg = true
+	surface.disable_3d = true
+	surface.render_target_update_mode = SubViewport.UPDATE_WHEN_VISIBLE
+	add_child(surface)
+	body = BODY.instantiate()
+	surface.add_child(body)
+	body.position = Vector2(432, 600)
+	body.scale = Vector2.ONE * 1.5
+	body.dress(outfit, false)
+	var clip: Dictionary = Score.find(Score.clips("000."+str(outfit)),"strike")
+	strike = Score.strike_plan(clip,true,false)
+	assert(strike.motion == ATTACKS[outfit])
+	stand.attach(surface, UNIT)
+	RenderingServer.viewport_set_parent_viewport(surface.get_viewport_rid(), world.get_viewport_rid())
+	stand.place(0, SPARTAN_SOLE * UNIT if outfit == &"spartan" else 0.0)
+
+static func _clone_material() -> ShaderMaterial:
+	# Re-ink the same ninja draw calls. Keep all alpha and bone attachments intact.
+	if _echo_ink == null:
+		_echo_ink = ShaderMaterial.new()
+		_echo_ink.shader = Shader.new()
+		_echo_ink.shader.code = """
+shader_type canvas_item;
+void fragment() {
+	float v = dot(COLOR.rgb, vec3(0.38, 0.49, 0.13));
+	vec3 ink = mix(vec3(0.016, 0.095, 0.18), vec3(0.10, 0.85, 0.93), sqrt(v));
+	COLOR.rgb = mix(ink, vec3(0.78, 1.0, 1.0), smoothstep(0.68, 0.99, v));
+}
+"""
+	return _echo_ink
+
+func approach_reach() -> float:
+	return (strike.reach * UNIT if body else .92) * scale.x
+
+func contact_delay() -> float:
+	if not body: return .185
+	var pose: int = strike.pose
+	if outfit == &"spartan":
+		# A thrust starts at the authored contact pose. At native scale the point
+		# reaches the torso two samples later, as the front arm extends.
+		while pose+1 < DuelBody.THRUST.data.orders.size():
+			if (body.thrust_shaft(pose)*Vector2(Spear.TIP,0)).x >= strike.reach-13: break
+			pose += 1
+	return (pose+1)/60.0
+
+func contact_position() -> Vector3:
+	var sample: int = roundi(contact_delay()*60.0)-1
+	var point: Vector2 = body.punch_axis(sample).origin
+	if outfit == &"spartan":
+		point = body.thrust_shaft(sample)*Vector2(Spear.TIP,0)
+		# Stop the spark at the surface of the target when the tip crosses it.
+		point.x = minf(point.x,strike.reach-8)
+	var local: Vector2 = body.transform * point - Vector2(432,384)
+	return stand.figure.to_global(Vector3(local.x,-local.y,0)*stand.figure.pixel_size)
+
+func set_facing(left: bool) -> void:
+	var figure: Sprite3D = stand.figure
+	figure.flip_h = left
+	if not body:
+		# 480px cells, x origin 192. Last opaque rows are 323 (flag) and 322 (lost).
+		figure.offset = Vector2(-48 if left else 48, 84 if outfit == &"banner" else 83)
+	var pixels: Vector2 = figure.texture.get_size() / Vector2(figure.hframes, figure.vframes)
+	var axis: Vector2 = Vector2(-1.0 if left else 1.0, -1.0)
+	var sole: Vector2 = figure.offset
+	if body:
+		sole.y = body.position.y - pixels.y * 0.5
+		if outfit == &"spartan": sole.y += SPARTAN_SOLE * body.scale.y
+	_shade.set_shader_parameter(&"sole", Vector2(0.5, 0.5) - sole * axis / pixels)
+	_shade.set_shader_parameter(&"uv_per_unit", axis / (pixels * figure.pixel_size))
+	_light.set_shader_parameter(&"uv_per_unit", axis / (pixels * figure.pixel_size))
+
+func set_opacity(value: float) -> void:
+	stand.figure.modulate.a = _alpha * value
+	_shadow.visible = value > 0.02
+	_shade.set_shader_parameter(&"opacity", _alpha * value)
 
 func play(action: StringName) -> void:
 	cue = action
 	clock = 0.0
 	if body:
-		body.play(&"NinjaPunch" if action == &"Attack" else action,1.0)
+		var motion: StringName = action
+		match action:
+			&"Attack": motion = ATTACKS[outfit]
+			&"Guard": motion = DuelBody.BLOCK_MOTIONS[outfit]
+			&"clone": assert(outfit == &"ninja")
+		body.play(motion, 1.0)
+		return
+	if outfit == &"banner":
+		# The map only has a one-second idle loop for this noncombatant.
+		cue = &"Idle"
+		stand.figure.texture = BANNER
 	else:
 		stand.figure.texture = SHEETS[action]
-		stand.figure.frame = 0
-		stand.figure.hframes = 5 if action == &"Attack" else 4
-		stand.figure.vframes = 4 if action == &"Attack" else 3
+	stand.figure.frame = 0
+	stand.figure.hframes = 5 if cue == &"Attack" else 4
+	stand.figure.vframes = 4 if cue == &"Attack" else 3
+	_pose_texture()
 
 func _process(delta: float) -> void:
+	if body:
+		var spartan := outfit == &"spartan"
+		var bone: Transform2D = body.transform * body.pose_matrix(5 if spartan else 30)
+		_head_uv(bone * (HEAD_28 if spartan else HEAD_05), bone.x.length(), stand.figure.texture.get_size())
+		return
 	clock += delta
-	if body: return
-	var count: int = stand.figure.hframes*stand.figure.vframes
-	var speed: float = 12.0 if cue == &"Idle" else (28.0 if cue == &"Run" else count/.45)
-	var sample: int = int(clock*speed)
-	stand.figure.frame = sample%count if cue in [&"Idle",&"Run"] else mini(count-1,sample)
+	var count: int = stand.figure.hframes * stand.figure.vframes
+	var speed: float = 12.0 if cue == &"Idle" else (28.0 if cue == &"Run" else count / 0.45)
+	var sample: int = int(clock * speed)
+	var next: int = sample % count if cue in [&"Idle", &"Run"] else mini(count - 1, sample)
+	if next != stand.figure.frame:
+		stand.figure.frame = next
+		_pose_frame()

@@ -1,7 +1,63 @@
 extends SceneTree
 const Game := preload("res://games/xubodang/formal/stage/rehearsal.gd")
 
+const Encounter := preload("res://games/xubodang/formal/stage/encounter.gd")
+
+func _test_route() -> bool:
+	var start: Encounter = Encounter.sample(0)
+	var first: Encounter = start.onward(0)
+	var second: Encounter = first.onward(0)
+	assert(start.party == [&"ninja"] and first.party == start.party and first.sample_id == 5)
+	assert(second.party == [&"ninja",&"spartan"] and not second.banner)
+	for action: int in 2:
+		var third: Encounter = second.onward(action)
+		assert(third.party == [&"ninja",&"spartan",&"martial"] and third.banner == (action==0))
+		var arena: Encounter = third.onward(1)
+		var solo: Game = arena.start()
+		assert(solo.members.size()==1 and not solo.banner)
+		solo.play(7,0)
+		solo.play(1,0)
+		assert(solo.won())
+		var finals: Encounter = arena.onward(0)
+		assert(finals.party == third.party and finals.banner == third.banner)
+		assert(finals.start().clones.is_empty() and finals.start().banner == (action==0))
+		assert(finals.sample_id == 4 and finals.choices().is_empty() and finals.onward(0) == null)
+		assert(third.onward(0).party == third.party and third.onward(0).sample_id == 4)
+	assert(second.party.size()==2 and not second.banner)
+	return true
+
+func _test_forecast() -> bool:
+	var game: Game = Game.new()
+	game.play(7,0)
+	var short_chain: Array[Dictionary] = game.preview(8,2)
+	var full_chain: Array[Dictionary] = game.preview(8,1)
+	assert(short_chain.size()==2 and game.intents(short_chain)==[0,0,-1])
+	assert(full_chain.size()==3 and game.intents(full_chain)==[-1,-1,-1])
+	assert(game.enemies==[9,10,8] and game.clones==[4,4] and game.energy==3)
+	game.play(8,2)
+	assert(game.enemies==[1,2,0] and game.intents()==[0,0,-1] and game.clones==[1,4])
+	return true
+
 func _initialize() -> void:
+	assert(_test_forecast())
+	for outfit: StringName in Game.DECKS:
+		for id: int in 10:
+			var sample := Game.new([outfit],[20,20])
+			var card: Game.Card = sample.cards()[id]
+			assert(not card.effect().is_empty() and not card.kind().is_empty())
+			if id in sample.pile:
+				sample.pile.erase(id)
+				sample.hand.append(id)
+			if card.target=="分身":
+				assert(not sample.legal(id))
+				sample.play(7,0)
+			var plan := sample.preview(id,0)
+			assert(plan.size()==1 and plan[0].cost==card.cost and plan[0].damage==card.damage)
+			assert(sample.play(id,0)==plan)
+			assert(sample.enemies[1]==(20-card.damage if card.target=="全体" else 20))
+			assert((id in sample.pile)==(id<7))
+			assert(sample.guard==card.block+(99 if card.immune else 0))
+			assert(sample.members[0].counter==card.counter)
 	var game: Game = Game.new()
 	assert(game.pile.size()+game.hand.size()==7 and game.aces.size()==3)
 	assert(game.play(1,3).is_empty() and game.energy==5)
@@ -36,5 +92,134 @@ func _initialize() -> void:
 	game.upkeep()
 	game.play(8,0)
 	assert(game.ended() and game.hp>0 and game.enemy_phase().is_empty())
+	if not (_test_team() and _test_copies() and _test_defences() and _test_survivors() and _test_duel() and _test_route()):
+		quit(1)
+		return
 	print("CARDS_OK")
 	quit()
+
+func _test_team() -> bool:
+	var lineup: Array[StringName] = [&"ninja",&"spartan",&"martial"]
+	var foes: Array[int] = [17,15,14]
+	var game: Game = Game.new(lineup, foes, true)
+	assert(game.active == 0 and game.members.size() == 3)
+	for i: int in lineup.size():
+		assert(game.members[i].outfit == lineup[i] and game.cards(i).size() == 10)
+		assert(game.members[i].hand.size() + game.members[i].pile.size() == 7)
+		assert(game.members[i].aces.size() == 3 and game.intent(i) == i)
+	assert(game.assist() and not game.assist() and game.banner_cd == 2)
+	for member: Dictionary in game.members: assert(member.guard == 2)
+	assert(game.enemy_phase().is_empty())
+	game.play(7,0)
+	var hits: Array[Dictionary] = game.play(1,1)
+	assert(hits.size() == 3 and game.clones == [1,1])
+	assert(game.energy == 0 and not 7 in game.aces)
+	assert(game.next_actor() and game.active == 1)
+	assert(game.hand == [0,1,2,3] and game.clones.is_empty() and game.energy == 5)
+	assert(game.cards()[7].title == "盾墙" and game.members[0].hand == [0,2,3])
+	hits = game.play(1,0)
+	assert(hits.size() == 1 and hits[0].actor == 1 and game.guard == 4)
+	game.play(7,-1)
+	assert(game.guard == 8 and game.members[0].guard == 6)
+	assert(game.next_actor() and game.active == 2)
+	assert(game.hand == [0,1,2,3] and game.cards()[7].title == "爆气")
+	game.play(1,2)
+	assert(game.energy == 2 and game.guard == 6)
+	game.play(7,-1)
+	assert(game.energy == 5 and game.guard == 8 and game.aces == [8,9])
+	assert(not game.next_actor() and game.active == 2)
+	hits = game.enemy_phase()
+	assert(hits.size() == 2 and hits[0].enemy and hits[0].victims == [0])
+	assert(hits[1].actor == 2 and hits[1].victims == [2] and hits[1].damage == 0)
+	assert(not game.assist() and not game.next_actor() and not game.legal(0))
+	game.upkeep()
+	assert(game.active == 0 and game.round_number == 2 and game.clones == [0,0])
+	assert(game.intent(0) == 1 and game.intent(1) == -1 and game.intent(2) == 0)
+	assert(game.banner_cd == 1 and not game.assist())
+	for member: Dictionary in game.members:
+		assert(member.guard == 0 and member.energy == 5 and member.hand == [0,2,3,4])
+	assert(game.next_actor() and game.next_actor() and not game.next_actor())
+	game.enemy_phase()
+	game.upkeep()
+	assert(game.clones.is_empty() and game.assist() and game.round_number == 3)
+	assert(game.max_enemies == foes and foes == [17,15,14] and lineup.size() == 3)
+	return true
+
+func _test_copies() -> bool:
+	var game: Game = Game.new([&"spartan",&"ninja"],[3,8,9],false)
+	assert(game.next_actor() and not game.assist())
+	assert(game.preview(7,-1) == game.play(7,-1))
+	game.clones[1] = 0
+	var before: Array[Dictionary] = game.members.duplicate(true)
+	var early: Array[Dictionary] = game.preview(2,0)
+	var late: Array[Dictionary] = game.preview(2,1)
+	assert(game.members == before and game.enemies == [3,8,9])
+	assert(early.size() == 2 and late.size() == 3)
+	assert(late[0].actor == 1 and late[0].clone == -1 and not late[0].enemy)
+	assert(late[1].clone == 0 and late[1].cost == 2 and not late[1].fallback)
+	assert(late[2].clone == 1 and late[2].cost == 0 and late[2].fallback)
+	assert(late[1].victims == [0,1,2] and late[2].victims == [1])
+	assert(game.play(2,1) == late and game.enemies == [0,2,5])
+	assert(game.clones == [2,0] and game.energy == 1 and game.members[0].energy == 5)
+	assert(game.play(0,0).is_empty() and game.preview(0,-1).is_empty() and game.energy == 1)
+	game.enemy_phase()
+	game.upkeep()
+	assert(game.active == 0 and game.clones.is_empty() and game.members[1].clones == [1])
+	assert(game.play(0,1).size() == 1 and game.members[1].clones == [1])
+	return true
+
+func _test_defences() -> bool:
+	var game: Game = Game.new([&"ninja",&"spartan",&"martial"],[12,9,8],false)
+	# Spend three regular cards per actor to draw the full remaining pile.
+	for i: int in 3:
+		game.play(0,0)
+		game.play(2,0)
+		game.play(3,-1)
+		game.next_actor()
+	game.enemy_phase()
+	game.upkeep()
+	assert(game.enemies == [0,3,2] and game.round_number == 2 and not game.legal(5))
+	game.play(7,-1)
+	game.play(5,-1)
+	assert(game.clones == [6,6] and game.energy == 2)
+	game.play(6,-1)
+	assert(game.next_actor())
+	game.play(5,-1)
+	game.play(6,-1)
+	assert(game.guard == 4 and game.next_actor())
+	game.play(6,-1)
+	game.play(5,-1)
+	assert(game.energy == 5 and game.guard == 3)
+	var strikes: Array[Dictionary] = game.enemy_phase()
+	assert(strikes.size() == 2 and strikes[0].counter == 3 and strikes[1].counter == 2)
+	assert(game.won() and not game.assist())
+	return true
+
+func _test_survivors() -> bool:
+	var game: Game = Game.new([&"ninja",&"martial"],[1,3,2,1],true)
+	game.play(7,-1)
+	game.members[0].hp = 1
+	assert(game.intent(0) == 0 and game.intent(1) == 1 and game.intent(2) == 1)
+	assert(game.next_actor())
+	var hits: Array[Dictionary] = game.enemy_phase()
+	assert(hits.size() == 4 and hits[2].victims == [1] and not game.ended())
+	game.upkeep()
+	assert(game.members[0].clones.is_empty() and game.active == 1 and game.hp == 8)
+	assert(not game.next_actor() and game.intent(1) == 1)
+	game.play(8,0)
+	assert(game.won() and game.ended() and not game.assist())
+	assert(game.enemy_phase().is_empty() and game.play(7,-1).is_empty())
+	return true
+
+func _test_duel() -> bool:
+	var team: Array[StringName] = [&"spartan",&"ninja",&"martial"]
+	var foes: Array[int] = [4,8,6]
+	var duel: Game = Game.new(team,foes,true,true)
+	assert(duel.members.size() == 1 and duel.enemies == [4])
+	assert(duel.members[0].outfit == team[0] and not duel.banner and not duel.assist())
+	assert(not duel.next_actor())
+	duel.play(9,0)
+	assert(duel.won() and team.size() == 3 and foes == [4,8,6])
+	var resumed: Game = Game.new(team,foes,true)
+	assert(resumed.members.size() == 3 and resumed.assist() and resumed.enemies == foes)
+	return true
