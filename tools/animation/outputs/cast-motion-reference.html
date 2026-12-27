@@ -1,0 +1,75 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>斯巴达 · 施放动作参考</title>
+<style>body{margin:0;background:#142333}canvas{display:block;width:100%}</style>
+<canvas id="arena" width="1280" height="720"></canvas>
+<script>
+const id=new URLSearchParams(location.search).get('action');
+const duration=id==='031'?5.4:2;
+const ctx=document.querySelector('canvas').getContext('2d');
+let data,time=0,caption='',mode='original';
+function stroke(points,color,width){
+  ctx.strokeStyle=ctx.fillStyle=color;ctx.lineWidth=width;
+  for(const [i,p] of points.entries()){
+    if(!p)continue;
+    if(points[i-1]){ctx.beginPath();ctx.moveTo(...points[i-1]);ctx.lineTo(...p);ctx.stroke()}
+    ctx.beginPath();ctx.arc(...p,width,0,Math.PI*2);ctx.fill();
+  }
+}
+function drawPose(p,w){
+  for(const chain of [[p.head,p.neck,p.hip],[p.arms.right[0],p.neck,p.arms.left[0]],[p.legs.right[0],p.hip,p.legs.left[0]]])
+    stroke(chain,'#ffdc83',w);
+  for(const part of [p.legs,p.arms]){
+    stroke(part.right,'#ff5378',w);
+    stroke(part.left,'#38defd',w);
+  }
+  if(p.radius){
+    ctx.strokeStyle='#ffdc83';ctx.beginPath();ctx.arc(...p.head,p.radius,0,Math.PI*2);ctx.stroke();
+  }
+}
+function label(str,x,y,color='#e9f2fb'){
+  ctx.font='26px sans-serif';ctx.fillStyle=color;ctx.textAlign='center';ctx.fillText(str,x,y);
+}
+
+function seek(t){
+  time=Math.min(duration,Math.max(0,t));
+  const tick=Math.round(time*60),events=data.study.sync;
+  const i=events.findLastIndex(e=>e[0]<=tick);
+  const [a,f]=events[i], [b,g]=events[i+1]||events[i];
+  const desired=b>a?Math.floor(f+(g-f)*(tick-a)/(b-a)):f;
+  const frame=Object.keys(data.cels).map(Number).filter(n=>n<=desired).at(-1);
+  const rig=mode==='adapted',trace=mode==='observations',p=data.study.obs[frame];
+  ctx.fillStyle='#142333';ctx.fillRect(0,0,1280,720);
+  ctx.save();
+  if(rig){
+    ctx.translate(640,565);ctx.scale(1.95,1.95);
+    const joints=data.target[Math.min(tick,data.target.length-1)];
+    joints.forEach((c,i)=>stroke(c,['#ff5378','#38defd','#ffdc83','#ffdc83','#ffdc83'][i],3));
+    ctx.strokeStyle='#ffdc83';ctx.beginPath();ctx.arc(...joints[2][0],26,0,Math.PI*2);ctx.stroke();
+  }else{
+    ctx.translate(128,0);ctx.scale(1.6,1.6);ctx.drawImage(data.cels[frame].img,0,0);
+    if(trace&&p){
+      p.forEach((chain,i)=>stroke(chain,i===0?'#ff5378':'#38defd',3));
+    }
+  }
+  ctx.restore();
+  const last=data.study.sync.at(-1)[0];
+  let note=tick>last?'原片定格 · 收势、受击和结算以实机为准':id==='031'?'右臂横伸与回收 · 腿部和起手为项目适配':'左手前伸与下按 · 正面转侧向，起收为项目适配';
+  caption=rig?'斯巴达骨架 · 第 '+Math.min(tick,data.target.length-1)+' 拍':
+    '原片第 '+frame+' 帧 · '+(frame/data.study.fps).toFixed(2)+' 秒'+(tick>last?' 定格':'');
+  label(caption,640,610);
+  if(trace||rig)label(trace&&!p?'非标点帧 · 不补画遮挡肢体':'红色为右臂 · 蓝色为左臂',640,650,'#7adff2');
+  label(note,640,695,'#ffda89');
+  return time;
+}
+const ready=(async()=>{
+ const res=await fetch('cast-'+id+'.json');
+ if(!res.ok)throw Error('缺少施法原片帧');
+ data=await res.json();
+ await Promise.all(Object.values(data.cels).map(async c=>{
+   c.img=new Image();c.img.src=c.src;await c.img.decode();
+ }));
+ seek(0);
+})();
+window.MotionReference={ready,duration,seek,setMode(m){mode=m;seek(time)},status(){return {caption}}};
+</script>

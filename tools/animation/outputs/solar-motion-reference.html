@@ -1,0 +1,135 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8">
+<title>太阳拳 · 原始选帧与动作适配</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#111820;color:#e5edf4;font:15px system-ui}header,nav,p{margin:12px 18px}select,button{font:inherit;background:#203344;color:inherit;padding:6px;border:1px solid #50677c;border-radius:5px}canvas{display:block;width:100%;aspect-ratio:16/9;background:#090d14}input{width:min(55vw,700px)}a{color:#80cfff}#error{color:#ff9292}
+</style>
+<header>太阳拳 · 成人常态悟空 BT3 原始连续选帧　<select id="mode"><option value="original">原始选帧</option><option value="observations">原片＋独立描线关键帧</option><option value="adapted">目标骨架适配稿</option></select>　<a href="https://www.youtube.com/watch?v=uzK8tccqFh8" target="_blank" rel="noopener">原视频来源</a></header>
+<canvas id="arena" width="1280" height="720"></canvas>
+<nav><button id="play">播放</button> <input id="seek" type="range" min="0" max="4" step="0.016666666666666666" value="0"> <output id="time"></output> <label><input id="complete" type="checkbox" style="width:auto">完整原始选段（含未采用的后段攻击）</label></nav>
+<p>橙色＝解剖右侧，青色＝解剖左侧。BT3 片段仅 004 / 008 / 011 / 012 / 018 有独立观测描线；其余帧保留原图，不伪造标注。原片为完整播放器选帧，帧率未知。起手尘遮、闪白和缺失收势均保留说明；后半段按 Mikel8888 的突进、轻拳和后退原动作格对照，位移与衔接按本项目调整。</p><p id="error"></p>
+<script>
+const $=id=>document.getElementById(id),canvas=$('arena'),ctx=canvas.getContext('2d');
+let data,images,mode='original',time=0,playing=false,last=0;
+function path(points,color,width=5){ctx.strokeStyle=color;ctx.lineWidth=width;ctx.beginPath();points.forEach((p,i)=>i?ctx.lineTo(...p):ctx.moveTo(...p));ctx.stroke();for(const p of points){ctx.fillStyle=color;ctx.beginPath();ctx.arc(...p,4,0,Math.PI*2);ctx.fill()}}
+function skeleton(p,adapted=false,radius=43){path([p.neck,p.hip],'#ffed9b');for(const role of ['right','left']){const color=role==='right'?'#ff994b':'#4be5f2';path([p.neck,...p.arms[role]],color);path(adapted?p.legs[role]:[p.hip,...p.legs[role]],color)}ctx.strokeStyle='#ffed9b';ctx.lineWidth=4;ctx.beginPath();ctx.arc(...p.head,adapted?p.radius:radius,0,Math.PI*2);ctx.stroke()}
+const params=new URLSearchParams(location.search),charge=params.get('charge');
+let martial,caption='';
+function drawCel(){
+  let bank,tick,phase;
+  if(charge){
+    bank=charge==='classic'?'charge':'charge_web';
+    tick=Math.round(time*60);
+    phase='蓄气';
+  }else if(time<1.32)return false;
+  else if(time<1.54-8/60){bank='run';tick=Math.floor((time-1.32)*60+1e-7);phase='突进'}
+  else if(time<1.98){
+    bank=params.has('miss')?'light_miss':'light';
+    tick=Math.floor((time-1.54)*60+1e-7)+8;phase='轻拳';
+  }else if(time<2.63){bank='retreat';tick=Math.floor((time-1.98)*60+1e-7);phase='后撤'}
+  else phase='回待机';
+  const clip=martial.banks[bank],at=clip&&Math.min(tick,clip.keys.length-1);
+  const key=clip?.keys[at],sprite=martial.sprites[key];
+  caption=sprite?phase+' · 原格 '+key+(at!==tick?' · 定格':''):(!clip||at!==tick?'回待机 · 无原格':'项目过渡 · 无原格');
+  if(mode==='adapted'&&clip&&at===tick){
+    if(!sprite)caption='项目过渡 · 骨架适配稿';
+    ctx.save();ctx.translate(640,620);ctx.scale(2.5,2.5);skeleton(clip.target[at],true);ctx.restore();
+  }else if(sprite){
+    const dash=bank==='run',punch=bank.startsWith('light');
+    const width=dash?627:punch?200:240,height=dash?627:punch?138:180,scale=650/height;
+    ctx.save();ctx.translate((1280-width*scale)/2,55);ctx.scale(scale,scale);
+    ctx.imageSmoothingEnabled=false;ctx.drawImage(sprite.image,...sprite.offset);
+    if(mode==='observations')skeleton(sprite.observation,false,dash?45:11);
+    ctx.restore();
+  }else{
+    ctx.font='30px system-ui';ctx.fillStyle='#cbd7e5';ctx.textAlign='center';
+    ctx.fillText(caption+'，请看左侧实机',640,370);ctx.textAlign='start';
+  }
+  ctx.font='21px system-ui';ctx.fillStyle='#fff';
+  ctx.fillText(caption+(sprite?[' · Mikel8888',mode==='adapted'?' · 骨架适配稿':mode==='observations'?' · 独立描线':' · 原始图像'].join(''):'')+(!charge&&clip?' · 场地位移为项目适配':''),18,30);
+  $('seek').value=time;$('time').value=time.toFixed(2)+' s';
+  return true;
+}
+async function loadMotion(){
+  martial=await (await fetch('martial-motion-reference.json',{cache:'no-store'})).json();
+  const keys=new Set((charge?[charge==='classic'?'charge':'charge_web']:
+      ['run',params.has('miss')?'light_miss':'light','retreat']).flatMap(name=>martial.banks[name].keys));
+  await Promise.all([...keys].filter(key=>martial.sprites[key]).map(async key=>{
+    const item=martial.sprites[key];
+    item.image=new Image;item.image.src='data:image/png;base64,'+item.png;await item.image.decode()
+  }));
+}
+function draw(){
+  if(!data)return;ctx.fillStyle='#090d14';ctx.fillRect(0,0,1280,720);
+  caption='';
+  if((charge||!$('complete').checked)&&drawCel())return;
+  const end=data.last_adopted_source_frame,complete=$('complete').checked,index=Math.max(0,Math.min(complete?42:end,Math.round((time-(complete?0:.2))*30)));
+  const observation=data.study.observations.find(p=>p.frame===index);
+  if(mode==='adapted'){
+    const pose=data.target[Math.min(240,Math.round((time<1.12?time:1.6+2*(time-1.12))*60))];ctx.save();ctx.translate(640,620);ctx.scale(2.5,2.5);skeleton(pose,true);ctx.restore();
+  }else{
+    const image=images[index],scale=Math.min(1280/image.width,676/image.height),x=(1280-image.width*scale)/2,y=44+(676-image.height*scale)/2;
+    ctx.drawImage(image,x,y,image.width*scale,image.height*scale);
+    if(mode==='observations'&&observation){ctx.save();ctx.translate(x,y);ctx.scale(scale,scale);skeleton(observation);ctx.restore()}
+  }
+  const sourceTime=data.study.source_segment[0]+index*data.study.sample_step;
+  let label=mode==='adapted'?'目标骨架适配稿 · 非原片描线':`原始选帧 ${String(index).padStart(3,'0')} · ${sourceTime.toFixed(3)} s`;
+  if(mode==='observations')label+=observation?' · 独立观测关键帧':' · 此帧未单独标注';
+  if(index<4)label+=' · 尘遮，起手不可读';
+  else if(index>=39)label+=' · 未采用的接续；042为后续近战';
+  else if(index>=24)label+=' · 曝光中离手／转身接续，未采用';
+  else if(index>=20)label+=' · 亮源中贴头保持';
+  if(!complete&&time>=1.12)label+=' · 原片定格，项目开始收手';
+  else if(!complete&&time>.2+end/30)label+=' · 原片定格；项目延长保持';
+  ctx.font='21px system-ui';ctx.fillStyle='#101923eb';ctx.fillRect(0,0,1280,44);ctx.fillStyle='#fff';ctx.fillText(label,18,29);
+  $('seek').value=time;$('time').value=time.toFixed(2)+' s';
+}
+function seek(t){time=Math.max(0,Math.min(Number($('seek').max),t));draw();return time}
+function setMode(value){if(!['original','observations','adapted'].includes(value))throw Error('Unknown reference layer');mode=value;$('mode').value=value;draw()}
+async function decodeFrames(encoded){
+  return Promise.all(encoded.map(async raw=>{
+    const image=new Image();
+    image.src='data:image/webp;base64,'+raw;
+    await image.decode();
+    return image;
+  }));
+}
+async function loadSolar(){
+  const sheet=await (await fetch('solar-motion-reference.json',{cache:'no-store'})).json();
+  if(sheet.original_webp.length!==sheet.last_adopted_source_frame+1)throw Error('太阳拳选帧不完整');
+  images=await decodeFrames(sheet.original_webp);
+  delete sheet.original_webp;
+  return sheet;
+}
+const ready=(async()=>{
+  $('complete').disabled=true;
+  const [sheet]=await Promise.all([charge?null:loadSolar(),loadMotion()]);
+  if(charge){
+    document.title='武道蓄气 · 原始动作格与骨架适配';
+    document.querySelector('header').firstChild.textContent='武道蓄气 · Mikel8888 AIR 500 / 501　';
+    document.querySelector('p').textContent='五张原格按起手、循环、收势排列。角色保持原头身比例，双腕交叉下移至额前。';
+    $('complete').parentElement.hidden=true;
+  }else $('complete').disabled=false;
+  data=sheet||{};
+  draw();
+})();
+window.SolarMotionReference={ready,duration:4,seek,setMode,status(){if(caption)return {caption,time,mode};const complete=$('complete').checked,end=complete?42:data.last_adopted_source_frame,frame=Math.max(0,Math.min(end,Math.round((time-(complete?0:.2))*30)));return {mode,time,frame,sourceTime:data.study.source_segment[0]+frame*data.study.sample_step,frozen:!complete&&time>.2+end/30}}};
+ready.catch(error=>$('error').textContent=error.message);
+$('mode').onchange=()=>setMode($('mode').value);$('seek').oninput=()=>{playing=false;seek(Number($('seek').value))};
+$('play').onclick=()=>{playing=!playing;$('play').textContent=playing?'暂停':'播放';last=performance.now()};
+$('complete').onchange=async()=>{
+  playing=false;$('play').textContent='播放';
+  const toggle=$('complete');
+  if(toggle.checked&&images.length<43){
+    toggle.disabled=true;toggle.checked=false;
+    try{
+      const tail=await (await fetch('solar-motion-tail.json',{cache:'no-store'})).json();
+      if(images.length+tail.length!==43)throw Error('原始选帧不完整');
+      images.push(...await decodeFrames(tail));toggle.checked=true;
+    }catch(error){$('error').textContent=error.message;return}
+    finally{toggle.disabled=false}
+  }
+  $('seek').step=toggle.checked?1/30:1/60;
+  $('seek').max=toggle.checked?1.4:4;seek(0)
+};
+function tick(now){if(playing){seek(time+(now-last)/1000);if(time>=Number($('seek').max)){playing=false;$('play').textContent='播放'}}last=now;requestAnimationFrame(tick)}if(parent===window)requestAnimationFrame(tick);
+</script></html>

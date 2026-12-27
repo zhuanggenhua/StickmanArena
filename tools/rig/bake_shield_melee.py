@@ -19,5 +19,5 @@ for name in ['charge','dust','slash','hit','parry']:
  sources[p.relative_to(ROOT).as_posix()]=hashlib.sha256(p.read_bytes()).hexdigest()
 for p in [ART/'poses.json',ART.parent/'warrior.js',ART/'shield.webp']:
  sources[p.relative_to(ROOT).as_posix()]=hashlib.sha256(p.read_bytes()).hexdigest()
-(OUT/'source.json').write_text(json.dumps({'ids':['021','023'],'duration':4,'rate':60,'posePoints':{k:POINTS[k] for k in set(cels)},'sourceCels':cels,'sources':sources,'contact':1.54,'charge':[.42,.63],'dust':[1,.57],'slash':[1.51,.32],'impact':[1.54,.46],'scope':'Original webpage candidate; actual target geometry determines approach; no added damage events'}),'utf8')
+(OUT/'source.json').write_text(json.dumps({'ids':['021','023'],'duration':4,'rate':60,'posePoints':{k:POINTS[k] for k in sorted(set(cels))},'sourceCels':cels,'sources':sources,'contact':1.54,'charge':[.42,.63],'dust':[1,.57],'slash':[1.51,.32],'impact':[1.54,.46],'scope':'Original webpage candidate; actual target geometry determines approach; no added damage events'}),'utf8')
 print('SHIELD_MELEE_SOURCE_OK two native topologies; 241 source-held poses each')

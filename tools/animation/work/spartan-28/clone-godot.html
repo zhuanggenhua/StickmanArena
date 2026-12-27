@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>影分身 · Godot 实景</title>
+<style>
+body{margin:0;background:#141719;color:#edf0ee;font:14px/1.5 system-ui}main{max-width:1280px;margin:auto}canvas{display:block;width:100%;height:auto}header,nav{display:flex;align-items:center;gap:8px;padding:8px}button,select{background:#252b2e;color:inherit;border:1px solid #495155;border-radius:4px;padding:5px 8px}input[type=range]{flex:1;min-width:60px}a{color:#efaa76}output{font-variant-numeric:tabular-nums}
+</style>
+<main>
+<header><b>影分身 · Godot 实景</b><a id="stage-link" target="_blank">全幅</a><label><input id="effects" type="checkbox" checked>特效</label><span id="status">载入实景…</span></header>
+<canvas id="stage" width="1280" height="720"></canvas>
+<section id="details" hidden>Godot 动作线稿 · 同帧骨骼采样<canvas id="study" width="520" height="370"></canvas></section>
+<nav class="transport"><button id="previous" disabled>上一帧</button><button id="play" disabled>播放</button><button id="next" disabled>下一帧</button><input id="timeline" type="range" min="0" max="161" value="0" disabled><output id="position"></output><select id="rate"><option value=".25">0.25×</option><option value=".5">0.5×</option><option value="1" selected>1×</option></select><label><input id="loop" type="checkbox" checked>循环</label></nav>
+</main>
+<script>
+const $=id=>document.getElementById(id)
+const bar=$('timeline'),context=$('stage').getContext('2d'),sets=new Map()
+let images,poses,frame=0,playing=false,last=0,remainder=0,revision=0
+const poseReady=fetch("poses.json").then(response=>response.json()).then(data=>poses=data)
+function show(index){
+ if(!images)return
+ frame=Math.max(0,Math.min(161,index))
+ context.drawImage(images[frame],0,0)
+ bar.value=frame
+ $('position').value=`${frame+1} / 162 · ${(frame/60).toFixed(3)} s`
+ $('stage-link').href=images[frame].src
+ drawStudy()
+}
+function play(value){playing=value;$('play').textContent=value?'暂停':'播放';last=performance.now();remainder=0}
+async function select(){
+ const request=++revision
+ const suffix=$('effects').checked?'':'-clean'
+ for(const id of ['timeline','previous','play','next'])$(id).disabled=true
+ $('status').textContent='载入实景…'
+ try{
+  if(!sets.has(suffix))sets.set(suffix,(async()=>{
+   const loaded=new Array(162)
+   let next=0,done=0
+   async function worker(){
+    while(next<162){
+     const index=next++,image=new Image()
+     image.src='stage/162-'+String(index).padStart(3,'0')+suffix+'.webp'+location.search
+     await image.decode()
+     loaded[index]=image
+     if(index===0&&!images)context.drawImage(image,0,0)
+     done++
+     if(request===revision)$('status').textContent=`载入实景 ${done} / 162`
+    }
+   }
+   await Promise.all(Array.from({length:4},worker))
+   return loaded
+  })())
+  const [loaded]=await Promise.all([sets.get(suffix),poseReady])
+  if(request!==revision)return
+  images=loaded
+  show(frame)
+  $('status').textContent=''
+  for(const id of ['timeline','previous','play','next'])$(id).disabled=false
+ }catch(error){$('status').textContent='实景加载失败';console.error(error)}
+}
+bar.oninput=()=>{play(false);show(+bar.value)}
+$('previous').onclick=()=>{play(false);show(frame-1)}
+$('next').onclick=()=>{play(false);show(frame+1)}
+$('play').onclick=()=>play(!playing)
+$('effects').onchange=()=>{play(false);select()}
+function drawStudy(){
+ if(!poses)return
+ const pen=$('study').getContext('2d'),points=poses[frame]
+ pen.fillStyle='#ede8dc';pen.fillRect(0,0,520,370)
+ pen.strokeStyle='#272339';pen.lineWidth=3;pen.lineCap='round'
+ const point=index=>[260+points[index][0],335+points[index][1]]
+ for(const chain of [[0,1,2],[1,3,4,11],[1,5,6,12],[2,7,8],[2,9,10]]){
+  pen.beginPath();for(const index of chain)pen.lineTo(...point(index));pen.stroke()
+ }
+ const head=point(0);pen.beginPath();pen.arc(...head,22,0,Math.PI*2);pen.stroke()
+}
+function tick(now){
+ if(playing&&images&&!bar.disabled){
+  remainder+=(now-last)*.06*Number($('rate').value)
+  const step=Math.floor(remainder)
+  remainder-=step
+  if(step){
+   if(frame+step>161&&!$('loop').checked){show(161);play(false)}
+   else show((frame+step)%162)
+  }
+ }
+ last=now
+ requestAnimationFrame(tick)
+}
+select()
+requestAnimationFrame(tick)
+</script>
+</html>

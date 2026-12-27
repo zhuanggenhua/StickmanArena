@@ -1,0 +1,430 @@
+{
+  "revision": "31f0ebf",
+  "root": "tools/animation/vfx-web/outputs/",
+  "scope": "34 个现行编号的网页擂台入口。检查范围不含 Godot 接入、完整播放或视觉验收。",
+  "sources": [
+    "index.html",
+    "vfx-worklist.md",
+    "../work/remaining/REWORK.md"
+  ],
+  "evidence": {
+    "method": "独立桌面浏览器从工作台进入各项，读取实际擂台画布 PNG，在四个进度点比较 SHA-256。",
+    "progress": [
+      0,
+      0.34,
+      0.58,
+      0.94
+    ],
+    "localHttpFailures": 0,
+    "pageErrors": 0
+  },
+  "statuses": {
+    "verified_effect": "仅网页特效有用户认可记录，角色动作另核",
+    "candidate": "网页候选，未登记为整招验收通过",
+    "reworked_pending_review": "已重做，部分特效层待专项复核",
+    "pending_rework": "旧版可运行，列在逐项重做清单"
+  },
+  "poseScope": "按工程相对路径记录。已核对 tools/animation/work（含 spartan-28）、vfx-web 制作脚本和实际使用的网页版本。raster 表示本次仅定位到整人姿势图或图集，未定位到该技能专用骨骼动作。",
+  "skills": {
+    "110": {
+      "name": "遁（替身术）",
+      "level": 1,
+      "group": "动漫人",
+      "workbench": "index.html#110",
+      "entry": "remaining.html?id=110",
+      "status": "candidate",
+      "distinctFrames": 4
+    },
+    "111": {
+      "name": "天照",
+      "level": 1,
+      "group": "动漫人",
+      "workbench": "index.html#amaterasu/arena",
+      "entry": "amaterasu.html?view=arena",
+      "status": "candidate",
+      "distinctFrames": 3,
+      "note": "横版黑炎采用 AmaterasuVolumeEffect，另有独立 3D 检查页及 ninja-amaterasu.html V7 骨骼动作。"
+    },
+    "112": {
+      "name": "操气弹",
+      "level": 1,
+      "group": "动漫人",
+      "workbench": "index.html#112",
+      "entry": "remaining.html?id=112",
+      "status": "reworked_pending_review",
+      "distinctFrames": 4,
+      "note": "六次接触，末击贯穿。弹体、拖尾和接触光待专项复核。"
+    },
+    "113": {
+      "name": "波",
+      "level": 1,
+      "group": "动漫人",
+      "workbench": "index.html#113/wide",
+      "entry": "remaining.html?id=113&impactSize=wide",
+      "status": "verified_effect",
+      "distinctFrames": 4,
+      "note": "出画冲击版，角色动作仍为旧占位。"
+    },
+    "010": {
+      "name": "爱心盾",
+      "level": 1,
+      "group": "战士",
+      "workbench": "index.html#010",
+      "entry": "remaining.html?id=010",
+      "status": "pending_rework",
+      "distinctFrames": 3
+    },
+    "011": {
+      "name": "挖地",
+      "level": 1,
+      "group": "战士",
+      "workbench": "index.html#011",
+      "entry": "remaining.html?id=011",
+      "status": "pending_rework",
+      "distinctFrames": 3
+    },
+    "012": {
+      "name": "十字弩",
+      "level": 1,
+      "group": "战士",
+      "workbench": "index.html#012",
+      "entry": "remaining.html?id=012",
+      "status": "pending_rework",
+      "distinctFrames": 3
+    },
+    "013": {
+      "name": "反射盾",
+      "level": 1,
+      "group": "战士",
+      "workbench": "index.html#013",
+      "entry": "remaining.html?id=013",
+      "status": "pending_rework",
+      "distinctFrames": 3
+    },
+    "120": {
+      "name": "太阳拳",
+      "level": 2,
+      "group": "动漫人",
+      "workbench": "index.html#120",
+      "entry": "remaining.html?id=120",
+      "status": "verified_effect",
+      "distinctFrames": 4,
+      "note": "双手头侧为静态姿势图，后段为旧冲刺测试。"
+    },
+    "121": {
+      "name": "写轮眼",
+      "level": 2,
+      "group": "动漫人",
+      "workbench": "index.html#121",
+      "entry": "remaining.html?id=121",
+      "status": "verified_effect",
+      "distinctFrames": 3,
+      "note": "本表核对工作台 4.4 秒版本。另有 3.2 秒旧动画目录整合页。"
+    },
+    "122": {
+      "name": "舞空术",
+      "level": 2,
+      "group": "动漫人",
+      "workbench": "index.html#122",
+      "entry": "remaining.html?id=122",
+      "status": "candidate",
+      "distinctFrames": 4,
+      "pose": {
+        "kind": "raster",
+        "files": [
+          "tools/animation/vfx-web/outputs/remaining/anime.js",
+          "tools/animation/vfx-web/outputs/remaining/flight.js",
+          "tools/animation/vfx-web/outputs/remaining/anime-refs/flight-pose.png"
+        ],
+        "method": "drawAnime 在 0.24 秒后切蓄力，0.52 秒起由 flightFX.draw 移动 specialPose 单张悬停姿势。"
+      }
+    },
+    "123": {
+      "name": "龟波气功",
+      "level": 2,
+      "group": "动漫人",
+      "workbench": "index.html#kame/arena",
+      "entry": "dragon-vfx.html?fx=kame&arena=1",
+      "status": "candidate",
+      "distinctFrames": 3,
+      "note": "工作台原材质横版可用，独立旧页 wave-05.html 缺失。",
+      "pose": {
+        "kind": "skeleton",
+        "files": [
+          "tools/animation/work/spartan-28/wave-study.js",
+          "tools/animation/work/spartan-28/wave-player.js",
+          "tools/animation/work/spartan-28/spirit-pose.js"
+        ],
+        "method": "match(t*60,1) → waveStudy(frame) → spiritPose(t,s) → drawables。236S 的 37 个原片帧位映射至 268 个 60 Hz 样本。",
+        "rig": "05_03",
+        "builder": "ninja05.py build_spirit → wave_build.py build_wave"
+      }
+    },
+    "020": {
+      "name": "尖刺盾",
+      "level": 2,
+      "group": "战士",
+      "workbench": "index.html#020",
+      "entry": "remaining.html?id=020",
+      "status": "pending_rework",
+      "distinctFrames": 4
+    },
+    "021": {
+      "name": "蓄力一击",
+      "level": 2,
+      "group": "战士",
+      "workbench": "index.html#021",
+      "entry": "remaining.html?id=021",
+      "status": "pending_rework",
+      "distinctFrames": 3
+    },
+    "022": {
+      "name": "嗜血",
+      "level": 2,
+      "group": "战士",
+      "workbench": "index.html#022",
+      "entry": "remaining.html?id=022",
+      "status": "pending_rework",
+      "distinctFrames": 3
+    },
+    "023": {
+      "name": "冲锋",
+      "level": 2,
+      "group": "战士",
+      "workbench": "index.html#023",
+      "entry": "remaining.html?id=023",
+      "status": "pending_rework",
+      "distinctFrames": 4
+    },
+    "130": {
+      "name": "界王拳",
+      "level": 3,
+      "group": "动漫人",
+      "workbench": "index.html#kaioken/arena",
+      "entry": "anime-trio.html?fx=kaioken&view=arena",
+      "status": "candidate",
+      "distinctFrames": 3
+    },
+    "131": {
+      "name": "三重罗生门",
+      "level": 3,
+      "group": "动漫人",
+      "workbench": "index.html#rashomon",
+      "entry": "rashomon-v8.html",
+      "status": "candidate",
+      "distinctFrames": 4,
+      "note": "附属 Fancaps 擂台参考图 3696479.jpg 被外站拦截，门阵主画面可用。",
+      "pose": {
+        "kind": "skeleton",
+        "files": [
+          "tools/animation/work/spartan-28/rashomon.js",
+          "tools/animation/work/spartan-28/rashomon-study.json",
+          "tools/animation/work/spartan-28/feet05.js"
+        ],
+        "method": "castKeys → summon(t)，按地时刻 0.211 秒。rashomon-player.js 将骨骼施术者插入 V8 门阵，独立 V8 页仍显示七张人物姿势图。",
+        "rig": "05_03",
+        "builder": "ninja05.py build_summon"
+      }
+    },
+    "132": {
+      "name": "气功炮",
+      "level": 3,
+      "group": "动漫人",
+      "workbench": "index.html#kikoho/arena",
+      "entry": "anime-trio.html?fx=kikoho&view=arena",
+      "status": "candidate",
+      "distinctFrames": 4,
+      "pose": {
+        "kind": "raster",
+        "files": [
+          "tools/animation/vfx-web/outputs/anime-trio/player.js",
+          "tools/animation/vfx-web/outputs/anime-trio/kikoho/effect.js",
+          "tools/animation/vfx-web/outputs/anime-trio/kikoho/art/caster-tri.png"
+        ],
+        "method": "kikoho.sample 的 casterPose 在 0.57–2.65 秒使用 caster-tri，其他阶段由 fighterFrame 选择待机、蓄气和收势图。"
+      }
+    },
+    "133": {
+      "name": "影分身",
+      "level": 3,
+      "group": "动漫人",
+      "workbench": "index.html#133",
+      "entry": "remaining.html?id=133",
+      "status": "pending_rework",
+      "distinctFrames": 4
+    },
+    "030": {
+      "name": "盾墙",
+      "level": 3,
+      "group": "战士",
+      "workbench": "index.html#030",
+      "entry": "remaining.html?id=030",
+      "status": "pending_rework",
+      "distinctFrames": 2
+    },
+    "031": {
+      "name": "陨石术",
+      "level": 3,
+      "group": "战士",
+      "workbench": "index.html#planets/arena",
+      "entry": "planet-collision.html?view=arena&spell=meteor",
+      "status": "candidate",
+      "distinctFrames": 4,
+      "note": "当前工作台展示陨石术，旧行星版留在历史菜单。",
+      "pose": {
+        "kind": "raster",
+        "files": [
+          "tools/animation/vfx-web/outputs/planet-collision/meteor.js",
+          "tools/animation/vfx-web/outputs/planet-collision/player.js"
+        ],
+        "method": "meteor.js pose(t,i) 按双方落点分别切 idle / hurt；player.js fighterFrame 取对应人物图。"
+      }
+    },
+    "032": {
+      "name": "陷阱",
+      "level": 3,
+      "group": "战士",
+      "workbench": "index.html#032",
+      "entry": "remaining.html?id=032",
+      "status": "pending_rework",
+      "distinctFrames": 3
+    },
+    "033": {
+      "name": "万剑归宗",
+      "level": 3,
+      "group": "战士",
+      "workbench": "index.html#wanjian/silver",
+      "entry": "sword-domain.html?move=wanjian&fx=silver",
+      "status": "candidate",
+      "distinctFrames": 4,
+      "pose": {
+        "kind": "raster",
+        "files": [
+          "tools/animation/vfx-web/outputs/sword-domain-v2/player.js",
+          "tools/animation/vfx-web/outputs/sword-domain-v2/swarm.js",
+          "tools/animation/vfx-web/outputs/sword-domain-v2/silver-flow.js"
+        ],
+        "method": "wanjian 映射到 current，scene → actor 按 24 Hz 取 whiteSword 图集 0–15 格，随后保持第 15 格。"
+      }
+    },
+    "140": {
+      "name": "元气弹",
+      "level": 4,
+      "group": "动漫人",
+      "workbench": "index.html#spirit/anime-burst",
+      "entry": "dragon-vfx.html?fx=spirit&arena=1&anime-burst=1",
+      "status": "candidate",
+      "distinctFrames": 3,
+      "pose": {
+        "kind": "skeleton",
+        "files": [
+          "tools/animation/work/spartan-28/spirit-study.js",
+          "tools/animation/work/spartan-28/spirit-player.js",
+          "tools/animation/work/spartan-28/spirit-pose.js"
+        ],
+        "method": "spiritKeys 的 12、26、88、113 帧手标目标 → spiritStudy(t) → spiritPose(t,study) → drawables。1.90 秒投出，spirit-field.js 适配网页轨迹。",
+        "rig": "05_03",
+        "builder": "ninja05.py build_spirit"
+      }
+    },
+    "141": {
+      "name": "赛亚人变身",
+      "level": 4,
+      "group": "动漫人",
+      "workbench": "index.html#141",
+      "entry": "remaining.html?id=141",
+      "status": "pending_rework",
+      "distinctFrames": 3
+    },
+    "142": {
+      "name": "尾兽玉",
+      "level": 4,
+      "group": "动漫人",
+      "workbench": "index.html#bijuu/arena",
+      "entry": "anime-trio.html?fx=bijuu&view=arena",
+      "status": "candidate",
+      "distinctFrames": 3,
+      "pose": {
+        "kind": "raster",
+        "files": [
+          "tools/animation/vfx-web/outputs/anime-trio/player.js",
+          "tools/animation/vfx-web/outputs/anime-trio/bijuu/effect.js",
+          "tools/animation/vfx-web/outputs/anime-trio/data.js"
+        ],
+        "method": "bijuu.sample 在 0.39–2.55 秒切 normal-tense，其他阶段为 normal-idle。kurama-side-v1 为兽首图。"
+      }
+    },
+    "040": {
+      "name": "石中剑",
+      "level": 4,
+      "group": "战士",
+      "workbench": "index.html#040",
+      "entry": "remaining.html?id=040",
+      "status": "candidate",
+      "distinctFrames": 3,
+      "pose": {
+        "kind": "pose_points",
+        "files": [
+          "tools/animation/vfx-web/work/remaining/draw_stickman.py",
+          "tools/animation/vfx-web/outputs/remaining/art/poses.json",
+          "tools/animation/vfx-web/outputs/remaining/warrior.js"
+        ],
+        "method": "POSES → draw_pose / export，384 画布脚锚 [192,367]，sword-ready 与 sword-strike 各有手绘姿态点，待骨架适配。warrior.js 在 1.32 秒切挥剑。"
+      }
+    },
+    "041": {
+      "name": "城墙",
+      "level": 4,
+      "group": "战士",
+      "workbench": "index.html#041",
+      "entry": "remaining.html?id=041",
+      "status": "pending_rework",
+      "distinctFrames": 4
+    },
+    "042": {
+      "name": "化身斯巴达",
+      "level": 4,
+      "group": "战士",
+      "workbench": "index.html#042",
+      "entry": "remaining.html?id=042",
+      "status": "pending_rework",
+      "distinctFrames": 4
+    },
+    "000": {
+      "name": "砍",
+      "level": 0,
+      "group": "共用",
+      "workbench": "index.html#000",
+      "entry": "remaining.html?id=000",
+      "status": "pending_rework",
+      "distinctFrames": 2
+    },
+    "001": {
+      "name": "跳",
+      "level": 0,
+      "group": "共用",
+      "workbench": "index.html#001",
+      "entry": "remaining.html?id=001",
+      "status": "pending_rework",
+      "distinctFrames": 2
+    },
+    "002": {
+      "name": "挡",
+      "level": 0,
+      "group": "共用",
+      "workbench": "index.html#002",
+      "entry": "remaining.html?id=002",
+      "status": "pending_rework",
+      "distinctFrames": 3
+    },
+    "003": {
+      "name": "蓄",
+      "level": 0,
+      "group": "共用",
+      "workbench": "index.html#003/volume",
+      "entry": "remaining.html?id=003&chargeStyle=volume",
+      "status": "candidate",
+      "distinctFrames": 3
+    }
+  }
+}

@@ -1,0 +1,621 @@
+{
+  "source_page": "https://mugenfreeforall.com/topic/25184-goku-extreme-butoden-by-mikel8888-10292015/",
+  "archive_page": "https://www.mediafire.com/download/4hjajluxwdwwhf7/Goku_EB.zip",
+  "archive_acquisition": {
+    "source_page": "https://www.mediafire.com/download/4hjajluxwdwwhf7/Goku_EB.zip",
+    "author_release": "https://mugenfreeforall.com/topic/25184-goku-extreme-butoden-by-mikel8888-10292015/",
+    "method": "HTTP range: central directory and listed non-audio entries only",
+    "files": [
+      {
+        "archive_entry": "Goku_EB/common1.cns",
+        "file": "common1.cns",
+        "bytes": 46862,
+        "sha256": "a968931aa5e2e3b959d61b905e38310df2f13e664e3fb4caf1fa7eb935c10c81"
+      },
+      {
+        "archive_entry": "Goku_EB/Especiales.cns",
+        "file": "Especiales.cns",
+        "bytes": 82294,
+        "sha256": "cc2889e65dfd874e29bc439f4facfedada5e1472e0f51805e2e8902349579d08"
+      },
+      {
+        "archive_entry": "Goku_EB/Goku.air",
+        "file": "Goku.air",
+        "bytes": 110019,
+        "sha256": "3a905ee0425106762c00185f441920ca9ed46a3cdfca86d29bcaa85d79376b94"
+      },
+      {
+        "archive_entry": "Goku_EB/Goku.cmd",
+        "file": "Goku.cmd",
+        "bytes": 27313,
+        "sha256": "656d6984344cae6142421e05e1f355fedf5c29607458d4b11da4c0474fad8fd2"
+      },
+      {
+        "archive_entry": "Goku_EB/Goku.cns",
+        "file": "Goku.cns",
+        "bytes": 65899,
+        "sha256": "6fdb24f8cdea5a0b0cb7872eac4f0edd3dc954bd389a1d2fd3fb2170f1ecbf0f"
+      },
+      {
+        "archive_entry": "Goku_EB/Goku.sff",
+        "file": "Goku.sff",
+        "bytes": 19741495,
+        "sha256": "cff9c9313bb98ed9a5a5a1692e743f26a86d0141228e06b2ec517663eeda50dd"
+      },
+      {
+        "archive_entry": "Goku_EB/Goku_EB.def",
+        "file": "Goku_EB.def",
+        "bytes": 759,
+        "sha256": "d785153af771ab9c21d924c88f3b5b87fbf4407eefe2e76892b5d99a318dd80e"
+      },
+      {
+        "archive_entry": "Goku_EB/IA.cns",
+        "file": "IA.cns",
+        "bytes": 38159,
+        "sha256": "8629d4d3b8fb1d9fbbf4e8b6bed32236a891be2eab7cf3d60aaba65bf22923a1"
+      },
+      {
+        "archive_entry": "Goku_EB/Supers.cns",
+        "file": "Supers.cns",
+        "bytes": 43851,
+        "sha256": "976da64228c99c5d72fbedaf8ee54c9eaa85637e04b06658d2cbfd7a25520b02"
+      }
+    ]
+  },
+  "character": "adult normal black-haired Goku",
+  "source_kind": "original_game_sprite_and_author_motion_table",
+  "files": {
+    "Goku.air": "3a905ee0425106762c00185f441920ca9ed46a3cdfca86d29bcaa85d79376b94",
+    "Goku.cns": "6fdb24f8cdea5a0b0cb7872eac4f0edd3dc954bd389a1d2fd3fb2170f1ecbf0f",
+    "200-0.png": "626c74b2f3051a7fe40c62a1865c47f9cba211491265d6d87c6c2df93bc26890",
+    "200-1.png": "92d56f47d7e5cb4363fc0467b172421177297b37b1998adcb5c9fb56df1c4e43",
+    "200-2.png": "c870eaa46dd21905cd588879bd615bb8c8dea0887f1f4e83919670868927361a",
+    "200-3.png": "da58478bc93dc8e811df8fe3ceb8b6b5e0edb66057bd1f22d63c81f7844b8cd9",
+    "200-4.png": "a3ebdb2b9bd69278a0ab778e58a0968128e2396355d8cd993109bb7fbed298b8"
+  },
+  "original_sprites": [
+    {
+      "file": "200-0.png",
+      "sprite": [
+        200,
+        0
+      ],
+      "axis": [
+        27,
+        145
+      ],
+      "size": [
+        55,
+        154
+      ],
+      "sha256": "626c74b2f3051a7fe40c62a1865c47f9cba211491265d6d87c6c2df93bc26890"
+    },
+    {
+      "file": "200-1.png",
+      "sprite": [
+        200,
+        1
+      ],
+      "axis": [
+        23,
+        144
+      ],
+      "size": [
+        50,
+        153
+      ],
+      "sha256": "92d56f47d7e5cb4363fc0467b172421177297b37b1998adcb5c9fb56df1c4e43"
+    },
+    {
+      "file": "200-2.png",
+      "sprite": [
+        200,
+        2
+      ],
+      "axis": [
+        34,
+        138
+      ],
+      "size": [
+        72,
+        144
+      ],
+      "sha256": "c870eaa46dd21905cd588879bd615bb8c8dea0887f1f4e83919670868927361a"
+    },
+    {
+      "file": "200-3.png",
+      "sprite": [
+        200,
+        3
+      ],
+      "axis": [
+        51,
+        100
+      ],
+      "size": [
+        100,
+        106
+      ],
+      "sha256": "da58478bc93dc8e811df8fe3ceb8b6b5e0edb66057bd1f22d63c81f7844b8cd9"
+    },
+    {
+      "file": "200-4.png",
+      "sprite": [
+        200,
+        4
+      ],
+      "axis": [
+        51,
+        100
+      ],
+      "size": [
+        100,
+        106
+      ],
+      "sha256": "a3ebdb2b9bd69278a0ab778e58a0968128e2396355d8cd993109bb7fbed298b8"
+    }
+  ],
+  "observation_canvas": {
+    "size": [
+      240,
+      180
+    ],
+    "axis": [
+      110,
+      156
+    ],
+    "scale": 1,
+    "method": "original RGBA sprite at its unmodified SFF axis; not generated footage"
+  },
+  "observations": [
+    {
+      "sprite": [
+        200,
+        2
+      ],
+      "head": [
+        114,
+        50
+      ],
+      "neck": [
+        111,
+        68
+      ],
+      "hip": [
+        111,
+        98
+      ],
+      "arms": {
+        "right": [
+          [
+            97,
+            70
+          ],
+          [
+            96,
+            45
+          ],
+          [
+            101,
+            26
+          ]
+        ],
+        "left": [
+          [
+            124,
+            62
+          ],
+          [
+            136,
+            43
+          ],
+          [
+            122,
+            25
+          ]
+        ]
+      },
+      "legs": {
+        "right": [
+          [
+            104,
+            98
+          ],
+          [
+            90,
+            124
+          ],
+          [
+            83,
+            151
+          ]
+        ],
+        "left": [
+          [
+            119,
+            98
+          ],
+          [
+            136,
+            115
+          ],
+          [
+            134,
+            143
+          ]
+        ]
+      }
+    },
+    {
+      "sprite": [
+        200,
+        0
+      ],
+      "head": [
+        112,
+        48
+      ],
+      "neck": [
+        113,
+        68
+      ],
+      "hip": [
+        113,
+        100
+      ],
+      "arms": {
+        "right": [
+          [
+            105,
+            66
+          ],
+          [
+            100,
+            41
+          ],
+          [
+            119,
+            25
+          ]
+        ],
+        "left": [
+          [
+            123,
+            67
+          ],
+          [
+            130,
+            40
+          ],
+          [
+            111,
+            21
+          ]
+        ]
+      },
+      "legs": {
+        "right": [
+          [
+            107,
+            100
+          ],
+          [
+            104,
+            129
+          ],
+          [
+            99,
+            151
+          ]
+        ],
+        "left": [
+          [
+            120,
+            100
+          ],
+          [
+            123,
+            126
+          ],
+          [
+            131,
+            150
+          ]
+        ]
+      }
+    },
+    {
+      "sprite": [
+        200,
+        1
+      ],
+      "head": [
+        112,
+        49
+      ],
+      "neck": [
+        113,
+        69
+      ],
+      "hip": [
+        113,
+        101
+      ],
+      "arms": {
+        "right": [
+          [
+            105,
+            67
+          ],
+          [
+            100,
+            42
+          ],
+          [
+            119,
+            26
+          ]
+        ],
+        "left": [
+          [
+            123,
+            68
+          ],
+          [
+            130,
+            41
+          ],
+          [
+            111,
+            22
+          ]
+        ]
+      },
+      "legs": {
+        "right": [
+          [
+            107,
+            101
+          ],
+          [
+            104,
+            130
+          ],
+          [
+            99,
+            151
+          ]
+        ],
+        "left": [
+          [
+            120,
+            101
+          ],
+          [
+            123,
+            127
+          ],
+          [
+            131,
+            150
+          ]
+        ]
+      }
+    },
+    {
+      "sprite": [
+        200,
+        3
+      ],
+      "head": [
+        115,
+        70
+      ],
+      "neck": [
+        111,
+        82
+      ],
+      "hip": [
+        111,
+        108
+      ],
+      "arms": {
+        "right": [
+          [
+            91,
+            83
+          ],
+          [
+            80,
+            94
+          ],
+          [
+            81,
+            86
+          ]
+        ],
+        "left": [
+          [
+            131,
+            84
+          ],
+          [
+            145,
+            97
+          ],
+          [
+            151,
+            88
+          ]
+        ]
+      },
+      "legs": {
+        "right": [
+          [
+            101,
+            109
+          ],
+          [
+            82,
+            130
+          ],
+          [
+            67,
+            151
+          ]
+        ],
+        "left": [
+          [
+            122,
+            109
+          ],
+          [
+            137,
+            128
+          ],
+          [
+            152,
+            151
+          ]
+        ]
+      }
+    },
+    {
+      "sprite": [
+        200,
+        4
+      ],
+      "head": [
+        115,
+        72
+      ],
+      "neck": [
+        111,
+        84
+      ],
+      "hip": [
+        111,
+        110
+      ],
+      "arms": {
+        "right": [
+          [
+            91,
+            85
+          ],
+          [
+            80,
+            96
+          ],
+          [
+            81,
+            88
+          ]
+        ],
+        "left": [
+          [
+            131,
+            86
+          ],
+          [
+            145,
+            99
+          ],
+          [
+            151,
+            90
+          ]
+        ]
+      },
+      "legs": {
+        "right": [
+          [
+            101,
+            111
+          ],
+          [
+            82,
+            131
+          ],
+          [
+            67,
+            151
+          ]
+        ],
+        "left": [
+          [
+            122,
+            111
+          ],
+          [
+            137,
+            129
+          ],
+          [
+            152,
+            151
+          ]
+        ]
+      }
+    }
+  ],
+  "limits": [
+    "Crossed wrists partially hide the forehead; preserve anatomical arm identity from adjacent frame 200,2",
+    "Source includes feet; retarget keeps original limb lengths and uses project ground contacts",
+    "Project idle entry and exit are adaptations, not original AIR exposures"
+  ],
+  "source_sequence": {
+    "500": [
+      [
+        2,
+        2
+      ],
+      [
+        0,
+        3
+      ],
+      [
+        1,
+        5
+      ],
+      [
+        3,
+        5
+      ],
+      [
+        4,
+        5
+      ]
+    ],
+    "loop_from": 3,
+    "501": [
+      [
+        3,
+        2
+      ],
+      [
+        4,
+        10
+      ]
+    ],
+    "fps": 60
+  },
+  "key_pose_gate": {
+    "status": "passed",
+    "reviewer": "Godot dressed key review, shoulder seam revision",
+    "fingerprint": "f9fe778890d9c4e3608c37bb5827ee305051a09c336c2732d4457d8a8e947002",
+    "evidence": {
+      "tools/animation/work/spartan-28/power-charge-original/key-poses/close-0.png": "ed6aab6bcae3471df2662dfde214ff377eb13b3e048a823a7ff7961055125ba4",
+      "tools/animation/work/spartan-28/power-charge-original/key-poses/close-1.png": "2438060c16c40cf8c8341137d09b9d5c0fd838b6102db0a1517cef0cf5ee78c6",
+      "tools/animation/work/spartan-28/power-charge-original/key-poses/close-2.png": "558631c0ffcd0e60f6be79e28e797cc4e5a463a4aae140f14d24081dfa4f0459",
+      "tools/animation/work/spartan-28/power-charge-original/key-poses/close-3.png": "579e7d6b3afce519f4ce8e57cf316e134646b266ece3f8f91ce98aa8e3f85f30",
+      "tools/animation/work/spartan-28/power-charge-original/key-poses/close-4.png": "3ab28d1f987c25ecabb1afc5171754835b1aaf35172280b1e76ef4f432d2f2a2",
+      "tools/animation/work/spartan-28/power-charge-original/key-poses/full-0.png": "9b5e9e585045889ddabbf5e70fc2db5ffa2dca08bd1dc192b77614cb78204bd8",
+      "tools/animation/work/spartan-28/power-charge-original/key-poses/full-1.png": "f57089c3ee5f5a0d69ee482fae69ccb85f50c3889cb11e62b3c94e5142e5fb03",
+      "tools/animation/work/spartan-28/power-charge-original/key-poses/full-2.png": "7b998742e239d0d29d319099f7cd25dd8693226c7ff61dbc89fbc197213569a6",
+      "tools/animation/work/spartan-28/power-charge-original/key-poses/full-3.png": "8dd18b2b2d76a443f1d8b584f59bdf1de2f91d3f7447b0bf0b83cf897381e734",
+      "tools/animation/work/spartan-28/power-charge-original/key-poses/full-4.png": "e885a21e42e3e97a231ee5a5ae14e45fc3852c0bcc627f09b7b739b26d38a452"
+    },
+    "scope": "Five poses, close and full. Shared 05_03 fitted shoulder, lowered arms restore original depth order."
+  }
+}

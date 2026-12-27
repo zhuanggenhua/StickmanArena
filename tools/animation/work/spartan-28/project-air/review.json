@@ -1,0 +1,82 @@
+{
+  "132": {
+    "keys": [
+      0,
+      14,
+      18,
+      24,
+      30,
+      35,
+      54,
+      65,
+      67,
+      104,
+      143,
+      159,
+      170,
+      187,
+      199,
+      203,
+      209
+    ],
+    "fingerprint": "9c659669c2ae03154eefbda1648a7b4a8a05695289bb54b5c3e8de9cc90e34ed",
+    "study": "892b89f93e53a0ff984562aaf170ec0f13b49f322f6bddcd5bd7f8e7e2f09336",
+    "images": {
+      "0": "b37fd76d1aba000efee01404aa0a244003300e2f611fc6b66f1f6439a9237245",
+      "1": "b9e059930aae52ca0f5a31a0e6c2505e0c7330193a2ae35cae9893504e8cecca",
+      "2": "473edab00eca42c64d57802e615c5585caf955a93c47b4000bb51d4e7025a335",
+      "3": "1efd5357a8d1bff5d8104c964b57462309bd53ca6a25df553bcfd5efc013e878",
+      "4": "ecb8088594995ddf9bf999f7b09531ff4dafbf4cd455b69f9c788b0e506197f0",
+      "5": "f1fa7d18fe4295edd1687af0786b0ff9386091cf44505f0a89b4821bf157af7a",
+      "6": "6f5fdfb23d372864a77a83991c07a1e08f5bcdbc6c2304013289c3cc6f4b85b3",
+      "7": "85d3c6f80c71d5269a20c0246fca710af0322c6fc6ca42b0c61b2b283ec96842",
+      "8": "18678654aae861a11dd4aa57d063794be70b81dc0e3ae2855c1edc133e7b636a",
+      "9": "3fc755dd2b71d1d03f4d883b9be9d01489b5f7c26625d9b93433251f3462911b",
+      "10": "e55700b5e2812ff5e96e2582c654a2a919a4d14e192645ca4efe0eec7711d55e",
+      "11": "c5fcda9f7903a87162bc94ec2c0ce9dc95d9d6d0e5df92501198a78e9943f924",
+      "12": "f60ea699023ec652c7463d1b3690d2c2a473f7a989b83dcf229ceedfc2b88f19",
+      "13": "0ce7e30f33792282b5357d2c3a3cdc4c2a12925fb1982ee574b9751100c88f7d",
+      "14": "74196c874bea90569bc289eac2fae389e256664b6580ba7ebfecf36dc6259a58",
+      "15": "68fa5112eaa5254d198c238d40f37c8e2a0e7d00a27c443454364c45eef4d9d8",
+      "16": "44debe17d7d66135b3ea17424718ef3fb198fddb07904ce3b5f00c8a9590430f"
+    },
+    "scope": "05_03 independent key-pose review C; no timing or collision acceptance"
+  },
+  "123": {
+    "keys": [
+      0,
+      8,
+      12,
+      15,
+      20,
+      44,
+      138,
+      144,
+      146,
+      158,
+      239,
+      245,
+      251,
+      266
+    ],
+    "fingerprint": "a873d51e6e40cb6e9a4c71263d1c1a62bb90123a51e29eb4e078c5ab808b0288",
+    "study": "892b89f93e53a0ff984562aaf170ec0f13b49f322f6bddcd5bd7f8e7e2f09336",
+    "images": {
+      "0": "565cfd72d58a2a3b369e63f8ee0be241e4b4a0980c842710500ec94b0c5b4165",
+      "1": "c6d4b16442cad09f80f194eaf60bc90bc3d30417f950480c54a01cd9befdcb86",
+      "2": "3e85821e5638583190c4fa4e44ae8c430c1abe03788f0ba8c97d3e016c2861a0",
+      "3": "a6de9f6e3174361c3db7233bcefdb6c5649271dd2638ebb338078968c28e52c9",
+      "4": "5cb7060ff5b6aacf11bec5332e8dcd30cb90ac453d5e70a1bd3fd0c274cddccf",
+      "5": "3f6bb0c0028c247dfcd64db5d4f21ec749a5cc9e488477388ce573d2b97e4fbf",
+      "6": "f792da2487253bab933e32f628ab93895b319fe0778f20ffb9ae31c8eafea236",
+      "7": "43e7f1c22fe590fef068d0dfc76ef527f3c8878fddc584006d4f81fd9913b9ee",
+      "8": "f36511d1f83acab199633e1fee942a18af449aff94ae2448394fa28ea608613c",
+      "9": "045d8623278f037b8132560ddfafad86cf6bf19bdc86b67632d11b3e4fef246c",
+      "10": "67969185eca55585bc646ca9b96b51f38c4feaf3e3b8a2e2370701cfa3e67510",
+      "11": "c34e7727fc8abce854f0d5667063a1bab9f1d2f20cf774899f3bf97f4e494072",
+      "12": "1fbd7895004f3cbb2e45a1b7bd30c9271ec872777531eccf58bf40df6954ff34",
+      "13": "201430d26bca9d5d018edc751803e1a025dd17e5d8033eacb9ec90e08bffa573"
+    },
+    "scope": "05_03 independent key-pose review C; no timing or collision acceptance"
+  }
+}

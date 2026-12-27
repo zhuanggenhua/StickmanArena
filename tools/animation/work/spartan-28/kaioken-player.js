@@ -6,7 +6,7 @@
  // frames never depend on approximate video seeking during playback.
  async function decodeShot(name){
    const response=await fetch('kaioken-game-'+name+'.mp4');
-   if(!response.ok)throw Error('实机参考缺失 '+name);
+   if(!response.ok)return null;
    const url=URL.createObjectURL(await response.blob()),movie=document.createElement('video'),frames=[];
    try{
      movie.muted=true;movie.src=url;
@@ -65,11 +65,12 @@
    }
    const stamp=Math.min(t,s.stop),later=stamp>=2;
    const index=Math.min(59,Math.floor((stamp-(later?2:0))*30+1e-6));
-   const image=(later?hold:on)[index];
+   const image=(later?hold:on)?.[index];
    right.clearRect(0,0,W,H);right.fillStyle='#101315';right.fillRect(0,0,W,H);
-   right.drawImage(image,0,(H-W*9/16)/2,W,W*9/16);
+   if(image)right.drawImage(image,0,(H-W*9/16)/2,W,W*9/16);
+   else{right.fillStyle='#edf0ee';right.font='18px system-ui';right.fillText('原片视频缺失',185,180);}
    el('full').href=later?'kaioken-game-hold.mp4':'kaioken-game-on.mp4';
-   el('num').textContent=(later?'贴身焰':'实机发动')+' · '+(index+1)+' / 60 · '+(index/30).toFixed(3)+' s'+(t>=s.stop?' · 停帧':'');
+   el('num').textContent=(image?'':'原片视频缺失 · ')+(later?'贴身焰':'实机发动')+' · '+(index+1)+' / 60 · '+(index/30).toFixed(3)+' s'+(t>=s.stop?' · 停帧':'');
    el('label').textContent='界王拳 · '+s.state;
    el('stop').textContent=Number.isFinite(settings.stopAt)?'恢复默认':t>=3.8?'回到起势':'此刻解除';
    const k=t>=s.stop?7:marks.findLastIndex(([frame])=>frame<=t*30+1e-6);

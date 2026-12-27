@@ -1,0 +1,148 @@
+extends RefCounted
+## Shared presentation scheduler for several melee actors engaging the same target.
+## Rule events remain authoritative. This layer owns paths and their contact times.
+const Formation := preload("melee_formation.gd")
+var groups: Array[Dictionary] = []
+var duration: float = 0.0
+var _effects: ArenaEffects
+
+
+func prepare(actors: Array[DuelFighter], turn: Dictionary, effects: ArenaEffects) -> void:
+	_effects = effects
+	var targets: Dictionary = {}
+	for event: Dictionary in turn.events:
+		if event.kind != &"attack" or turn.effective[event.source] != "000":
+			continue
+		var key: String = "%d/%d" % [event.target, event.target_unit]
+		if not targets.has(key):
+			targets[key] = []
+		targets[key].append(event)
+	for events: Array in targets.values():
+		if events.size() < 2:
+			continue
+		var target: DuelFighter = effects._unit(actors, events[0].target, events[0].target_unit)
+		var members: Array[DuelFighter] = []
+		var starts: PackedVector2Array = PackedVector2Array()
+		var reaches: PackedFloat32Array = PackedFloat32Array()
+		for event: Dictionary in events:
+			var actor: DuelFighter = effects._unit(actors, event.source, event.source_unit)
+			members.append(actor)
+			starts.append(actor.ground_point())
+			var reach: float = 141.0
+			if actor.outfit == &"martial":
+				reach = float(DuelBody.LIGHT.data.contact_reach) + 13.0
+			elif actor.outfit == &"spartan":
+				reach = 215.0
+			reaches.append(reach * DuelFighter.UNIT)
+		var plan: Formation = Formation.new()
+		plan.build(starts, target.ground_point(), reaches)
+		assert(plan.complete, "Melee formation did not finish")
+		for index: int in events.size():
+			events[index]._melee_managed = true
+			events[index]._melee_contact = plan.tracks[index].contact_at + 1.0 / 60.0
+		groups.append({"plan": plan, "actors": members, "target": target, "events": events,
+			"started": {}, "reacted": {}, "side": events[0].target})
+		duration = maxf(duration, plan.duration)
+	if not groups.is_empty():
+		_frame_camera(groups[0].target._camera)
+
+
+func _frame_camera(camera: Camera3D) -> void:
+	var low: Vector2 = Vector2(INF, INF)
+	var high: Vector2 = Vector2(-INF, -INF)
+	for group: Dictionary in groups:
+		for frame: PackedVector2Array in group.plan.frames:
+			for point: Vector2 in frame:
+				low = low.min(point)
+				high = high.max(point)
+	var centre: Vector2 = (low + high) * .5
+	var aim: Vector3 = Vector3(centre.x, .8, centre.y)
+	var corners: Array[Vector3] = []
+	for x: float in [low.x - .65, high.x + .65]:
+		for z: float in [low.y - .45, high.y + .45]:
+			for y: float in [0.0, 1.75]:
+				corners.append(Vector3(x, y, z))
+	camera.size = .404026
+	camera.frustum_offset = Vector2.ZERO
+	var pitch: float = deg_to_rad(24.0 if groups[0].actors.size() <= 3 else 34.0)
+	var safe: Rect2 = Rect2(70, 125, 1140, 490)
+	var distance: float = 5.4
+	for attempt: int in 180:
+		camera.position = aim + Vector3(0, sin(pitch), cos(pitch)) * distance
+		camera.look_at(aim)
+		if corners.all(func(point: Vector3) -> bool: return not camera.is_position_behind(point) and safe.has_point(camera.unproject_position(point))):
+			break
+		distance += .3
+
+
+func manages_target(side: int) -> bool:
+	return groups.any(func(group: Dictionary) -> bool: return group.side == side)
+
+
+func sample(time: float) -> void:
+	for group: Dictionary in groups:
+		var state: Dictionary = group.plan.sample(time)
+		var ahead: Dictionary = group.plan.sample(time + Formation.STEP)
+		for index: int in group.actors.size():
+			var actor: DuelFighter = group.actors[index]
+			var track: Dictionary = group.plan.tracks[index]
+			actor.move_ground(state.positions[index])
+			var delta: Vector2 = group.target.ground_point() - state.positions[index]
+			actor.face(1.0 if delta.x >= 0.0 else -1.0)
+			var phase: int = state.phases[index]
+			var travel: Vector2 = ahead.positions[index] - state.positions[index]
+			if time < float(track.attack):
+				group.started.erase(index)
+			if phase == Formation.Phase.STRIKE or (phase in [Formation.Phase.RETREAT, Formation.Phase.REPOSITION] and time < float(track.attack) + Formation.SWING):
+				var motion: StringName = &"MartialLight" if actor.outfit == &"martial" else &"SpartanThrust" if actor.outfit == &"spartan" else &"NinjaPunch"
+				_pose(actor, motion, time - float(track.attack), false)
+				if not group.started.has(index):
+					group.started[index] = true
+					if motion == &"MartialLight" and group.events[index].hit:
+						ArenaEffects.Impact.new().start(actor, group.target, _effects, ArenaEffects.Impact.Type.BLUNT, ArenaEffects.Impact.hand_frame(actor, 8))
+					else:
+						_effects._weapon_contact(actor, group.target, motion, ArenaEffects.Impact.classify({}, motion), group.events[index].hit)
+			elif phase == Formation.Phase.READY:
+				_pose(actor, &"Guard", time, true)
+			elif phase == Formation.Phase.WAIT:
+				_pose(actor, &"Idle", time + index * .13, true)
+			else:
+				# Movement reads from the same clock as feet, including original run cycles.
+				if absf(travel.x) > .001:
+					actor.face(signf(travel.x))
+				var stride_rate: float = Formation.REPOSITION_SPEED / Formation.SPEED if phase == Formation.Phase.REPOSITION else 1.0
+				_pose(actor, &"Run" if travel.length() > .001 else &"Guard", (time + index * .09) * stride_rate, true)
+			if time >= group.events[index]._melee_contact:
+				group.reacted[index] = true
+			else:
+				group.reacted.erase(index)
+		var last: int = -1
+		for index: int in group.events.size():
+			if time >= group.events[index]._melee_contact and (last < 0 or group.events[index]._melee_contact > group.events[last]._melee_contact):
+				last = index
+		if last >= 0:
+			var age: float = time - float(group.events[last]._melee_contact)
+			var attacker: DuelFighter = group.actors[last]
+			group.target.face(1.0 if attacker.ground_point().x >= group.target.ground_point().x else -1.0)
+			_pose(group.target, (&"Hurt" if group.events[last].hit else &"Guard") if age < .5 else &"Idle", age, age >= .5)
+		else:
+			_pose(group.target, &"Idle", time, true)
+
+
+func commit_positions() -> void:
+	# The actual resting transform is the single source for the next turn.
+	for group: Dictionary in groups:
+		for actor: DuelFighter in group.actors:
+			actor.home.x = actor.position.x
+			actor.home_lane = actor.lane_z
+			actor.home_facing = 1.0 if actor.ground_point().x <= group.target.ground_point().x else -1.0
+
+
+func _pose(actor: DuelFighter, motion: StringName, seconds: float, loop: bool) -> void:
+	if actor._body.motion() != motion:
+		actor.play_animation(motion)
+	var size: int = actor._body._clip.orders.size()
+	# _rate includes playback speed; timeline seconds are already scaled.
+	var frame: int = maxi(0, int(seconds * actor._body._rate / actor.playback_speed))
+	actor._body.set_process(false)
+	actor._body.seek_frame(frame % size if loop else mini(size - 1, frame))

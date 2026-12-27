@@ -1,0 +1,344 @@
+extends RefCounted
+## Target-centred crowd planning. Space, paths, attack ownership and animation phases share one clock.
+enum Phase { DEPLOY, WAIT, APPROACH, STRIKE, RETREAT, REPOSITION, PREPARE, READY }
+const STEP: float = 1.0 / 60.0
+const GAP: float = .76
+const SPEED: float = 10.5
+const REPOSITION_SPEED: float = 3.8
+const ORBIT: float = 1.65
+const WINDUP: float = 10.0 / 60.0
+const SWING: float = 26.0 / 60.0
+const HANDOFF: float = .30
+const CONTACT_GAP: float = .18
+var tracks: Array[Dictionary] = []
+var frames: Array[PackedVector2Array] = []
+var phases: Array[PackedInt32Array] = []
+var duration: float = 0.0
+var complete: bool = false
+var min_gap: float = INF
+var centre: Vector2
+
+
+func build(starts: PackedVector2Array, target: Vector2, reaches: PackedFloat32Array) -> void:
+	centre = target
+	var count: int = starts.size()
+	var positions: PackedVector2Array = starts.duplicate()
+	var stations: PackedVector2Array = _assign_stations(starts)
+	for index: int in count:
+		var station: Vector2 = stations[index]
+		tracks.append({"station": station, "contact": centre, "reach": reaches[index], "phase": Phase.DEPLOY,
+			"path": _route(starts[index], station, true), "goal": station, "cursor": 0, "attack": -1.0, "contact_at": -1.0,
+			"entered": 0.0, "finished": -1.0, "direction": 1.0, "checkpoint": starts[index], "checked": 0.0, "searched": -.4})
+	var active: PackedInt32Array = PackedInt32Array([-1, -1])
+	var queued: PackedInt32Array = PackedInt32Array([-1, -1])
+	var next_contact: float = 0.0
+	var assigned: int = 0
+	var last_finish: float = 0.0
+	var limit: int = int((12.0 + count * 2.8) / STEP)
+	for tick: int in limit:
+		var time: float = tick * STEP
+		for index: int in count:
+			var track: Dictionary = tracks[index]
+			var phase: int = track.phase
+			if phase in [Phase.DEPLOY, Phase.APPROACH, Phase.RETREAT, Phase.PREPARE, Phase.REPOSITION] and time - float(track.checked) >= .30:
+				if positions[index].distance_to(track.checkpoint) < .10 and positions[index].distance_to(track.goal) > .12:
+					var reroute: PackedVector2Array = _grid_route(positions, index, track.goal)
+					if not reroute.is_empty():
+						track.path = reroute
+						track.cursor = 0
+				track.checkpoint = positions[index]
+				track.checked = time
+			if phase in [Phase.DEPLOY, Phase.APPROACH, Phase.RETREAT, Phase.PREPARE, Phase.REPOSITION] and _arrived(track, positions[index]):
+				if phase == Phase.DEPLOY:
+					track.phase = Phase.WAIT
+				elif phase == Phase.PREPARE:
+					track.phase = Phase.READY
+				elif phase == Phase.APPROACH and time + WINDUP >= next_contact:
+					track.phase = Phase.STRIKE
+					track.attack = time
+					track.contact_at = time + WINDUP
+					next_contact = float(track.contact_at) + CONTACT_GAP
+				elif phase == Phase.RETREAT:
+					track.phase = Phase.REPOSITION
+			if track.attack >= 0.0 and track.finished < 0.0 and time >= float(track.attack) + SWING:
+				track.finished = time
+				last_finish = maxf(last_finish, time)
+			if track.phase == Phase.STRIKE and time >= float(track.attack) + HANDOFF:
+				track.phase = Phase.RETREAT
+				var exit_sign: float = signf(track.contact.y - centre.y)
+				if exit_sign == 0.0:
+					exit_sign = -1.0
+				_set_goal(index, positions[index], centre + Vector2(-track.direction * 1.48, exit_sign * 1.0))
+			for lane: int in 2:
+				if active[lane] == index and track.phase in [Phase.RETREAT, Phase.REPOSITION] and positions[index].distance_to(centre) >= 1.22:
+					active[lane] = -1
+		var lane_order: PackedInt32Array = PackedInt32Array([0, 1])
+		if active[0] < 0 and active[1] < 0:
+			var left: int = _candidate(positions, 0)
+			var right: int = _candidate(positions, 1)
+			if left >= 0 and right >= 0 and positions[right].distance_to(centre + Vector2(tracks[right].reach, 0)) < positions[left].distance_to(centre - Vector2(tracks[left].reach, 0)):
+				lane_order.reverse()
+		# Claim the closest useful actor directly. Completing an outer orbit is not a prerequisite.
+		for lane: int in lane_order:
+			if active[lane] < 0:
+				var chosen: int = queued[lane]
+				if chosen < 0:
+					chosen = _candidate(positions, lane)
+				if chosen >= 0:
+					queued[lane] = -1
+					active[lane] = chosen
+					_reserve(chosen, lane, positions, false, -1)
+					tracks[chosen].entered = time
+					assigned += 1
+		for lane: int in 2:
+			if active[lane] >= 0 and queued[lane] < 0:
+				var chosen: int = _candidate(positions, lane)
+				if chosen >= 0:
+					queued[lane] = chosen
+					_reserve(chosen, lane, positions, true, active[lane])
+		# Waiting actors close free gaps; spent actors look for the next unblocked flank.
+		for index: int in count:
+			var track: Dictionary = tracks[index]
+			if track.phase in [Phase.DEPLOY, Phase.WAIT, Phase.REPOSITION] and time - float(track.searched) >= .35:
+				track.searched = time
+				_seek_open_position(positions, index)
+		_move(positions)
+		frames.append(positions.duplicate())
+		var state: PackedInt32Array = PackedInt32Array()
+		for track: Dictionary in tracks:
+			state.append(track.phase)
+		phases.append(state)
+		if assigned == count and tracks.all(func(track: Dictionary) -> bool: return track.finished >= 0.0) and time >= last_finish + .15:
+			complete = true
+			duration = time + STEP
+			break
+	if not complete:
+		duration = frames.size() * STEP
+
+
+func _set_goal(index: int, start: Vector2, goal: Vector2) -> void:
+	tracks[index].goal = goal
+	tracks[index].path = _route(start, goal)
+	tracks[index].cursor = 0
+
+
+func _candidate(positions: PackedVector2Array, lane: int) -> int:
+	var best: float = INF
+	var chosen: int = -1
+	var side: float = -1.0 if lane == 0 else 1.0
+	for index: int in tracks.size():
+		if tracks[index].attack >= 0.0 or tracks[index].phase not in [Phase.DEPLOY, Phase.WAIT]:
+			continue
+		var goal: Vector2 = centre + Vector2(side * tracks[index].reach, clampf(positions[index].y - centre.y, -.22, .22))
+		var route: PackedVector2Array = _route(positions[index], goal)
+		var previous: Vector2 = positions[index]
+		var score: float = index * .001
+		for point: Vector2 in route:
+			score += previous.distance_to(point)
+			previous = point
+		if score < best:
+			best = score
+			chosen = index
+	return chosen
+
+
+func _reserve(index: int, lane: int, positions: PackedVector2Array, prepare: bool, predecessor: int) -> void:
+	var track: Dictionary = tracks[index]
+	var side: float = -1.0 if lane == 0 else 1.0
+	var entry_sign: float = -1.0 if positions[index].y < centre.y else 1.0
+	if not prepare and track.phase in [Phase.PREPARE, Phase.READY]:
+		entry_sign = signf(track.contact.y - centre.y)
+	if prepare and predecessor >= 0:
+		entry_sign = -signf(tracks[predecessor].contact.y - centre.y)
+		if entry_sign == 0.0:
+			entry_sign = 1.0
+	track.direction = -side
+	track.contact = centre + Vector2(side * track.reach, entry_sign * .22)
+	track.phase = Phase.PREPARE if prepare else Phase.APPROACH
+	_set_goal(index, positions[index], centre + Vector2(side * 1.48, entry_sign * .90) if prepare else track.contact)
+
+
+func _seek_open_position(positions: PackedVector2Array, own: int) -> void:
+	var track: Dictionary = tracks[own]
+	var spent: bool = track.attack >= 0.0
+	var best: float = INF
+	var goal: Vector2 = track.goal
+	for ring: int in 4:
+		var radius: float = 2.65 + ring * 1.15
+		for slot: int in 16 + ring * 6:
+			var angle: float = TAU * slot / (16 + ring * 6)
+			var point: Vector2 = centre + Vector2.from_angle(angle) * radius
+			if absf(point.y - centre.y) < 1.4 and absf(point.x - centre.x) < 2.3:
+				continue
+			var score: float = positions[own].distance_to(point) + radius * (1.2 if not spent else .35)
+			if spent:
+				# Continue around the target toward the opposite free shoulder.
+				score += maxf(0.0, (point - centre).normalized().dot((track.contact - centre).normalized())) * 1.35
+			if score >= best:
+				continue
+			for other: int in tracks.size():
+				if other == own:
+					continue
+				var clearance: float = minf(point.distance_to(positions[other]), point.distance_to(tracks[other].goal))
+				score += maxf(0.0, GAP + .22 - clearance) * 30.0
+				var screen_gap: float = minf(((point - positions[other]) * Vector2(1.0, .55)).length(), ((point - tracks[other].goal) * Vector2(1.0, .55)).length())
+				score += maxf(0.0, .95 - screen_gap) * 12.0
+				if score >= best:
+					break
+			if score < best:
+				best = score
+				goal = point
+	if goal.distance_to(track.goal) > .25:
+		if not spent:
+			track.phase = Phase.DEPLOY
+		_set_goal(own, positions[own], goal)
+
+
+func _assign_stations(starts: PackedVector2Array) -> PackedVector2Array:
+	var edges: Array[Dictionary] = []
+	var count: int = starts.size()
+	for actor: int in count:
+		for slot: int in count:
+			edges.append({"actor": actor, "slot": slot, "distance": starts[actor].distance_squared_to(_station(slot, count))})
+	edges.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return a.distance < b.distance)
+	var actors: Dictionary = {}
+	var slots: Dictionary = {}
+	var result: PackedVector2Array = PackedVector2Array()
+	result.resize(count)
+	for edge: Dictionary in edges:
+		if actors.has(edge.actor) or slots.has(edge.slot):
+			continue
+		actors[edge.actor] = true
+		slots[edge.slot] = true
+		result[edge.actor] = _station(edge.slot, count)
+	return result
+
+
+func _station(index: int, count: int) -> Vector2:
+	# Three actors occupy the two flanks and the front. Larger groups add full outer rings.
+	if count <= 3:
+		var angles: Array[float] = [PI, -.68, .68]
+		return centre + Vector2.from_angle(angles[index]) * 2.0
+	var rest: int = index
+	var ring: int = 0
+	while true:
+		# Leave full-width walking aisles between sentries, including across outer rings.
+		var radius: float = 2.35 + ring * 1.60
+		var capacity: int = floori(TAU * radius / 2.0)
+		var size: int = mini(count - index + rest, capacity)
+		if rest < size:
+			# Alternate opposite sides so consecutive contacts read as an encirclement.
+			var order: int = rest / 2 if rest % 2 == 0 else size - 1 - rest / 2
+			var angle: float = PI + TAU * order / size + (PI / size if ring % 2 else 0.0)
+			return centre + Vector2.from_angle(angle) * radius
+		rest -= size
+		ring += 1
+	return centre
+
+
+func _route(start: Vector2, goal: Vector2, deployment: bool = false) -> PackedVector2Array:
+	var route: PackedVector2Array = PackedVector2Array()
+	var from: Vector2 = start - centre
+	var to: Vector2 = goal - centre
+	var nearest: Vector2 = Geometry2D.get_closest_point_to_segment(centre, start, goal)
+	if (from.x * to.x < 0.0 or nearest.distance_to(centre) < .72) and absf(angle_difference(from.angle(), to.angle())) > .25:
+		var radius: float = ORBIT
+		if deployment:
+			radius = maxf(ORBIT, minf(from.length(), to.length())) + 1.05
+		var turn: float = angle_difference(from.angle(), to.angle())
+		var steps: int = maxi(1, ceili(absf(turn) / .18))
+		for index: int in range(steps + 1):
+			route.append(centre + Vector2.from_angle(from.angle() + turn * index / steps) * radius)
+	route.append(goal)
+	return route
+
+
+func _arrived(track: Dictionary, point: Vector2) -> bool:
+	var path: PackedVector2Array = track.path
+	while track.cursor < path.size() and point.distance_to(path[track.cursor]) < .10:
+		track.cursor += 1
+	return track.cursor >= path.size()
+
+
+func _grid_route(positions: PackedVector2Array, own: int, goal: Vector2) -> PackedVector2Array:
+	const CELL: float = .25
+	var grid: AStarGrid2D = AStarGrid2D.new()
+	var bound: int = ceili((positions[own].distance_to(centre) + goal.distance_to(centre) + 7.0) / CELL)
+	grid.region = Rect2i(-bound, -bound, bound * 2 + 1, bound * 2 + 1)
+	grid.cell_size = Vector2.ONE * CELL
+	grid.offset = centre
+	grid.diagonal_mode = AStarGrid2D.DIAGONAL_MODE_ONLY_IF_NO_OBSTACLES
+	grid.update()
+	var obstacles: PackedVector2Array = positions.duplicate()
+	obstacles.append(centre)
+	for index: int in obstacles.size():
+		if index == own:
+			continue
+		var point: Vector2 = (obstacles[index] - centre) / CELL
+		for x: int in range(floori(point.x) - 4, ceili(point.x) + 5):
+			for y: int in range(floori(point.y) - 4, ceili(point.y) + 5):
+				var cell: Vector2i = Vector2i(x, y)
+				if grid.region.has_point(cell) and (Vector2(cell) - point).length() * CELL < GAP + .06:
+					grid.set_point_solid(cell)
+	var from: Vector2i = Vector2i(((positions[own] - centre) / CELL).round())
+	var to: Vector2i = Vector2i(((goal - centre) / CELL).round())
+	grid.set_point_solid(from, false)
+	grid.set_point_solid(to, false)
+	var route: PackedVector2Array = grid.get_point_path(from, to)
+	if not route.is_empty():
+		route.remove_at(0)
+		route.append(goal)
+	return route
+
+
+func _move(positions: PackedVector2Array) -> void:
+	var count: int = positions.size()
+	var proposed: PackedVector2Array = positions.duplicate()
+	var moving: PackedByteArray = PackedByteArray()
+	moving.resize(count)
+	for index: int in count:
+		var track: Dictionary = tracks[index]
+		if track.phase == Phase.REPOSITION:
+			moving[index] = 1
+		if track.phase not in [Phase.DEPLOY, Phase.APPROACH, Phase.RETREAT, Phase.PREPARE, Phase.REPOSITION] or track.cursor >= track.path.size():
+			continue
+		moving[index] = 1
+		var goal: Vector2 = track.path[track.cursor]
+		var speed: float = REPOSITION_SPEED if track.phase == Phase.REPOSITION else SPEED
+		var velocity: Vector2 = positions[index].direction_to(goal) * speed
+		for other: int in count:
+			if other == index:
+				continue
+			var delta: Vector2 = positions[index] - positions[other]
+			var distance: float = delta.length()
+			if distance < GAP + .02 and distance > .001:
+				velocity += delta / distance * maxf(0.0, GAP + .02 - distance) * 8.0
+		proposed[index] += velocity.limit_length(speed) * minf(STEP, positions[index].distance_to(goal) / speed)
+	# A non-penetration constraint keeps waiting, returning and committing actors separate.
+	for iteration: int in 24:
+		for index: int in count:
+			for other: int in range(index):
+				var delta: Vector2 = proposed[index] - proposed[other]
+				var distance: float = delta.length()
+				if distance >= GAP:
+					continue
+				var direction: Vector2 = delta / distance if distance > .0001 else Vector2.RIGHT
+				var shift: Vector2 = direction * (GAP - distance + .0001)
+				var a: float = float(moving[index]) * (.15 if tracks[index].phase == Phase.APPROACH else 1.0)
+				var b: float = float(moving[other]) * (.15 if tracks[other].phase == Phase.APPROACH else 1.0)
+				if a + b > 0:
+					proposed[index] += shift * a / (a + b)
+					proposed[other] -= shift * b / (a + b)
+		for index: int in count:
+			var delta: Vector2 = proposed[index] - centre
+			if delta.length() < .72:
+				proposed[index] = centre + delta.normalized() * .72
+	for index: int in count:
+		positions[index] = proposed[index]
+		for other: int in range(index):
+			min_gap = minf(min_gap, positions[index].distance_to(positions[other]))
+
+
+func sample(time: float) -> Dictionary:
+	var frame: int = clampi(int(time / STEP), 0, frames.size() - 1)
+	return {"positions": frames[frame], "phases": phases[frame]}

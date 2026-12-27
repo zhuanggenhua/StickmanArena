@@ -1,5 +1,5 @@
 extends Node3D
-## 142 uses the visible reach inside the form. The projectile belongs to the mouth.
+## The original pose remains between the rear profile and translucent mantle.
 const SOURCE := preload("res://assets/presentation/fx/bijuu/source.json")
 const VOLUME := preload("bijuu_volume.gdshader")
 const ROCK := preload("bijuu_rock.gdshader")
@@ -30,6 +30,7 @@ var _hit_point: Vector3
 const MOUTH_LIFT := 34.0
 const MOUTH_Y := 247.32-MOUTH_LIFT
 var _launch_point:=Vector3(386.2,MOUTH_Y,11)
+var _shared_lane := false
 var _contact: float=INF
 var _canonical_contact: float
 var _volume_template: Dictionary
@@ -75,25 +76,8 @@ func _noise_texture() -> ImageTexture3D:
 	return _noise
 
 
-static func _stream_mesh() -> ArrayMesh:
-	var points:=PackedVector3Array()
-	var uv:=PackedVector2Array()
-	var indices:=PackedInt32Array()
-	# Billboard per droplet, evaluated directly at the shared action clock.
-	for i: int in 38:
-		var base:=points.size()
-		for corner: Vector2 in [Vector2(-1,-1),Vector2(1,-1),Vector2(1,1),Vector2(-1,1)]:
-			points.append(Vector3(i,0,0))
-			uv.append(corner)
-		indices.append_array([base,base+1,base+2,base,base+2,base+3])
-	var arrays: Array=[]
-	arrays.resize(Mesh.ARRAY_MAX)
-	arrays[Mesh.ARRAY_VERTEX]=points
-	arrays[Mesh.ARRAY_TEX_UV]=uv
-	arrays[Mesh.ARRAY_INDEX]=indices
-	var mesh:=ArrayMesh.new()
-	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,arrays)
-	return mesh
+func configure_context(turn: Dictionary,event: Dictionary) -> void:
+	_shared_lane=turn.effective[event.target]=="142"
 
 
 func start(actor: DuelFighter,target: DuelFighter,layer: CanvasItem,_hit: bool) -> void:
@@ -127,7 +111,8 @@ func start(actor: DuelFighter,target: DuelFighter,layer: CanvasItem,_hit: bool) 
 		var node: MeshInstance3D=_node(VOLUME,quad)
 		(node.material_override as ShaderMaterial).set_shader_parameter(&"noiseTex",_noise_texture())
 		_volumes.append(node)
-	_inflow=_node(INFLOW,_stream_mesh())
+	_inflow=_node(INFLOW,quad)
+	(_inflow.material_override as ShaderMaterial).set_shader_parameter(&"sequence",preload("res://assets/presentation/fx/bijuu/inflow.png"))
 	_form=_node(FORM,quad);(_form.material_override as ShaderMaterial).set_shader_parameter(&"art",ART)
 	_mantle=_node(FORM,quad)
 	(_mantle.material_override as ShaderMaterial).set_shader_parameter(&"art",ART)
@@ -198,7 +183,7 @@ func sample(seconds: float) -> void:
 	var frame: Dictionary=SOURCE.data.frames[clampi(int(seconds*60.0+.00001),0,351)]
 	var age: float=seconds-_contact
 	var impact_frame: Dictionary=SOURCE.data.frames[clampi(maxi(ceili(_canonical_contact*60.0),int((_canonical_contact+maxf(0,age))*60.0+.00001)),0,351)]
-	var reveal: float=smoothstep(.39,.89,seconds);var withdraw: float=smoothstep(2.135,2.49,seconds)
+	var reveal: float=smoothstep(.24,.68,seconds);var withdraw: float=smoothstep(2.135,2.49,seconds)
 	var beast: float=reveal*(1-withdraw)
 	var power: float=exp(-age*1.9)*smoothstep(0,.022,age)*(1-smoothstep(1.35,2.3,age)) if age>=0 else 0.0
 	var veil_end: float=smoothstep(.24,1.52,age) if is_finite(_contact) and age>=0 else smoothstep(2.61,3.28,seconds) if not is_finite(_contact) else 0.0
@@ -217,14 +202,21 @@ func sample(seconds: float) -> void:
 	var radius := (44.+49.*growth)*smoothstep(.36,.55,seconds)
 	# Compress only after the final charge frame, before the gameplay release.
 	radius=lerpf(radius,47.,smoothstep(1.91,LAUNCH,seconds))
-	var ball := socket+Vector3(-18.,9.,0.)*(1.-growth)
-	_inflow.visible=seconds>.39 and seconds<2.11
+	var ball := _launch_point+Vector3(-30.,9.,0.)*(1.-growth)
+	if _shared_lane:
+		# Leave a gap between the two fronts until release. Recover the
+		# authored origin as compression makes room. Do not alter contact.
+		var free := absf(_source(_target.world_point(Vector2.ZERO)).x-245.)*.5-7.
+		var lane_limit := (free-43.)*.5
+		radius=minf(radius,lane_limit)
+		ball.x=minf(ball.x,245.+free-radius)
+	_inflow.visible=seconds>=.40 and seconds<2.10
 	if _inflow.visible:
 		var stream: ShaderMaterial=_inflow.material_override
 		stream.render_priority=14
 		stream.set_shader_parameter(&"socket",ball)
 		stream.set_shader_parameter(&"radius",radius)
-		stream.set_shader_parameter(&"clock",seconds)
+		stream.set_shader_parameter(&"cell",clampi(floori((seconds-.4)*20.+.0001),0,33))
 	var draws: Array=[]
 	if beast>.001:draws.append(_form_template)
 	if seconds>=.40 and seconds<_contact and (seconds<LAUNCH or PathSolver.point(_launch_point,_direction,seconds).x<1100):draws.append(_volume_template)
@@ -270,7 +262,7 @@ func sample(seconds: float) -> void:
 					if draw.role=="trail":anchor=PathSolver.point(_launch_point,_direction,seconds)
 				ink.set_shader_parameter(&"anchor",anchor);ink.set_shader_parameter(&"cast_rotation",rotation)
 			3:
-				# The body sits between the far profile and the near cheek.
+				# The two passes enclose the transition to and from the beast.
 				# Both planes use the same jaw pivot, reveal and recoil.
 				_mantle.show()
 				var front: ShaderMaterial=_mantle.material_override

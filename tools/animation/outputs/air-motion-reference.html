@@ -1,0 +1,85 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>武道动作 · 原格与骨架</title>
+<style>body{margin:0;background:#0e1926}canvas{width:100%;display:block}</style>
+<canvas id="arena" width="1280" height="720"></canvas>
+<script>
+const id=new URLSearchParams(location.search).get('action');
+const ctx=document.querySelector('canvas').getContext('2d');
+let data,time=0,caption='',mode='original';
+function stroke(points,color,width){
+  ctx.strokeStyle=ctx.fillStyle=color;ctx.lineWidth=width;
+  for(const [i,p] of points.entries()){
+    if(!p)continue;
+    if(points[i-1]){ctx.beginPath();ctx.moveTo(...points[i-1]);ctx.lineTo(...p);ctx.stroke()}
+    ctx.beginPath();ctx.arc(...p,width,0,Math.PI*2);ctx.fill();
+  }
+}
+function drawPose(p,w){
+  for(const chain of [[p.head,p.neck,p.hip],[p.arms.right[0],p.neck,p.arms.left[0]],[p.legs.right[0],p.hip,p.legs.left[0]]])
+    stroke(chain,'#ffdc83',w);
+  for(const part of [p.legs,p.arms]){
+    stroke(part.right,'#ff5378',w);
+    stroke(part.left,'#38defd',w);
+  }
+  if(p.radius){
+    ctx.strokeStyle='#ffdc83';ctx.beginPath();ctx.arc(...p.head,p.radius,0,Math.PI*2);ctx.stroke();
+  }
+}
+function label(str,x,y,color='#e9f2fb'){
+  ctx.font='26px sans-serif';ctx.fillStyle=color;ctx.textAlign='center';ctx.fillText(str,x,y);
+}
+function seek(t){
+  time=Math.max(0,Math.min(data.duration,t));
+  const tick=Math.min(data.frames.length-1,Math.round(time*60));
+  const key=data.frames[tick],c=data.cels[key],rig=mode==='adapted',trace=mode==='observations';
+  const guide=data.guide.filter(g=>g.t<=t).at(-1);
+  const split=!!guide&&t<2.98&&!rig;
+  const center=split?330:640;
+  ctx.fillStyle='#142333';ctx.fillRect(0,0,1280,720);
+  ctx.save();
+  if(rig){
+    ctx.translate(640,602);ctx.scale(1.64,1.64);drawPose(data.target[tick],3);
+  }else{
+    const [ox,oy,unit]=c.grid;
+    const zoom=key==='tri'?1.72:split?3.25:4;
+    const x=key==='tri'?center-216*zoom:center-c.x*zoom;
+    const y=key==='tri'?566-432*zoom:568-c.y*zoom;
+    ctx.imageSmoothingEnabled=false;ctx.translate(x,y);ctx.scale(zoom,zoom);ctx.drawImage(c.img,0,0);
+    if(trace){
+      ctx.translate(c.x-ox/unit,c.y-oy/unit);ctx.scale(1/unit,1/unit);drawPose(c.pose,unit*1.05);
+    }
+  }
+  ctx.restore();
+  let text=key==='tri'?'网页三角掌 · 单姿定格':'Team Z2 · 悟空原格 '+key;
+  if(rig)text='05_03 骨架适配 · 第 '+tick+' 拍';
+  if(trace)text+=c.anchor===key?' · 独立描线':' · 沿用 '+c.anchor+' 标点';
+  if(split){
+    const z=Math.min(614/guide.w,460/guide.h);
+    ctx.drawImage(guide.img,953-guide.w*z/2,330-guide.h*z/2,guide.w*z,guide.h*z);
+    label('网页选定招式参考 · 天津饭',951,73);
+    label(guide.name+' · 选帧定格',951,600);
+  }
+  label(text,center,630);
+  let note='';
+  if(id==='132'){
+    if(tick>26&&tick<35)note='空中接姿 · 项目补间';
+    else if(tick>=159&&tick<179)note='仅参考空中腿态 · 松手与回落为项目补间';
+    else if(tick>=35&&tick<159)note='三角掌按网页保持 · 三次回弹随施放触发';
+  }else if(tick<8||tick>254)note='接回待机 · 项目补间';
+  else if(!rig)note='原格按网页发射时刻对齐 · 保持段延长';
+  if(trace||rig){label('右侧肢体',133,685,'#ff5378');label('左侧肢体',315,685,'#38defd')}
+  label(note,trace||rig?815:640,685,'#c8d6e4');
+  caption=rig?'骨架 · 第 '+tick+' 拍':key==='tri'?(tick<35?'合掌过渡 · 项目补间':'三角掌定格 · '+guide.name):'原格 '+key+(note.includes('补间')?' · 项目补间':'');
+  return time;
+}
+const ready=(async()=>{
+  if(!['123','132'].includes(id))throw Error('未知动作');
+  const res=await fetch('air-'+id+'.json');if(!res.ok)throw Error('原格包缺失');
+  data=await res.json();
+  await Promise.all([...Object.values(data.cels),...data.guide].map(async c=>{
+    c.img=new Image();c.img.src=c.src;await c.img.decode();
+  }));seek(0);
+})();
+window.MotionReference={ready,get duration(){return data.duration},seek,setMode(m){mode=m;seek(time)},status(){return {caption}}};
+</script>

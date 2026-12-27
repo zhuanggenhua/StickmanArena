@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>角色与动作预览 · 蓄波挡</title>
+<link rel="icon" href="data:,">
 <style>
 :root {
   color-scheme: dark;
@@ -85,6 +86,39 @@ input[type=search], select, .transport button {
 .action-link:hover { border-color: #a46e48; background: var(--field); }
 .action-link .caption { display: block; margin-top: 3px; }
 .views { display: grid; gap: 18px; }
+.review-bar,.review-links { display:flex; flex-wrap:wrap; gap:7px 14px; align-items:center; }
+.review-bar button { padding:6px 10px; border-radius:5px; background:var(--panel); border:1px solid var(--rule); font-size:14px; }
+.review-bar button[aria-pressed=true] { background:#302721; color:#ffbf91; border-color:#a46e48; }
+.review-row { display:grid; grid-template-columns:minmax(140px,1.15fr) minmax(160px,2fr) 100px 80px; gap:6px 14px; align-items:center; padding:10px 0; font-size:14px; border-bottom:1px solid var(--rule); }
+.review-row small {display:block; color:var(--muted); margin-top:2px}
+.review-row .published-link {display:block; padding:4px 0}
+.review-row a,.review-links a {color:var(--accent); text-underline-offset:4px}
+.review-row a:hover,.review-links a:hover {text-decoration:underline}
+.review-pass {color:#85d7b5}
+.review-head {font-size:13px;color:var(--muted)}
+.review-extra {display:grid; gap:9px;}
+.review-picker {display:flex; align-items:end; flex-wrap:wrap; gap:10px;}
+.review-picker label {display:grid; gap:4px; color:var(--muted); font-size:13px;}
+.review-picker .skill-picker {flex:1; min-width:min(100%,260px);}
+.review-picker select {width:100%;}
+.review-picker button {min-height:36px; border:1px solid var(--rule); border-radius:5px; background:var(--field); padding:5px 10px;}
+.review-picker .variant-picker {width:180px; max-width:100%;}
+.review-description {display:flex; gap:8px 16px; flex-wrap:wrap; align-items:baseline;}
+.review-inventory {border-top:1px solid var(--rule); padding-top:9px;}
+.review-inventory>summary {cursor:pointer; color:var(--accent); font-size:13px;}
+.review-inventory[open]>.review-extra {margin-top:12px;}
+#review-stage {min-width:0;}
+@media(max-width:560px){
+ .review-picker .skill-picker {flex-basis:100%;}
+ .review-picker .variant-picker {flex:1; width:auto;}
+}
+@media(max-width:950px){
+  .review-row {grid-template-columns:1fr auto; gap:6px 12px;}
+  .review-row .scope {grid-area:2/1}
+  .review-row .decision {grid-area:2/2}
+  .review-row .published {text-align:right}
+  .review-head {display:none}
+}
 iframe { display: block; width: 100%; min-height: 300px; height: 65vh; border: 0; }
 iframe.ready { min-height: 0; }
 .art { max-width: 720px; }
@@ -131,7 +165,14 @@ iframe.ready { min-height: 0; }
   .transport button { padding-inline: 6px; }
   .transport-settings label > span { display: none; }
 }
-body:has(iframe[src*="v=stage12"],iframe[src*="martial-light/"],iframe[src*="ninja-punch/"],iframe[src*="spartan-thrust/"]) {
+body:not(.review-mode):has(iframe[src*="martial-jump/"]),
+body:not(.review-mode):has(iframe[src*="martial-guard/"]),
+body:not(.review-mode):has(iframe[src*="guard-002/"]),
+body:not(.review-mode):has(iframe[src*="sunlight-arc/"]),
+body:not(.review-mode):has(iframe[src*="ninja-jump/"]),
+body:not(.review-mode):has(iframe[src*="spartan-jump/"]),
+body:not(.review-mode):has(iframe[src*="guard-probe/"]),
+body:not(.review-mode):has(iframe[src*="bo-godot/ranged.html"],iframe[src*="v=stage12"],iframe[src*="martial-light/"],iframe[src*="ninja-punch/"],iframe[src*="spartan-thrust/"]) {
  .topbar{padding-block:4px;min-height:0}
  h1{font-size:19px}.project{display:none}
  .workspace{padding-top:4px}
@@ -147,7 +188,6 @@ body:has(iframe[src*="v=stage12"],iframe[src*="martial-light/"],iframe[src*="nin
 <header>
   <div class="topbar">
     <div><h1>角色与动作预览</h1><p class="project">蓄波挡</p></div>
-    <a class="top-link" href="vfx-web/outputs/index.html">网页特效工作台</a>
 
   </div>
 </header>
@@ -156,7 +196,7 @@ body:has(iframe[src*="v=stage12"],iframe[src*="martial-light/"],iframe[src*="nin
     <div class="sidebar-inner">
       <label>搜索角色或动作<input id="search" type="search" placeholder="例如 龟波气功"></label>
       <div id="search-results" class="search-results" aria-label="搜索结果" hidden></div>
-      <nav aria-label="预览范围"><a class="side-link" id="overview" href="#overview">全部角色</a></nav>
+      <nav aria-label="预览范围"><a class="side-link" id="overview" href="#overview">全部角色</a><a class="side-link" href="#review">统一验收</a></nav>
       <nav id="roles" aria-label="角色目录"><p class="nav-label">角色目录</p></nav>
     </div>
   </aside>
@@ -190,23 +230,40 @@ body:has(iframe[src*="v=stage12"],iframe[src*="martial-light/"],iframe[src*="nin
   </div>
 </footer>
 <script src="captures.js"></script>
+<script src="review.js"></script>
 <script>
 const clips = 'spartan-actions.html?embed=1&catalog=1#';
 const rig = 'spartan-rig-preview.html?embed=1&view=';
 const catalog = {
   goku: {
+    jump: {name:'基础动作 · 跳 001',pages:['../work/martial-jump/index.html?embed=1'],web:true,comparison:true,player:'martialJump',note:'龙珠舞装 · Godot 经典单机 · 原地跳与落地薄环，实机全幅逐拍对照。'},
+    block: {name:'基础动作 · 挡 002',pages:['../work/martial-guard/index.html'],web:true,godot:true,comparison:true,player:'martialJump',note:'龙珠舞装 · Godot 经典单机 · 前臂徒手格挡，可切换近身命中和原地空守。'},
+    bo: {name:'基础动作 · 波',pages:['bo-godot/ranged.html'],comparison:true,note:'默认全幅实战，可切换动作近景。原片与线稿共用进度。'},
     charge: { name:'蓄 · 聚气', pages:['charge-godot/index.html?martial#rig26'], player:'gokuSpirit', godot:true, note:'按动作阶段同步 · Muse 姿态与新旧骨骼对照，原片独立播放。' },
     volume: { name:'待机 · 3D 存档', pages:['gi-guard/index.html?volume'], player:'gokuIdle', godot:true, note:'武道会 · 四机位实拍。下方同步对照 2D 舞装、线稿与动作原帧。' },
     guard: { name:'待机 · 2D 姿态编辑', pages:['gi-guard/index.html?v=gi23'], player:'gokuIdle', godot:true, note:'龙珠舞装 · 实机、线稿与《极限武斗传》待机同轴对照。' },
     costume: { name: '气功舞装 · 原包试装', pages: ['gi-05.html?rev=afbfb588af50'], player: 'gokuIdle', note: '左侧为龙珠武道服试装，右侧为 05_03 原装。两侧共用原包待机。' },
-    kamehameha: { name: '龟波气功', pages: ['wave-05.html?rev=e7dd6b55a513'], player: 'gokuIdle', note: '气功舞装 · 原版商业特效 · 下方同步对照 236S 动作。' },
-    spirit: { name: '元气弹', pages: ['spirit-05.html?rev=0bd85cc92cca'], player: 'gokuIdle', note: '气功舞装 · 线稿与骨骼同步，右侧为四张原动作参考。' },
-    kaioken: { name: '界王拳', pages: ['kaioken-05.html?rev=19518d08fd3d'], player: 'gokuIdle', note: '气功舞装 · 强化状态。默认 3.8 秒解除，可提前结束。' },
+    kamehameha: {name:'龟波气功 · 网页 / Godot 对照',pages:['native-godot/compare.html?id=123'],native:'123',player:'gokuSpirit',comparison:true,note:'原动作 2000 蓄掌、推出与收手，光束沿用网页尺度。网页在 4.27 秒定格，实机于 4.50 秒复位。'},
+    spirit: {name:'元气弹 · 网页 / Godot 对照',pages:['native-godot/compare.html?id=140'],native:'140',player:'gokuSpirit',comparison:true,note:'原片托举、前挥与俯身下压，双脚站地为项目适配。网页在 6.67 秒定格，实机于 6.60 秒复位。'},
+    kaioken: {name:'界王拳 · 网页 / Godot 对照',pages:['kaioken-godot/compare.html?v=kai-redo3'],player:'gokuSpirit',comparison:true,note:'原网页成品与 Godot 实景同轴播放 · 4.8 秒 · 正式舞装与镜头。'},
+    sokidan: {name:'操气弹 · 网页 / Godot 对照',pages:['native-godot/compare.html?id=112'],native:'112',player:'gokuSpirit',comparison:true,note:'实机候选已复查 · 龙珠舞装，按离手与六次命中对照网页候选。'},
+    solar: {name:'太阳拳 · 网页 / Godot 对照',pages:['native-godot/compare.html?id=120'],native:'120',player:'gokuSpirit',comparison:true,note:'原太阳穴双掌与后续攻击静姿适配骨架，保留原光束与曝光；含双方和真实重击对照。'},
+    saiyan: {name:'赛亚人变身 · 网页 / Godot 对照',pages:['native-godot/141/compare.html?id=141'],native:'141',player:'gokuSpirit',comparison:true,note:'观察蓄力、金色气焰和闪光。变身结束后保留金发。'},
+    flight: {name:'舞空术 · 网页 / Godot 对照',pages:['native-godot/122/compare.html?id=122'],native:'122',player:'gokuSpirit',comparison:true,note:'原片第一段起飞适配正面骨架，对照屈膝、提膝、放腿和网页气流。'},
+    kikoho: {name:'气功炮 · 网页 / Godot 对照',pages:['native-godot/132/compare.html?id=132'],native:'132',player:'gokuSpirit',comparison:true,note:'对照起跳、合掌、三次下压与落地。空中衔接为项目适配。'},
     idle: { name: '待机 · Muse 视频选帧', pages: ['goku-idle-loop-review.html'], player: 'gokuIdle', note: 'Muse 原片选帧：12 张 / 1.917 秒。支持原作、旧版同步对照和完整原片独立播放。' },
     attack: { name:'普通攻击 · 前手轻拳',pages:['martial-light/index.html?v=light33'],player:'gokuSpirit',godot:true,note:'《极限武斗传》Mikel8888 改编 · AIR 200,69–74。原包受击 7013 只在命中时出现。' },
     run: { name:'移动 · 低身前冲', pages:['gi-dash/index.html?v=stage12fx'],player:'gokuSpirit',godot:true,note:'《极限武斗传》姿态 · Mikel8888 改编。起手两拍，随后前冲。下方按 AIR 100 + 7015 合成参考。' },
   },
   spartan: {
+    jump: {name:'基础动作 · 跳 001',pages:['../work/spartan-jump/board/index.html'],web:true,comparison:true,player:'martialJump',note:'斯巴达舞装 · Godot 经典单机 · 持盾转背盾、原地跳、落地扬尘与收盾。'},
+    block: {name:"基础动作 · 挡 002",pages:["../work/guard-002/index.html?outfit=spartan"],web:true,godot:true,comparison:true,player:"martialJump",note:"斯巴达 · 持盾压矛、盾缘碎光 · 正式战斗与原片按接触事件对齐。"},
+    'guard-probe': {name:'工具验证 · 举盾压矛',pages:['../work/guard-probe/index.html'],web:true,player:'martialJump',note:'独立设计的约束与轨迹测试。未替换挡 002，不参与战斗。'},
+    meteor: {name:'陨石术 · 网页 / Godot 对照',pages:['native-godot/compare.html?id=031'],native:'031',player:'gokuSpirit',comparison:true,note:'按原片横臂收回，仅实际选择者施法，双方受击，5.40 秒显示平局结算。'},
+    wanjian: {name:'万剑归宗 · 网页 / Godot 对照',pages:['native-godot/compare.html?id=033'],native:'033',player:'gokuSpirit',comparison:true,note:'实机候选 · 41 柄剑入阵后持续环绕。场景菜单可逐回合对照蓄气、直刺、弩箭和陨石术各追加一剑。'},
+    'sunlight-lab': {name:'石中剑 · 运镜与贯穿 040',pages:['../work/sunlight-arc/lab/index.html'],web:true,player:'martialJump',note:'Godot 战斗镜头与网页特效试作。默认对照动画光效，可切到 FGO 街机查看演出编排。'},
+    sunlight: {currentFor:'040',name:'石中剑 · 正式战斗 040',pages:['../work/sunlight-arc/index.html?v=arc10'],web:true,godot:true,comparison:true,player:'martialJump',note:'斯巴达舞装 · 10 秒正式战斗。实机、描线、骨架与原片按事件同步，可切换改前改后。'},
+    'sunlight-web': {name:'石中剑 · 原网页迁移对照',pages:['native-godot/compare.html?id=040'],native:'040',player:'gokuSpirit',comparison:true,note:'对应 remaining 网页的实际迁移；新原片重制演出另列。'},
     charge: { name:'蓄 · 立矛', pages:['charge-godot/index.html?spartan#layer30'], player:'gokuSpirit', godot:true, note:'《斯巴达之子》立矛聚气 · 左侧斯巴达，原帧、线稿与实机同相位对照。' },
     idle: { name: '待机 · 矛盾戒备', pages: ['spartan-guard/index.html?v=3'], player:'gokuSpirit', godot:true, note:'28 号原骨架 · 1016 的 6 个姿势、24 帧位、1 秒循环。右手握矛，左手护盾。' },
     run: { name: '移动 · 背盾持矛跑', pages:['spartan-run/index.html?v=stage12'], player:'gokuSpirit', godot:true, note:'《斯巴达之子》1:26.300–1:26.800 · 背盾，双手握矛。前手遮挡处按杆轴估计。' },
@@ -216,11 +273,19 @@ const catalog = {
     hit: { name: '受击', reference: 'stock-hit' },
     guard: { name: '挡', skill: 'guard' },
     chargeLegacy: { name: '蓄 · 立矛（旧版）', skill: 'charge' },
-    heart: { name: '爱心盾', skill: 'heart' },
-    reflect: { name: '反射盾', skill: 'reflect' },
-    spikes: { name: '尖刺盾', skill: 'spikes' },
-    wall: { name: '盾墙', skill: 'wall' },
-    bash: { name: '冲锋 · 盾击', skill: 'bash', pages: ['spartan-shield-bash-4s-offline.html?embed=1'] },
+    heart: {name:'爱心盾 · 网页 / Godot 对照',pages:['native-godot/010/compare.html?id=010'],native:'010',player:'gokuSpirit',comparison:true,note:'实机候选 · 持盾、饮药、自疗。原网页自动演示来箭，实战按对方选招显示。'},
+    dig: {name:'挖地 · 网页 / Godot 对照',pages:['native-godot/011/compare.html?id=011'],native:'011',player:'gokuSpirit',comparison:true,note:'观察铲子握点、下潜、扬尘和出土。实机按舞装高度调整下潜距离。'},
+    crossbow: {name:'十字弩 · 网页 / Godot 对照',pages:['native-godot/012/compare.html?id=012'],native:'012',player:'gokuSpirit',comparison:true,note:'切换实机场景可看双向射击、爱心盾格挡和跳跃躲箭。折返命中见反射盾。'},
+    reflect: {name:'反射盾 · 网页 / Godot 对照',pages:['native-godot/013/compare.html?id=013'],native:'013',player:'gokuSpirit',comparison:true,note:'对十字弩可看折返和射手受击。双方举盾时没有实际来箭。'},
+    spikes: {name:'尖刺盾 · 网页 / Godot 对照',pages:['native-godot/020/compare.html?id=020'],native:'020',player:'gokuSpirit',comparison:true,note:'观察尖刺展开与护符。选择反伤场景，可看持盾方消耗两层盾，来袭者受到反伤。'},
+    heavy: {name:'蓄力一击 · 网页 / Godot 对照',pages:['native-godot/021/compare.html?id=021'],native:'021',player:'gokuSpirit',comparison:true,note:'查看蓄力、突进、出拳和归位。切换场景可看双方对击、挖地躲避和三层盾格挡。'},
+    lifesteal: {name:'嗜血 · 网页 / Godot 对照',pages:['native-godot/022/compare.html?id=022'],native:'022',player:'gokuSpirit',comparison:true,note:'先施放嗜血，再切换到后续回合查看蓄力一击和实际回血。'},
+    wall: {name:'盾墙 · 网页 / Godot 对照',pages:['native-godot/030/compare.html?id=030'],native:'030',player:'gokuSpirit',comparison:true,note:'默认演示保留的三层盾。切换来箭看外层盾被消耗，切换首次施放看零盾起手。'},
+    trap: {name:'陷阱 · 网页 / Godot 对照',pages:['native-godot/032/compare.html?id=032'],native:'032',player:'gokuSpirit',comparison:true,note:'查看布设、翻板与回落。选择来袭场景看冲锋方踩中陷阱。'},
+    palisade: {name:'城墙 · 网页 / Godot 对照',pages:['native-godot/041/compare.html?id=041'],native:'041',player:'gokuSpirit',comparison:true,note:'先看筑墙和登高。切换到后续回合，可看墙上俯射、爱心盾格挡和跳跃躲箭。'},
+    power: {name:'化身斯巴达 · 网页 / Godot 对照',pages:['native-godot/042/compare.html?id=042'],native:'042',player:'gokuSpirit',comparison:true,note:'对照换盔、举盾和横矛，观察回合结束后保留的装备。'},
+    bash: {name:'冲锋 · 盾击 · 网页 / Godot 对照',pages:['native-godot/023/compare.html?id=023'],native:'023',player:'gokuSpirit',comparison:true,note:'查看举盾、冲锋与盾缘接触。双方同时冲锋时，盾牌按实际碰撞结果消耗。'},
+    'bash-legacy': { name: '冲锋 · 盾击', skill: 'bash', pages: ['spartan-shield-bash-4s-offline.html?embed=1'], player:'bash' },
     transform: { name: '化身斯巴达', pages: [clips + 'transform'] },
     powered: { name: '红眼待机', pages: [clips + 'powered'] },
     'idle-legacy': {name:'待机 · 旧版火柴人',pages:[clips+'idle']},
@@ -239,6 +304,8 @@ const catalog = {
     costume: {name:'舞装试作 · 骨骼待机',pages:['spartan-28-layers.html'],player:'gokuIdle',note:'28 号原包待机 · 同一套骨骼与蒙皮，左侧换装，右侧素体。'},
   },
   ninja: {
+    jump: {name:'基础动作 · 跳 001',pages:['../work/ninja-jump/index.html'],web:true,comparison:true,player:'martialJump',note:'忍者舞装 · Godot 经典单机 · 110 换装后使用 001，离地白尘与落地浅金尘环。'},
+    block: {name:"基础动作 · 挡 002",pages:["../work/guard-002/index.html?outfit=ninja"],web:true,godot:true,comparison:true,player:"martialJump",note:"忍者 · 徒手护面、蓝白破环 · 正式战斗与原片按接触事件对齐。"},
     mobileidle:{name:'待机 · 手游原片',reference:true,pages:['ninja-guard/mobile/index.html'],player:'gokuSpirit',note:'《火影忍者手游》漩涡鸣人【疾风传】 · 空手战斗待机 · 两段官方录像可切换，近景和全幅同步。'},
     idle:{name:'待机 · 忍者戒备',pages:['ninja-guard/mobile/guard.html?v=hair07'],player:'gokuSpirit',godot:true,note:'忍者全装 · 手游原片第 528–557 帧，同步查看动作线稿与 Godot 实机。'},
     oldidle:{name:'待机 · 旧版对比',pages:['ninja-guard/index.html?v=ab2'],player:'gokuSpirit',godot:true,note:'两版共用 05_03 骨架和忍者舞装。默认各自按原速循环，切换「同相位」可对照每轮进度。'},
@@ -247,11 +314,14 @@ const catalog = {
     walk:{name:'行走',pages:['ninja-05.html?motion=walk'],player:'gokuIdle',note:'左侧忍者，右侧 05_03 原装。同步播放原包行走循环。'},
     run:{name:'移动 · 忍者跑',pages:['ninja-run/index.html?v=stage12'],player:'gokuSpirit',godot:true,note:'原片第 3504–3516 帧，斜后视角转侧视。参考每帧对应两个实机采样，遮挡处的关节为估计。'},
     attack:{name:'普通攻击 · 直拳',pages:['ninja-punch/index.html?v=punch27'],player:'gokuSpirit',godot:true,note:'连招 #80–90 驱动原骨架。普攻 #33–43 对照拳风，勾选叠线自动切回连招。'},
-    rashomon:{name:'三重罗生门',pages:['ninja-rashomon.html'],player:'gokuIdle',note:'左侧忍者骨骼动作，右侧手游选帧。下方同步播放三门合成效果。'},
-    amaterasu:{name:'天照',pages:['ninja-amaterasu.html'],player:'gokuIdle',note:'左侧忍者骨骼动作，右侧手游原帧。下方可切换重制版、上版和旧版。'},
-    substitution:{name:'替身术 · 原网页成品',pages:['ninja-substitution.html'],note:'原版网页全幅对照 · 忍者舞装、替身特效与手游原帧。'},
-    sharingan:{name:'写轮眼',pages:['ninja-sharingan.html'],player:'gokuIdle',note:'复制对手本回合的「波」。右侧先对照开眼原片，再切换到项目 Bo 的四张动作原帧。'},
-    clone:{name:'影分身',pages:['ninja-clone.html?rev=41cf104359e2'],player:'gokuIdle',note:'点选姿态可定位实机片段。线稿与舞装共用进度，右侧原片可独立播放。'},
+    rashomon:{name:'三重罗生门 · 网页 / Godot 对照',pages:['native-godot/compare.html?id=131'],native:'131',player:'gokuSpirit',comparison:true,note:'三门从防守者身前依次向外升起，侧面看红门拦截。默认对照动画原片，可切换十字弩或网页 V8。'},
+    bijuu:{name:'尾兽玉 · 网页 / Godot 对照',pages:['native-godot/compare.html?id=142'],native:'142',player:'gokuSpirit',comparison:true,note:'九喇嘛半首、暗球出射与爆发。人形按手游第 9 帧身前抬臂，遮挡后为项目适配。'},
+    amaterasu:{name:'天照 · 网页 / Godot 对照',pages:['native-godot/compare.html?id=111'],native:'111',player:'gokuSpirit',comparison:true,note:'忍者 V7 · 瞳印、黑炎火柱、环绕火丝和残焰。可切换原始动作选帧。'},
+    substitution:{name:'替身术 · 网页 / Godot 对照',pages:['ninja-substitution/compare.html?v=20261219-6'],player:'gokuSpirit',comparison:true,note:'原网页成品与 Godot 实景按替身事件同步，左右位置沿用各自舞台。'},
+    sharingan:{name:'写轮眼 · 网页 / Godot 对照',pages:['sharingan-godot/compare.html'],player:'gokuSpirit',comparison:true,note:'原网页开眼、瞳纹、辉光与 Godot 实景同步；复制气波、镜像、双方开眼及普攻回归。'},
+    clone:{name:'影分身 · 网页 / Godot 对照',pages:['clone-godot/compare.html?v=clone-combat2'],player:'gokuSpirit',comparison:true,note:'原网页结印与白烟同帧对照 Godot · 正式分身站位已收紧。'},
+    clonecombat:{name:'影分身 · 近战编排',pages:['clone-godot/combat.html?v=turn32'],player:'gokuSpirit',comparison:true,note:'多人近战共享编排，默认32对1。'},
+    cloneranged:{name:'影分身 · 气波播放',pages:['clone-godot/ranged.html?v=web113'],comparison:true,note:'已上传网页113出画版原始分层与Bo出手姿态，默认32对1；可展开网页分层同步对照。'},
     design: { name: '平涂造型', art: 'ninja-flat-color-preview.png' },
   },
   ruby: {
@@ -282,13 +352,67 @@ const roles = {
   ruby: {name: '露比', image: 'ruby-18-design.png?rev=7850d096c5e8', summary: '红披风与长镰 · 18_01 原包骨骼待机。平涂稿与旧版动作保留对照。'},
 };
 
-// Only show captures rebuilt on this computer.
+// Each costume opens its own real cast. Legacy clips retain their original routes.
+for(const [role,outfit] of [['goku','martial'],['spartan','spartan'],['ninja','ninja']]){
+  for(const [id,key,title,scope] of [
+    ['000','swordweb','砍','网页持剑动作和挥斩，按实战结果显示接触。'],
+    ['001','jumpweb','跳','原网页闪避、腾空、抛物线与两次扬尘。三套常规跳跃另列。'],
+    ['002','guardweb','挡','查看圆盾挡箭。龙珠舞装另有常规徒手格挡。'],
+    ['003','chargeweb','蓄','查看白焰、交叉风带和脚下火花。常规蓄气可从场景列表切换。']
+  ]){
+    const scene=outfit==='martial'?id:id+'-'+outfit;
+    catalog[role][key]={name:title+' '+id+' · 网页候选',native:id,comparison:true,player:'gokuSpirit',
+      pages:['native-godot/'+id+'/compare.html?id='+id+'&scene='+scene],note:scope};
+  }
+  catalog[role].classiccharge={name:'常规蓄气 · 实战',native:'003',comparison:true,player:'gokuSpirit',
+    pages:['native-godot/003/compare.html?id=003&scene=003-classic-'+outfit],
+    note:'按实际舞装播放常规蓄气。右侧是网页候选，常规蓄气的原参考片缺失。'};
+}
+catalog.ninja.substitution.name='替身术 · 旧独立版对照';
+catalog.ninja.substitution.note='保留旧独立网页与旧实机对照；当前 remaining 网页迁移另列。';
+catalog.ninja.clone.name='影分身 · 旧结印版对照';
+catalog.ninja.clone.note='保留旧结印动作与白烟对照；当前 remaining 原姿势、烟与真实后续回合另列。';
+catalog.ninja.substitutionweb={name:'替身术 110 · 当前网页 / Godot',native:'110',comparison:true,player:'gokuSpirit',
+  pages:['native-godot/110/compare.html?id=110'],note:'真实来袭后消失、木替身落地与身后重现；另含无来袭和真实基础波。'};
+catalog.ninja.cloneweb={name:'影分身 133 · 当前网页 / Godot',native:'133',comparison:true,player:'gokuSpirit',
+  pages:['native-godot/133/compare.html?id=133'],note:'原姿势与烟适配原骨架。本回合真实反射，后续真实来箭消耗分身；原网页示意另列。'};
+catalog.goku.solar.note='按成人常态悟空原始连续选帧重做抬臂、贴太阳穴与原地施放。同页可切原始选帧、描线、骨架稿和网页光效。';
+catalog.ninja.sharingan.name='写轮眼 · 旧3.2秒迁移对照';
+catalog.ninja.sharingan.note='本入口对应旧3.2秒网页。当前工作台4.4秒版尚未对应接入，不计有效迁移。';
+for(const [id,role,scene,name] of window.actionReview.examples){
+  catalog[role]['demo'+scene]={name:id+' 网页示意 · '+name,native:'web-examples',comparison:true,player:'gokuSpirit',
+    pages:['native-godot/web-examples/compare.html?id=web-examples&scene='+scene],
+    note:'独立 Godot 网页示意，无战斗规则。'};
+}
+for(const [,name,scene] of window.actionReview.studies){
+  catalog.spartan['domain'+scene]={name,native:'sword-domain',comparison:true,player:'gokuSpirit',
+    pages:['native-godot/sword-domain/compare.html?id=sword-domain&scene='+scene],
+    note:'独立 Godot 候选 · 保留网页演示时间，不计入正式回合。'};
+}
+// Standalone web studies do not depend on a local Godot capture.
 for(const role of Object.keys(roles)){
   const entries=catalog[role]
+  const outfit={goku:'martial',ninja:'ninja',spartan:'spartan'}[role]
+  if(outfit){
+    const round=(id,name,note)=>({name,note,web:true,godot:true,player:'martialJump',
+      pages:['../work/round-actions/index.html?outfit='+outfit+'&id='+id]})
+    entries.recovery=round('000','普攻回位 · 000','正式回合实录 · 左侧角色收招、后撤、落地，可逐帧查看。')
+    entries.hit=round('hit','普通受击 · 蓄气被打断','正式回合实录 · 左侧角色蓄气时受到普攻。按命中、后仰、回正和站稳逐帧查看。')
+    entries.defeat=round('defeat','击败 · 倒地','正式回合实录 · 左侧角色剩余一点生命，蓄气中被普攻击败。')
+    if(window.localCaptures?.includes('charge-godot'))entries.chargeStudy={...entries.charge,web:true}
+    entries.charge=round('003','基础动作 · 蓄 003','正式回合实录 · 左侧角色蓄气，得气节点取自当前舞装。')
+  }
   for(const [id,item] of Object.entries(entries)){
-    const rebuilt=['attack','run'].includes(id) && window.localCaptures?.includes(item.pages[0].split('/')[0]);
-    const standalone=window.localCaptures?.includes(item.pages?.[0]?.split('?')[0]);
-    if(!rebuilt&&!standalone)delete entries[id]
+    if(item.native&&window.localCaptures?.includes(`native-godot/${item.native}/${item.native}.json`)){
+      const directory=`native-godot/${item.native}/`;
+      item.pages=item.pages.map(page=>page.replace(/^native-godot\/compare\.html/,directory+'compare.html'));
+    }
+    const rebuilt=['attack','run','kaioken','clone','clonecombat','cloneranged','bo','sharingan'].includes(id) && window.localCaptures?.includes(item.pages[0].split('/')[0]);
+    const standalone=id==='substitution' && window.localCaptures?.includes('ninja-substitution.html');
+    const comparison=id==='substitution' && window.localCaptures?.includes('ninja-substitution');
+    if(standalone&&!comparison){item.pages=['ninja-substitution.html'];item.name='替身术 · 原网页成品'}
+    const native=item.native && window.localCaptures?.includes(item.pages[0].split('compare.html')[0]+item.native+'.json');
+    if(!item.web&&!rebuilt&&!standalone&&!comparison&&!native)delete entries[id]
   }
   if(!Object.keys(entries).length){delete roles[role];delete catalog[role]}
   else roles[role].summary=Object.values(entries).map(a=>a.name).join(' · ')
@@ -314,12 +438,14 @@ const controls = {
   loop: get('transport-loop'),
 };
 const playerLayouts = {
+  martialJump: {play:'#play', prev:'#prev', next:'#next', range:'#seek', speed:'#speed', time:'#clock', loop:'#loop', hide:'.controls'},
   gokuSpirit: {play:'#play', prev:'#previous', next:'#next', range:'#timeline', speed:'#rate', time:'#position', loop:'#loop', hide:'.transport'},
   goku: {play:'#play', prev:'#previous', next:'#next', range:'#timeline', speed:'#rate', time:'#position', hide:'.transport'},
   rubyShot: {play:'#play', prev:'#previous', next:'#next', range:'#timeline', speed:'#rate', time:'#position', loop:'#loop', hide:'.transport'},
   gokuIdle: {play:'#play', prev:'#prev', next:'#next', range:'#timeline', speed:'#rate', time:'#position', loop:'#loop', hide:'.controls'},
   spartan: {play:'#play', prev:'#prev', next:'#next', range:'#seek', speed:'#speed', time:'#art-frame'},
   bash: {play:'#play-both', prev:'#previous-frame', next:'#next-frame', range:'#frame-progress', speed:'#play-speed', time:'#timeline-position', hide:'.shared-timeline'},
+  ranged: {play:'#play',prev:'#previous',next:'#next',range:'#timeline',speed:'#rate',time:'#position',loop:'#loop',hide:'nav'},
   skill: {play:'#skill-controls button:nth-child(1)', prev:'#skill-controls button:nth-child(2)', next:'#skill-controls button:nth-child(3)', range:'#skill-controls input', speed:'#skill-speed', time:'#skill-time', hide:'#skill-controls'},
   reference: {play:'.source-clip:not([hidden]) .frame-player button:nth-child(1)', prev:'.source-clip:not([hidden]) .frame-player button:nth-child(2)', next:'.source-clip:not([hidden]) .frame-player button:nth-child(3)', range:'.source-clip:not([hidden]) .frame-player input', speed:'.source-clip:not([hidden]) select', time:'.source-clip:not([hidden]) output', hide:'.source-clip:not([hidden]) .frame-player'},
 };
@@ -357,28 +483,42 @@ function routeLink(label, hash, className) {
 }
 
 function classify(entry) {
+  if (entry.comparison) return '实机对照';
   if (entry.godot) return 'Godot 实机';
   if (entry.reference) return '仅参考';
   if (entry.art) return '造型图';
   return entry.name === '待机试片' ? '视频试片' : '网页候选';
 }
 
-function disconnectPlayers() {
+function disconnectPlayers(keepTransport = false) {
   for (const observer of frameSizes) observer.disconnect();
   frameSizes = [];
   waitForControls?.disconnect();
   watchPlayer?.disconnect();
   cancelAnimationFrame(animation);
+  cancelAnimationFrame(pendingReviewStart);
   player = undefined;
-  transport.hidden = true;
-  document.body.classList.remove('with-transport');
+  transport.hidden = !keepTransport;
+  document.body.classList.toggle('with-transport', keepTransport);
+  if (keepTransport) {
+    for (const control of Object.values(controls)) control.disabled = true;
+    controls.play.textContent = '播放';
+    position.value = '载入预览…';
+  }
+}
+
+function playerReady(mapped) {
+  if (mapped.play.disabled || mapped.range.disabled) return false;
+  const state = mapped.play.ownerDocument.querySelector('#status')?.textContent.trim() || '';
+  return state === '实景已载入' || !/载入|加载|失败|超时/.test(state);
 }
 
 function reflectPlayer() {
   if (!player) return;
   cancelAnimationFrame(animation);
   const {play, prev, next, range, speed, time, loop} = player;
-  for (const key of ['play', 'prev', 'next', 'range']) controls[key].disabled = player[key].disabled;
+  const ready = playerReady(player);
+  for (const key of ['play', 'prev', 'next', 'range']) controls[key].disabled = !ready || player[key].disabled;
   controls.play.textContent = play.textContent.includes('暂停') ? '暂停' : '播放';
   for (const key of ['min', 'max', 'step', 'value']) controls.range[key] = range[key] || '0';
   const sourceTime = time?.value || time?.textContent;
@@ -387,11 +527,16 @@ function reflectPlayer() {
   position.value = sourceTime?.trim() || `${index} / ${count}`;
   controls.range.setAttribute('aria-valuetext', range.getAttribute('aria-valuetext') || position.value);
   if (speed) {
-    controls.speed.disabled = speed.disabled;
+    controls.speed.disabled = !ready || speed.disabled;
     controls.speed.value = speed.value;
   }
-  if (loop) controls.loop.checked = loop.checked;
-  if (controls.play.textContent === '暂停') animation = requestAnimationFrame(reflectPlayer);
+  if (loop) {
+    controls.loop.checked = loop.checked;
+    controls.loop.disabled = !ready || loop.disabled;
+  }
+  // Native clips already signal every frame through aria-valuetext. Poll
+  // only viewers that publish their time without an attribute change.
+  if (controls.play.textContent === '暂停' && !player.native) animation = requestAnimationFrame(reflectPlayer);
 }
 
 function connectPlayer(doc, spec) {
@@ -399,6 +544,7 @@ function connectPlayer(doc, spec) {
     Object.entries(spec).filter(([key]) => key !== 'hide').map(([key, selector]) => [key, doc.querySelector(selector)])
   );
   if (!['play', 'prev', 'next', 'range'].every(key => mapped[key])) return false;
+  mapped.native = !!doc.querySelector('video#stage') && mapped.range.id==='timeline';
   player = mapped;
   for (const key of ['play', 'prev', 'next', 'range']) mapped[key].setAttribute('data-hub-control', '');
   doc.querySelector(spec.hide || '.no-hub-transport')?.setAttribute('data-hub-control', '');
@@ -406,10 +552,13 @@ function connectPlayer(doc, spec) {
   if (speed) (speed.closest('label') || speed).setAttribute('data-hub-control', '');
   get('transport-rate-label').hidden = !speed;
   get('transport-loop-label').hidden = !mapped.loop;
+  controls.loop.disabled = !mapped.loop || mapped.loop.disabled;
   controls.speed.replaceChildren(...Array.from(speed?.options || [], opt => new Option(opt.text, opt.value)));
   watchPlayer = new MutationObserver(reflectPlayer);
   watchPlayer.observe(mapped.play, {subtree:true, childList:true, characterData:true, attributes:true, attributeFilter:['disabled']});
   watchPlayer.observe(mapped.range, {attributes:true, attributeFilter:['disabled','min','max','aria-valuetext']});
+  const loadStatus = doc.querySelector('#status');
+  if (loadStatus) watchPlayer.observe(loadStatus, {subtree:true, childList:true, characterData:true});
   transport.hidden = false;
   document.body.classList.add('with-transport');
   reflectPlayer();
@@ -417,6 +566,7 @@ function connectPlayer(doc, spec) {
 }
 
 function playerLayout(role, id, entry) {
+  if (entry.pages?.[0].includes('/ranged.html')) return playerLayouts.ranged;
   if (entry.player) return playerLayouts[entry.player];
   if (entry.legacy) return null;
   if (entry.reference) return playerLayouts.reference;
@@ -496,6 +646,236 @@ function showCatalog() {
   views.replaceChildren(grid);
 }
 
+const reviewSkill=new URLSearchParams(location.search).get('skill');
+let reviewFilter='有效迁移', reviewSelection=reviewSkill||'003', reviewRoute;
+let pendingReviewStart;
+async function showReview(){
+  title.textContent='统一验收';
+  const panel=element('div',{class:'review-extra'},'正在核对网页编号…');
+  views.replaceChildren(panel);
+  try{
+    const response=await fetch('../web-source-inventory.json',{cache:'no-store'});
+    if(!response.ok)throw Error('网页清单 HTTP '+response.status);
+    const {skills}=await response.json(), data=window.actionReview, ids=Object.keys(skills).sort();
+    if(!panel.isConnected)return;
+    if(ids.length!==34||ids.join()!==Object.keys(data.skills).sort().join()||
+        [...data.accepted,...data.effectOnly].some(id=>!skills[id])||data.accepted.some(id=>data.effectOnly.includes(id)))throw Error('网页编号与验收目录不一致');
+    // A replacement registered in the character catalogue must also lead the review picker.
+    for(const [role,actions] of Object.entries(catalog)){
+      for(const [key,action] of Object.entries(actions)){
+        if(action.currentFor && data.skills[action.currentFor]?.[0]!==role+'/'+key)
+          throw Error(action.currentFor+' 统一验收默认版本与正式战斗不一致');
+      }
+    }
+    const items=ids.map(id=>{
+      const [path,scope]=data.skills[id], paths=path?[path,...(data.otherOutfits[id]||[])]:[];
+      for(const route of paths){
+        const [role,key]=route.split('/'),entry=catalog[role]?.[key];
+        if(!entry?.comparison||entry.native&&entry.native!==id)throw Error(id+' 对照入口未登记');
+      }
+      const sourceStatus=skills[id].status;
+      if(!['verified_effect','candidate','pending_rework','reworked_pending_review'].includes(sourceStatus))
+        throw Error(id+' 缺少可识别的来源状态');
+      const exclusion=sourceStatus==='pending_rework'?'源旧版待重做':
+        sourceStatus==='reworked_pending_review'?'源特效待专项复核':!path?'当前网页版本未接入':null;
+      return {id,path,paths,scope,accepted:data.accepted.includes(id),effectOnly:data.effectOnly.includes(id),...skills[id],eligible:!exclusion,exclusion};
+    });
+    const source={verified_effect:'网页特效获认可',candidate:'网页候选',pending_rework:'网页旧版待重做',reworked_pending_review:'网页特效待专项复核'};
+    const effective=items.filter(s=>s.eligible),excluded=items.filter(s=>!s.eligible);
+    const verdict=s=>s.accepted?'已接受':s.effectOnly?'特效已接受 · 新动作待验收':'待实机验收';
+    const choices=items.filter(s=>s.path).map(s=>({key:s.id,label:s.id+' '+s.name,
+      group:s.eligible?'有效迁移':'不计入 · 旧版或待复核',paths:s.paths,eligible:s.eligible,
+      source:source[s.status],scope:s.scope,decision:!s.eligible?s.exclusion+' · 不计有效迁移':verdict(s)}));
+    for(const [,name,scene] of data.studies){
+      const path='spartan/domain'+scene;
+      if(catalog.spartan?.['domain'+scene])choices.push({key:'study:'+scene,label:name,
+        group:'不计入 · 剑系独立候选',paths:[path],eligible:false,source:'无编号独立候选',scope:'独立 Godot 候选与原网页同步对照，无正式回合规则。',decision:'独立候选 · 不计有效迁移'});
+    }
+    for(const [id,role,scene,name] of data.examples){
+      if(catalog[role]?.['demo'+scene])choices.push({key:'example:'+scene,label:id+' 示意 · '+name,
+        group:'不计入 · 原网页独立示意',paths:[role+'/demo'+scene],eligible:false,source:'独立示意',scope:'原网页示意与 Godot 对照，无战斗规则。',decision:'独立示意 · 不计有效迁移'});
+    }
+    for(const [name,...keys] of data.related)for(const key of keys){
+      const paths=Object.keys(catalog).filter(role=>catalog[role][key]).map(role=>role+'/'+key);
+      if(paths.length){
+        const [role,id]=paths[0].split('/');
+        choices.push({key:'related:'+key,label:keys.length===1?name:name+' · '+catalog[role][id].name,
+          group:'不计入 · 关联基础动作与实战',paths,eligible:false,source:'既有关联预览',scope:catalog[role][id].note||name,decision:'关联预览 · 不计有效迁移'});
+      }
+    }
+    const picker=element('div',{class:'review-picker'}),skillLabel=element('label',{class:'skill-picker'},'技能'),
+      skill=element('select',{id:'review-skill','aria-label':'切换技能'}),
+      variantLabel=element('label',{class:'variant-picker'},'舞装／版本'),
+      variant=element('select',{id:'review-variant','aria-label':'切换舞装或版本'}),
+      previous=element('button',{type:'button',id:'review-previous'},'上一个技能'),
+      next=element('button',{type:'button',id:'review-next'},'下一个技能'),
+      description=element('div',{class:'review-description'}),
+      decision=element('span',{id:'review-decision','aria-live':'polite'}),
+      sourceState=element('span',{id:'review-source-status',class:'caption'}),
+      scope=element('span',{class:'caption',id:'review-scope'}),
+      stage=element('div',{id:'review-stage'});
+    const archiveLabel=element('label',{class:'caption'}),archive=element('input',{type:'checkbox',id:'review-show-archive'});
+    archiveLabel.append(archive,document.createTextNode('查看不计入的旧版与独立预览'));
+    const visibleChoices=()=>choices.filter(c=>c.eligible||archive.checked);
+    function refreshOptions(){
+      skill.replaceChildren();
+      for(const group of [...new Set(visibleChoices().map(c=>c.group))]){
+        const options=element('optgroup',{label:group});
+        for(const choice of visibleChoices().filter(c=>c.group===group))options.append(new Option(choice.label,choice.key));
+        skill.append(options);
+      }
+    }
+    refreshOptions();
+    skillLabel.append(skill);variantLabel.append(variant);
+    picker.append(skillLabel,variantLabel,previous,next);
+    description.append(decision,sourceState,scope);
+    let playbackSettings;
+    function mount(path){
+      reviewRoute=path;
+      const [role,id]=path.split('/'),entry=catalog[role][id];
+      if(player)playbackSettings={speed:controls.speed.value,loop:controls.loop.checked};
+      disconnectPlayers(true);
+      const child=frame(entry.pages[0],entry.name,playerLayout(role,id,entry));
+      stage.replaceChildren(child);
+      const startWhenReady=()=>{
+        if(!child.isConnected)return;
+        if(player?.play.ownerDocument===child.contentDocument&&playerReady(player)){
+          if(playbackSettings){
+            if([...controls.speed.options].some(o=>o.value===playbackSettings.speed)){
+              controls.speed.value=playbackSettings.speed;
+              controls.speed.dispatchEvent(new Event('change',{bubbles:true}));
+            }
+            if(player.loop){
+              controls.loop.checked=playbackSettings.loop;
+              controls.loop.dispatchEvent(new Event('change',{bubbles:true}));
+            }
+          }
+          if(!player.play.textContent.includes('暂停'))controls.play.click();
+          return;
+        }
+        pendingReviewStart=requestAnimationFrame(startWhenReady);
+      };
+      pendingReviewStart=requestAnimationFrame(startWhenReady);
+    }
+    function selectChoice(key,path){
+      const available=visibleChoices(),choice=available.find(c=>c.key===key);
+      if(!choice)return;
+      const priorRole=reviewRoute?.split('/')[0];
+      reviewSelection=key;skill.value=key;
+      if(reviewSkill){
+        const url=new URL(location.href);
+        url.searchParams.set('skill',key);
+        history.replaceState(history.state,'',url);
+      }
+      variant.replaceChildren(...choice.paths.map(route=>{
+        const [role]=route.split('/');
+        return new Option(data.linkLabels?.[route]||roles[role].name,route);
+      }));
+      variant.disabled=choice.paths.length<2;
+      variant.value=choice.paths.includes(path)?path:choice.paths.find(p=>p.split('/')[0]===priorRole)||choice.paths[0];
+      decision.textContent=choice.label+' · '+choice.decision;
+      decision.className=choice.decision==='已接受'?'review-pass':'caption';
+      sourceState.textContent='网页来源：'+choice.source;
+      scope.textContent=choice.scope;
+      const index=available.indexOf(choice);
+      previous.disabled=index===0;next.disabled=index===available.length-1;
+      mount(variant.value);
+    }
+    function reviewLink(label,path,className){
+      const link=element('a',{href:'#review',class:className},label);
+      link.onclick=event=>{
+        event.preventDefault();
+        const choice=choices.find(c=>c.paths.includes(path));
+        if(choice){
+          if(!choice.eligible){archive.checked=true;refreshOptions();}
+          selectChoice(choice.key,path);picker.scrollIntoView({block:'start'});
+        }
+      };
+      return link;
+    }
+    skill.onchange=()=>selectChoice(skill.value);
+    variant.onchange=()=>mount(variant.value);
+    previous.onclick=()=>{const available=visibleChoices();selectChoice(available[available.findIndex(c=>c.key===skill.value)-1].key)};
+    next.onclick=()=>{const available=visibleChoices();selectChoice(available[available.findIndex(c=>c.key===skill.value)+1].key)};
+    archive.onchange=()=>{
+      const key=skill.value,path=variant.value;refreshOptions();
+      selectChoice(visibleChoices().some(c=>c.key===key)?key:visibleChoices()[0].key,path);
+    };
+    const passed=effective.filter(s=>s.accepted).length,acceptedEffects=effective.filter(s=>s.effectOnly).length;
+    setStatus('有效迁移 '+effective.length+' 项 · '+passed+' 项整招已接受 · '+acceptedEffects+' 项仅特效已接受 · '+excluded.length+' 个编号不计入');
+    const bar=element('div',{class:'review-bar'}),list=element('section',{'aria-label':'编号与对照'}),extra=element('section',{class:'review-extra'});
+    const order=s=>!s.eligible?2:s.accepted?1:0;
+    items.sort((a,b)=>order(a)-order(b));
+    const filters={'有效迁移':s=>s.eligible,'待验收':s=>s.eligible&&!s.accepted,'已接受':s=>s.eligible&&s.accepted,'仅特效已接受':s=>s.eligible&&s.effectOnly,'不计入':s=>!s.eligible,'全部来源':()=>true};
+    function render(){
+      for(const button of bar.querySelectorAll('button[value]'))button.setAttribute('aria-pressed',String(button.value===reviewFilter));
+      const header=element('div',{class:'review-row review-head'});
+      for(const label of ['网页来源','实机覆盖范围','预览发布','用户验收'])header.append(element('span',{},label));
+      list.replaceChildren(header);
+      const selection=items.filter(filters[reviewFilter]);
+      for(const s of selection){
+        const row=element('div',{class:'review-row','data-skill':s.id,'data-effective':String(s.eligible)});
+        const web=element('div');
+        web.append(element('a',{href:'../vfx-web/outputs/'+s.entry,target:'_blank',rel:'noopener'},s.id+' '+s.name+' ↗'),
+          element('small',{},s.group+' · '+source[s.status]));
+        const link=element('div',{class:'published'});
+        if(!s.path)link.append(element('span',{class:'caption'},s.exclusion));
+        for(const route of s.paths){
+          const label=s.eligible?(data.linkLabels?.[route]??(s.paths.length===1?'实机对照':roles[route.split('/')[0]].name)):'查看旧版（不计入）';
+          link.append(reviewLink(label+' →',route,'published-link'));
+        }
+        for(const [id,role,scene,name] of data.examples){
+          if(s.id===id&&catalog[role]?.['demo'+scene])
+            link.append(reviewLink('示意 · '+name+' →',role+'/demo'+scene,'published-link'));
+        }
+        row.append(web,element('span',{class:'scope caption'},s.scope),link,
+          element('span',{class:s.accepted?'decision review-pass':'decision caption'},!s.eligible?'不计入 · '+s.exclusion:verdict(s)));
+        list.append(row);
+      }
+    }
+    for(const [label,test] of Object.entries(filters)){
+      const button=element('button',{type:'button',value:label},label+' '+items.filter(test).length);
+      button.onclick=()=>{reviewFilter=label;render()};
+      bar.append(button);
+    }
+    bar.append(element('a',{class:'top-link',href:'../vfx-web/outputs/index.html',target:'_blank',rel:'noopener'},'网页工作台 ↗'));
+    const basics=element('button',{type:'button'},'关联动作 ↓');
+    basics.onclick=()=>extra.scrollIntoView();
+    bar.append(basics);
+    extra.append(element('h3',{},'附加预览 · 不计有效迁移'));
+    for(const [name,...keys] of data.related){
+      const links=element('div',{class:'review-links'},name);
+      for(const key of keys)for(const [role,entries] of Object.entries(catalog)){
+        const entry=entries[key];
+        if(entry)links.append(reviewLink(roles[role].name+' · '+entry.name,role+'/'+key,'top-link'));
+      }
+      extra.append(links);
+    }
+    extra.append(element('p',{class:'caption'},'三套待机的独立实机页待补。常规蓄气按得气时刻与网页候选对齐。工具试验和同场出现的技能不计作对应编号的完整实机对照。'));
+    extra.append(element('h3',{},'剑系独立候选 · 不计有效迁移'));
+    for(const [key,name,scene] of data.studies){
+      const path=catalog.spartan?.['domain'+scene]&&'spartan/domain'+scene;
+      const study=element('div',{class:'review-links'});
+      study.append(element('a',{class:'top-link',href:'../vfx-web/outputs/sword-domain.html?move='+key,target:'_blank',rel:'noopener'},name+' ↗'),
+        path?reviewLink('查看独立候选（不计入）',path,'top-link'):element('span',{class:'caption'},'待补实机候选'));
+      extra.append(study);
+    }
+    const missing=element('details',{class:'caption'});
+    missing.append(element('summary',{},'工作台有索引、缺少预览文件的项目'));
+    for(const [title,paths] of Object.entries(data.missing)){
+      missing.append(element('p',{},title+' · '+paths.join('、')));
+    }
+    extra.append(missing);
+    const inventory=element('details',{class:'review-inventory',id:'review-inventory'}),
+      inventoryBody=element('div',{class:'review-extra'});
+    inventory.append(element('summary',{},'清单、验收状态与来源'));
+    inventoryBody.append(bar,list,extra);inventory.append(inventoryBody);
+    panel.replaceChildren(picker,description,stage,archiveLabel,inventory);
+    render();
+    selectChoice(visibleChoices().some(c=>c.key===reviewSelection)?reviewSelection:visibleChoices()[0].key,reviewRoute);
+  }catch(error){panel.textContent='验收目录载入失败 · '+error.message}
+}
+
 function showActions(role) {
   title.textContent = roles[role].name;
   setStatus(roles[role].summary);
@@ -521,7 +901,7 @@ function showEntry(role, id, entry) {
   title.textContent = entry.name;
   setStatus(entry.reference ? entry.note || '仅有原动作参考，暂无角色成品。'
     : entry.art ? roles[role].summary : entry.note || (id === 'kamehameha' ? '10 帧选帧候选 · 待验收' : classify(entry)));
-  if (entry.original || (role === 'goku' && id === 'kamehameha')) {
+  if (entry.original || (role === 'goku' && id === 'kamehameha' && !entry.native)) {
     back.after(routeLink('原片', role + '/' + id + '/originals', 'back originals-link'));
   }
   if (entry.art) {
@@ -603,11 +983,11 @@ function revealFrameSection(id) {
 
 let activeRoute;
 function route() {
-  const hash = location.hash.slice(1);
+  const hash = location.hash.slice(1) || 'review';
   const [role, id, view] = hash.split('/');
   const knownRole = Object.hasOwn(catalog, role);
   const entry = knownRole && Object.hasOwn(catalog[role], id) ? catalog[role][id] : null;
-  const key = knownRole ? role + (entry ? '/' + id : '') : hash === 'library' ? 'library' : 'overview';
+  const key = knownRole ? role + (entry ? '/' + id : '') : ['library','review'].includes(hash) ? hash : 'overview';
   const section = view === 'originals' ? 'motion-reference'
     : key === 'ruby/shot' && view === 'comparison' ? 'generation-comparison' : null;
   if (key === activeRoute) {
@@ -615,6 +995,7 @@ function route() {
     return;
   }
   activeRoute = key;
+  document.body.classList.toggle('review-mode', key === 'review');
   selectedRole = knownRole ? role : undefined;
   disconnectPlayers();
   document.querySelector('.originals-link')?.remove();
@@ -632,6 +1013,7 @@ function route() {
   actionField.hidden = !knownRole;
   if (knownRole) setOptions(role, entry ? id : '');
   if (entry) showEntry(role, id, entry);
+  else if (key === 'review') showReview();
   else if (knownRole) showActions(role);
   else if (key === 'library') {
     title.textContent = library.name;

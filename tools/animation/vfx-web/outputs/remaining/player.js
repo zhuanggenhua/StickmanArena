@@ -143,7 +143,10 @@
     const drawnPoses=new Set(["jump","run-a","run-b","ki-gather","ki-cast","ki-guide-up","ki-guide-down"]);
     const names=["stage","idle","charge","attack","hurt",...drawnPoses,"gold-idle","gold-charge","gold-attack"];
     const actors=Object.fromEntries(await Promise.all(names.map(async name=>[name,await image(drawnPoses.has(name)?"art/"+name+".webp":name+".webp")])));
-    const references=[{...original,label:"动作源 · 旧工程姿势"},...move.effects,{
+    // The embedded comparison already owns the synchronized reference pane.
+    // Keep the standalone study intact, including all of its original frames.
+    const arenaOnly=(key==='122'||key==='040') && window.parent!==window && new URLSearchParams(location.search).get('arenaOnly')==='1';
+    const references=arenaOnly?[]:[{...original,label:"动作源 · 旧工程姿势"},...move.effects,{
       label:"造型基准 · 认可火柴人",frames:[["idle.webp",0]],url:"idle.webp",
       source:"火柴人悟空 · V4 已认可黑发母版",
       note:"本轮沿用黑色剪影、橙色道服、蓝色腰带与护腕。斯巴达状态增加简化的盔、盾和矛。"
@@ -152,17 +155,17 @@
       ref.images=await Promise.all(ref.frames.map(([url])=>image(url)));
       ref.total=ref.frames.reduce((duration,frame)=>duration+frame[1],0);
     }));
-    if(original.followup){
+    if(!arenaOnly && original.followup){
       original.followup.images=await Promise.all(original.followup.frames.map(([url])=>image(url)));
     }
     // Preserve a stable order even when image decoding completes out of order.
     $("reference-kind").replaceChildren(...references.map(ref=>new Option(ref.label)));
-    if(move.reviewRefs)$("reference-kind").selectedIndex=key==="003" && window.chargeFX.zero ? references.length-1 : (move.defaultReference??references.length-move.reviewRefs.length);
+    if(!arenaOnly && move.reviewRefs)$("reference-kind").selectedIndex=key==="003" && window.chargeFX.zero ? references.length-1 : (move.defaultReference??references.length-move.reviewRefs.length);
     if(key==="112"){$("timing").value="native";$("target-motion").value="still";}
     if(key==="113")$("timing").value="phase";
     // These two poses are traced to the legacy action sprite, not the newer motion.tres animation.
     const poseSpan={"120":[.32,1.30],"122":[.52,4]}[key];
-    const poseSource=poseSpan ? await image(move.group+"-refs/"+original.detail) : null;
+    const poseSource=!arenaOnly && poseSpan ? await image(move.group+"-refs/"+original.detail) : null;
     const scene={ctx,actors,x:270,y:330,target:680,mode:options[0],targetMotion:key==="112"?"still":"jump",fighter(x,y,pose,opts={}) {
       const frame=actors[(opts.gold?"gold-":"")+pose];
       const bottom=drawnPoses.has(pose)?151.2*367/384:150.78;
@@ -197,6 +200,7 @@
         $('effect-renderer').textContent=window.sharinganFX.renderer;
       }
       $("seek").value=Math.round(t*fps);$("clock").textContent=t.toFixed(2)+" / "+duration.toFixed(2)+" s";
+      if(arenaOnly)return;
       const choice=$("reference-kind").selectedIndex;
       const followup=choice===0 && original.followup && $("timing").value==="phase" && t>=original.followup.start;
       const ref=followup?original.followup:references[choice];
@@ -263,6 +267,7 @@
     $("distance").oninput=e=>{scene.target=Number(e.target.value);render();};
     $("target-motion").onchange=e=>{scene.targetMotion=e.target.value;render();};
     function changeReference(){
+      if(arenaOnly)return;
       if(key==="040"){
         const ref=references[$("reference-kind").selectedIndex];
         duration=$("timing").value==="native"&&ref.eventMap?Math.max(move.duration,ref.total):move.duration;

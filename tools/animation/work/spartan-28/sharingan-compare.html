@@ -1,0 +1,114 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>写轮眼 · 网页 / Godot 对照</title>
+<style>
+:root{color-scheme:dark;background:#141719;color:#eef0ee;font:14px/1.5 system-ui;accent-color:#efaa76}*{box-sizing:border-box}body{margin:0;padding:10px}header,.transport,.phases{display:flex;align-items:center;flex-wrap:wrap;gap:8px}h1{font-size:18px;margin:0}select,button{cursor:pointer;background:#22272a;color:inherit;border:1px solid #41484b;border-radius:4px;padding:5px 8px;font:inherit}a{color:#efaa76}#status{font-size:12px;color:#a5adad}.views{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:10px}figure{margin:0;min-width:0}figcaption{min-height:32px;display:flex;align-items:center}video{display:block;width:100%;aspect-ratio:16/9;object-fit:contain;background:#090d14}p{font-size:12px;color:#a5adad;margin:10px 0}.transport{margin-top:12px}.transport input[type=range]{flex:1;min-width:90px}.transport output{font-variant-numeric:tabular-nums}.phases{margin-top:8px}.phases button{font-size:12px}body.embed{padding:0}body.embed h1{display:none}@media(max-width:500px){.views{grid-template-columns:minmax(0,1fr);gap:6px}.views figure+figure video{aspect-ratio:12/5}.phases{gap:4px}.phases button{padding-inline:5px}.transport{gap:5px}.transport button{font-size:12px}}
+</style>
+<header><h1>写轮眼 · 网页 / Godot 对照</h1><select id="scenario" aria-label="场景"></select><span id="status">载入对照…</span><a id="original" href="../ninja-sharingan.html" target="_blank" rel="noopener">原网页</a></header>
+<main><div class="phases"><button data-time=".68">眼部特写</button><button data-time="1.46">旋转瞳纹</button><button data-time="2.2">复制出手</button><button data-time="2.7">收势</button></div><section class="views"><figure><figcaption>Godot 实景 · 完整战斗视口</figcaption><video id="stage" muted playsinline></video></figure><figure><figcaption>原网页成品 · 固定复制气波示例</figcaption><video id="web" muted playsinline></video></figure></section><p id="note"></p></main>
+<nav class="transport"><button id="previous">上一帧</button><button id="play">播放</button><button id="next">下一帧</button><input id="timeline" type="range" min="0" max="3.2" step=".05" value="0" aria-label="共用进度"><output id="position">0.00 / 3.20 s</output><select id="rate" aria-label="速度"><option value=".25">0.25×</option><option value=".5">0.5×</option><option selected value="1">1×</option></select><label><input id="loop" type="checkbox" checked>循环</label></nav>
+<script>
+const $=id=>document.getElementById(id),stage=$('stage'),web=$('web');
+const timeline=$('timeline'),position=$('position');
+let manifest,selected,time=0,playing=false;
+function segment(t){
+ const keys=selected.event_map;
+ let i=0;
+ while(i<keys.length-2&&t>=keys[i+1][0])i++;
+ const [a,b]=[keys[i],keys[i+1]];
+ const slope=(b[1]-a[1])/(b[0]-a[0]);
+ return {source:a[1]+slope*(t-a[0]),slope};
+}
+function pause(){
+ playing=false;
+ stage.pause();
+ web.pause();
+ $('play').textContent='播放';
+}
+function fail(e){pause();$('status').textContent='载入失败：'+e.message;console.error(e)}
+function display(t){
+ time=t;
+ timeline.value=time;
+ position.value=time.toFixed(2)+' / '+selected.duration.toFixed(2)+' s';
+ // The hub observes this attribute even while paused.
+ timeline.setAttribute('aria-valuetext',position.value);
+}
+function render(t){
+ const frame=Math.round(Math.max(0,Math.min(selected.duration,t))*20)/20;
+ const {source}=segment(frame);
+ if(Math.abs(stage.currentTime-frame)>.0001)stage.currentTime=frame;
+ if(Math.abs(web.currentTime-source)>.0001)web.currentTime=source;
+ display(frame);
+}
+async function loadVideo(v,file){
+ const response=await fetch(file,{cache:'no-store'});
+ if(!response.ok)throw Error(file+' · HTTP '+response.status);
+ const url=URL.createObjectURL(await response.blob()),old=v.src;
+ try{
+  await new Promise((resolve,reject)=>{
+   v.onloadeddata=resolve;
+   v.onerror=()=>reject(Error('视频解码失败：'+file));
+   v.src=url;
+  });
+ }finally{
+  v.onloadeddata=v.onerror=null;
+  if(old)URL.revokeObjectURL(old);
+ }
+}
+function loading(busy){
+ for(const control of document.querySelectorAll('button,#scenario,#timeline'))control.disabled=busy;
+}
+async function choose(){
+ pause();
+ loading(true);
+ $('status').textContent='载入对照…';
+ selected=manifest.cases[Number($('scenario').value)];
+ try{
+  await Promise.all([loadVideo(stage,selected.video),web.readyState>=2?null:loadVideo(web,manifest.web)]);
+  render(0);
+  $('status').textContent='实景已载入';
+  $('note').textContent=manifest.reference_note;
+  loading(false);
+ }finally{$('scenario').disabled=false}
+}
+function locate(t){pause();render(t)}
+$('scenario').onchange=()=>choose().catch(fail);
+timeline.oninput=()=>locate(Number(timeline.value));
+$('previous').onclick=()=>locate(time-.05);
+$('next').onclick=()=>locate(time+.05);
+for(const button of document.querySelectorAll('[data-time]'))button.onclick=()=>locate(Number(button.dataset.time));
+function syncRate(t){
+ const speed=Number($('rate').value),{source,slope}=segment(t);
+ if(stage.playbackRate!==speed)stage.playbackRate=speed;
+ if(Math.abs(web.playbackRate-speed*slope)>.0001)web.playbackRate=speed*slope;
+ if(!web.seeking&&Math.abs(web.currentTime-source)>.05)web.currentTime=source;
+}
+function start(){
+ if(time>=selected.duration)render(0);
+ playing=true;
+ syncRate(time);
+ $('play').textContent='暂停';
+ Promise.all([stage.play(),web.play()]).catch(error=>{
+  if(playing||error.name!=='AbortError')fail(error);
+ });
+}
+$('play').onclick=()=>playing?locate(stage.currentTime):start();
+$('rate').onchange=()=>{if(playing)syncRate(stage.currentTime)};
+function tick(){
+ if(playing){
+  const t=stage.currentTime;
+  // Decode continuously. Seeking once per frame starves the decoder around keyframes.
+  if(t>=selected.duration||stage.ended){
+   if($('loop').checked){render(0);start()}
+   else locate(selected.duration);
+  }else{
+   syncRate(t);
+   const frame=Math.floor(t*20+1e-6)/20;
+   if(frame!==time)display(frame);
+  }
+ }
+ requestAnimationFrame(tick);
+}
+loading(true);
+requestAnimationFrame(tick);
+(async()=>{if(parent!==window)document.body.classList.add('embed');const r=await fetch('manifest.json',{cache:'no-store'});if(!r.ok)throw Error('缺少对照清单');manifest=await r.json();manifest.cases.forEach((entry,i)=>$('scenario').add(new Option(entry.label,i)));await choose()})().catch(fail);
+</script></html>

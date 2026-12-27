@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>影分身 · 网页与 Godot 对照</title>
+<style>
+:root{color-scheme:dark;background:#141719;color:#eef0ee;font:14px/1.45 system-ui,"Microsoft YaHei UI",sans-serif;accent-color:#efaa76}*{box-sizing:border-box}body{margin:0;padding:10px}main{max-width:1500px;margin:auto}header{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px}h1{font-size:16px;margin:0}a{color:#efaa76;text-decoration:none}.views{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}article{min-width:0;border:1px solid #343b3e;border-radius:5px;overflow:hidden;background:#1c2023}article header{padding:6px 8px;margin:0;font-size:12px}iframe{display:block;width:100%;aspect-ratio:16/9;border:0;background:#141719}.transport{display:flex;align-items:center;gap:7px;margin-top:8px}button,select{min-height:30px;padding:3px 8px;border:1px solid #41484b;border-radius:4px;background:#22272a;color:#eef0ee}input[type=range]{flex:1;min-width:40px}output{white-space:nowrap;font-variant-numeric:tabular-nums;color:#a5adad}p{font-size:12px;color:#a5adad;margin:8px 0}@media(max-width:500px){body{padding:5px}header{flex-wrap:wrap}.views{gap:4px}.transport{gap:4px}button,select,output{font-size:11px;padding:2px 4px}}
+</style>
+<main>
+<header><h1>影分身 · 网页成品 / Godot 实景</h1><label><input id="effects" type="checkbox" checked>白烟</label><label><input id="study" type="checkbox">动作线稿</label><span><a href="combat.html?v=melee-return6">多对一近战</a>　<a href="../ninja-clone.html" target="_blank" rel="noopener">单独打开网页</a>　<a href="index.html" target="_blank" rel="noopener">单独打开 Godot 实景</a></span></header>
+<section class="views">
+<article><header>原网页成品 · 原动作与前后层白烟</header><iframe id="web" title="原网页影分身" src="../ninja-clone.html?v=clone-migrate1"></iframe></article>
+<article><header>Godot 实景 · 正式战斗入口采集</header><iframe id="godot" title="Godot 影分身实景" src="index.html?v=clone-combat2"></iframe></article>
+</section>
+<nav class="transport"><button id="previous" disabled>上一帧</button><button id="play" disabled>播放</button><button id="next" disabled>下一帧</button><input id="timeline" type="range" min="0" max="161" value="0" disabled aria-label="同步进度"><output id="position">载入网页与实景…</output><select id="rate"><option value=".25">0.25×</option><option value=".5">0.5×</option><option value="1" selected>1×</option></select><label><input id="loop" type="checkbox" checked>循环</label></nav>
+<p>结印与白烟沿用网页原时间轴。Godot 使用正式忍者舞装，按反馈将分身纵深间距从 1.65 收至 0.78。攻击、选目标、耗蓝和退场见「多对一近战」。</p>
+</main>
+<script>
+const $=id=>document.getElementById(id),children=[$('web'),$('godot')]
+let active=false,ready=false,frame=0,last=0,remainder=0,waitId
+function bar(iframe){return iframe.contentDocument?.querySelector('#timeline')}
+function playing(value){active=value;last=performance.now();remainder=0;$('play').textContent=value?'暂停':'播放'}
+function show(index){
+ frame=Math.max(0,Math.min(161,Math.round(index)))
+ $('timeline').value=frame
+ for(const iframe of children){const slider=bar(iframe);slider.value=frame;slider.dispatchEvent(new Event('input',{bubbles:true}))}
+ $('position').value=`${frame+1} / 162 · ${(frame/60).toFixed(3)} s`
+}
+function initialize(){
+ if(children.some(iframe=>!bar(iframe)||bar(iframe).disabled||typeof bar(iframe).oninput!=='function')||!$('godot').contentDocument.querySelector('#stage-link')?.getAttribute('href')){waitId=setTimeout(initialize,120);return}
+ for(const iframe of children){mount(iframe);const play=iframe.contentDocument.querySelector('#play');if(play.textContent.includes('暂停'))play.click()}
+ const source=$('web').contentWindow
+ if(!source.__originalCloneSmoke){
+  source.__originalCloneSmoke=source.substitutionSmoke
+  source.substitutionSmoke=(...args)=>$('effects').checked?source.__originalCloneSmoke(...args):undefined
+ }
+ ready=true
+ for(const id of ['play','previous','next','timeline'])$(id).disabled=false
+ show(frame)
+}
+function mount(iframe){
+ if(iframe.contentDocument.getElementById('embed-layout'))return
+ const style=iframe.contentDocument.createElement('style');style.id='embed-layout'
+ style.textContent='html,body{height:100%;background:#141719!important}body{padding:0!important;max-width:none!important;margin:0!important}main{display:flex!important;align-items:center;justify-content:center;height:100%}main>:not(#stage){display:none!important}#stage{display:block!important;width:100%!important;height:auto!important;margin:0!important;border-radius:0!important;max-height:100%;object-fit:contain}'
+ iframe.contentDocument.head.append(style)
+}
+for(const iframe of children)iframe.addEventListener('load',()=>{mount(iframe);clearTimeout(waitId);initialize()})
+$('effects').onchange=()=>{
+ playing(false);ready=false
+ for(const id of ['play','previous','next','timeline'])$(id).disabled=true
+ const control=$('godot').contentDocument.querySelector('#effects');control.checked=$('effects').checked;control.dispatchEvent(new Event('change'))
+ clearTimeout(waitId);initialize()
+}
+$('study').onchange=()=>{
+ const enabled=$('study').checked,source=$('web').contentDocument,game=$('godot').contentDocument
+ const guide=source.querySelector('#guide');guide.value='target';guide.dispatchEvent(new Event('change'))
+ for(const [doc,css] of [[source,'main>section:not(#stage){display:grid!important;grid-template-columns:1fr;order:1}#left{display:block!important}article.candidate{display:none!important}#left canvas{height:250px;object-fit:contain}'],[game,'main>#details{display:block!important}#study{height:250px;width:100%;object-fit:contain}']]){
+  let style=doc.getElementById('study-layout');if(!style){style=doc.createElement('style');style.id='study-layout';doc.head.append(style)}
+  style.textContent=enabled?'main{height:auto!important;display:flex!important;flex-direction:column}'+css:''
+ }
+ game.querySelector('#details').hidden=!enabled
+ for(const iframe of children)iframe.style.height=enabled?'680px':''
+ show(frame)
+}
+$('play').onclick=()=>{if(ready){if(!active&&frame===161)show(0);playing(!active)}}
+$('previous').onclick=()=>{playing(false);show(frame-1)}
+$('next').onclick=()=>{playing(false);show(frame+1)}
+$('timeline').oninput=()=>{playing(false);show(+$('timeline').value)}
+function tick(now){
+ if(active&&ready){
+  remainder+=(now-last)*.06*Number($('rate').value)
+  const step=Math.floor(remainder);remainder-=step
+  if(step){if(frame+step>=162&&!$('loop').checked){show(161);playing(false)}else show((frame+step)%162)}
+ }
+ last=now;requestAnimationFrame(tick)
+}
+requestAnimationFrame(tick)
+initialize()
+</script>
+</html>

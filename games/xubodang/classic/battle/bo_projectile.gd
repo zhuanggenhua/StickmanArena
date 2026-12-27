@@ -27,6 +27,7 @@ var duration: float
 var return_duration: float = 0.0
 var hit: bool
 var reflected: bool
+var _gate_block:=false
 var _pixel: float
 var _atlas: Dictionary = {}
 
@@ -50,7 +51,12 @@ func start(caster: DuelFighter, rival: DuelFighter, effects: CanvasItem, _kind: 
 	_axis = (chest - origin).normalized()
 	_outbound = chest - _axis * (17.0 + 28.0) * _pixel
 	_contact = chest - _axis * 17.0 * _pixel
-	if event.has("_guard_point"):
+	_gate_block=event.get("_gate_block",false)
+	if _gate_block:
+		_contact=preload("rashomon_effect.gd").intercept(rival,chest)
+		_axis=origin.direction_to(_contact)
+		_outbound=_contact-_axis*minf(28.*_pixel,origin.distance_to(_contact)*.5)
+	elif event.has("_guard_point"):
 		# Keep the web projectile's own front and rear burst, but centre both
 		# on the defending forearm, never behind it on the body.
 		event._guard_point = preload("martial_guard.gd").contact_at(palm.y, event)
@@ -60,6 +66,7 @@ func start(caster: DuelFighter, rival: DuelFighter, effects: CanvasItem, _kind: 
 	_return = bounce.world_point(Vector2(0.0, palm.y)) if reflected else _contact
 	var speed: float = float(DATA.data.flight_speed) * _pixel
 	duration = maxf(1.0 / 60.0, origin.distance_to(_outbound) / speed)
+	if _gate_block:duration=maxf(duration,.18)
 	if reflected:
 		return_duration = maxf(1.0 / 60.0, _outbound.distance_to(_return) / speed * RETURN_RATIO)
 	elif not hit:
@@ -82,6 +89,8 @@ func flight_length() -> float:
 func sample_ranged(age: float) -> void:
 	var flight: float = flight_length()
 	var charge_age: float = age + float(DATA.data.release) - .065
+	# The handheld glow belongs to the shooter, outside the gate cutaway.
+	if _gate_block and age < -.10001:charge_age=-1.
 	visible = layer.is_visible_in_tree() and charge_age >= 0.0 and age < maxf(flight + IMPACT_LENGTH, float(DATA.data.muzzle_duration))
 	_charge.basis = _plane
 	_charge.global_position = source.hand_world_position()
@@ -112,7 +121,7 @@ func sample_ranged(age: float) -> void:
 	_muzzle.global_position = origin
 	_frame("muzzle", _muzzle, age, age >= 0.0 and age < float(DATA.data.muzzle_duration))
 	for part: Sprite3D in [_rear, _flash]:
-		part.basis = plane.scaled(Vector3.ONE * float(preload("skill_feedback.json").data["113.hit"].fx))
+		part.basis = plane.scaled(Vector3.ONE * (.38 if _gate_block else 1.) * float(preload("skill_feedback.json").data["113.hit"].fx))
 		part.global_position = _return if reflected else _contact
 	_frame("rear", _rear, age - flight, hit and age >= flight and age < flight + IMPACT_LENGTH)
 	_frame("front", _flash, age - flight, hit and age >= flight and age < flight + IMPACT_LENGTH)
@@ -142,4 +151,9 @@ func _frame(key: String, part: Sprite3D, age: float, on: bool) -> void:
 	var index: int = clampi(int(maxf(0.0, age) * float(spec.rate)), 0, int(spec.frames) - 1)
 	var cell: float = float(spec.cell)
 	var columns: int = int(spec.columns)
-	(_atlas[key] as AtlasTexture).region = Rect2((index % columns) * cell, (index / columns) * cell, cell, cell)
+	var tile:=Rect2((index % columns) * cell, (index / columns) * cell, cell, cell)
+	if _gate_block and (part==_rear or part==_flash):
+		# Sprite +X follows the attack. Stop the burst at the collision plane.
+		tile.size.x=cell*.5
+		part.offset.x=-cell*.25
+	(_atlas[key] as AtlasTexture).region=tile

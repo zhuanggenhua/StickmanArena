@@ -1,0 +1,14 @@
+{
+  "id": "6",
+  "label": "最初留存版 · Godot 实景",
+  "captured_date": "2026-12-21",
+  "source_capture": "melee-choreography-8ce303fd-bc5c-4085-b022-2289ee03ac62/melee-6.json",
+  "source_capture_sha256": "d0946830ba29dd289a5c7b0b879fda84b0934e795eb1d5cd17175987842e3581",
+  "offset": 0.05,
+  "duration": 2.23333333333333,
+  "fps": 20,
+  "frames": 46,
+  "video": "6.mp4",
+  "poster": "6.webp",
+  "sampling": "Original complete Godot viewport capture, 20 Hz; compare by real time or whole-round phase, never claim identical camera or choreography."
+}

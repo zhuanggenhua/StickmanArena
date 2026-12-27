@@ -42,6 +42,7 @@ var _target_id: String
 var _guard_event: Dictionary = {}
 var _target_shields: int=0
 var _wall: bool=false
+var _gate_event: Dictionary={}
 
 
 func configure(event: Dictionary,damaged: bool) -> void:
@@ -51,6 +52,7 @@ func configure(event: Dictionary,damaged: bool) -> void:
 
 
 func configure_context(turn: Dictionary,event: Dictionary) -> void:
+	if preload("rashomon_effect.gd").absorbs(turn,event):_gate_event=event
 	_wall=turn.prepared[int(event.source)].buffs.has("城墙")
 	_parts=not _wall and not turn.get("_web_remaining",false) and not turn.get("_web_common",false)
 	if _wall:shot_release=1.88;event.source_variant="wall"
@@ -88,7 +90,12 @@ func start(actor: DuelFighter,target: DuelFighter,layer: CanvasItem,hit: bool) -
 	if _wall and _reflected:destination=_reflector.world_point(Vector2(-actor.facing*15*1.6,level))
 	if _block and not _reflected:destination=_guard_contact(target,destination)
 	if _reflected:destination=_guard_contact(_reflector,destination)
-	_path.build(muzzle,destination,shot_release,(1900 if _wall else 1800)*PIXEL)
+	var speed: float=(1900 if _wall else 1800)*PIXEL
+	if not _gate_event.is_empty():
+		destination=preload("rashomon_effect.gd").intercept(target,destination)
+		speed=minf(speed,muzzle.distance_to(destination)/.18)
+	_path.build(muzzle,destination,shot_release,speed)
+	if not _gate_event.is_empty():_gate_event._gate_contact=_path.contact+float(_gate_event.delay)
 	if _reflected:
 		var return_end: Vector3=target.world_point(Vector2(actor.facing*15*1.6,level))
 		# The old tail becomes the new tip. Keep the entire shaft outside the shield.

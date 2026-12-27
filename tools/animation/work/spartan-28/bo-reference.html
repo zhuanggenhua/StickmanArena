@@ -1,0 +1,30 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8">
+<style>html,body{margin:0;background:#090e17;color:#bfcde0;font:13px system-ui}canvas{display:block;width:100%;aspect-ratio:12/5}p{margin:6px 10px}</style>
+<canvas id="fx" width="960" height="400"></canvas><p id="state">载入网页原始113…</p>
+<script src="../../vfx-web/outputs/remaining/ki-blast-volume.js"></script>
+<script src="../../vfx-web/outputs/remaining/ki-blast-layers.js"></script>
+<script src="../../vfx-web/outputs/remaining/vfx-sprite-particles.js"></script>
+<script src="../../vfx-web/outputs/remaining/ki-blast-particles.js"></script>
+<script>
+const canvas=document.querySelector('canvas'),ctx=canvas.getContext('2d');
+let ready=false,pending={time:0,release:.3,flight:.12,hit:true,reflected:false};
+function draw(data){
+ pending=data;if(!ready)return;
+ const {time,release,flight,hit,reflected}=data,age=time-release;
+ const x=190,y=200,speed=2100,turn=data.outbound??(reflected?flight/1.72:flight);
+ const wall=x+speed*turn+28,returning=reflected&&age>=turn;
+ const front=returning?wall-28-speed*(age-turn)/.72:x+speed*Math.max(0,age);
+ ctx.resetTransform();ctx.clearRect(0,0,960,400);
+ const target=returning?x:wall,dir=returning?-1:1,impactAge=age-flight;
+ const params={x:target,y,ground:y+55.64,dir,age:impactAge,blocked:false};
+ const fx=window.kiBlastFX;
+ if(hit)fx.impactBack(ctx,params);
+ if(time>.065&&age<0)fx.charge(ctx,{x,y,t:time-.065,amount:Math.min(1,(time-.065)/.11)});
+ if(age>=0&&age<flight)fx.projectile(ctx,{x:front,y,dir,age,distance:Math.max(0,(returning?age-turn:age)*speed)});
+ fx.muzzle(ctx,{x,y,dir:1,age});
+ if(hit)fx.impact(ctx,params);
+ document.querySelector('#state').textContent=`网页113原始分层 · 单发 · ${time.toFixed(2)} s · ${window.kiBlastRenderer}`;
+}
+addEventListener('message',e=>{if(e.origin===location.origin&&e.data?.type==='bo-phase')draw(e.data);});
+Promise.all([window.kiLayerReady,window.kiImpactReady]).then(()=>{ready=true;draw(pending);}).catch(e=>document.querySelector('#state').textContent='网页源缺失：'+e.message);
+</script></html>

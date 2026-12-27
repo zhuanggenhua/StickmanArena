@@ -1,0 +1,76 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>尾兽玉 · 施放动作参考</title>
+<style>body{margin:0;background:#142333}canvas{display:block;width:100%}</style>
+<canvas id="arena" width="1280" height="720"></canvas>
+<script>
+const ctx=document.querySelector('canvas').getContext('2d');
+let data,time=0,caption='',mode='original';
+function stroke(points,color,width){
+  ctx.strokeStyle=ctx.fillStyle=color;ctx.lineWidth=width;
+  for(const [i,p] of points.entries()){
+    if(!p)continue;
+    if(points[i-1]){ctx.beginPath();ctx.moveTo(...points[i-1]);ctx.lineTo(...p);ctx.stroke()}
+    ctx.beginPath();ctx.arc(...p,width,0,Math.PI*2);ctx.fill();
+  }
+}
+function drawPose(p,w){
+  for(const chain of [[p.head,p.neck,p.hip],[p.arms.right[0],p.neck,p.arms.left[0]],[p.legs.right[0],p.hip,p.legs.left[0]]])
+    stroke(chain,'#ffdc83',w);
+  for(const part of [p.legs,p.arms]){
+    stroke(part.right,'#ff5378',w);
+    stroke(part.left,'#38defd',w);
+  }
+  if(p.radius){
+    ctx.strokeStyle='#ffdc83';ctx.beginPath();ctx.arc(...p.head,p.radius,0,Math.PI*2);ctx.stroke();
+  }
+}
+function label(str,x,y,color='#e9f2fb'){
+  ctx.font='26px sans-serif';ctx.fillStyle=color;ctx.textAlign='center';ctx.fillText(str,x,y);
+}
+
+function seek(t){
+  time=Math.min(5.85,Math.max(0,t));
+  const tick=Math.round(time*60),events=data.study.events;
+  const i=events.findLastIndex(e=>e[0]<=time);
+  const [a,f]=events[i], [b,g]=events[i+1]||events[i];
+  const frame=b>a?Math.floor(f+(g-f)*(time-a)/(b-a)):f;
+  const rig=mode==='adapted',trace=mode==='observations',p=data.study.visible;
+  ctx.fillStyle='#142333';ctx.fillRect(0,0,1280,720);
+  ctx.save();
+  if(rig){
+    ctx.translate(640,585);ctx.scale(1.7,1.7);
+    drawPose(data.target[Math.min(tick,156)],3);
+  }else{
+    ctx.translate(140,17);ctx.scale(2,2);ctx.drawImage(data.cels[frame].img,0,0);
+    if(trace&&frame===9){
+      stroke([p.head,p.neck,p.hip],'#ffdc83',1.7);
+      stroke(p.frontArm,'#ff5378',1.8);stroke(p.otherArm,'#38defd',1.8);
+      for(const foot of p.feet)stroke([foot],'#ffdc83',2);
+    }
+  }
+  ctx.restore();
+  let note=frame===8?'回转末帧定格 · 接入待机为项目适配':
+    frame===9?'可见身前抬臂 · 左右分配与指形不可辨':
+    frame<=13?'强光遮挡 · 人形按前一清晰姿态保持':
+    frame<=21?'兽口前聚球 · 头臂受遮挡，人体保持为项目适配':
+    '发射切镜 · 人形解除与收手为项目适配';
+  if(rig&&tick>156)note='回到待机 · 骨架在交接帧定格';
+  caption=rig?'忍者骨架 · 第 '+Math.min(tick,156)+' 拍'+(tick>156?' 定格':''):
+    '手游第 '+frame+' 帧 · '+(frame/12.5).toFixed(2)+' 秒'+(frame===23||frame===8?' 定格':'');
+  label(caption,640,610);
+  if(trace)label(frame===9?'粉色为可见前臂，蓝点为另一手的可见末端':'遮挡或切镜处不补画人体',640,653,'#7adff2');
+  label(note,640,695,'#ffda89');
+  return time;
+}
+const ready=(async()=>{
+ const res=await fetch('bijuu-motion.json');
+ if(!res.ok)throw Error('缺少尾兽玉原片帧');
+ data=await res.json();
+ await Promise.all(Object.values(data.cels).map(async c=>{
+   c.img=new Image();c.img.src=c.src;await c.img.decode();
+ }));
+ seek(0);
+})();
+window.MotionReference={ready,duration:5.85,seek,setMode(m){mode=m;seek(time)},status(){return {caption}}};
+</script>

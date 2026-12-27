@@ -28,8 +28,8 @@
 <label><input id="fx" type="checkbox" checked>特效</label><label><input type="checkbox" id="oblique">斜视</label></div></nav>
 <canvas id="stage" width="1920" height="800"></canvas>
 <div id="sources">
-<div>发动 · 约 1:51:59.2<video controls muted playsinline preload="metadata" src="kaioken-game-on.mp4"></video></div>
-<div>贴身气焰 · 约 1:52:06.1<video controls muted playsinline preload="metadata" src="kaioken-game-hold.mp4"></video></div>
+<div>发动 · 约 1:51:59.2<video controls muted playsinline preload="metadata" src="../vfx-web/outputs/anime-trio/kaioken/reference/game-on.mp4"></video></div>
+<div>贴身气焰 · 约 1:52:06.1<video controls muted playsinline preload="metadata" src="../vfx-web/outputs/anime-trio/kaioken/reference/game-hold.mp4"></video></div>
 </div>
 <small><a href="https://rutube.ru/video/29f80680b9cccef2d6405b6b5352dfd6/" target="_blank">Sinkler · 《卡卡罗特》第二集</a>　两段各 60 帧，30 fps，可独立播放。起手按实机转为横版姿势。持续段只取贴身焰，省略追击。解除回待机为项目编排。</small>
 </main>
@@ -6770,8 +6770,8 @@ function kaiField(court,art,settings){
  // Decode the two short source shots once so backwards stepping and hold
  // frames never depend on approximate video seeking during playback.
  async function decodeShot(name){
-   const response=await fetch('kaioken-game-'+name+'.mp4');
-   if(!response.ok)throw Error('实机参考缺失 '+name);
+   const response=await fetch('../vfx-web/outputs/anime-trio/kaioken/reference/game-'+name+'.mp4');
+   if(!response.ok)return null;
    const url=URL.createObjectURL(await response.blob()),movie=document.createElement('video'),frames=[];
    try{
      movie.muted=true;movie.src=url;
@@ -6830,11 +6830,12 @@ function kaiField(court,art,settings){
    }
    const stamp=Math.min(t,s.stop),later=stamp>=2;
    const index=Math.min(59,Math.floor((stamp-(later?2:0))*30+1e-6));
-   const image=(later?hold:on)[index];
+   const image=(later?hold:on)?.[index];
    right.clearRect(0,0,W,H);right.fillStyle='#101315';right.fillRect(0,0,W,H);
-   right.drawImage(image,0,(H-W*9/16)/2,W,W*9/16);
-   el('full').href=later?'kaioken-game-hold.mp4':'kaioken-game-on.mp4';
-   el('num').textContent=(later?'贴身焰':'实机发动')+' · '+(index+1)+' / 60 · '+(index/30).toFixed(3)+' s'+(t>=s.stop?' · 停帧':'');
+   if(image)right.drawImage(image,0,(H-W*9/16)/2,W,W*9/16);
+   else{right.fillStyle='#edf0ee';right.font='18px system-ui';right.fillText('原片视频缺失',185,180);}
+   el('full').href='../vfx-web/outputs/anime-trio/kaioken/reference/game-'+(later?'hold':'on')+'.mp4';
+   el('num').textContent=(image?'':'原片视频缺失 · ')+(later?'贴身焰':'实机发动')+' · '+(index+1)+' / 60 · '+(index/30).toFixed(3)+' s'+(t>=s.stop?' · 停帧':'');
    el('label').textContent='界王拳 · '+s.state;
    el('stop').textContent=Number.isFinite(settings.stopAt)?'恢复默认':t>=3.8?'回到起势':'此刻解除';
    const k=t>=s.stop?7:marks.findLastIndex(([frame])=>frame<=t*30+1e-6);

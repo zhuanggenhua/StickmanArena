@@ -1,0 +1,40 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>忍者 · 替身术</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#141719;color:#edf0ee;font:14px/1.5 system-ui;font-variant-numeric:tabular-nums}
+header,nav{display:flex;align-items:center;flex-wrap:wrap;gap:8px;padding:8px}a{color:#efaa76}button,select{font:inherit;color:inherit;background:#252b2e;border:1px solid #495155;border-radius:5px;padding:5px 8px}canvas{display:block;max-width:100%;object-fit:contain}input[type=range]{flex:1;min-width:50px}section{padding:8px}section>div{min-width:0}section canvas{width:100%;height:auto;background:#ede8dc}#stage{width:100%;height:auto}#stamp{font-size:12px;font-weight:400}#position{font-size:12px}
+</style><main>
+<header><strong>忍者 · 替身术（110）</strong> <a id="stage-link" target="_blank">实景全幅</a> <a id="source-link" href="https://www.bilibili.com/video/BV1NE411f7LX/?t=248" target="_blank">手游原片</a> <label><input id="effects" type="checkbox" checked>特效</label><input id="duration" type="hidden" value="68"><input id="bones" type="hidden"><input id="overlay" type="hidden"><b id="stamp"></b></header>
+<canvas id="stage" width="1280" height="720"></canvas>
+<section style="display:grid;grid-template-columns:1fr 2fr;gap:12px"><div>忍者骨骼线稿 · 消失段仅显示姿态<canvas id="study" width="320" height="270" style="width:100%"></canvas></div><div>手游实机 · 按替身事件对齐　<a id="reference-link" target="_blank">全幅</a><canvas id="reference" width="1280" height="720" style="width:100%"></canvas></div></section>
+<nav class="transport"><button id="previous">上一帧</button><button id="play">播放</button><button id="next">下一帧</button><input id="timeline" type="range" min="0" max="67" value="0"><output id="position"></output><select id="rate"><option value=".25">0.25×</option><option value=".5">0.5×</option><option value="1" selected>1×</option></select><label><input id="loop" type="checkbox" checked>循环</label></nav></main>
+<script>
+const $=id=>document.getElementById(id),bar=$('timeline')
+let playing=false,n=0,last=0,remain=0,poses,refs
+const links=[[0,1,2],[1,3,4,11],[1,5,6,12],[2,7,8],[2,9,10]]
+const sourceStart=248.500, sourceFrames=34
+async function loadDetails(){
+ poses=await (await fetch('poses.json')).json()
+ refs=await Promise.all(Array.from({length:sourceFrames},async (_,i)=>{
+  const image=new Image()
+  image.src='reference/'+String(i).padStart(2,'0')+'.webp'
+  await image.decode()
+  return image
+ }))
+}
+function drawDetails(frame){
+ const index=Math.min(sourceFrames-1,Math.max(0,Math.round((frame-24)/2)+9))
+ const ref=refs[index]
+ $('reference').getContext('2d').drawImage(ref,0,0)
+ $('reference-link').href=ref.src
+ const phase=frame<24?'逼近':frame<31?'消失与木桩出现':frame<54?'木桩落地': '忍者原位恢复'
+ $('stamp').textContent=phase+' · 原片 '+(sourceStart+index/30).toFixed(3)+' s'+(index===0||index===sourceFrames-1?' · 定格':'')
+ $('source-link').href='https://www.bilibili.com/video/BV1NE411f7LX/?t='+(sourceStart+index/30).toFixed(3)
+ const c=$('study').getContext('2d')
+ c.clearRect(0,0,320,270)
+ c.fillStyle='#e6e4da';c.fillRect(0,0,320,270)
+ c.strokeStyle='#272339';c.lineWidth=3;c.lineCap='round';c.lineJoin='round'
+ const point=id=>[160-poses[frame][id][0],250+poses[frame][id][1]]
+ for(const chain of links){c.beginPath();for(const id of chain)c.lineTo(...point(id));c.stroke()}
+ const [x,y]=point(0);c.beginPath();c.arc(x,y,20,0,2*Math.PI);c.stroke()
+}
+</script><script src="../run-stage.js"></script></html>

@@ -1,0 +1,72 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>元气弹 · 施放动作参考</title>
+<style>body{margin:0;background:#142333}canvas{display:block;width:100%}</style>
+<canvas id="arena" width="1280" height="720"></canvas>
+<script>
+const ctx=document.querySelector('canvas').getContext('2d');
+let data,time=0,caption='',mode='original';
+function stroke(points,color,width){
+  ctx.strokeStyle=ctx.fillStyle=color;ctx.lineWidth=width;
+  for(const [i,p] of points.entries()){
+    if(!p)continue;
+    if(points[i-1]){ctx.beginPath();ctx.moveTo(...points[i-1]);ctx.lineTo(...p);ctx.stroke()}
+    ctx.beginPath();ctx.arc(...p,width,0,Math.PI*2);ctx.fill();
+  }
+}
+function drawPose(p,w){
+  for(const chain of [[p.head,p.neck,p.hip],[p.arms.right[0],p.neck,p.arms.left[0]],[p.legs.right[0],p.hip,p.legs.left[0]]])
+    stroke(chain,'#ffdc83',w);
+  for(const part of [p.legs,p.arms]){
+    stroke(part.right,'#ff5378',w);
+    stroke(part.left,'#38defd',w);
+  }
+  if(p.radius){
+    ctx.strokeStyle='#ffdc83';ctx.beginPath();ctx.arc(...p.head,p.radius,0,Math.PI*2);ctx.stroke();
+  }
+}
+function label(str,x,y,color='#e9f2fb'){
+  ctx.font='26px sans-serif';ctx.fillStyle=color;ctx.textAlign='center';ctx.fillText(str,x,y);
+}
+
+function seek(t){
+  time=Math.min(6.6,Math.max(0,t));
+  const tick=Math.round(time*60),events=data.study.sync;
+  const i=events.findLastIndex(e=>e[0]<=tick);
+  const [a,f]=events[i], [b,g]=events[i+1]||events[i];
+  const desired=b>a?Math.floor(f+(g-f)*(tick-a)/(b-a)):f;
+  const frame=Object.keys(data.cels).map(Number).filter(n=>n<=desired).at(-1);
+  const rig=mode==='adapted',trace=mode==='observations',p=data.study.observations[frame];
+  ctx.fillStyle='#142333';ctx.fillRect(0,0,1280,720);
+  ctx.save();
+  if(rig){
+    ctx.translate(640,585);ctx.scale(1.7,1.7);
+    drawPose(data.target[Math.min(tick,394)],3);
+  }else{
+    ctx.translate(128,0);ctx.scale(1.6,1.6);ctx.drawImage(data.cels[frame].img,0,0);
+    if(trace&&p){
+      p.forEach((chain,i)=>stroke(chain,i===0?'#ffdc83':i%2?'#ff5378':'#38defd',3));
+    }
+  }
+  ctx.restore();
+  let note=tick<12?'原片已举手 · 起手适配':tick<88?'站地托举 · 原片有腾空与近景切换':
+    tick<108?'托举到挥臂 · 近景缺段采用骨架过渡':tick<113?'双臂前挥 · 近臂经过面前':
+    tick<130?'俯身下压 · 腿部改为地面支撑':'原片切远景 · 收势与回待机为项目适配';
+  caption=rig?'武道骨架 · 第 '+Math.min(tick,394)+' 拍':
+    '原片第 '+frame+' 帧 · '+(frame/30).toFixed(2)+' 秒'+(tick>=177?' 定格':'');
+  label(caption,640,610);
+  if(trace)label(p?'仅描可见肢体 · 粉为画面左侧起点，蓝为右侧起点':'此处保留原片，不补画被遮挡的肢体',640,652,'#7adff2');
+  label(note,640,695,'#ffda89');
+  return time;
+}
+const ready=(async()=>{
+ const res=await fetch('spirit-motion.json');
+ if(!res.ok)throw Error('缺少元气弹原片帧');
+ data=await res.json();
+ await Promise.all(Object.values(data.cels).map(async c=>{
+   c.img=new Image();c.img.src=c.src;await c.img.decode();
+ }));
+ seek(0);
+})();
+window.MotionReference={ready,duration:6.6,seek,setMode(m){mode=m;seek(time)},status(){return {caption}}};
+</script>

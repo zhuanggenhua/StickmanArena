@@ -25,15 +25,6 @@ void fragment(){
    vec3 col=vec3(0.);
    float coverage=0.;
    float reveal=pulse(.54,.652,.828,.957);
-   float start=pulse(.523,.596,.607,.774);
-   col+=.36*start*(vec3(.53,.032,.014)*glow(rel,127.)+vec3(.94,.28,.19)*glow(rel,98.)+vec3(2.,1.7,1.5)*glow(rel,43.));
-   // Cast #12: ink spreads under the mark before the volume erupts.
-   vec2 pool=(rel-vec2(0.,91.))/vec2(136.,32.);
-   float spread=pulse(.53,.75,.89,1.035);
-   float rim=length(pool)+.72*(field(pool*vec2(4.,7.)+t)-.5)+.15*noise(pool*19.+t);
-   float soot=.9*spread*(1.-smoothstep(.61*spread,spread+.1,rim));
-   coverage=mix(coverage,1.,soot);
-   col=mix(col,vec3(.014,.002,.005),soot);
    if(reveal>0.){
      float sizeEye=62.+15.*ramp(.54,.684)-7.*ramp(.81,.94);
      float rot=(t-.79)*4.5-1.13*(1.-ramp(.58,.75));
@@ -43,8 +34,10 @@ void fragment(){
      float edge=1.-smoothstep(.946,1.035,radial);
      vec2 sampleAt=(vec2(329.5,149.5)+q*69.)/vec2(522,289);
      vec3 iris=texture(mark,sampleAt).rgb;
-     float mask=reveal*edge*(1.-start);
-     col+=vec3(.1,.001,.004)*reveal*exp(-abs(radial-.955)*13.);
+     float density=smoothstep(.054,.69,iris.r-.48*iris.g);
+     iris=mix(vec3(.035,.009,.023),vec3(.75,.018,.041),density);
+     float mask=reveal*edge;
+     col+=vec3(.67,.003,.014)*reveal*exp(-abs(radial-.955)*5.)*glow(rel,130.);
      col=mix(col,iris,mask);
      coverage=mix(coverage,1.,mask);
    }

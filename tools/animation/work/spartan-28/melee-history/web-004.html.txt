@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>影分身 · 实战验收</title>
+<style>
+:root{color-scheme:dark;background:#141719;color:#eef0ee;font:14px/1.5 system-ui,"Microsoft YaHei UI",sans-serif;accent-color:#efaa76}*{box-sizing:border-box}body{margin:0;padding:10px}main{max-width:1500px;margin:auto}header{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:9px}h1{font-size:17px;margin:0}a{color:#efaa76;text-decoration:none}select,button{font:inherit;border:1px solid #465054;background:#22292c;color:inherit;padding:5px 8px;border-radius:4px}.views{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.65fr);gap:9px}article{border:1px solid #343e41;border-radius:5px;overflow:hidden;background:#1b2023}article header{font-size:12px;padding:7px 9px;margin:0;background:#181c1f}.image{display:flex;align-items:center;justify-content:center;aspect-ratio:16/9;background:#111619}canvas{display:block;width:100%;height:auto;max-height:100%;object-fit:contain}p{font-size:12px;color:#aab6b8;margin:7px 9px}.transport{display:flex;align-items:center;gap:7px;margin-top:10px}input[type=range]{flex:1;min-width:30px}output{font-variant-numeric:tabular-nums;white-space:nowrap;color:#aab6b8}.stats{padding:8px 0;font-variant-numeric:tabular-nums;color:#c2d3d3}#status{color:#efaa76}#reference-time{font-size:12px}header a{margin-left:auto}@media(max-width:600px){.views{grid-template-columns:repeat(2,minmax(0,1fr))}body{padding:5px}button,select{font-size:11px;padding:4px}output{font-size:11px}.stats{font-size:12px}.transport{gap:3px}}
+</style>
+<main>
+<header><h1>影分身 · 实战验收</h1><select id="scenario" aria-label="战斗用例"></select><span id="status">载入实景…</span><a href="compare.html?v=clone-combat2">网页 / Godot 出场对照</a></header>
+<section class="views">
+<article><header>动画原片摘录 · 前后包围与交错进攻参考</header><div class="image"><canvas id="reference" width="374" height="210"></canvas></div><p><a id="source" target="_blank" rel="noopener">鸣人与佐助 · 分身围攻</a>　<output id="reference-time"></output></p><p>原片全长 6.060 秒。共用进度按阶段映射，参考围攻站位与交错出手；正式动作继续使用现有骨骼素材。<label><input id="reference-original" type="checkbox">原片独立原速播放</label></p></article>
+<article><header>Godot 正式战斗 · 独立施法者、实际目标与规则结算</header><div class="image"><canvas id="stage" width="1280" height="720"></canvas></div><p id="case-note"></p></article>
+</section>
+<div class="stats" id="stats"></div>
+<nav class="transport"><button id="previous" disabled>上一帧</button><button id="play" disabled>播放</button><button id="next" disabled>下一帧</button><input id="timeline" type="range" min="0" max="0" value="0" disabled aria-label="实战与原片阶段同步"><output id="position"></output><select id="rate"><option value=".25">0.25×</option><option value=".5">0.5×</option><option value="1" selected>1×</option></select><label><input id="loop" type="checkbox" checked>循环</label></nav>
+<p>每个分身储存 2 点蓝，只复制原始消耗 ≤1 的攻击。普攻免费，蓄气不补充分身蓝量；高耗攻击由本体释放。蓝量耗尽后完成最后一次攻击，再以白烟退场。未来技能沿用同一施放入口与技能元数据。</p>
+</main>
+<script>
+const $=id=>document.getElementById(id),bar=$('timeline'),pen=$('stage').getContext('2d'),refPen=$('reference').getContext('2d'),cache=new Map()
+let data,selected,images,refs,frame=0,active=false,last=0,remainder=0,revision=0,referenceAge=0
+const notes={
+ 'melee-single-0':'三人独立接近同一目标，按先后顺序出拳并返回各自站位。',
+ 'melee-many-0':'双方先从正式技能入口召唤分身，本体与对应分身分配不同接战位置。',
+ 'ranged-single-0':'本体和两个分身从各自出手点发出气波，共同攻击单一目标。',
+ 'ranged-many-0':'三枚气波分别指向本体和两个分身，按实际命中触发消失。',
+ 'exhaustion-0':'分身各消耗 1 点蓝。随后本体正常蓄气，分身不恢复蓝量。',
+ 'exhaustion-1':'本体蓄气后第二次施放气波。分身用完最后 1 点蓝，攻击完成后消失。',
+ 'high-cost-0':'龟波气功原始消耗 2 点，两个分身保持待机，不参与施法、不扣蓝。',
+ 'cross-costume-0':'通过写轮眼复制对方的十字弩，按实际技能切换斯巴达舞装，分身各自射出一箭。'
+}
+async function loadImages(paths,progress){
+ const result=new Array(paths.length);let next=0,done=0
+ async function worker(){while(next<paths.length){const index=next++,image=new Image();image.src=paths[index]+location.search;await image.decode();result[index]=image;progress?.(++done,paths.length)}}
+ await Promise.all(Array.from({length:4},worker));return result
+}
+function playing(value){active=value;last=performance.now();remainder=0;$('play').textContent=value?'暂停':'播放'}
+function drawReference(seconds){
+ const marks=data.reference.frames
+ let index=marks.findIndex((mark,i)=>mark.time<=seconds&&(i===marks.length-1||marks[i+1].time>seconds))
+ if(index<0)index=0
+ refPen.drawImage(refs[index],0,0,374,210)
+ $('reference-time').value=`${marks[index].time.toFixed(3)} s · 原片摘录`
+}
+function show(index){
+ if(!images)return
+ frame=Math.max(0,Math.min(images.length-1,Math.round(index)))
+ pen.drawImage(images[frame],0,0)
+ bar.value=frame
+ const sample=selected.frames[frame]
+ $('position').value=`${frame+1} / ${images.length} · ${sample.time.toFixed(3)} s`
+ bar.setAttribute('aria-valuetext',$('position').value)
+ const energy=selected.prepared[0].clone_energy.map((n,i)=>n<0?'—':selected.exhausted[0].includes(i)&&sample.visible_units[0]===0?'已耗尽':`${n} / 2`).join(' · ')
+ $('stats').textContent=`我方分身蓝量（本次扣费后） ${energy}　｜　可见分身 ${sample.visible_units[0]} : ${sample.visible_units[1]}　｜　飞行弹丸 ${sample.projectiles.length}`
+ if(!$('reference-original').checked)drawReference(frame/Math.max(1,images.length-1)*(data.reference.duration-.001))
+}
+async function select(){
+ playing(false);const token=++revision
+ for(const id of ['play','previous','next','timeline'])$(id).disabled=true
+ selected=data.scenarios.find(item=>item.id===$('scenario').value)
+ $('case-note').textContent=notes[selected.id]
+ images=null;frame=0
+ try{
+  if(!cache.has(selected.id))cache.set(selected.id,loadImages(selected.frames.map(item=>item.image),(n,total)=>{if(token===revision)$('status').textContent=`载入 ${n} / ${total}`}))
+  const loaded=await cache.get(selected.id)
+  if(token!==revision)return
+  images=loaded;bar.max=images.length-1;show(0);$('status').textContent=''
+  for(const id of ['play','previous','next','timeline'])$(id).disabled=false
+ }catch(error){$('status').textContent='实景加载失败';console.error(error)}
+}
+$('scenario').onchange=select
+$('play').onclick=()=>{if(frame===images.length-1)show(0);playing(!active)}
+$('previous').onclick=()=>{playing(false);show(frame-1)}
+$('next').onclick=()=>{playing(false);show(frame+1)}
+bar.oninput=()=>{playing(false);show(+bar.value)}
+$('reference-original').onchange=()=>{referenceAge=0;if(!$('reference-original').checked)show(frame)}
+function tick(now){
+ const elapsed=Math.max(0,now-last);last=now
+ if(refs&&$('reference-original').checked){referenceAge=(referenceAge+elapsed/1000)%data.reference.duration;drawReference(referenceAge)}
+ if(active&&images){remainder+=elapsed*.06*Number($('rate').value);const step=Math.floor(remainder);remainder-=step;if(step){if(frame+step>=images.length&&!$('loop').checked){show(images.length-1);playing(false)}else show((frame+step)%images.length)}}
+ requestAnimationFrame(tick)
+}
+async function initialize(){
+ try{
+  data=await fetch('combat.json'+location.search).then(response=>response.json())
+  $('source').href=data.reference.url
+  $('scenario').replaceChildren(...data.scenarios.map(item=>new Option(item.label,item.id)))
+  refs=await loadImages(data.reference.frames.map(item=>item.image));drawReference(0)
+  await select()
+ }catch(error){$('status').textContent='资料加载失败';console.error(error)}
+}
+initialize();requestAnimationFrame(tick)
+</script>
+</html>

@@ -1,0 +1,46 @@
+extends SceneTree
+func _initialize() -> void:
+ var args: PackedStringArray = OS.get_cmdline_user_args()
+ var plan_script: Script = load(args[0])
+ for count: int in [3, 8, 32]:
+  var fixture: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(args[1] + "/melee-%d.json" % count))
+  var starts := PackedVector2Array([Vector2(-1.9608732, 0)])
+  var columns: int = ceili(sqrt(float(count - 1)))
+  for index: int in count - 1:
+   if count == 3:
+    var direction: float = -1.0 if index == 0 else 1.0
+    starts.append(starts[0] + Vector2(-.20 * direction * .00628485 / .0052, .78 * direction * .00628485 / .0052))
+   else:
+    starts.append(starts[0] + Vector2(-(.85 + index / columns), (float(index % columns) - (columns - 1) * .5) * 1.05))
+  var reaches := PackedFloat32Array()
+  reaches.resize(count)
+  reaches.fill(141.0 * .00628485)
+  var plan: RefCounted = plan_script.new()
+  plan.build(starts, Vector2(1.9608732, 0), reaches)
+  var difference: float = 0.0
+  var timing: float = 0.0
+  var nearest_difference: float = 0.0
+  var counts: Dictionary = {}
+  for index: int in count:
+   timing = maxf(timing, absf(plan.tracks[index].contact_at + 1.0/60.0 - float(fixture.tracks[index].contact)))
+  for frame: Dictionary in fixture.frames:
+   if not frame.has("actors"):
+    continue
+   var best: float = INF
+   var best_shift: int = 0
+   var tick: int = roundi(float(frame.time) / (1.0 / 60.0))
+   for shift: int in [-1, 0, 1]:
+    var error: float = 0.0
+    var points: PackedVector2Array = plan.frames[clampi(tick + shift, 0, plan.frames.size() - 1)]
+    for index: int in count:
+     error = maxf(error, points[index].distance_to(Vector2(frame.actors[index][0], frame.actors[index][1])))
+    if error < best:
+     best = error
+     best_shift = shift
+   counts[best_shift] = counts.get(best_shift, 0) + 1
+   nearest_difference = maxf(nearest_difference, best)
+  print("HISTORY_MATCH count=", count, " duration=", plan.duration, " expected=", fixture.duration, " max_position_error_with_one_tick_tolerance=", nearest_difference, " sample_shifts=", counts, " max_contact_error=", timing)
+  if timing > .00001 or absf(plan.duration - float(fixture.duration)) > .00001 or nearest_difference > .0001:
+   quit(1)
+   return
+ quit()

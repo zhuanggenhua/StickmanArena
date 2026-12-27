@@ -1,0 +1,71 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>替身术 · 施放动作参考</title>
+<style>body{margin:0;background:#142333}canvas{display:block;width:100%}</style>
+<canvas id="arena" width="1280" height="720"></canvas>
+<script>
+const params=new URLSearchParams(location.search);
+const vanish=Number(params.get('vanish')),release=Number(params.get('release')),duration=Number(params.get('length'));
+const ctx=document.querySelector('canvas').getContext('2d');
+let data,time=0,caption='',mode='original';
+function stroke(points,color,width){
+  ctx.strokeStyle=ctx.fillStyle=color;ctx.lineWidth=width;
+  for(const [i,p] of points.entries()){
+    if(!p)continue;
+    if(points[i-1]){ctx.beginPath();ctx.moveTo(...points[i-1]);ctx.lineTo(...p);ctx.stroke()}
+    ctx.beginPath();ctx.arc(...p,width,0,Math.PI*2);ctx.fill();
+  }
+}
+function drawPose(p,w){
+  for(const chain of [[p.head,p.neck,p.hip],[p.arms.right[0],p.neck,p.arms.left[0]],[p.legs.right[0],p.hip,p.legs.left[0]]])
+    stroke(chain,'#ffdc83',w);
+  for(const part of [p.legs,p.arms]){
+    stroke(part.right,'#ff5378',w);
+    stroke(part.left,'#38defd',w);
+  }
+  if(p.radius){
+    ctx.strokeStyle='#ffdc83';ctx.beginPath();ctx.arc(...p.head,p.radius,0,Math.PI*2);ctx.stroke();
+  }
+}
+function label(str,x,y,color='#e9f2fb'){
+  ctx.font='26px sans-serif';ctx.fillStyle=color;ctx.textAlign='center';ctx.fillText(str,x,y);
+}
+
+function seek(t){
+  time=Math.min(duration,Math.max(0,t));
+  const age=time-vanish;
+  const tick=!vanish||time<=release?0:age<0?Math.round(18*(time-release)/(vanish-release)):
+    Math.min(48,21+Math.max(0,Math.floor((age-.267)*60+1e-7)));
+  const frame=!vanish?0:age<0?Math.min(8,Math.floor(tick/2)):Math.min(33,9+Math.floor(age*30));
+  const rig=mode==='adapted',trace=mode==='observations',p=data.study.observations[frame];
+  ctx.fillStyle='#142333';ctx.fillRect(0,0,1280,720);
+  ctx.save();
+  if(rig){
+    ctx.translate(640,585);ctx.scale(1.7,1.7);
+    drawPose(data.target[tick],3);
+  }else{
+    ctx.translate(128,0);ctx.scale(.8,.8);ctx.drawImage(data.cels[frame].img,0,0);
+    if(trace&&p) p.forEach((chain,i)=>stroke(chain,i===0?'#ffdc83':i%2?'#ff5378':'#38defd',6));
+  }
+  ctx.restore();
+  let note=!vanish?'本场没有来袭 · 原片起点定格，不触发替身':
+    time<release?'等待来袭 · 原片定格':age<0?'异角色压身参考 · 按实际来袭调速':
+    age<.267?'替身木与烟雾 · 实机人物隐藏':age<.7?'低身重现 · 按项目转向并起身':'身后待机 · 原片后续跑离未采用';
+  caption=rig?'忍者骨架 · 第 '+tick+' 拍':'原片第 '+frame+' 帧 · '+(data.study.start+frame/30).toFixed(3)+' 秒'+(frame===33||!frame?' 定格':'');
+  label(caption,640,610);
+  if(trace)label(p?'压身与重现可见关节 · 被挡部位不补线':'非标点帧 · 保留完整画面',640,652,'#7adff2');
+  label(note,640,695,'#ffda89');
+  return time;
+}
+const ready=(async()=>{
+ const res=await fetch('substitution-motion.json');
+ if(!res.ok)throw Error('缺少替身术原片帧');
+ data=await res.json();
+ data.cels=Array.from({length:34},(_,i)=>({src:'ninja-substitution/reference/'+String(i).padStart(2,'0')+'.webp'}));
+ await Promise.all(Object.values(data.cels).map(async c=>{
+   c.img=new Image();c.img.src=c.src;await c.img.decode();
+ }));
+ seek(0);
+})();
+window.MotionReference={ready,duration:duration,seek,setMode(m){mode=m;seek(time)},status(){return {caption}}};
+</script>

@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>气波播放</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#11151e;color:#eaf0fb;font:14px system-ui}header,nav{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:12px 18px;background:#1a2231}h1{font-size:19px;margin:0 18px 0 0}select,button{font:inherit;background:#29364a;color:inherit;border:1px solid #52647b;padding:6px 10px;border-radius:5px}a{color:#80d5ff}#timeline{flex:1;min-width:160px}main{padding:12px 18px}video{display:block;width:100%;max-height:calc(100vh - 215px);background:#090d14;object-fit:contain}#stats,#note{margin:8px 0;color:#b9c9dc}#contacts{display:flex;gap:6px;flex-wrap:wrap}#contacts button{font-size:12px;padding:4px 8px}output{font-variant-numeric:tabular-nums}
+.comparison{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px 12px}
+.comparison figure{display:grid;grid-row:span 3;grid-template-rows:subgrid;align-items:start;margin:0;min-width:0}
+.comparison figcaption{display:flex;align-items:center;align-self:end;gap:4px 10px;flex-wrap:wrap}
+.comparison figcaption label{display:block;min-width:0;width:100%}
+.comparison .view-option{display:inline-flex;align-items:center;gap:4px;width:auto;font-size:12px;cursor:pointer}
+#closeup{margin:0;accent-color:#efaa76}
+#stage-view,.refstack,#target-study{position:relative;width:100%;aspect-ratio:16/9;background:#090d14;overflow:hidden}
+#stage,.refstack img,.refstack canvas{display:block;width:100%;height:100%;max-height:none;object-fit:contain}
+.refstack canvas{position:absolute;inset:0;pointer-events:none}
+#stage-view.closeup video{transform:scale(2.35) translateX(var(--review-shift,24%));transform-origin:50% 50%}
+#reference-time,#target-phase,#reference-note,#note{font-size:12px;line-height:1.55;color:#b9c9dc}
+#reference-note{margin:5px 0}
+#reference-take{width:100%;font-size:12px;padding:3px}
+#comparison-note{color:#efb777;font-size:13px;margin:10px 0 4px}
+.source-review{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:start}
+.web-review{container-type:inline-size}
+#websource{display:block;border:0;width:100%;height:calc(100cqw * 5 / 12 + 54px)}
+h2{font-size:14px;margin:12px 0 4px}
+.source-links{display:flex;gap:12px;font-size:12px;flex-wrap:wrap}
+body.hub-embed header h1,body.hub-embed header a,body.hub-embed #stats,body.hub-embed #note{display:none}
+body.hub-embed header{padding:4px 0;background:transparent}
+body.hub-embed main{padding:4px 0}
+@media(max-width:590px){
+ .comparison,.source-review{grid-template-columns:minmax(0,1fr);row-gap:5px}
+ .comparison figure+figure{margin-top:10px}
+}
+</style>
+<header><h1 id="heading">气波播放</h1><select id="scenario" aria-label="场景"></select><span id="status">载入实景…</span><a href="../character-action-preview.html#goku/bo">动作目录</a></header>
+<nav><button id="previous">上一帧</button><button id="play">播放</button><button id="next">下一帧</button><input id="timeline" type="range" min="0" max="1" step=".05" value="0" aria-label="进度"><output id="position">0.00 s</output><select id="rate" aria-label="速度"><option value=".25">0.25×</option><option value=".5">0.5×</option><option value="1" selected>1×</option></select><label><input id="loop" type="checkbox" checked>循环</label></nav>
+<main><div class="comparison"><figure><figcaption>Godot 实战 · 05_03舞装 <label class="view-option"><input id="closeup" type="checkbox">动作近景 ×2.35</label></figcaption><div id="stage-view"><video id="stage" playsinline preload="auto"></video></div><div id="contacts"></div></figure><figure id="motion-reference"><figcaption><label>动作与特效原片 <select id="reference-take" aria-label="原片选段"></select></label></figcaption><div class="refstack"><img id="reference-image" alt="龙珠斗士Z气弹完整视口原帧"><canvas id="source-study" aria-label="原帧火柴人线稿"></canvas></div><output id="reference-time"></output></figure><figure><figcaption><span>动作线稿 · 05_03原骨架适配</span></figcaption><canvas id="target-study" width="960" height="540" aria-label="与原帧对应的火柴人动作线稿"></canvas><output id="target-phase"></output></figure></div><div class="source-review"><section class="web-review"><h2>网页成品特效 · 同事件对照</h2><iframe id="websource" title="网页113原始分层" src="bo-reference.html?id=113&amp;impactSize=wide"></iframe></section><section><p id="comparison-note"></p><p id="reference-note"></p><div class="source-links"><a id="original-link" target="_blank" rel="noopener">查看原片来源</a><a href="../../vfx-web/outputs/index.html#113" target="_blank" rel="noopener">网页113成品</a></div><p id="stats"></p><p id="note"></p></section></div></main>
+<script>
+const $=id=>document.getElementById(id),stage=$('stage');
+let data,study,selected,piece=0,revision=0,urls=[],offset=0,playing=false,queue=Promise.resolve(),requested=null,request=0;
+let lastSample;
+$('websource').addEventListener('load',()=>{lastSample=null});
+const referenceImages=new Map();let lastReference='';
+const sourceStudy=$('source-study').getContext('2d'),targetStudy=$('target-study').getContext('2d');
+async function loadReferences(){
+ if(!data.references?.length)throw Error('缺少动作与特效原片登记');
+ data.references.forEach((record,i)=>$('reference-take').add(new Option(record.label,i)));
+ // Start the match immediately. Decode the requested full frame first,
+ // then its neighbours. Selecting another frame must cancel stale paints.
+ queueReference(data.references[0].frames[0][0].image);
+ $('original-link').href=data.references[0].source_url;
+ $('comparison-note').textContent=data.comparison_note;
+}
+function queueReference(file){
+ if(!referenceImages.has(file)){
+  const im=new Image();
+  im.id='reference-image';im.alt=$('reference-image').alt;im.src=file;
+  const task=im.decode().then(()=>im,err=>{
+    referenceImages.delete(file);
+    throw Error('原片解码失败：'+file+' · '+err.message);
+  });
+  referenceImages.set(file,task);
+  task.catch(fail);
+ }
+ return referenceImages.get(file);
+}
+function sampleReference(time,track){
+ if(!data?.references||!track)return;
+ const record=data.references[Number($('reference-take').value)||0],contact=track.flight+track.release;
+ const total=record.frames.reduce((v,f)=>v+f[1],0);
+ let at=time/selected.pieces[piece].duration*total;
+ if(record.timelineEventMap?.length){
+  const events={prepare:0,release:track.release,referenceFlight:track.release+track.flight*.55,contact,impactPeak:contact+.067,impactEnd:contact+.48};
+  const keys=record.timelineEventMap.filter(([key])=>key in events).map(([key,to])=>[events[key],to]);
+  let i=0;while(i<keys.length-2&&time>keys[i+1][0])i++;
+  const [a,b]=[keys[i],keys[i+1]],u=Math.max(0,Math.min(1,(time-a[0])/(b[0]-a[0])));at=a[1]+u*(b[1]-a[1]);
+ }
+ let index=0,start=0;while(index<record.frames.length-1&&at>=start+record.frames[index][1]-1e-6)start+=record.frames[index++][1];
+ const file=record.frames[index][0].image;
+ if(file!==lastReference){
+  lastReference=file;
+  const current=$('reference-image');
+  current.style.visibility='hidden';
+  queueReference(file).then(im=>{
+   if(lastReference!==file)return;
+   im.style.visibility='visible';
+   if(current!==im)current.replaceWith(im);
+  },()=>{if(lastReference===file)$('reference-time').textContent='原片载入失败'});
+  for(const [next] of record.frames.slice(index+1,index+4))queueReference(next.image);
+ }
+ const original=record.sourceTimes?.[index]??record.sourceStart+start;
+ const frameId=Number(file.match(/source-(\d+)\.webp$/)?.[1]||-1),key=study?.keys.find(k=>k.frame===frameId);
+ drawSourceStudy(key);
+ $('reference-time').textContent=`原片 ${original.toFixed(3)} s · 第${frameId}帧 · ${index+1}/${record.frames.length}${key?' · '+(key.torso_facing==='back'?'背侧':'正面')+' · 橙色右臂/青色左臂':''}${key?.inferred.length?' · 虚线为遮挡推断':''}${at>=total-1/30?' · 末帧定格':''}`;
+ $('reference-note').textContent=record.note;
+}
+function stroke(ctx,points,color,width,alpha=1,dashed=false){ctx.save();ctx.globalAlpha=alpha;ctx.strokeStyle=color;ctx.lineWidth=width;ctx.lineCap='round';ctx.lineJoin='round';if(dashed)ctx.setLineDash([9,8]);ctx.beginPath();points.forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y));ctx.stroke();ctx.restore()}
+function drawSourceStudy(key){
+ const c=$('source-study');c.width=1280;c.height=720;sourceStudy.clearRect(0,0,c.width,c.height);if(!key)return;
+ const p=key.points;
+ const segment=(chain,color,width,alpha)=>{for(let i=1;i<chain.length;i++){const a=chain[i-1],b=chain[i];stroke(sourceStudy,[p[a],p[b]],color,width,alpha,key.inferred.includes(a)||key.inferred.includes(b));}};
+ for(const chain of study.chains)segment(chain,'#10161f',12,.9);
+ for(const [chain,color] of [[study.chains[1],'#5de0ff'],[study.chains[2],'#ffb15e']])segment(chain,color,5,.97);
+ for(const [i,[x,y]] of p.entries()){sourceStudy.beginPath();sourceStudy.arc(x,y,i===0?8:5,0,Math.PI*2);sourceStudy.fillStyle=i===0?'#fff':'#11151e';sourceStudy.fill();sourceStudy.strokeStyle=i===0?'#151a21':'#fff';sourceStudy.lineWidth=2;sourceStudy.stroke()}
+}
+function drawTargetStudy(time){
+ const c=$('target-study'),ctx=targetStudy,w=c.width,h=c.height;ctx.clearRect(0,0,w,h);ctx.fillStyle='#f2eee7';ctx.fillRect(0,0,w,h);
+ if(!study)return;
+ const tick=Math.max(0,Math.min(study.joints.length-1,Math.floor(time*study.rate+1e-6))),joints=study.joints[tick];
+ c.dataset.emitter=study.emitter;c.dataset.facing=joints.torso_facing;
+ // One fixed model-space view for the entire action, including idle endpoints.
+ const pts=study.joints.flatMap(j=>[j.head,j.neck,j.hip,...j.shoulders,...j.elbows,...j.wrists,...j.knees,...j.ankles,...j.toes]);
+ const xs=pts.map(p=>p[0]),ys=pts.map(p=>p[1]),scale=Math.min((w-150)/(Math.max(...xs)-Math.min(...xs)+24),(h-100)/(Math.max(...ys)-Math.min(...ys)+24));
+ const ox=w/2-(Math.min(...xs)+Math.max(...xs))/2*scale,oy=h*.87;
+ c.dataset.tick=String(tick);c.dataset.scale=String(scale);c.dataset.ground=String(oy);
+ const map=p=>[ox+p[0]*scale,oy+p[1]*scale],line=(parts,color)=>stroke(ctx,parts.map(map),color,13);
+ ctx.strokeStyle='#c9b9a5';ctx.lineWidth=2;ctx.setLineDash([8,8]);ctx.beginPath();ctx.moveTo(0,oy);ctx.lineTo(w,oy);ctx.stroke();ctx.setLineDash([]);
+ for(const [p,q] of [[joints.head,joints.neck],[joints.neck,joints.hip],[joints.neck,joints.shoulders[0]],[joints.neck,joints.shoulders[1]],[joints.shoulders[0],joints.elbows[0]],[joints.elbows[0],joints.wrists[0]],[joints.shoulders[1],joints.elbows[1]],[joints.elbows[1],joints.wrists[1]],[joints.hip,joints.knees[0]],[joints.knees[0],joints.ankles[0]],[joints.ankles[0],joints.toes[0]],[joints.hip,joints.knees[1]],[joints.knees[1],joints.ankles[1]],[joints.ankles[1],joints.toes[1]]])line([p,q],'#202735');
+ for(const [limb,color] of [[0,'#45bce5'],[1,'#e59038']])for(const p of [joints.shoulders[limb],joints.elbows[limb],joints.wrists[limb]]){const [x,y]=map(p);ctx.beginPath();ctx.arc(x,y,8,0,Math.PI*2);ctx.fillStyle=color;ctx.fill();ctx.lineWidth=3;ctx.strokeStyle='#fff';ctx.stroke()}
+ for(const [limb,color] of [[0,'#45bce5'],[1,'#e59038']])stroke(ctx,[joints.shoulders[limb],joints.elbows[limb],joints.wrists[limb]].map(map),color,7);
+ const [hx,hy]=map(joints.head);ctx.beginPath();ctx.arc(hx,hy,15*scale,0,Math.PI*2);ctx.fillStyle=joints.torso_facing==='back'?'#202735':'#f9f8f4';ctx.fill();ctx.lineWidth=5;ctx.strokeStyle='#202735';ctx.stroke();if(joints.torso_facing==='back'){ctx.strokeStyle='#f9f8f4';ctx.lineWidth=4;ctx.beginPath();ctx.arc(hx,hy,13*scale,-.3,.45);ctx.stroke()}
+ const info=study.runtime_keys.reduce((best,k)=>Math.abs(k.tick-tick)<Math.abs(best.tick-tick)?k:best,study.runtime_keys[0]);$('target-phase').textContent=`${tick===0||tick>=38?'项目待机衔接':info.phase} · ${joints.torso_facing==='back'?'背侧':'正面'} · 右手发波（橙色） · 第${tick}个骨架采样 · ${info.support}`;
+}
+function fail(error){$('status').textContent='载入失败：'+error.message;playing=false;console.error(error)}
+function transport(){const t=requested??offset+stage.currentTime;$('timeline').value=t;$('position').textContent=`${t.toFixed(2)} / ${selected?.duration.toFixed(2)||'0'} s`;$('play').textContent=stage.paused?'播放':'暂停';const track=selected?.tracks.find(e=>e.turn===piece&&e.unit===-1);if(track&&(lastSample?.track!==track||lastSample.time!==t||lastSample.take!==$('reference-take').value)){
+ lastSample={track,time:t,take:$('reference-take').value};
+ sampleReference(t-offset,track);drawTargetStudy(t-offset);$('websource').contentWindow?.postMessage({type:'bo-phase',time:t-offset,release:track.release,flight:track.flight,outbound:track.outbound,hit:track.hit,reflected:track.kind==='reflect'},location.origin)}requestAnimationFrame(transport)}
+async function setPiece(index){piece=index;offset=selected.pieces.slice(0,index).reduce((v,p)=>v+p.duration,0);stage.src=urls[index];stage.poster=selected.pieces[index].poster;stage.load();await new Promise((resolve,reject)=>{stage.addEventListener('loadeddata',resolve,{once:true});stage.addEventListener('error',()=>reject(Error('视频解码失败')),{once:true})});stage.playbackRate=Number($('rate').value)}
+async function seek(time){time=Math.round(Math.max(0,Math.min(selected.duration-.05,time))*20)/20;let start=0,index=0;while(index<selected.pieces.length-1&&time>=start+selected.pieces[index].duration){start+=selected.pieces[index++].duration}if(index!==piece)await setPiece(index);if(stage.seeking)await new Promise(resolve=>stage.addEventListener('seeked',resolve,{once:true}));stage.currentTime=time-start;if(stage.seeking)await new Promise(resolve=>stage.addEventListener('seeked',resolve,{once:true}))}
+function locate(time){playing=false;stage.pause();const own=++request;requested=time;queue=queue.then(()=>seek(time)).then(()=>{if(own===request)requested=null}).catch(error=>{requested=null;fail(error)});return queue}
+function reviewView(){const side=selected?.tracks.find(t=>t.unit===-1)?.side||0;const view=$('stage-view');view.classList.toggle('closeup',$('closeup').checked);view.style.setProperty('--review-shift',side?'-24%':'24%')}
+$('closeup').onchange=reviewView;
+async function choose(index){const own=++revision;playing=false;stage.pause();await queue;urls.forEach(URL.revokeObjectURL);urls=[];selected=data.scenarios[index];reviewView();$('status').textContent='载入实景…';for(const id of ['scenario','play','previous','next','timeline'])$(id).disabled=true;for(const part of selected.pieces){const response=await fetch(part.video);if(!response.ok)throw Error(part.video);urls.push(URL.createObjectURL(await response.blob()))}if(own!==revision)return;await setPiece(0);$('timeline').max=(selected.duration-.05).toFixed(2);$('stats').textContent=`${selected.label} · ${selected.tracks.length} 次接触 · ${selected.rounds.map(t=>t.toFixed(2)).join(' + ')} 秒 · ${selected.render_fps||selected.fps}Hz渲染 / ${selected.fps}Hz留帧`;$('note').textContent=selected.note;$('contacts').replaceChildren();selected.tracks.forEach(track=>{const b=document.createElement('button');b.textContent=`跳至接触 · ${track.contact.toFixed(2)}s ${track.side?'橙':'蓝'}${track.unit<0?'本体':track.unit+1}${track.kind==='reflect'?'返程':''}`;b.onclick=()=>locate(Math.ceil(track.contact*20)/20);$('contacts').append(b)});for(const id of ['scenario','play','previous','next','timeline'])$(id).disabled=false;$('status').textContent='实景已载入'}
+$('scenario').onchange=()=>choose(Number($('scenario').value)).catch(fail);
+$('play').onclick=async()=>{if(!stage.paused){playing=false;stage.pause();return}await queue;if(offset+stage.currentTime>=selected.duration-.06)await seek(0);playing=true;stage.play().catch(fail)};
+$('previous').onclick=()=>locate(offset+stage.currentTime-.05);$('next').onclick=()=>locate(offset+stage.currentTime+.05);$('timeline').oninput=()=>locate(Number($('timeline').value));$('rate').onchange=()=>stage.playbackRate=Number($('rate').value);
+stage.onended=async()=>{if(!playing)return;if(piece<selected.pieces.length-1){await setPiece(piece+1);await stage.play()}else if($('loop').checked){await setPiece(0);await stage.play()}else playing=false};
+(async()=>{if(window.parent!==window)document.body.classList.add('hub-embed');const response=await fetch('ranged.json',{cache:'no-store'});if(!response.ok)throw Error('气波清单不存在');data=await response.json();if(data.motion_study){const studyResponse=await fetch(data.motion_study,{cache:'no-store'});if(!studyResponse.ok)throw Error('动作线稿数据不存在');study=await studyResponse.json();if(study.rig!=='05_03_PF'||!study.runtime_keys?.length)throw Error('动作线稿与05_03舞装数据不匹配')}await loadReferences();document.title=$('heading').textContent=data.title||'影分身 · 气波播放';data.scenarios.forEach((s,i)=>$('scenario').add(new Option(s.label,i)));const index=data.scenarios.findIndex(s=>s.id===(new URLSearchParams(location.search).get('case')||data.default_case));$('scenario').value=String(Math.max(0,index));await choose(Math.max(0,index));transport()})().catch(fail);
+</script></html>

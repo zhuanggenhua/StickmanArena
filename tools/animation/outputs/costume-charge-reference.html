@@ -1,0 +1,62 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>舞装蓄气 · 动作对照</title>
+<style>body{margin:0;background:#142333}canvas{display:block;width:100%}</style>
+<canvas id="arena" width="1280" height="720"></canvas>
+<script>
+const nameId=new URLSearchParams(location.search).get('outfit');
+const ctx=document.querySelector('canvas').getContext('2d');
+const duration=3.1;
+let time=0,mode='original',caption='',data,images;
+function line(points,color,width){
+  if(!points)return;
+  ctx.strokeStyle=ctx.fillStyle=color;ctx.lineWidth=width;
+  ctx.beginPath();
+  for(const [x,y] of points)ctx.lineTo(x,y);
+  ctx.stroke();
+  for(const [x,y] of points){ctx.beginPath();ctx.arc(x,y,width,0,Math.PI*2);ctx.fill()}
+}
+function seek(t){
+  time=Math.max(0,Math.min(duration,t));
+  const tick=Math.round(time*60), sync=data.study.sync;
+  const k=sync.findLastIndex(v=>v[0]<=tick),[a,x]=sync[k],[b,y]=sync[k+1]||sync[k];
+  const index=a===b?x:Math.floor(x+(y-x)*(tick-a)/(b-a));
+  const rig=mode==='adapted',trace=mode==='observations';
+  const frame=images[index],key=data.study.keys[index];
+  const sp=nameId==='spartan';
+  ctx.fillStyle='#142333';ctx.fillRect(0,0,1280,720);
+  ctx.save();
+  if(rig){
+    ctx.translate(640,510);ctx.scale(1.95,1.95);
+    // Target order is 31/25 for the spear rig, 16/7 for front-facing 05_03.
+    const arms=sp?['#ff5378','#38defd']:['#38defd','#ff5378'];
+    data.target[tick].forEach((chain,i)=>line(chain,arms[i]??'#ffdc83',3));
+  }else{
+    ctx.translate(128,0);ctx.scale(1024/frame.width,1024/frame.width);ctx.drawImage(frame,0,0);
+    if(trace&&key){
+      line([key[0],key[1]],'#ffdc83',2);
+      for(const [i,part] of key.slice(2).entries()){
+        if(!part)continue;
+        const points=Array.from({length:part.length/2},(_,j)=>part.slice(j*2,j*2+2));
+        line(points,sp?(i===3?'#fff':'#ffdc83'):['#38defd','#ff5378','#ffdc83','#ffdc83'][i],2);
+      }
+    }
+  }
+  ctx.restore();
+  const held=x===y||tick>sync.at(-1)[0];
+  caption=rig?'实机骨架 · 第 '+tick+' 拍':'原片 '+data.times[index].toFixed(3)+' 秒'+(held?' · 定格':'');
+  const hint=trace?(!key?'非标点帧':'原片可见部分 · 遮挡留空'):rig?'红色右臂 · 蓝色左臂':'连续选帧 · '+(sp?'压矛、举矛':'起势、聚气、消散');
+  ctx.font='25px sans-serif';ctx.textAlign='center';ctx.fillStyle='#fff';
+  ctx.fillText(caption+'     '+hint,640,623);
+  ctx.fillStyle='#ffda89';ctx.fillText(data.study.note,640,676,1230);
+  return time;
+}
+const ready=(async()=>{
+ const res=await fetch('charge-'+nameId+'.json');
+ if(!res.ok)throw Error('缺少舞装蓄气原片');
+ data=await res.json();
+ images=await Promise.all(data.cels.map(async src=>{const im=new Image();im.src=src;await im.decode();return im}));
+ seek(0);
+})();
+window.MotionReference={ready,duration,seek,setMode(m){mode=m;seek(time)},status(){return {caption}}};
+</script>

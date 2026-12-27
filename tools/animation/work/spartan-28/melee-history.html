@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>影分身 · 早期原始录像</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#14191c;color:#eef1e9;font:14px system-ui}header{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:12px;background:#1b2327;border-bottom:1px solid #536068}h1{font-size:19px;margin:0 auto 0 0}button,select{background:#283237;color:#fff;border:1px solid #536068;border-radius:5px;padding:8px;font:inherit}a{color:#edb886}main{max-width:1600px;margin:auto;padding:12px}section{display:grid;grid-template-columns:1fr 1fr;gap:12px}article{min-width:0;border:1px solid #394448;border-radius:7px;overflow:hidden;background:#1b2327}h2{font-size:15px;margin:12px}article select{margin:0 12px 12px;max-width:calc(100% - 24px)}video{width:100%;aspect-ratio:16/9;display:block;background:#101619}p{line-height:1.7;color:#bac8cb;margin:12px}#status{color:#e5bb8b}.source{font-size:12px;overflow-wrap:anywhere}summary{cursor:pointer}@media(max-width:800px){section{grid-template-columns:1fr}}
+</style>
+<header><h1>影分身 · 早期原始录像</h1><button id="play" disabled>从头播放两段</button><button id="pause">全部暂停</button><span id="status">载入…</span><a href="combat.html?case=32">当前实装</a><a href="compare.html">网页出场成品</a></header>
+<main>
+<p>直接由留存的 Godot 原始采集帧生成，未重演、未改动作、未加速。两段各按原始秒数播放，可分别拖动。这里的“最早”只指目前查到并留存完整帧序列的版本，不代表已确认是你认可的基线。</p>
+<section>
+<article><h2>较早记录</h2><select id="left-choice" aria-label="较早录像"></select><video id="left" controls muted playsinline preload="auto"></video><p id="left-info"></p><p id="left-source" class="source"></p></article>
+<article><h2>后续快速接棒记录</h2><select id="right-choice" aria-label="对照录像"></select><video id="right" controls muted playsinline preload="auto"></video><p id="right-info"></p><p id="right-source" class="source"></p></article>
+</section>
+<p>网页检查结果：现存 ninja-clone.html / clone-player.js 实现的是本体与两个分身的结印、白烟和出场站位；没有 32 对 1 多人近战。原对话里的 combat.html 是 Godot 录像播放器。已知旧机器动画工作区路径在本机不存在。</p>
+<details><summary>版本和证据</summary><p id="provenance"></p></details>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+let data;
+const urls={};
+async function choose(side,id){
+ const record=data.records.find(item=>item.id===id),video=$(side);
+ video.pause();$('status').textContent='载入录像…';$('play').disabled=true;
+ const response=await fetch(record.video);
+ if(!response.ok)throw Error('录像载入失败：'+record.video);
+ const url=URL.createObjectURL(await response.blob());
+ video.src=url;video.load();if(urls[side])URL.revokeObjectURL(urls[side]);urls[side]=url;
+ await new Promise((resolve,reject)=>{video.addEventListener('loadedmetadata',resolve,{once:true});video.addEventListener('error',()=>reject(Error('录像解码失败')),{once:true})});
+ $(side+'-info').textContent=record.note+' 共 '+record.frames+' 帧，采集时间 '+record.first_time.toFixed(3)+'–'+record.last_time.toFixed(3)+' 秒。';
+ $(side+'-source').textContent=record.source_capture;
+ $('status').textContent='原始录像已载入';$('play').disabled=false;
+}
+function fail(e){$('status').textContent=e.message;console.error(e)}
+$('pause').onclick=()=>{for(const id of ['left','right'])$(id).pause()};
+$('play').onclick=async()=>{try{for(const id of ['left','right']){$(id).currentTime=0;await $(id).play()}}catch(e){fail(e)}};
+fetch('history.json').then(r=>{if(!r.ok)throw Error('历史清单载入失败');return r.json()}).then(async value=>{
+ data=value;
+ for(const side of ['left','right']){
+  for(const record of data.records)$(side+'-choice').add(new Option(record.label,record.id));
+  $(side+'-choice').onchange=()=>choose(side,$(side+'-choice').value).catch(fail);
+ }
+ $('left-choice').value='first-32';$('right-choice').value='flow-32';
+ $('provenance').textContent=data.provenance;
+ await Promise.all([choose('left','first-32'),choose('right','flow-32')]);
+}).catch(fail);
+</script>
+</html>

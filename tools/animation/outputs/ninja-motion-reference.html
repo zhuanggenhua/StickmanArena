@@ -1,0 +1,59 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>忍者施法原片 · 动作对照</title>
+<style>body{margin:0;background:#142333}canvas{display:block;width:100%}</style>
+<canvas id="arena" width="1280" height="720"></canvas>
+<script>
+const id=new URLSearchParams(location.search).get('action');
+const eye=id==='111',duration=eye?5:2.5;
+const c=document.querySelector('canvas').getContext('2d');
+let data,time=0,mode='original',caption='';
+function mark(points,color,w){
+  c.strokeStyle=c.fillStyle=color;c.lineWidth=w;c.beginPath();
+  points.forEach(p=>c.lineTo(...p));c.stroke();
+  for(const p of points){c.beginPath();c.arc(...p,w,0,2*Math.PI);c.fill()}
+}
+function seek(t){
+ time=Math.min(duration,Math.max(0,t));
+ const tick=Math.round(time*60),shot=data.shots.findLast(s=>s[0]<=time+.000001);
+ const [at,f,img]=shot,rig=mode==='adapted',trace=mode==='observations';
+ const hidden=eye?(f>=17&&f<20||f>21):f>39;
+ const guide=data.guide[eye?(f<5?0:f<7?3:f<17?1:f===20?4:2):f===36?0:f<39?1:2];
+ c.fillStyle='#142333';c.fillRect(0,0,1280,720);c.save();
+ if(rig){
+   c.translate(560,540);c.scale(1.95,1.95);
+   data.target[tick].forEach((v,i)=>mark(v,['#38defd','#ff5378','#ffdc83','#ffdc83','#ffdc83'][i],3));
+ }else{
+   c.translate(128,0);c.scale(1024/img.width,1024/img.width);c.drawImage(img,0,0);
+   if(trace&&!hidden){
+     for(const [part,col] of [['body','#ffdc83'],['legs','#ffdc83'],['near','#ff5378'],['far','#38defd']]){
+       c.strokeStyle=col;c.lineWidth=eye?1.8:2.6;c.stroke(new Path2D(guide[part]));
+     }
+   }
+ }
+ c.restore();
+ const held=eye?shot===data.shots.at(-1)&&time>4.46:time>at+.05;
+ const originalTime=eye?at:(f-1)/30;
+ caption=rig?'05_03 骨架 · 第 '+tick+' 拍':'原片第 '+f+' 帧 · '+originalTime.toFixed(3)+' 秒'+(held?' · 定格':'');
+ c.font='26px sans-serif';c.textAlign='center';c.fillStyle='#fff';
+ c.fillText(caption,640,613);
+ c.fillStyle='#7adff2';
+ c.fillText(trace&&hidden?'强光、遮挡或未标点段 · 保留原图':rig||trace?'按项目骨架映射 · 红色右臂 · 蓝色左臂':'动作原片 · 保留完整画幅',640,652);
+ c.fillStyle='#ffda89';
+ c.fillText(eye?'可见抬手、掩眼与放手 · 闪白及余焰段不推断指法':'第 125 帧三门同框 · 原片缺少最后两门完整退场',640,692);
+ return time;
+}
+const ready=(async()=>{
+ const response=await fetch('ninja-motion-'+id+'.json');
+ if(!response.ok)throw Error('缺少原片选帧');
+ data=await response.json();
+ if(id==='131'){
+   const formation=await fetch('rashomon-formation.json');
+   if(!formation.ok)throw Error('缺少门阵原片选帧');
+   data.shots.push(...await formation.json());
+ }
+ await Promise.all(data.shots.map(async s=>{const im=new Image(); im.src=s[2];await im.decode();s[2]=im}));
+ seek(0);
+})();
+window.MotionReference={ready,duration,seek,setMode(m){mode=m;seek(time)},status(){return {caption}}};
+</script>

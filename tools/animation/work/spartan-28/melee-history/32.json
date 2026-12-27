@@ -1,0 +1,18 @@
+{
+  "id": "32",
+  "label": "对话定位旧版 · return6（源码与录像已核对）",
+  "version": "return6",
+  "captured_date": "2026-12-19",
+  "source_capture": "melee-flow-90d63963-83cc-4cca-b9f5-b4bda49c17e5/melee-32.json",
+  "source_capture_sha256": "933731ed426267fb81df97b37ebfd68cb196ceb1967fb8b38b52188714169ead",
+  "offset": 0.05,
+  "duration": 8.35,
+  "fps": 20,
+  "frames": 169,
+  "video": "return6-32.mp4",
+  "poster": "return6-32.webp",
+  "sampling": "Original 20 Hz Godot capture, no re-enactment. Recorded coordinates match the recovered source within one 60 Hz rounding tick.",
+  "provenance_note": "从原对话 11:26:20 UTC 的改动重建 return6；3/8/32 人全部43次接触和时长吻合，记录脚点误差小于0.000002（原60Hz时间取整容差一帧）。用户随后要求进入多对多，不冒称已获本轮视觉认可。",
+  "evidence": "history-recovery.md",
+  "role": "historical-evidence"
+}

@@ -18,7 +18,13 @@ metadata:
 
 “武装”是“舞装”的口语简称。经典模式用 `roster.gd` 判断开放角色，用 `costumes.gd` 的 INITIAL 判断初始舞装，用 BINDINGS 判断技能换装。战士初始为斯巴达，动漫人初始为武道服。忍者由技能切入。小丑与崇高假身是未开放头像。统一预览按制作对象归档，露比试装未接入经典模式，不能按预览条目推算开场舞装数量。
 
-## 两个工作入口
+## 本机统一验收入口
+
+当前工程把动画工作区放在仓库内的 `tools/animation/`。从[统一验收](http://127.0.0.1:8766/outputs/character-action-preview.html#review)进入。默认版本以正式战斗的技能分派为准。重制取代旧版时，在角色目录的正式动作标记 `currentFor`，并把 `outputs/review.js` 同编号的首个入口切到该动作。历史对照放到版本选择中。实机录制与网页参考各自核对来源和时长。角色页、统一页、缓存媒体是三个检查点。
+
+[动作与服装检查](../../../.agents/skills/game-graphics/animation-reference.md#rigged-stick-figure-costumes)同样适用于没有更换舞装的返修。下列旧机器路径仅供追溯。
+
+## 原工作机的两个入口
 
 - 正式游戏在 `E:/zhanggenhua/temp/project/xubodang`，当前分支 main。先查 Git 状态，保留已有改动。玩法目标看[新版用户故事](../../../docs/新版用户故事.md)。Godot 中已接入的效果以运行入口为准。
 - 当前动画工作区在 `C:/Users/Administrator/Documents/Codex/2026-11-18/e-zhanggenhua-temp-project-xubodang`。下文相对路径以这里为根。网页源文件在 `work/spartan-28/`，角色与动作目录在 `outputs/character-action-preview.html`，单项生成页由脚本重建。只打开 Godot 仓库不会带上这份工作区。

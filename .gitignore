@@ -20,6 +20,8 @@ Thumbs.db
 /server/dist/
 /.agents/skills/sprite-gen/docs/assets/*.gif
 /tools/animation/outputs/*/stage/
+/tools/animation/outputs/clone-godot/combat/
+/tools/animation/outputs/clone-godot/reference/
 /tools/animation/outputs/*/index.html
 /tools/animation/outputs/*/body-*.png
 /tools/animation/outputs/*/contact.png

@@ -5,6 +5,8 @@ description: 按实际游戏或动画参考制作、修复和验收游戏特效�
 
 # 游戏特效制作
 
+同名共享入口（skill-live-v1）。先读 D:/codex-home/skills/game-vfx/SKILL.md，按症状使用其 references/reconstruction.md。项目内素材、角色、场地与验收入口仍按下文执行。共享修正按全局同名技能机制维护。
+
 用户要求找参考或延续技能批次时，先走[项目参考核验](../game-graphics/animation-reference.md#action-reference-search)，再筛选本地实现和资产。
 
 战斗特效制作与复审走[整回合反馈验收](../../../.spec/knowledge/standards/testing.md#整回合反馈验收)，区分原片持姿和命中顿帧。

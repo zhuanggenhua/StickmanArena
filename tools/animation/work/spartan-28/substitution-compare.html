@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>替身术 · 网页与 Godot 对照</title>
+<style>
+:root{color-scheme:dark;background:#141719;color:#eef0ee;font:14px/1.45 system-ui,"Microsoft YaHei UI",sans-serif;accent-color:#efaa76}
+*{box-sizing:border-box}
+body{margin:0;padding:10px;background:#141719}
+main{max-width:1500px;margin:auto}
+header{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:0 0 8px}
+h1{font-size:16px;margin:0}
+a{color:#efaa76;text-decoration:none}
+.views{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+article{min-width:0;border:1px solid #343b3e;border-radius:5px;overflow:hidden;background:#1c2023}
+article header{padding:6px 8px;margin:0;font-size:12px;color:#dfe2df}
+iframe{display:block;width:100%;aspect-ratio:16/9;height:auto;border:0;background:#141719}
+.transport{display:flex;align-items:center;gap:7px;margin-top:8px}
+.transport button,.transport select{min-height:30px;padding:3px 8px;border:1px solid #41484b;border-radius:4px;background:#22272a;color:#eef0ee}
+.transport input[type=range]{flex:1;min-width:40px}
+output{white-space:nowrap;font-variant-numeric:tabular-nums;color:#a5adad}
+@media(max-width:420px){body{padding:5px}.views{gap:4px}article header{font-size:11px;padding:5px}.transport{gap:4px}.transport button,.transport select{padding:2px 5px;font-size:12px}output{font-size:11px}}
+</style>
+<main>
+  <header>
+    <h1>替身术 · 网页成品 / Godot 实景</h1>
+    <span><a href="../ninja-substitution.html" target="_blank" rel="noopener">单独打开网页</a>　<a href="index.html" target="_blank" rel="noopener">单独打开 Godot 实景</a></span>
+  </header>
+  <section class="views">
+    <article>
+      <header>原网页成品 · 原动作与特效</header>
+      <iframe id="web" title="原网页替身术成品" src="../ninja-substitution.html?v=20261219-6"></iframe>
+    </article>
+    <article>
+      <header>Godot 实景 · 当前游戏实现</header>
+      <iframe id="godot" title="Godot 替身术实景" src="index.html?v=20261219-6"></iframe>
+    </article>
+  </section>
+  <nav class="transport">
+    <button id="previous" type="button">上一帧</button>
+    <button id="play" type="button">播放</button>
+    <button id="next" type="button">下一帧</button>
+    <input id="timeline" type="range" min="0" max="67" value="0" aria-label="同步进度">
+    <output id="position"></output>
+    <select id="rate" aria-label="播放速度"><option value=".25">0.25×</option><option value=".5">0.5×</option><option value="1" selected>1×</option></select>
+    <label><input id="loop" type="checkbox" checked>循环</label>
+  </nav>
+</main>
+<script>
+const $=id=>document.getElementById(id)
+const frames={web:$('web'),godot:$('godot')}
+const count=68
+const bar=$('timeline')
+let active=false,frame=0,previous=0,remainder=0,ready=false,waitId
+
+function webFrame(stageFrame){
+  return stageFrame+30
+}
+
+function player(iframe){
+  try{return iframe.contentDocument?.querySelector('#timeline')||null}catch{return null}
+}
+
+function seekChildren(stageFrame){
+  const web=player(frames.web),godot=player(frames.godot)
+  if(!web||!godot)return
+  web.value=String(webFrame(stageFrame))
+  godot.value=String(stageFrame)
+  web.dispatchEvent(new Event('input',{bubbles:true}))
+  godot.dispatchEvent(new Event('input',{bubbles:true}))
+  $('position').value=`${stageFrame+1} / ${count} · 网页 ${webFrame(stageFrame)+1} / 132`
+  bar.setAttribute('aria-valuetext',$('position').value)
+}
+
+function show(next){
+  frame=Math.max(0,Math.min(count-1,Math.round(next)))
+  bar.value=String(frame)
+  seekChildren(frame)
+}
+
+function pauseChild(iframe){
+  const button=iframe.contentDocument?.querySelector('#play')
+  if(button?.textContent.includes('暂停'))button.click()
+}
+
+function initialize(){
+  const web=player(frames.web),godot=player(frames.godot)
+  if(!web||!godot||web.disabled||godot.disabled||typeof web.oninput!=="function"||typeof godot.oninput!=="function"||!frames.godot.contentDocument.querySelector("#stage-link")?.getAttribute("href")){waitId=setTimeout(initialize,120);return}
+  pauseChild(frames.web)
+  pauseChild(frames.godot)
+  ready=true
+  $('play').disabled=false
+  $('previous').disabled=false
+  $('next').disabled=false
+  bar.disabled=false
+  show(frame)
+}
+
+for(const iframe of Object.values(frames))iframe.addEventListener('load',()=>{
+  try{
+    const style=document.createElement('style')
+    style.textContent='html,body{height:100%;background:#141719!important}body{padding:0!important;max-width:none!important;margin:0!important}main{display:flex!important;align-items:center;justify-content:center;height:100%}main>:not(#stage){display:none!important}#stage{display:block!important;width:100%!important;height:auto!important;margin:0!important;border-radius:0!important;max-height:100%;object-fit:contain}'
+    iframe.contentDocument.head.append(style)
+  }catch{}
+  clearTimeout(waitId)
+  if(!ready)initialize()
+})
+
+function setPlaying(value){
+  active=value
+  previous=performance.now()
+  remainder=0
+  $('play').textContent=active?'暂停':'播放'
+}
+
+function tick(now){
+  if(active&&ready){
+    remainder+=(now-previous)*.06*Number($('rate').value)
+    const step=Math.floor(remainder)
+    remainder-=step
+    if(step){
+      if(frame+step>=count){
+        if($('loop').checked)show((frame+step)%count)
+        else{show(count-1);setPlaying(false)}
+      }else show(frame+step)
+    }
+  }
+  previous=now
+  requestAnimationFrame(tick)
+}
+
+$('play').onclick=()=>{
+  if(!ready)return
+  if(!active&&frame===count-1)show(0)
+  setPlaying(!active)
+}
+$('previous').onclick=()=>{setPlaying(false);show(frame-1)}
+$('next').onclick=()=>{setPlaying(false);show(frame+1)}
+bar.oninput=()=>{setPlaying(false);show(Number(bar.value))}
+for(const id of ['play','previous','next','timeline'])$(id).disabled=true
+frames.web.addEventListener('load',()=>{if(!ready)initialize()})
+frames.godot.addEventListener('load',()=>{if(!ready)initialize()})
+requestAnimationFrame(tick)
+</script>

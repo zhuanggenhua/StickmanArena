@@ -66,6 +66,14 @@ class ActionSources(unittest.TestCase):
             with self.assertRaises(ValueError):
                 verify(dict(ref,observed=marks))
 
+    def test_missing_form_or_reversed_mapping_blocks_charge(self):
+        fx = self.bank["142"]["fx"]
+        form = fx["clips"]["form_clip"]
+        for change,reason in [({"file":"missing.mp4"},"指定片段缺失"),
+                              ({"keys":list(reversed(form["keys"]))},"片段时序")]:
+            with self.assertRaisesRegex(ValueError,reason):
+                verify(dict(fx,clips={"form_clip":dict(form,**change)}))
+
     def test_truncated(self):
         with self.assertRaisesRegex(ValueError,"帧数"):
             verify(dict(self.entry["fx"],span=[0,16,18]))

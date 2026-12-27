@@ -5,8 +5,23 @@ import numpy as np
 import cv2
 from pack_stage import pack,pages,sweep_size
 
+def check_fan(tick, width, height, area, peak):
+    # impact_spatial.gdshader: f=floor(age*5.5+.01), age=(tick-10)/11.
+    # f=2 opens the fan. f=3 narrows it (1.12 -> 1.0), thins each
+    # splinter and increases the centre gap before the last fragments.
+    assert 80 <= height <= 106, ('wrong burst height', tick, height)
+    if tick < 16:
+        assert width >= 80 and area > 0, ('missing second burst', tick, width)
+        return width, area
+    peak_width, peak_area = peak
+    assert abs(width - peak_width / 1.12) <= 3, ('wrong fan taper', tick, width, peak_width)
+    assert .35 <= area / peak_area <= .63, ('missing fan decay', tick, area, peak_area)
+    return peak
+
+
 def check_wake(d):
     """Independent pass checks on 1280x720 real captures, at both ticks of a hold."""
+    peak = None
     for i in range(26):
         def shot(layer):
             src=d/f'spartan-26-{i+1:02}{layer}.png'
@@ -19,6 +34,10 @@ def check_wake(d):
         combined=shot('')
         wind=(attack-clean).max(2)>65
         impact=(strike-clean).max(2)>65
+        if i in (9,10):
+            hp=(combined[35:50,735:840,2]>155).sum()
+            field=(combined[527:570,944:1040].min(2)>215).sum()
+            assert (hp>900)==(i<10) and (field>100)==(i<10), ('early or late HP / charge',i,hp,field)
         if not 10<=i<18:
             assert not wind.any(), ('stray wake',i)
         else:
@@ -49,7 +68,7 @@ def check_wake(d):
             if i<14:
                 assert 50<=height<=74, ('initial contact size',i,height)
             else:
-                assert 80<=height<=106 and np.ptp(xx)>=80, ('missing second burst',i,height)
+                peak = check_fan(i, int(np.ptp(xx)), int(height), xx.size, peak)
         if i in (10,11):
             assert impact[430:443,915:928].sum()>90, ('missed initial tip',i)
         if i in range(12,18):

@@ -15,7 +15,7 @@
 ```powershell
 godot --headless --path . --editor --import --no-mcp
 godot --headless --path . --quit-after 2 --no-mcp
-foreach ($case in 'impact','charge','duel_round','gf_host') {
+foreach ($case in 'impact','charge','clone','clone_combat','melee_formation','melee_exchange','duel_round','gf_host') {
     godot --headless --path . --script "res://tools/tests/${case}_checks.gd" --no-mcp
 }
 node .spec/tools/lumio/spec-lint.mjs .
@@ -27,12 +27,25 @@ Windows 上先导入 Godot 工程。以下命令从项目根目录运行，首�
 
 ```powershell
 python -B tools/animation/rebuild.py D:/GodotEngine/Godot_v4.7.2-stable_win64.exe martial-light
-python -m http.server 8766 --bind 127.0.0.1 --directory tools/animation
+powershell -NoProfile -ExecutionPolicy Bypass -File tools/animation/preview-service.ps1 Install
 ```
 
-打开 [统一对照](http://127.0.0.1:8766/outputs/character-action-preview.html#goku/attack)。换机版目录只列本机重建过的项目。当前支持 martial-light、gi-dash、spartan-thrust、spartan-run、ninja-punch、ninja-run。重新制作姿态后还需同步相应线稿及参考数据。完整历史预览仍在原工作区。
+打开 [统一对照](http://127.0.0.1:8766/outputs/character-action-preview.html#goku/attack)。换机版目录只列本机重建过的项目。当前支持 martial-light、gi-dash、spartan-thrust、spartan-run、ninja-punch、ninja-run、ninja-substitution、kaioken-godot、clone-godot、clone-combat。重新制作姿态后还需同步相应线稿及参考数据。完整历史预览仍在原工作区。
+
+预览由 Windows 计划任务 `StickmanArena Preview` 托管，当前用户登录时自动启动，使用无窗口 Python，仅监听本机 `127.0.0.1:8766`。服务与 GPT 会话、启动它的终端分开运行；关闭 GPT 后原链接仍可用。首次安装运行一次 `Install`，平时无需重复启动；Python 路径变更后可再次 `Install`。仓库搬家前先从原路径 `Stop`，在任务计划程序中核实并移除本项目的旧任务，再从新路径安装。电脑关机、用户注销和本地文件缺失时无法访问，换机后仍需恢复文件并安装任务。
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File tools/animation/preview-service.ps1 Status
+powershell -NoProfile -ExecutionPolicy Bypass -File tools/animation/preview-service.ps1 Stop
+powershell -NoProfile -ExecutionPolicy Bypass -File tools/animation/preview-service.ps1 Start
+```
+
+日志在 `%LOCALAPPDATA%/StickmanArena/preview/server.log`，自动轮转。脚本遇到其他服务占用端口、或其他工作区占用同名任务时会报错，不会结束无关进程。`Stop` 停止当前服务，下一次登录仍会自动启动。
 
 
 ## 已上传的独立网页成品
 
 [替身术原版网页](../tools/animation/outputs/ninja-substitution.html) 已从动画工作区迁移，可在统一预览的「忍者 → 替身术」打开。原始 HTML 和 ninja-band.png 一并保留；HTML 内的姿势图和特效均嵌入页面。原片链接在线时可播放。页面的本地 PNG 依赖随仓库提供。
+
+
+影分身近战统一使用「忍者 → 影分身 · 近战编排」入口，多对一与多对多可在同一人数下拉框切换，默认 8 对 3。场景、参考、采集与重建说明见[特效交接的预览与采集](../.spec/knowledge/features/vfx-handoff.md#预览与采集)。网页只回放正式战斗独立桌面采集的完整 Godot 视口。

@@ -25,9 +25,11 @@ metadata:
 |------|--------|
 | [`features/_TEMPLATE.md`](features/_TEMPLATE.md) | 新功能文档模板——新增功能记录时照此建,放对 领域 / 模块 |
 
+| [`features/forgotten-land.md`](features/forgotten-land.md) | 遗忘之地的世界观，设计舞装、舞台、英雄之旅与沿途遭遇时查。 |
 | [`features/stickman-production.md`](features/stickman-production.md) | 骨骼火柴人、舞装制作与统一预览。 |
 | [`features/stickman-parts.md`](features/stickman-parts.md) | 原包 90 套舞装、分件检索和绑定核对。 |
 | [`features/vfx-handoff.md`](features/vfx-handoff.md) | 游戏特效、网页候选和跨机交接资料，改演出或换电脑前查。 |
+| [`features/web-migration-repair-20261225.md`](features/web-migration-repair-20261225.md) | 网页迁移中气焰居中、光束尺度与太阳拳动作的当前实现和验收边界，续做或排查这些项时查。 |
 
 ## lessons(经验教训 · 复发问题暂存区)
 

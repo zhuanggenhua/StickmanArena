@@ -26,9 +26,19 @@ def copy_reference_if_changed(source, target):
     # need no write; changed or missing files must still copy (and surface errors).
     source, target = Path(source), Path(target)
     if target.is_file() and source.stat().st_size == target.stat().st_size:
-        if source.read_bytes() == target.read_bytes():
-            return str(target)
+        with source.open("rb") as left, target.open("rb") as right:
+            for block in iter(lambda: left.read(262144), b""):
+                if block != right.read(len(block)):
+                    break
+            else:
+                if not right.read(1):
+                    return str(target)
     return shutil.copy2(source, target)
+
+def publish_tree(source, target, **options):
+    options.setdefault("copy_function", copy_reference_if_changed)
+    options.setdefault("ignore", shutil.ignore_patterns("__pycache__", "*.pyc"))
+    return shutil.copytree(source, target, **options)
 
 rules = {}
 for line in (out/"vfx-worklist.md").read_text(encoding="utf-8").splitlines():
@@ -38,7 +48,7 @@ for line in (out/"vfx-worklist.md").read_text(encoding="utf-8").splitlines():
 rules["141"]="由黑发普通态聚气，金发形态从气焰中显现，随后维持强化。"
 moves = {}
 drawings = {}
-shutil.copytree(here / "art", dest / "art", dirs_exist_ok=True)
+publish_tree(here / "art", dest / "art", dirs_exist_ok=True)
 stock = json.loads((here/"warrior-refs/stock.json").read_text(encoding="utf-8"))
 effect_metadata = json.loads((here/"source-effects.json").read_text(encoding="utf-8"))
 effect_names = {
@@ -82,7 +92,7 @@ def effect_reference(name, start, duration):
 
 for group, entries in names.items():
     folder = group + "-refs"
-    shutil.copytree(here / folder, dest / folder, dirs_exist_ok=True)
+    publish_tree(here / folder, dest / folder, dirs_exist_ok=True)
     refs = json.loads((here / folder / "refs.json").read_text(encoding="utf-8-sig"))
     for entry in entries.split():
         key = entry[:3]
@@ -105,7 +115,7 @@ for group, entries in names.items():
                          effects=[effect_reference(*recipe) for recipe in effect_recipes[key]])
 
 sun_dir=here/"sun-reference"
-shutil.copytree(sun_dir,dest/sun_dir.name,dirs_exist_ok=True,copy_function=copy_reference_if_changed)
+publish_tree(sun_dir,dest/sun_dir.name,dirs_exist_ok=True,copy_function=copy_reference_if_changed)
 moves["040"].update(duration=3.6,reviewFps=60,
     motionInfo="沿用网页战士的准备与挥出两张姿势。仅对照特效，角色与机位保持横版。",
     rule="光粒向剑身汇聚，挥出后金光沿场地推进。命中升起光柱，格挡在盾面散开，落空飞出。",
@@ -118,7 +128,7 @@ moves["040"].update(duration=3.6,reviewFps=60,
         eventMap=[[name,i/25+1e-7] for name,i in zip(("start","gather","ready","release","front","contact","flash","spire","fade","end"),(0,80,191,196,210,290,298,375,400,403))])])
 
 flight_dir=here/"flight-reference"
-shutil.copytree(flight_dir,dest/flight_dir.name,dirs_exist_ok=True,copy_function=copy_reference_if_changed)
+publish_tree(flight_dir,dest/flight_dir.name,dirs_exist_ok=True,copy_function=copy_reference_if_changed)
 moves["122"]["effects"][0]["label"]="旧版对照 · 脚下烟尘"
 moves["122"].update(reviewFps=60,duration=4,
     motionInfo="沿用项目待机、旧蓄力和单张抬膝姿势。游戏机位固定，来袭气弹只用于检验躲避高度。",
@@ -135,20 +145,20 @@ moves["122"].update(reviewFps=60,duration=4,
 # available, with the source identity changing at the same stage boundary.
 moves["041"]["reference"]["followup"] = {**moves["012"]["reference"],"start":1.15}
 crossbow_refs = json.loads((here/"crossbow-reference/references.json").read_text(encoding="utf-8"))
-shutil.copytree(here/"crossbow-reference",dest/"crossbow-reference",dirs_exist_ok=True)
+publish_tree(here/"crossbow-reference",dest/"crossbow-reference",dirs_exist_ok=True)
 for ref in crossbow_refs:
     ref["url"]="crossbow-reference/"+ref["url"]
     ref["frames"]=[["crossbow-reference/"+url,duration] for url,duration in ref["frames"]]
 moves["012"]["reviewRefs"]=crossbow_refs
 moves["041"]["reviewRefs"]=crossbow_refs
 potion_refs=json.loads((here/"potion-reference/references.json").read_text(encoding="utf-8"))
-shutil.copytree(here/"potion-reference",dest/"potion-reference",dirs_exist_ok=True)
+publish_tree(here/"potion-reference",dest/"potion-reference",dirs_exist_ok=True)
 for ref in potion_refs:
     ref["url"]="potion-reference/"+ref["url"]
     ref["frames"]=[["potion-reference/"+url,duration] for url,duration in ref["frames"]]
 moves["010"]["reviewRefs"]=potion_refs
 substitution_refs=json.loads((here/"substitution-reference/references.json").read_text(encoding="utf-8"))
-shutil.copytree(here/"substitution-reference",dest/"substitution-reference",dirs_exist_ok=True,
+publish_tree(here/"substitution-reference",dest/"substitution-reference",dirs_exist_ok=True,
                 copy_function=copy_reference_if_changed)
 for ref in substitution_refs:
     ref["url"]="substitution-reference/"+ref["url"]
@@ -172,7 +182,7 @@ moves["112"]["effects"]=[dict(
     note="保留原弧形发束、短眼、橙色双襟、双层蓝腰带与圆鞋；在720像素画布绘制完整起手、控球及受击姿态，整帧导出。动作是参考意图的横版改编，非原片逐帧临摹，未裁切PNG肢体拼接或变形。")]
 moves["112"]["rule"]="原认可形象：收手聚气、抬球引到身前，低身放出；手势带动六路快速穿击，分向受击，末击贯穿飞离并回收。"
 tracking_refs=json.loads((here/"tracking-reference/references.json").read_text(encoding="utf-8"))
-shutil.copytree(here/"tracking-reference",dest/"tracking-reference",dirs_exist_ok=True)
+publish_tree(here/"tracking-reference",dest/"tracking-reference",dirs_exist_ok=True)
 for ref in tracking_refs:
     ref["url"]="tracking-reference/"+ref["url"]
     ref["frames"]=[["tracking-reference/"+url,duration] for url,duration in ref["frames"]]
@@ -200,7 +210,7 @@ if ki_refs.exists():
                     raise ValueError("参考单帧实际为动画文件："+url)
     ref_dest=dest/"ki-blast-reference"
     ref_dest.mkdir(exist_ok=True)
-    shutil.copytree(ki_refs.parent,ref_dest/"dbfz",dirs_exist_ok=True)
+    publish_tree(ki_refs.parent,ref_dest/"dbfz",dirs_exist_ok=True)
     for ref in extra:
         ref["url"]="ki-blast-reference/dbfz/"+ref["url"]
         ref["frames"]=[["ki-blast-reference/dbfz/"+url,duration] for url,duration in ref["frames"]]
@@ -214,8 +224,8 @@ if (muse/"final-motion.json").exists():
     if not selected.get("microComplete"):
         raise ValueError("Muse 113 touch-up set is incomplete")
     art_dest=dest/"art/ki-muse"
-    shutil.copytree(muse/"final",art_dest,dirs_exist_ok=True)
-    shutil.copy2(muse/"final-motion.json",art_dest/"motion.json")
+    publish_tree(muse/"final",art_dest,dirs_exist_ok=True)
+    copy_reference_if_changed(muse/"final-motion.json",art_dest/"motion.json")
     moves["113"].update(motion="ki-muse/motion.json",fps=selected["fps"],
         duration=selected["duration"],
         rule="认可母版＋DBFZ参考原帧→Muse视频→连续单发选段→造型清稿。转肩单掌发射，胸前接触向四周爆开，收掌至高位戒备；保留视频原生时长，不作为无缝待机循环。")
@@ -245,10 +255,10 @@ muse_v2=here/"ki-reskin-video-v2"
 if (muse_v2/"motion.json").exists():
     new_motion=json.loads((muse_v2/"motion.json").read_text(encoding="utf-8"))
     source=json.loads((muse_v2/"reference-selection.json").read_text(encoding="utf-8"))
-    shutil.copytree(muse_v2,dest/"ki-reskin-video-v2",dirs_exist_ok=True,
+    publish_tree(muse_v2,dest/"ki-reskin-video-v2",dirs_exist_ok=True,
         ignore=shutil.ignore_patterns("__pycache__","*.pyc"))
-    shutil.copytree(muse_v2/"final",dest/"art/ki-muse-v2",dirs_exist_ok=True)
-    shutil.copy2(muse_v2/"motion.json",dest/"art/ki-muse-v2/motion.json")
+    publish_tree(muse_v2/"final",dest/"art/ki-muse-v2",dirs_exist_ok=True)
+    copy_reference_if_changed(muse_v2/"motion.json",dest/"art/ki-muse-v2/motion.json")
     seconds=new_motion["duration"]
     prefix="ki-reskin-video-v2/"
     main_ref=dict(label="动作原片 · HDBZ悟空完整单发（27原生帧）",
@@ -288,7 +298,7 @@ moves["113"].update(
 
 # 120: the observed first Taiyoken cast is the default effect reference.
 solar=json.loads((here/"solar-reference/source.json").read_text(encoding="utf-8"))
-shutil.copytree(here/"solar-reference",dest/"solar-reference",dirs_exist_ok=True)
+publish_tree(here/"solar-reference",dest/"solar-reference",dirs_exist_ok=True)
 moves["120"].update(
     effects=[],defaultReference=2,reviewFps=60,
     previewStatus="太阳拳 · 实机闪光重做候选 · 旧动作占位",
@@ -305,7 +315,7 @@ moves["120"].update(
 # 121 copies an existing effect; its eye activation and copying-result references
 # have separate, explicit coverage rather than pretending one clip contains both.
 sharingan_root=here/"sharingan-reference"
-shutil.copytree(sharingan_root,dest/"sharingan-reference",dirs_exist_ok=True)
+publish_tree(sharingan_root,dest/"sharingan-reference",dirs_exist_ok=True)
 sharingan_eye=json.loads((sharingan_root/"eye/source.json").read_text(encoding="utf-8"))
 sharingan_game=json.loads((sharingan_root/"clash/source.json").read_text(encoding="utf-8"))
 sharingan_un2=json.loads((sharingan_root/"un2/source.json").read_text(encoding="utf-8"))
@@ -340,7 +350,7 @@ moves["121"].update(
 # Keep the historical poses and old particle clip selectable, never the default.
 charge_dir=here/"charge-reference"
 charge=json.loads((charge_dir/"source.json").read_text(encoding="utf-8"))
-shutil.copytree(charge_dir,dest/charge_dir.name,dirs_exist_ok=True,copy_function=copy_reference_if_changed)
+publish_tree(charge_dir,dest/charge_dir.name,dirs_exist_ok=True,copy_function=copy_reference_if_changed)
 moves["003"]["effects"][0]["label"]="旧版对照 · 掌前聚点"
 moves["003"].update(reviewFps=60, duration=3.1,
     rule="全身起气，风带从腰侧向外掠过。停止蓄气时脚下先断流，余焰继续上升。",
@@ -384,7 +394,7 @@ for name, src in {
 html = (here/"player.html").read_text(encoding="utf-8")
 for name in ["moves.js","common.js","warrior.js","anime.js","sokidan.js","ki-blast-volume.js","ki-pressure-mesh.js","ki-blast-layers.js","vfx-sprite-particles.js","ki-blast-particles.js","ki-blast.js","solar-flare.js","sharingan-material.js","sharingan.js","charge-fx.js","charge-volume.js","substitution.js","flight.js","sunlight.js","player.js"]:
     if name != "moves.js":
-        shutil.copy2(here/name,dest/name)
+        copy_reference_if_changed(here/name,dest/name)
     html = html.replace("remaining/"+name+'"',"remaining/"+name+"?v="+stamp(dest/name)+'"')
 assets_hash = hashlib.sha256()
 for p in sorted(dest.rglob("*")):
@@ -395,12 +405,12 @@ html = html.replace("__ASSETS__", assets_hash.hexdigest()[:12])
 
 # Generation evidence stays in the same numbered move's version menu.
 if (here/"ki-reskin-video-v1/muse-clear-palm.mp4").exists():
-    shutil.copytree(here/"ki-reskin-video-v1",dest/"ki-reskin-video-v1",dirs_exist_ok=True,
+    publish_tree(here/"ki-reskin-video-v1",dest/"ki-reskin-video-v1",dirs_exist_ok=True,
                     ignore=shutil.ignore_patterns("__pycache__", "*.pyc"))
-    shutil.copy2(here/"muse-review.html",out/"ki-muse-review.html")
+    copy_reference_if_changed(here/"muse-review.html",out/"ki-muse-review.html")
 
 if (here/"ki-reskin-video-v2/review-player.json").exists():
-    shutil.copytree(here/"ki-reskin-video-v2",dest/"ki-reskin-video-v2",dirs_exist_ok=True,
-                    ignore=shutil.ignore_patterns("__pycache__", "*.pyc"))
-    shutil.copy2(here/"complete-video-review.html",out/"ki-complete-review.html")
+    if not (muse_v2/"motion.json").exists():
+        publish_tree(muse_v2,dest/"ki-reskin-video-v2",dirs_exist_ok=True)
+    copy_reference_if_changed(here/"complete-video-review.html",out/"ki-complete-review.html")
 

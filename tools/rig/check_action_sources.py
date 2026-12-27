@@ -1,5 +1,6 @@
 """Fail before pose authoring. Verify media and coverage, not visual truth."""
 import argparse
+import hashlib
 import json
 import subprocess
 from pathlib import Path
@@ -45,6 +46,14 @@ def verify(ref, *, new_motion=False):
                 require("warrior-refs" not in path.parts, "项目旧素材不能充当独立原片")
         verify_binding(section, new_motion)
     verify_media(ref, ROOT, extra=external)
+    for clip in ref.get("clips", {}).values():
+        media = ROOT / "tools/animation/vfx-web/outputs" / clip["file"]
+        require(media.is_file() and hashlib.sha256(media.read_bytes()).hexdigest()==clip["sha256"],
+                "指定片段缺失或版本不符 " + clip["label"])
+        if "keys" in clip:
+            times, frames = zip(*clip["keys"], strict=True)
+            require(list(times)==sorted(set(times)) and list(frames)==sorted(set(frames))
+                    and frames[0]==0 and frames[-1]==clip["frames"]-1, "片段时序不完整")
 
 
 def check(ids, tracks=("motion","fx"), *, new_motion=False):

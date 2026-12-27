@@ -33,17 +33,33 @@ void fragment(){
     float alpha = texel.a*reveal*(1.-exitForm);
     float edge = at.x+.046*sin(at.y*30.+time*8.)+.024*sin(at.y*55.-time*13.);
     alpha *= smoothstep(.05,.30,edge);
-    if(near_side){
-        // Carry the chin and lower mane across the rear leg, leaving the
-        // reaching hands in the open mouth. Soften only the contact band.
-        float lip = 6.+smoothstep(27.,89.,v.y)*39.;
-        alpha *= 1.-smoothstep(lip-18.,lip+20.,v.x);
-    }
-    if(alpha<.005)discard;
     float heat = smoothstep(.5,.94,time)*(1.-smoothstep(1.63,1.99,time));
     float light = .89+.036*sin(time*14.+mane*3.)+.045*mane+.056*heat;
     vec3 color = texel.rgb*vec3(1.06,.94,.81)*light;
     color += vec3(.13,.065,.017)*mane*smoothstep(.16,.85,texel.r);
+    if(near_side){
+        // A continuous translucent cheek passes over the still-animated figure.
+        // Two flame fronts meet at the jaw hinge, then peel away on release.
+        float flow=sin(jaw.y*.065-time*9.+jaw.x*.036);
+        float curl=sin(jaw.x*.11+time*6.+jaw.y*.034);
+        float reach=1.-smoothstep(18.,58.,abs(jaw.y-19.));
+        float tip=56.+flow*5.+curl*3.+.15*max(jaw.y,0.)+reach*28.;
+        float field=1.-smoothstep(tip-27.,tip+8.,jaw.x);
+        field*=smoothstep(-93.,-41.,jaw.x)*(1.-smoothstep(110.,138.,jaw.y));
+        field*=smoothstep(-91.,-43.,jaw.y);
+        float wrap=smoothstep(0.,.65,reveal)*(1.-smoothstep(.0,.8,exitForm));
+        float sweep=smoothstep(-26.,12.,abs(jaw.y-14.)-82.*(1.-wrap)+flow*4.+17.);
+        float veil=field*wrap*sweep;
+        float streak=pow(max(0.,sin(jaw.y*.12+flow*1.45-jaw.x*.094+time*4.)),5.);
+        vec3 gold=mix(vec3(1.,.54,.09),vec3(1.17,1.,.53),.55+.14*flow+.28*streak);
+        float coat=veil*(.68+.08*streak+.19*reach*smoothstep(15.,45.,jaw.x));
+        alpha*=1.-smoothstep(-35.,20.,jaw.x);
+        alpha*=1.-.27*veil;
+        float composite=alpha+coat*(1.-alpha);
+        color=(color*alpha+gold*coat*(1.-alpha))/max(.001,composite);
+        alpha=composite;
+    }
+    if(alpha<.005)discard;
     ALBEDO = transported(color*alpha);
     ALPHA = alpha;
 }

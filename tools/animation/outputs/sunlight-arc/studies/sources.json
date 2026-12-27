@@ -1,0 +1,998 @@
+[
+  {
+    "id": "glowRail",
+    "name": "星穹铁道",
+    "url": "https://www.bilibili.com/video/BV1v5udzXEEt/?p=80",
+    "title": "80 Saber_哔哩哔哩_bilibili",
+    "meta": {
+      "w": 576,
+      "h": 360,
+      "d": 11
+    },
+    "note": "剑上十字闪光、地面被照亮后升起的光柱。原片以特写和远景交替，末段切回人物。",
+    "keys": [
+      [
+        0,
+        0.1
+      ],
+      [
+        32,
+        1
+      ],
+      [
+        56,
+        3
+      ],
+      [
+        65,
+        3.8
+      ],
+      [
+        73,
+        4.2
+      ],
+      [
+        78,
+        5.8
+      ],
+      [
+        80,
+        6.2
+      ],
+      [
+        85,
+        6.6
+      ],
+      [
+        89,
+        7
+      ],
+      [
+        92,
+        7.4
+      ],
+      [
+        96,
+        7.8
+      ],
+      [
+        107,
+        8.2
+      ],
+      [
+        119,
+        8.6
+      ],
+      [
+        135,
+        9
+      ],
+      [
+        158,
+        10
+      ]
+    ],
+    "samples": [
+      {
+        "file": "glowRail/000.jpg",
+        "t": 0.1
+      },
+      {
+        "file": "glowRail/001.jpg",
+        "t": 0.5
+      },
+      {
+        "file": "glowRail/002.jpg",
+        "t": 1
+      },
+      {
+        "file": "glowRail/003.jpg",
+        "t": 1.5
+      },
+      {
+        "file": "glowRail/004.jpg",
+        "t": 2
+      },
+      {
+        "file": "glowRail/005.jpg",
+        "t": 2.5
+      },
+      {
+        "file": "glowRail/006.jpg",
+        "t": 3
+      },
+      {
+        "file": "glowRail/007.jpg",
+        "t": 3.4
+      },
+      {
+        "file": "glowRail/008.jpg",
+        "t": 3.8
+      },
+      {
+        "file": "glowRail/009.jpg",
+        "t": 4.2
+      },
+      {
+        "file": "glowRail/010.jpg",
+        "t": 4.6
+      },
+      {
+        "file": "glowRail/011.jpg",
+        "t": 5
+      },
+      {
+        "file": "glowRail/012.jpg",
+        "t": 5.4
+      },
+      {
+        "file": "glowRail/013.jpg",
+        "t": 5.8
+      },
+      {
+        "file": "glowRail/014.jpg",
+        "t": 6.2
+      },
+      {
+        "file": "glowRail/015.jpg",
+        "t": 6.6
+      },
+      {
+        "file": "glowRail/016.jpg",
+        "t": 7
+      },
+      {
+        "file": "glowRail/017.jpg",
+        "t": 7.4
+      },
+      {
+        "file": "glowRail/018.jpg",
+        "t": 7.8
+      },
+      {
+        "file": "glowRail/019.jpg",
+        "t": 8.2
+      },
+      {
+        "file": "glowRail/020.jpg",
+        "t": 8.6
+      },
+      {
+        "file": "glowRail/021.jpg",
+        "t": 9
+      },
+      {
+        "file": "glowRail/022.jpg",
+        "t": 9.5
+      },
+      {
+        "file": "glowRail/023.jpg",
+        "t": 10
+      }
+    ]
+  },
+  {
+    "id": "glowLink",
+    "name": "EXTELLA LINK",
+    "url": "https://www.bilibili.com/video/BV12W411J7QY/?p=12",
+    "title": "Saber阿尔托莉雅·潘德拉贡_哔哩哔哩_bilibili",
+    "meta": {
+      "w": 640,
+      "h": 360,
+      "d": 81
+    },
+    "note": "向上拢的金色流线、脚下亮区与放出时的地面碎片。镜头里的方块留在原片。",
+    "keys": [
+      [
+        0,
+        28.6
+      ],
+      [
+        29,
+        29
+      ],
+      [
+        41,
+        29.8
+      ],
+      [
+        55,
+        30.6
+      ],
+      [
+        66,
+        32
+      ],
+      [
+        76,
+        34
+      ],
+      [
+        80,
+        34.5
+      ],
+      [
+        87,
+        36
+      ],
+      [
+        92,
+        37.5
+      ],
+      [
+        110,
+        38
+      ],
+      [
+        144,
+        41.1
+      ]
+    ],
+    "samples": [
+      {
+        "file": "glowLink/000.jpg",
+        "t": 28.6
+      },
+      {
+        "file": "glowLink/001.jpg",
+        "t": 29
+      },
+      {
+        "file": "glowLink/002.jpg",
+        "t": 29.4
+      },
+      {
+        "file": "glowLink/003.jpg",
+        "t": 29.8
+      },
+      {
+        "file": "glowLink/004.jpg",
+        "t": 30.2
+      },
+      {
+        "file": "glowLink/005.jpg",
+        "t": 30.6
+      },
+      {
+        "file": "glowLink/006.jpg",
+        "t": 31
+      },
+      {
+        "file": "glowLink/007.jpg",
+        "t": 31.5
+      },
+      {
+        "file": "glowLink/008.jpg",
+        "t": 32
+      },
+      {
+        "file": "glowLink/009.jpg",
+        "t": 32.5
+      },
+      {
+        "file": "glowLink/010.jpg",
+        "t": 33
+      },
+      {
+        "file": "glowLink/011.jpg",
+        "t": 33.5
+      },
+      {
+        "file": "glowLink/012.jpg",
+        "t": 34
+      },
+      {
+        "file": "glowLink/013.jpg",
+        "t": 34.5
+      },
+      {
+        "file": "glowLink/014.jpg",
+        "t": 35
+      },
+      {
+        "file": "glowLink/015.jpg",
+        "t": 35.5
+      },
+      {
+        "file": "glowLink/016.jpg",
+        "t": 36
+      },
+      {
+        "file": "glowLink/017.jpg",
+        "t": 36.5
+      },
+      {
+        "file": "glowLink/018.jpg",
+        "t": 37
+      },
+      {
+        "file": "glowLink/019.jpg",
+        "t": 37.5
+      },
+      {
+        "file": "glowLink/020.jpg",
+        "t": 38
+      },
+      {
+        "file": "glowLink/021.jpg",
+        "t": 39
+      },
+      {
+        "file": "glowLink/022.jpg",
+        "t": 40.2
+      },
+      {
+        "file": "glowLink/023.jpg",
+        "t": 41.1
+      }
+    ]
+  },
+  {
+    "id": "glowArcade",
+    "name": "FGO 街机",
+    "url": "https://www.bilibili.com/video/BV1iv411Y7yM/?p=1",
+    "title": "【Fate/Grand Order Arcade/FGO街机】阿尔托莉雅·潘德拉贡（Saber）骑士王、亚瑟王 宝具动画演示 【1080p60fps】_哔哩哔哩_bilibili",
+    "meta": {
+      "w": 640,
+      "h": 360,
+      "d": 15
+    },
+    "note": "按挥剑、波前逼近、切到受击方、贯穿、纵向爆发对齐。游戏向右。",
+    "keys": [
+      [
+        0,
+        0.74
+      ],
+      [
+        36,
+        2.58
+      ],
+      [
+        52,
+        4.42
+      ],
+      [
+        64,
+        5.64
+      ],
+      [
+        72,
+        7.48
+      ],
+      [
+        76,
+        9
+      ],
+      [
+        77,
+        9.1
+      ],
+      [
+        78,
+        9.2
+      ],
+      [
+        79,
+        9.27
+      ],
+      [
+        80,
+        9.35
+      ],
+      [
+        81,
+        9.4
+      ],
+      [
+        82,
+        9.46
+      ],
+      [
+        83,
+        9.52
+      ],
+      [
+        84,
+        9.58
+      ],
+      [
+        85,
+        9.64
+      ],
+      [
+        86,
+        9.7
+      ],
+      [
+        87,
+        9.76
+      ],
+      [
+        88,
+        9.84
+      ],
+      [
+        89,
+        9.94
+      ],
+      [
+        90,
+        10.55
+      ],
+      [
+        91,
+        10.62
+      ],
+      [
+        92,
+        10.78
+      ],
+      [
+        93,
+        10.86
+      ],
+      [
+        94,
+        10.94
+      ],
+      [
+        95,
+        11.02
+      ],
+      [
+        96,
+        11.05
+      ],
+      [
+        99,
+        11.16
+      ],
+      [
+        109,
+        11.78
+      ],
+      [
+        110,
+        12.39
+      ],
+      [
+        121,
+        13
+      ],
+      [
+        132,
+        13.62
+      ]
+    ],
+    "samples": [
+      {
+        "file": "glowArcade/000.jpg",
+        "t": 0.74
+      },
+      {
+        "file": "glowArcade/001.jpg",
+        "t": 1.35
+      },
+      {
+        "file": "glowArcade/002.jpg",
+        "t": 2.58
+      },
+      {
+        "file": "glowArcade/003.jpg",
+        "t": 3.8
+      },
+      {
+        "file": "glowArcade/004.jpg",
+        "t": 4.42
+      },
+      {
+        "file": "glowArcade/005.jpg",
+        "t": 5.03
+      },
+      {
+        "file": "glowArcade/006.jpg",
+        "t": 5.36
+      },
+      {
+        "file": "glowArcade/007.jpg",
+        "t": 5.64
+      },
+      {
+        "file": "glowArcade/008.jpg",
+        "t": 6
+      },
+      {
+        "file": "glowArcade/009.jpg",
+        "t": 6.87
+      },
+      {
+        "file": "glowArcade/010.jpg",
+        "t": 7.48
+      },
+      {
+        "file": "glowArcade/011.jpg",
+        "t": 8.1
+      },
+      {
+        "file": "glowArcade/012.jpg",
+        "t": 8.71
+      },
+      {
+        "file": "glowArcade/013.jpg",
+        "t": 9
+      },
+      {
+        "file": "glowArcade/cut-000.jpg",
+        "t": 9.1
+      },
+      {
+        "file": "glowArcade/cut-001.jpg",
+        "t": 9.2
+      },
+      {
+        "file": "glowArcade/cut-002.jpg",
+        "t": 9.27
+      },
+      {
+        "file": "glowArcade/014.jpg",
+        "t": 9.32
+      },
+      {
+        "file": "glowArcade/cut-003.jpg",
+        "t": 9.35
+      },
+      {
+        "file": "glowArcade/cut-004.jpg",
+        "t": 9.4
+      },
+      {
+        "file": "glowArcade/cut-005.jpg",
+        "t": 9.46
+      },
+      {
+        "file": "glowArcade/cut-006.jpg",
+        "t": 9.52
+      },
+      {
+        "file": "glowArcade/cut-007.jpg",
+        "t": 9.58
+      },
+      {
+        "file": "glowArcade/cut-008.jpg",
+        "t": 9.64
+      },
+      {
+        "file": "glowArcade/cut-009.jpg",
+        "t": 9.7
+      },
+      {
+        "file": "glowArcade/cut-010.jpg",
+        "t": 9.76
+      },
+      {
+        "file": "glowArcade/cut-011.jpg",
+        "t": 9.84
+      },
+      {
+        "file": "glowArcade/015.jpg",
+        "t": 9.94
+      },
+      {
+        "file": "glowArcade/016.jpg",
+        "t": 10.55
+      },
+      {
+        "file": "glowArcade/cut-012.jpg",
+        "t": 10.62
+      },
+      {
+        "file": "glowArcade/cut-013.jpg",
+        "t": 10.7
+      },
+      {
+        "file": "glowArcade/cut-014.jpg",
+        "t": 10.78
+      },
+      {
+        "file": "glowArcade/cut-015.jpg",
+        "t": 10.86
+      },
+      {
+        "file": "glowArcade/cut-016.jpg",
+        "t": 10.94
+      },
+      {
+        "file": "glowArcade/cut-017.jpg",
+        "t": 11.02
+      },
+      {
+        "file": "glowArcade/017.jpg",
+        "t": 11.05
+      },
+      {
+        "file": "glowArcade/018.jpg",
+        "t": 11.16
+      },
+      {
+        "file": "glowArcade/019.jpg",
+        "t": 11.78
+      },
+      {
+        "file": "glowArcade/020.jpg",
+        "t": 12.39
+      },
+      {
+        "file": "glowArcade/021.jpg",
+        "t": 13
+      },
+      {
+        "file": "glowArcade/022.jpg",
+        "t": 13.62
+      }
+    ]
+  },
+  {
+    "id": "glowMoon",
+    "name": "月姬格斗",
+    "url": "https://www.bilibili.com/video/BV1nQ4y167ht/?p=1",
+    "title": "【月姬格斗】Type Lumina 全角色终结技操作演示",
+    "meta": {
+      "w": 640,
+      "h": 360,
+      "d": 229
+    },
+    "note": "终结技后半段。白热的主束只有一条，外层金流翻卷。演示为斜上射，本作贴地向前。",
+    "keys": [
+      [
+        42,
+        187.4
+      ],
+      [
+        70,
+        189.5
+      ],
+      [
+        78,
+        189.9
+      ],
+      [
+        80,
+        190.2
+      ],
+      [
+        86,
+        191
+      ],
+      [
+        92,
+        191.4
+      ],
+      [
+        107,
+        191.8
+      ],
+      [
+        116,
+        192.4
+      ],
+      [
+        127,
+        192.8
+      ],
+      [
+        139,
+        193.2
+      ],
+      [
+        165,
+        194
+      ]
+    ],
+    "samples": [
+      {
+        "file": "glowMoon/000.jpg",
+        "t": 187.4
+      },
+      {
+        "file": "glowMoon/001.jpg",
+        "t": 187.6
+      },
+      {
+        "file": "glowMoon/002.jpg",
+        "t": 187.9
+      },
+      {
+        "file": "glowMoon/003.jpg",
+        "t": 188.4
+      },
+      {
+        "file": "glowMoon/004.jpg",
+        "t": 189
+      },
+      {
+        "file": "glowMoon/005.jpg",
+        "t": 189.5
+      },
+      {
+        "file": "glowMoon/006.jpg",
+        "t": 189.9
+      },
+      {
+        "file": "glowMoon/007.jpg",
+        "t": 190.2
+      },
+      {
+        "file": "glowMoon/008.jpg",
+        "t": 190.5
+      },
+      {
+        "file": "glowMoon/009.jpg",
+        "t": 190.8
+      },
+      {
+        "file": "glowMoon/010.jpg",
+        "t": 191
+      },
+      {
+        "file": "glowMoon/011.jpg",
+        "t": 191.2
+      },
+      {
+        "file": "glowMoon/012.jpg",
+        "t": 191.4
+      },
+      {
+        "file": "glowMoon/013.jpg",
+        "t": 191.6
+      },
+      {
+        "file": "glowMoon/014.jpg",
+        "t": 191.8
+      },
+      {
+        "file": "glowMoon/015.jpg",
+        "t": 192
+      },
+      {
+        "file": "glowMoon/016.jpg",
+        "t": 192.2
+      },
+      {
+        "file": "glowMoon/017.jpg",
+        "t": 192.4
+      },
+      {
+        "file": "glowMoon/018.jpg",
+        "t": 192.6
+      },
+      {
+        "file": "glowMoon/019.jpg",
+        "t": 192.8
+      },
+      {
+        "file": "glowMoon/020.jpg",
+        "t": 193
+      },
+      {
+        "file": "glowMoon/021.jpg",
+        "t": 193.2
+      },
+      {
+        "file": "glowMoon/022.jpg",
+        "t": 193.6
+      },
+      {
+        "file": "glowMoon/023.jpg",
+        "t": 194
+      }
+    ]
+  },
+  {
+    "id": "glowFgo",
+    "name": "FGO 手游",
+    "url": "https://www.bilibili.com/video/BV1HQVFzREbz/?p=2",
+    "title": "The Evolution of Saber's Excalibur in Gacha Games_哔哩哔哩_bilibili",
+    "meta": {
+      "w": 640,
+      "h": 360,
+      "d": 81
+    },
+    "note": "按举剑、近景蓄光、后摆、放出、切向对手、闪白与光球爆发对齐。末帧后的回场为本作收势。",
+    "keys": [
+      [
+        14,
+        0.7
+      ],
+      [
+        31,
+        1.2
+      ],
+      [
+        36,
+        2
+      ],
+      [
+        38,
+        2.7
+      ],
+      [
+        41,
+        3.5
+      ],
+      [
+        42,
+        4
+      ],
+      [
+        50,
+        4.7
+      ],
+      [
+        56,
+        5.5
+      ],
+      [
+        62,
+        6
+      ],
+      [
+        63,
+        6.6
+      ],
+      [
+        74,
+        7.4
+      ],
+      [
+        76,
+        8
+      ],
+      [
+        78,
+        8.5
+      ],
+      [
+        79,
+        9
+      ],
+      [
+        80,
+        9.4
+      ],
+      [
+        82,
+        9.8
+      ],
+      [
+        83,
+        10
+      ],
+      [
+        85,
+        10.5
+      ],
+      [
+        88,
+        11
+      ],
+      [
+        89,
+        11.5
+      ],
+      [
+        92,
+        12
+      ],
+      [
+        108,
+        13
+      ],
+      [
+        121,
+        14
+      ],
+      [
+        135,
+        15
+      ]
+    ],
+    "samples": [
+      {
+        "file": "glowFgo/000.jpg",
+        "t": 0.7
+      },
+      {
+        "file": "glowFgo/001.jpg",
+        "t": 1.2
+      },
+      {
+        "file": "glowFgo/002.jpg",
+        "t": 2
+      },
+      {
+        "file": "glowFgo/003.jpg",
+        "t": 2.7
+      },
+      {
+        "file": "glowFgo/004.jpg",
+        "t": 3.5
+      },
+      {
+        "file": "glowFgo/005.jpg",
+        "t": 4
+      },
+      {
+        "file": "glowFgo/006.jpg",
+        "t": 4.7
+      },
+      {
+        "file": "glowFgo/007.jpg",
+        "t": 5.5
+      },
+      {
+        "file": "glowFgo/008.jpg",
+        "t": 6
+      },
+      {
+        "file": "glowFgo/009.jpg",
+        "t": 6.6
+      },
+      {
+        "file": "glowFgo/010.jpg",
+        "t": 7.4
+      },
+      {
+        "file": "glowFgo/011.jpg",
+        "t": 8
+      },
+      {
+        "file": "glowFgo/012.jpg",
+        "t": 8.5
+      },
+      {
+        "file": "glowFgo/013.jpg",
+        "t": 9
+      },
+      {
+        "file": "glowFgo/014.jpg",
+        "t": 9.4
+      },
+      {
+        "file": "glowFgo/015.jpg",
+        "t": 9.8
+      },
+      {
+        "file": "glowFgo/016.jpg",
+        "t": 10
+      },
+      {
+        "file": "glowFgo/017.jpg",
+        "t": 10.5
+      },
+      {
+        "file": "glowFgo/018.jpg",
+        "t": 11
+      },
+      {
+        "file": "glowFgo/019.jpg",
+        "t": 11.5
+      },
+      {
+        "file": "glowFgo/020.jpg",
+        "t": 12
+      },
+      {
+        "file": "glowFgo/021.jpg",
+        "t": 13
+      },
+      {
+        "file": "glowFgo/022.jpg",
+        "t": 14
+      },
+      {
+        "file": "glowFgo/023.jpg",
+        "t": 15
+      }
+    ]
+  }
+]

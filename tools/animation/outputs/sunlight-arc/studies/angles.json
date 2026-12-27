@@ -1,0 +1,631 @@
+[
+  {
+    "id": "range",
+    "name": "动画 · 汇聚景别",
+    "url": "https://www.bilibili.com/video/BV1RA411x7AE/?p=1",
+    "title": "4K60帧Fate/Zero吾王Saber[誓约胜利之剑]EX-calibur 极限画质挑战_哔哩哔哩_bilibili",
+    "note": "草地、岸边和举剑特写展示不同可见范围。按起势、汇聚和抬眼对齐，旁观者与场地只用于判断光点分布。",
+    "keys": [
+      [
+        24,
+        28
+      ],
+      [
+        28,
+        31
+      ],
+      [
+        31,
+        33.5
+      ],
+      [
+        33,
+        36
+      ],
+      [
+        36,
+        38
+      ],
+      [
+        39,
+        41.5
+      ],
+      [
+        41,
+        45
+      ],
+      [
+        43,
+        48
+      ],
+      [
+        45,
+        52
+      ],
+      [
+        46,
+        61
+      ],
+      [
+        48,
+        66
+      ],
+      [
+        50,
+        69
+      ],
+      [
+        54,
+        72
+      ],
+      [
+        58,
+        75
+      ]
+    ],
+    "samples": [
+      {
+        "t": 28,
+        "file": "range/000.jpg"
+      },
+      {
+        "t": 28.5,
+        "file": "range/001.jpg"
+      },
+      {
+        "t": 29,
+        "file": "range/002.jpg"
+      },
+      {
+        "t": 29.5,
+        "file": "range/003.jpg"
+      },
+      {
+        "t": 30,
+        "file": "range/004.jpg"
+      },
+      {
+        "t": 30.5,
+        "file": "range/005.jpg"
+      },
+      {
+        "t": 31,
+        "file": "range/006.jpg"
+      },
+      {
+        "t": 31.5,
+        "file": "range/007.jpg"
+      },
+      {
+        "t": 32,
+        "file": "range/008.jpg"
+      },
+      {
+        "t": 32.5,
+        "file": "range/009.jpg"
+      },
+      {
+        "t": 33,
+        "file": "range/010.jpg"
+      },
+      {
+        "t": 33.5,
+        "file": "range/011.jpg"
+      },
+      {
+        "t": 34,
+        "file": "range/012.jpg"
+      },
+      {
+        "t": 35,
+        "file": "range/013.jpg"
+      },
+      {
+        "t": 36,
+        "file": "range/014.jpg"
+      },
+      {
+        "t": 37,
+        "file": "range/015.jpg"
+      },
+      {
+        "t": 38,
+        "file": "range/016.jpg"
+      },
+      {
+        "t": 41.5,
+        "file": "range/017.jpg"
+      },
+      {
+        "t": 42,
+        "file": "range/018.jpg"
+      },
+      {
+        "t": 43,
+        "file": "range/019.jpg"
+      },
+      {
+        "t": 44,
+        "file": "range/020.jpg"
+      },
+      {
+        "t": 45,
+        "file": "range/021.jpg"
+      },
+      {
+        "t": 46,
+        "file": "range/022.jpg"
+      },
+      {
+        "t": 48,
+        "file": "range/023.jpg"
+      },
+      {
+        "t": 50,
+        "file": "range/024.jpg"
+      },
+      {
+        "t": 52,
+        "file": "range/025.jpg"
+      },
+      {
+        "t": 53,
+        "file": "range/026.jpg"
+      },
+      {
+        "t": 54,
+        "file": "range/027.jpg"
+      },
+      {
+        "t": 55,
+        "file": "range/028.jpg"
+      },
+      {
+        "t": 56,
+        "file": "range/029.jpg"
+      },
+      {
+        "t": 57,
+        "file": "range/030.jpg"
+      },
+      {
+        "t": 58,
+        "file": "range/031.jpg"
+      },
+      {
+        "t": 59,
+        "file": "range/032.jpg"
+      },
+      {
+        "t": 60,
+        "file": "range/033.jpg"
+      },
+      {
+        "t": 61,
+        "file": "range/034.jpg"
+      },
+      {
+        "t": 62,
+        "file": "range/035.jpg"
+      },
+      {
+        "t": 63,
+        "file": "range/036.jpg"
+      },
+      {
+        "t": 64,
+        "file": "range/037.jpg"
+      },
+      {
+        "t": 65,
+        "file": "range/038.jpg"
+      },
+      {
+        "t": 66,
+        "file": "range/039.jpg"
+      },
+      {
+        "t": 67,
+        "file": "range/040.jpg"
+      },
+      {
+        "t": 68,
+        "file": "range/041.jpg"
+      },
+      {
+        "t": 69,
+        "file": "range/042.jpg"
+      },
+      {
+        "t": 70,
+        "file": "range/043.jpg"
+      },
+      {
+        "t": 71,
+        "file": "range/044.jpg"
+      },
+      {
+        "t": 72,
+        "file": "range/045.jpg"
+      },
+      {
+        "t": 73,
+        "file": "range/046.jpg"
+      },
+      {
+        "t": 74,
+        "file": "range/047.jpg"
+      },
+      {
+        "t": 75,
+        "file": "range/048.jpg"
+      }
+    ]
+  },
+  {
+    "id": "lateral",
+    "name": "动画 · 侧向贯穿",
+    "url": "https://www.bilibili.com/video/BV1t4411z7sD/?p=1",
+    "title": "黑saber对战B叔！全程高能！_哔哩哔哩_bilibili",
+    "note": "黑色圣剑的另一场战斗。用斜向与侧向镜头区分剑光和沿途爆炸，只参考空间关系。颜色、雷电和地表破坏不采用。",
+    "keys": [
+      [
+        65,
+        129.4
+      ],
+      [
+        73,
+        131.3
+      ],
+      [
+        78,
+        134
+      ],
+      [
+        80,
+        135.5
+      ],
+      [
+        84,
+        136.25
+      ],
+      [
+        89,
+        138
+      ],
+      [
+        91,
+        139.6
+      ],
+      [
+        92,
+        139.9
+      ],
+      [
+        99,
+        140.5
+      ],
+      [
+        108,
+        141.5
+      ],
+      [
+        110,
+        141.75
+      ],
+      [
+        121,
+        143
+      ],
+      [
+        132,
+        145
+      ],
+      [
+        145,
+        148
+      ]
+    ],
+    "samples": [
+      {
+        "t": 129.4,
+        "file": "lateral/000.jpg"
+      },
+      {
+        "t": 129.8,
+        "file": "lateral/001.jpg"
+      },
+      {
+        "t": 130,
+        "file": "lateral/002.jpg"
+      },
+      {
+        "t": 130.5,
+        "file": "lateral/003.jpg"
+      },
+      {
+        "t": 131.3,
+        "file": "lateral/004.jpg"
+      },
+      {
+        "t": 132,
+        "file": "lateral/005.jpg"
+      },
+      {
+        "t": 132.5,
+        "file": "lateral/006.jpg"
+      },
+      {
+        "t": 133.5,
+        "file": "lateral/007.jpg"
+      },
+      {
+        "t": 134,
+        "file": "lateral/008.jpg"
+      },
+      {
+        "t": 135,
+        "file": "lateral/009.jpg"
+      },
+      {
+        "t": 135.5,
+        "file": "lateral/010.jpg"
+      },
+      {
+        "t": 136,
+        "file": "lateral/011.jpg"
+      },
+      {
+        "t": 136.25,
+        "file": "lateral/012.jpg"
+      },
+      {
+        "t": 137,
+        "file": "lateral/013.jpg"
+      },
+      {
+        "t": 138,
+        "file": "lateral/014.jpg"
+      },
+      {
+        "t": 138.5,
+        "file": "lateral/015.jpg"
+      },
+      {
+        "t": 139,
+        "file": "lateral/016.jpg"
+      },
+      {
+        "t": 139.3,
+        "file": "lateral/017.jpg"
+      },
+      {
+        "t": 139.6,
+        "file": "lateral/018.jpg"
+      },
+      {
+        "t": 139.9,
+        "file": "lateral/019.jpg"
+      },
+      {
+        "t": 140,
+        "file": "lateral/020.jpg"
+      },
+      {
+        "t": 140.3,
+        "file": "lateral/021.jpg"
+      },
+      {
+        "t": 140.5,
+        "file": "lateral/022.jpg"
+      },
+      {
+        "t": 140.75,
+        "file": "lateral/023.jpg"
+      },
+      {
+        "t": 141,
+        "file": "lateral/024.jpg"
+      },
+      {
+        "t": 141.25,
+        "file": "lateral/025.jpg"
+      },
+      {
+        "t": 141.5,
+        "file": "lateral/026.jpg"
+      },
+      {
+        "t": 141.75,
+        "file": "lateral/027.jpg"
+      },
+      {
+        "t": 142,
+        "file": "lateral/028.jpg"
+      },
+      {
+        "t": 142.25,
+        "file": "lateral/029.jpg"
+      },
+      {
+        "t": 142.5,
+        "file": "lateral/030.jpg"
+      },
+      {
+        "t": 142.75,
+        "file": "lateral/031.jpg"
+      },
+      {
+        "t": 143,
+        "file": "lateral/032.jpg"
+      },
+      {
+        "t": 143.5,
+        "file": "lateral/033.jpg"
+      },
+      {
+        "t": 144,
+        "file": "lateral/034.jpg"
+      },
+      {
+        "t": 145,
+        "file": "lateral/035.jpg"
+      },
+      {
+        "t": 148,
+        "file": "lateral/036.jpg"
+      }
+    ]
+  },
+  {
+    "id": "cross",
+    "name": "动画 · 陆地对招",
+    "url": "https://www.bilibili.com/video/BV1Ai421Z7gG/?p=1",
+    "title": "EX咖喱棒 VS EA乖离剑_哔哩哔哩_bilibili",
+    "note": "交锋和回切握剑近景。仅对照白芯、金缘和接触点，另一招的红光与碰撞后的扇面不用于推断自由飞行。",
+    "keys": [
+      [
+        65,
+        133
+      ],
+      [
+        74,
+        135
+      ],
+      [
+        79,
+        137
+      ],
+      [
+        92,
+        138
+      ],
+      [
+        100,
+        139
+      ],
+      [
+        112,
+        142
+      ],
+      [
+        120,
+        146
+      ],
+      [
+        127,
+        148
+      ],
+      [
+        138,
+        151
+      ],
+      [
+        145,
+        153
+      ],
+      [
+        151,
+        156
+      ]
+    ],
+    "samples": [
+      {
+        "t": 133,
+        "file": "cross/000.jpg"
+      },
+      {
+        "t": 134,
+        "file": "cross/001.jpg"
+      },
+      {
+        "t": 135,
+        "file": "cross/002.jpg"
+      },
+      {
+        "t": 136,
+        "file": "cross/003.jpg"
+      },
+      {
+        "t": 137,
+        "file": "cross/004.jpg"
+      },
+      {
+        "t": 138,
+        "file": "cross/005.jpg"
+      },
+      {
+        "t": 139,
+        "file": "cross/006.jpg"
+      },
+      {
+        "t": 140,
+        "file": "cross/007.jpg"
+      },
+      {
+        "t": 141,
+        "file": "cross/008.jpg"
+      },
+      {
+        "t": 142,
+        "file": "cross/009.jpg"
+      },
+      {
+        "t": 143,
+        "file": "cross/010.jpg"
+      },
+      {
+        "t": 144,
+        "file": "cross/011.jpg"
+      },
+      {
+        "t": 145,
+        "file": "cross/012.jpg"
+      },
+      {
+        "t": 146,
+        "file": "cross/013.jpg"
+      },
+      {
+        "t": 147,
+        "file": "cross/014.jpg"
+      },
+      {
+        "t": 148,
+        "file": "cross/015.jpg"
+      },
+      {
+        "t": 149,
+        "file": "cross/016.jpg"
+      },
+      {
+        "t": 150,
+        "file": "cross/017.jpg"
+      },
+      {
+        "t": 151,
+        "file": "cross/018.jpg"
+      },
+      {
+        "t": 152,
+        "file": "cross/019.jpg"
+      },
+      {
+        "t": 153,
+        "file": "cross/020.jpg"
+      },
+      {
+        "t": 154,
+        "file": "cross/021.jpg"
+      },
+      {
+        "t": 155,
+        "file": "cross/022.jpg"
+      },
+      {
+        "t": 156,
+        "file": "cross/023.jpg"
+      }
+    ]
+  }
+]

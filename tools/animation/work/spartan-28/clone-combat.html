@@ -1,0 +1,152 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>影分身 · 多人近战</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#14191c;color:#eef1e9;font:14px system-ui;padding:14px}main{max-width:1600px;margin:auto;padding-top:108px}header,nav,.transport{display:flex;gap:9px;align-items:center;flex-wrap:wrap}header{position:fixed;inset:0 0 auto;z-index:20;background:#14191c;padding:10px 14px 8px;border-bottom:1px solid #394448}.transport{position:fixed;inset:52px 0 auto;z-index:19;background:#1b2327;border-bottom:1px solid #394448;padding:8px 14px;margin:0}h1{font-size:20px;margin:0 auto 0 0}a{color:#edb886}button,select{background:#283237;color:#fff;border:1px solid #536068;border-radius:5px;padding:7px;font:inherit}button:disabled{opacity:.4}section{display:grid;grid-template-columns:minmax(0,2fr) minmax(280px,1fr);gap:12px;margin-top:12px}article{border:1px solid #394448;border-radius:7px;overflow:hidden;background:#1b2327}h2{font-size:14px;font-weight:500;margin:0;padding:9px 11px;background:#222c30}video{width:100%;aspect-ratio:16/9;object-fit:contain;display:block;background:#101619}p{line-height:1.7;margin:9px 11px;color:#bac8cb}input{accent-color:#efb171}input[type=range]{flex:1;min-width:130px}output{font-variant-numeric:tabular-nums}.contacts{display:flex;gap:5px;flex-wrap:wrap;padding:10px 0}.contacts button{font-size:12px;padding:5px}.contacts button.current{color:#192124;background:#f3c68d}#status{color:#e5bb8b}#reference-select{max-width:100%}details{margin:14px 0;color:#becacc}summary{cursor:pointer}iframe{width:100%;height:650px;border:1px solid #394448;margin-top:10px}.legend{font-size:12px;color:#b8c4c5}@media(max-width:700px){body{padding:7px}main{padding-top:116px}header{padding-inline:7px}.transport{inset:56px 0 auto;padding-inline:7px}section{grid-template-columns:1fr}h1{font-size:17px}.transport{gap:5px}}
+</style>
+<main>
+<header><h1>影分身 · 近战编排</h1><select id="scenario" aria-label="人数"></select><span id="status">载入实景…</span><a href="compare.html">网页 / Godot 出场对照</a></header>
+<nav class="transport"><button id="previous" disabled>上一帧</button><button id="play" disabled>播放</button><button id="next" disabled>下一帧</button><input type="range" id="timeline" min="0" max="1" step="0.001" value="0" aria-label="实景与参考共用进度" disabled><output id="position">等待载入</output><select id="rate" aria-label="速度"><option value=".25">0.25×</option><option value=".5">0.5×</option><option value="1" selected>1×</option></select><label><input id="loop" type="checkbox" checked>循环</label></nav>
+<section>
+<article><h2>当前多人近战 · 正式入口实景 · Godot 实际战斗视口</h2><video id="stage" muted playsinline preload="auto"></video><p id="case-note"></p></article>
+<article><h2>动画原片 · 站位与攻击节奏参考</h2><video id="reference" muted playsinline preload="metadata"></video><p><select id="reference-select" aria-label="参考片段"></select>　<a id="source" target="_blank" rel="noopener">来源</a></p><p id="purpose"></p><p class="legend"><span id="reference-note"></span>招式与命中时刻不逐帧等同。<label><input id="independent" type="checkbox">原片独立原速循环</label></p><p><output id="reference-time"></output></p></article>
+</section>
+
+<div id="contacts" class="contacts"></div><p id="stats"></p>
+<p class="legend">多对一、多对多在同一人数下拉框选择，默认 32 对 1。蓝圈为左方、橙圈为右方；双圈为本体、单圈为分身。默认技能仍召唤 2 个分身，扩大人数的场景为测试用例。佐助为主要编排参考，其余原片保留切换。实景为后台独立桌面采集的完整 Godot 视口；实际采样率见场景信息。</p>
+<details id="web-original"><summary>现有网页出场成品 / Godot 同步对照</summary><iframe title="网页与 Godot 出场对照" data-src="compare.html" loading="lazy"></iframe></details>
+<details open><summary>本轮检查流程</summary><p>目标分配 → 全员包围 → 就近占位 → 正背交错攻击 → 退外与补位同时进行 → 双方反击 → 分身退场 → 特效收尾 → 复位 → 下一回合。每个场景均重新从正式入口采集；逻辑检查与完整画面验收分别记录。</p></details>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const stage = $('stage'), reference = $('reference'), bar = $('timeline');
+let data, selected, ref, revision = 0;
+const ready = video => new Promise((resolve, reject) => {
+  if (video.readyState >= 1) return resolve();
+  video.addEventListener('loadedmetadata', resolve, {once:true});
+  video.addEventListener('error', () => reject(new Error('视频载入失败：' + video.currentSrc)), {once:true});
+});
+async function loadVideo(video, path) {
+  const response = await fetch(path + location.search);
+  if (!response.ok) throw new Error('视频载入失败：' + path);
+  const url = URL.createObjectURL(await response.blob()), old = video.dataset.objectUrl;
+  video.src = url;
+  video.dataset.objectUrl = url;
+  video.load();
+  if (old) URL.revokeObjectURL(old);
+  await ready(video);
+}
+function fail(error) { $('status').textContent = error.message; console.error(error); }
+function syncReference() {
+  if (!ref || !selected || $('independent').checked || reference.readyState < 1) return;
+  const window = ref.action_window || [0, ref.duration];
+  const t = window[0] + Math.min(1, stage.currentTime / Math.max(.01, selected.duration - selected.offset)) * (window[1] - window[0]);
+  if (!reference.seeking && Math.abs(reference.currentTime - t) > .025) reference.currentTime = Math.min(t, Math.max(0, reference.duration - .02));
+}
+function draw() {
+  if (!selected || !ref) return;
+  const t = Math.min(selected.duration, Math.floor((stage.currentTime + 1e-6) * selected.fps) / selected.fps + selected.offset);
+  bar.value = stage.currentTime;
+  $('position').value = `${t.toFixed(2)} / ${selected.duration.toFixed(2)} s`;
+  const referenceFrame = Math.max(0, ref.frames.findLastIndex(mark => mark <= reference.currentTime));
+  $('reference-time').value = `原片 #${referenceFrame} · ${ref.frames[referenceFrame].toFixed(3)} / ${ref.duration.toFixed(3)} s`;
+  $('play').textContent = stage.paused ? '播放' : '暂停';
+  for (const button of $('contacts').children) button.classList.toggle('current', Math.abs(t - Number(button.dataset.contact)) < .22);
+}
+async function chooseReference(index) {
+  ref = data.references[index];
+  reference.pause();
+  $('reference-select').disabled = true;
+  $('source').href = ref.url;
+  $('purpose').textContent = ref.purpose;
+  $('reference-note').textContent = ref.action_window
+    ? `保留完整 ${ref.duration.toFixed(2)} 秒摘录；同步 ${ref.action_window[0].toFixed(2)}–${ref.action_window[1].toFixed(2)} 秒群战段。独立播放可看全片。`
+    : `保留完整 ${ref.duration.toFixed(2)} 秒摘录与全幅画面；按整段阶段同步，可独立原速播放。`;
+  await loadVideo(reference, ref.video);
+  $('reference-select').disabled = false;
+  if ($('independent').checked) { reference.loop = true; await reference.play(); }
+  else syncReference();
+  draw();
+}
+async function chooseCase(index) {
+  const own = ++revision;
+  stage.pause();
+  selected = data.scenarios[index];
+  $('status').textContent = '载入实景…';
+  $('scenario').disabled = true;
+  for (const id of ['previous','play','next','timeline']) $(id).disabled = true;
+  $('contacts').replaceChildren();
+  for (const track of [...selected.tracks].sort((a,b) => a.contact - b.contact)) {
+    const button = document.createElement('button');
+    const sourceSide = track.side === 0 ? '左' : '右', targetSide = track.side === 0 ? '右' : '左';
+    button.textContent = `${sourceSide} · ${track.unit < 0 ? '本体' : '分身 ' + (track.unit + 1)} · ${track.contact.toFixed(2)} s → ${targetSide} · ${track.target < 0 ? '本体' : '分身 ' + (track.target + 1)}`;
+    button.dataset.contact = track.contact;
+    button.onclick = () => {
+      stage.pause();
+      stage.currentTime = Math.max(0, Math.ceil((track.contact - selected.offset) * selected.fps - 1e-6) / selected.fps);
+      syncReference();
+      draw();
+    };
+    $('contacts').append(button);
+  }
+  stage.poster = selected.poster + location.search;
+  await loadVideo(stage, selected.video);
+  if (own !== revision) return;
+  bar.max = stage.duration;
+  bar.value = 0;
+  $('case-note').textContent = selected.note;
+  if (selected.sampling) $('case-note').textContent += ` 本场已逐帧校验 ${selected.frames} 帧，首帧 ${selected.offset.toFixed(3)} 秒。`;
+  const contacts = selected.tracks.map(track => track.contact);
+  $('stats').textContent = `${selected.label} · ${contacts.length} 次接触 · 一轮 ${selected.duration.toFixed(2)} 秒 · 采样 ${selected.fps.toFixed(2)} FPS · 首末击间隔 ${(Math.max(...contacts) - Math.min(...contacts)).toFixed(2)} 秒`;
+  if (selected.defeated) $('stats').textContent += ` · 击散蓝方 ${selected.defeated[0].length} / 橙方 ${selected.defeated[1].length} 个分身`;
+  $('status').textContent = '实景已载入';
+  $('scenario').disabled = false;
+  for (const id of ['previous','play','next','timeline']) $(id).disabled = false;
+  syncReference();
+  draw();
+}
+$('scenario').onchange = () => chooseCase(Number($('scenario').value)).catch(fail);
+$('reference-select').onchange = () => chooseReference(Number($('reference-select').value)).catch(fail);
+$('play').onclick = () => { if (stage.paused) stage.play().catch(fail); else stage.pause(); };
+$('previous').onclick = () => { stage.pause(); stage.currentTime = Math.max(0, stage.currentTime - .05); };
+$('next').onclick = () => { stage.pause(); stage.currentTime = Math.min(stage.duration - .001, stage.currentTime + .05); };
+bar.oninput = () => { stage.pause(); stage.currentTime = Number(bar.value); syncReference(); draw(); };
+$('rate').onchange = () => stage.playbackRate = Number($('rate').value);
+$('loop').onchange = () => stage.loop = $('loop').checked;
+stage.loop = true;
+stage.addEventListener('seeked', () => { syncReference(); draw(); });
+reference.addEventListener('seeked', syncReference);
+stage.addEventListener('timeupdate', draw);
+stage.addEventListener('play', () => { syncReference(); draw(); });
+stage.addEventListener('pause', () => { syncReference(); draw(); });
+stage.addEventListener('ended', () => { syncReference(); draw(); });
+stage.addEventListener('error', () => fail(new Error('实景视频加载失败，请检查本地预览服务')));
+$('independent').onchange = async () => {
+  reference.loop = $('independent').checked;
+  if ($('independent').checked) { reference.playbackRate = 1; await reference.play(); }
+  else { reference.pause(); syncReference(); }
+};
+$('web-original').ontoggle = () => {
+  const frame = $('web-original').querySelector('iframe');
+  if ($('web-original').open && !frame.getAttribute('src')) frame.src = frame.dataset.src;
+};
+function animate() { if (!stage.paused) syncReference(); draw(); requestAnimationFrame(animate); }
+fetch('combat.json' + location.search).then(response => {
+  if (!response.ok) throw new Error('实景清单不存在');
+  return response.json();
+}).then(async value => {
+  data = value;
+  data.scenarios.forEach((item, index) => $('scenario').add(new Option(item.label, index)));
+  data.references.forEach((item, index) => $('reference-select').add(new Option(item.title, index)));
+  const wanted = new URLSearchParams(location.search).get('case');
+  const requested = data.scenarios.findIndex(item => item.id === wanted);
+  const fallback = data.scenarios.findIndex(item => item.id === data.default_case);
+  const primary = data.references.findIndex(item => item.id === data.default_reference);
+  if (fallback < 0 || primary < 0) throw new Error('近战清单的默认场景或主参考不存在');
+  const first = requested >= 0 ? requested : fallback;
+  $('scenario').value = String(first);
+  $('reference-select').value = String(primary);
+  await chooseReference(primary);
+  await chooseCase(first);
+  requestAnimationFrame(animate);
+}).catch(fail);
+</script></html>
+

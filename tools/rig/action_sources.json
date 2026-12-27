@@ -572,7 +572,7 @@
         "瞳印": 12,
         "黑炎": 15
       },
-      "review": "掩眼手内侧一小点红光。黑痕后闪白，红黑瞳印在对面转出，下有黑影，转为黑炎。原片未穿项目护额，眼睑形状为项目适配。"
+      "review": "掩眼手内侧一小点红光。黑痕后闪白，红黑瞳印在对面转出，下有黑影，转为黑炎。第 8 帧为手内侧的眼部微光，9 至 12 帧目标瞳印单独出现。项目角色无瞳孔，按护额下沿到下巴的上四分之一定位，不遮手。"
     }
   },
   "131": {
@@ -601,32 +601,90 @@
       "review": "同源手游原帧，俯身压地，右侧白尘遮手，第一门起来后站起。"
     },
     "fx": {
-      "query": "晓大蛇丸 三重罗生门 手游 Rashomon",
-      "source": "https://www.bilibili.com/video/BV1NUDmYVE1P/?t=1",
-      "frames": "tools/rig/references/ninja/rashomon",
+      "query": "Rashomon Threefold Orochimaru vs four tails Naruto Shippuden episode 42",
+      "source": "https://tenor.com/view/rashomon-threefold-orochimaru-vs-naruto-four-tails-naruto-shippuden-gif-16191745101666997040",
+      "frames": "tools/animation/vfx-web/outputs/rashomon/reference/shots",
       "suffix": ".jpg",
       "span": [
-        36,
-        149,
-        23
+        0,
+        286,
+        21
       ],
       "required": [
-        "破地",
-        "蓝门",
-        "绿门",
+        "抬手",
+        "来袭",
+        "按地",
+        "裂纹",
+        "脸部",
         "红门",
-        "成阵",
-        "退场"
+        "绿门",
+        "蓝门",
+        "成阵"
       ],
       "observed": {
-        "破地": 42,
-        "蓝门": 49,
-        "绿门": 73,
-        "红门": 110,
-        "成阵": 125,
-        "退场": 149
+        "抬手": 0,
+        "来袭": 42,
+        "按地": 84,
+        "裂纹": 102,
+        "脸部": 132,
+        "红门": 192,
+        "绿门": 210,
+        "蓝门": 234,
+        "成阵": 286
       },
-      "review": "三门先后升出，蓝门可见弧顶黑瓦、侧山墙、锁链、红梁、长角和鬼面。绿门和红门依次遮住右侧，红门尖冠，碎岩遮住底脚。背面无原片，按建筑延伸。"
+      "review": "疾风传第42集动画节选。抬手后插入来袭，再切双手压地、裂纹和面部，随后直接切到低机位迎击面，红门在左前、绿门和蓝门往右后露出，门体升起时背景基本不动。原片节选止于成阵。实机合并手部与脸部为近景。按项目要求改为近处蓝门先起，绿门、红门依次向外展开，间距取网页落点。侧面格挡按真实来袭触发，退门按项目回合。",
+      "clips": {
+        "anime": {
+          "label": "动画 · 三重罗生门",
+          "file": "rashomon/reference/triple-gate-anime.mp4",
+          "frames": 287,
+          "step": 0.03333333333333333,
+          "sha256": "0f9fdc856b2fb65b99375f18d86b6157de08f457f68513b47188b4315ad9fd12",
+          "keys": [
+            [
+              0,
+              0
+            ],
+            [
+              0.1,
+              30
+            ],
+            [
+              0.2,
+              78
+            ],
+            [
+              0.25,
+              84
+            ],
+            [
+              0.35,
+              120
+            ],
+            [
+              0.45,
+              186
+            ],
+            [
+              0.5,
+              192
+            ],
+            [
+              0.65,
+              210
+            ],
+            [
+              0.8,
+              234
+            ],
+            [
+              1.05,
+              286
+            ]
+          ],
+          "endLabel": "成阵定格 · 原片节选到此"
+        }
+      }
     }
   },
   "142": {
@@ -667,6 +725,51 @@
         "爆炸",
         "余火"
       ],
+      "clips": {
+        "form_clip": {
+          "file": "anime-trio/bijuu/reference/beast-form.mp4",
+          "sha256": "f13561e947d457a2bd40fa4addcf03a0a5574968c048eaf5244ce449a8eda9d7",
+          "source": "https://tenor.com/view/naruto-uzumaki-kurama-nine-tailed-fox-sasuke-tailed-beast-mode-gif-25235146",
+          "label": "动画片段 · 兽形包覆",
+          "frames": 49,
+          "step": 0.12,
+          "keys": [
+            [
+              0,
+              0
+            ],
+            [
+              0.24,
+              14
+            ],
+            [
+              0.5,
+              16
+            ],
+            [
+              0.68,
+              20
+            ],
+            [
+              2.11,
+              34
+            ],
+            [
+              2.49,
+              48
+            ]
+          ]
+        },
+        "reference_clip": {
+          "file": "anime-trio/bijuu/reference/charge.mp4",
+          "sha256": "f0fa3f9d58d8948da4ae12d09802934fd34d4f4bf5cc8d0a8e21231b64d976dd",
+          "label": "动画片段 · 能量汇聚",
+          "frames": 26,
+          "step": 0.12,
+          "start": 0.55,
+          "end": 1.8
+        }
+      },
       "segments": [
         {
           "query": "火影忍者手游 单发尾兽玉 bijuudama mobile",
@@ -686,7 +789,7 @@
             "显形": 9,
             "张口": 17
           },
-          "review": "手游原片 12.5 fps，金色头形在身后显现，口前形成弹体。仅参考人物与嘴的位置。"
+          "review": "手游原片 12.5 fps，金色头形在身后显现，口前形成弹体。第 15 至 21 帧能透过金光看到身体，22 帧切镜。另查动画 beast-form.mp4 第 14 至 34 帧，金色轮廓从上下合拢，人仍在内部，随后强光转场。"
         },
         {
           "query": "kurama naruto minato bijudama tailed beast bomb",
@@ -708,7 +811,7 @@
             "内吸": 12,
             "增大": 25
           },
-          "review": "同源动画全 26 帧，每帧 0.12 秒。暗靛紫球径约 150 到 320，靠嘴侧近乎不动，向外上方增长。蓝红小滴自口边飞近，球前仍可见，变小没入，未见亮核、长尾或出射。"
+          "review": "同源动画全 26 帧，每帧 0.12 秒。暗靛紫球径约 150 到 320，靠嘴侧近乎不动，向外上方增长。0 至 3 帧下方红点上行、上方红点下行，口侧蓝点斜入。细点分散在球前，色暗，无长尾。起始发射体未知，不能推断都从兽口发出。末帧未出射。"
         },
         {
           "query": "火影忍者手游 单发尾兽玉 bijuudama mobile",

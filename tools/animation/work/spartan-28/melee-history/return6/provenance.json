@@ -1,0 +1,18 @@
+{
+  "version": "return6",
+  "role": "evidence",
+  "source_thread": "01a288b2-6a8e-7e83-ba53-7fdd1aa86556",
+  "base_snapshot": "038-command.txt.output",
+  "replayed_commands": [
+    "039",
+    "040",
+    "041",
+    "042",
+    "043",
+    "044",
+    "046",
+    "047",
+    "052"
+  ],
+  "notes": "Reconstructed only inside a confined in-memory file map; production source untouched."
+}

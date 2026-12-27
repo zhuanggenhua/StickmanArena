@@ -38,12 +38,17 @@ func prepare(actors: Array[DuelFighter], turn: Dictionary, effects: ArenaEffects
 		var victim: DuelFighter = effects._unit(actors, event.target, event.target_unit)
 		var reflected: bool = event.kind == &"reflect"
 		var target: DuelFighter = actors[1 - int(event.source)] if reflected else victim
+		var at_gate:=preload("rashomon_effect.gd").absorbs(turn,event)
+		if at_gate:
+			event.delay+=preload("rashomon_effect.gd").RETURN_TO_ARENA-RELEASE+.10
+			event._gate_block=true
 		var release: float = RELEASE + float(event.delay)
 		_pose(actor, &"Bo", RELEASE - SURFACE_DELAY)
 		var projectile: Node3D = Projectile.new()
 		projectile.start(actor, target, effects, "Bo", 0.0, event.hit, victim if reflected else null, true, event)
 		var impact: float = release + projectile.flight_length()
 		var finish: float = maxf(float(event.delay) + RECOVERY, impact + IMPACT_TAIL)
+		if at_gate:event._gate_contact=impact
 		event._ranged_contact = impact
 		event._ranged_release = release
 		_pose(actor, &"Bo", 0.0)

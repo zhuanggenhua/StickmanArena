@@ -17,7 +17,7 @@ const KAIOKEN := preload("res://assets/rigs/martial_kaioken.json")
 static var _kaioken: Dictionary = {}
 const CLONE := preload("res://assets/rigs/ninja_clone.json")
 static var _clone: Dictionary = {}
-var eye_open := 0.0
+var cast_flare := 0.0
 const AMATERASU := preload("res://assets/rigs/ninja_amaterasu.json")
 static var _amaterasu: Dictionary = {}
 const RASHOMON := preload("res://assets/rigs/ninja_rashomon.json")
@@ -444,18 +444,20 @@ func _draw_headgear() -> void:
 	if back:
 		draw_line(Vector2(-35, -2), Vector2(28, -2), Color("262c42"), 10.0, true)
 	else:
-		if _motion==&"Amaterasu" and eye_open>.001:
-			# Eye sits inside the exposed cheek, below the band and behind the hand.
-			var pupil := Vector2(8,13)
-			var rim := PackedVector2Array()
-			for i: int in 24:
-				var u := TAU*i/24.
-				var x := cos(u)
-				rim.append(pupil+Vector2(13*x,7*eye_open*sin(u)*(1.-.35*absf(x))+2.6*x))
-			draw_colored_polygon(rim,Color("190e1a"))
-			draw_circle(pupil,6.0*eye_open,Color("f02423"),true,-1.,true)
-			draw_circle(pupil,2.5*eye_open,Color("310b14"),true,-1.,true)
-			draw_circle(pupil+Vector2(-1.7,-2.4)*eye_open,1.3*eye_open,Color("fff1c2"),true,-1.,true)
+		if _motion==&"Amaterasu" and cast_flare>.001:
+			# Local eye line on the uncovered face, a quarter below the band.
+			var origin := Vector2(10,2)
+			var glow := Color(1,.012,.034,.14*cast_flare)
+			for i in range(10,0,-1):
+				draw_circle(origin,(2.+i*.81)*cast_flare,glow)
+			for axis: Vector2 in [Vector2(1,-.19),Vector2(.19,1)]:
+				var length := 26. if axis.x>0.5 else 8.
+				var ray := axis*length*cast_flare
+				var width := axis.orthogonal()*2.5*cast_flare
+				for color: Color in [Color("ff0918"),Color("fff4cc")]:
+					draw_colored_polygon(PackedVector2Array([origin-ray*.43,origin+width,origin+ray,origin-width]),color)
+					width*=.36
+					ray*=.66
 		draw_texture_rect(BAND, Rect2(-72, -34, 122, 41), false)
 	draw_set_transform(Vector2.ZERO, 0.0)
 

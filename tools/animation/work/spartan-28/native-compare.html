@@ -1,0 +1,601 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>实机与网页对照</title>
+<style>
+:root{color-scheme:dark;background:#141719;color:#eef0ee;font:14px/1.5 system-ui;accent-color:#efaa76}
+*{box-sizing:border-box}
+body{margin:0;padding:12px}
+body.embed{padding:0}
+body.embed h1{display:none}
+header,.transport,.phases,figcaption{display:flex;align-items:center;flex-wrap:wrap;gap:6px 10px}
+h1{font-size:18px;margin:0}
+select,button{cursor:pointer;background:#22272a;color:inherit;border:1px solid #41484b;border-radius:4px;padding:5px 8px;font:inherit}
+button:disabled,select:disabled{opacity:.55;cursor:default}
+button:hover:not(:disabled){background:#33383a}
+a,.hold{color:#efaa76}
+#status,p,.phases button,output,a{font-size:12px}
+#status,p,output{color:#a5adad}
+#status.error{color:#ff9984}
+.phases{margin:8px 0;gap:5px}
+.views{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+figure{margin:0}
+figcaption{min-height:32px;justify-content:space-between}
+video,iframe{display:block;width:100%;aspect-ratio:16/9;object-fit:contain;background:#090d14;border:0}
+.domain video,.domain iframe{aspect-ratio:12/5}
+iframe{pointer-events:none;opacity:0}
+iframe.ready{opacity:1}
+output{font-variant-numeric:tabular-nums}
+.transport{margin-top:12px}
+.transport input[type=range]{flex:1;min-width:90px}
+@media(max-width:500px){.views{grid-template-columns:minmax(0,1fr)}iframe{aspect-ratio:12/5}.phases button{padding-inline:5px}}
+</style>
+<header>
+  <h1 id="heading">实机与网页对照</h1>
+  <select id="scenario" aria-label="实机场景" disabled></select>
+  <select id="reference" aria-label="对照内容" hidden><option value="original">原始动作选帧</option><option value="observations">原片＋独立描线</option><option value="adapted">骨架适配稿</option><option value="effect">原特效网页</option></select>
+  <span id="status" role="status">载入对照…</span>
+  <a id="full-clip" target="_blank" rel="noopener" hidden>原速片段</a>
+  <a id="original" target="_blank" rel="noopener">原特效网页</a>
+  <a id="pose" target="_blank" rel="noopener" hidden>动作原页</a>
+  <a id="reset-image" target="_blank" rel="noopener" hidden>复位原图</a>
+</header>
+<main>
+  <div class="phases" id="phases"></div>
+  <section class="views">
+    <figure><figcaption>Godot 实机 · 全幅<output id="native-time"></output></figcaption>
+      <video id="stage" muted playsinline preload="auto"></video></figure>
+    <figure><figcaption><span id="reference-title">网页候选 · 原擂台</span><output id="web-time"></output></figcaption>
+      <video id="clip" muted playsinline preload="auto" style="display:none"></video>
+      <iframe id="web" title="原网页实际渲染" tabindex="-1"></iframe></figure>
+  </section>
+  <p id="note"></p>
+</main>
+<nav class="transport">
+  <button id="previous">上一帧</button><button id="play">播放</button><button id="next">下一帧</button>
+  <input id="timeline" type="range" min="0" max="0" step=".05" value="0" aria-label="共用进度">
+  <output id="position"></output>
+  <select id="rate" aria-label="速度"><option value=".25">0.25×</option><option value=".5">0.5×</option><option selected value="1">1×</option></select>
+  <label><input id="loop" type="checkbox" checked>循环</label>
+</nav>
+<script>
+const $=id=>document.getElementById(id), stage=$('stage'), web=$('web'), timeline=$('timeline');
+let manifest, scene, source, frame=-1, fps, sourceLoading=false;
+function lock(busy){
+  for(const item of document.querySelectorAll('button,#scenario,#timeline,#reference'))item.disabled=busy;
+}
+function fail(error){
+  stage.pause();
+  lock(true);
+  $('status').className='error';
+  $('status').textContent='载入失败 · '+error.message;
+  console.error(error);
+}
+
+// Check required footage before opening either side of the comparison.
+const footage=new Map();
+async function loadClip(spec,key='clip'){
+  const video=$('clip');
+  const url='/vfx-web/outputs/'+spec.file;
+  const response=await fetch(url,{cache:'no-store'});
+  if(!response.ok)throw Error('片段不可用 · HTTP '+response.status);
+  const bytes=await response.arrayBuffer();
+  const digest=await crypto.subtle.digest('SHA-256',bytes);
+  const hex=Array.from(new Uint8Array(digest),v=>v.toString(16).padStart(2,'0')).join('');
+  if(hex!==spec.sha256)throw Error('片段版本不符');
+  const panel=key==='clip'?video:video.cloneNode(false);
+  panel.id=key;
+  if(panel!==video)video.after(panel);
+  await new Promise((resolve,reject)=>{
+    panel.onloadeddata=resolve;
+    panel.onerror=()=>reject(Error('片段解码失败'));
+    panel.src=URL.createObjectURL(new Blob([bytes],{type:'video/mp4'}));
+  });
+  if(Math.abs(panel.duration-spec.step*spec.frames)>.01)throw Error('片段时长不符');
+  footage.set(key,{video:panel,spec,url});
+  const menu=$('reference');
+  menu.querySelector('[value="original"]').textContent='手游原始选帧';
+  menu.add(new Option(spec.label,key),footage.size-1);
+  menu.value='clip';
+}
+async function loadShots(spec){
+  const panel=document.createElement('img');
+  panel.alt=spec.label;
+  panel.style.cssText='width:100%;aspect-ratio:16/9;object-fit:contain;display:none';
+  $('clip').after(panel);
+  const images=await Promise.all(spec.samples.map(async ([number])=>{
+    const image=new Image();
+    image.src=spec.root+String(number).padStart(3,'0')+'.jpg';
+    await image.decode();
+    return image;
+  }));
+  footage.set('storm',{spec,video:panel,url:spec.source,images});
+  const menu=$('reference');
+  menu.querySelector('[value="original"]').textContent='手游 · 人物动作';
+  menu.add(new Option(spec.label,'storm'),0);
+  menu.value='storm';
+}
+function clipSource({spec,video,url,images}){
+  const link=$('full-clip');
+  link.href=url;
+  link.hidden=false;
+  link.textContent=images?'实机原片 ↗':'原速片段 · '+video.duration.toFixed(2)+' 秒';
+  $('reference-title').textContent=spec.label;
+  let caption='',last=-1;
+  return {motion:true,clip:true,duration:scene.duration,readout:()=>caption,seek(t){
+    const keys=spec.keys??[[spec.start,0],[spec.end,spec.frames-1]];
+    const end=keys.findIndex(([at])=>at>=t);
+    let index=spec.frames-1;
+    if(end===0)index=0;
+    if(end>0){
+      const [t0,f0]=keys[end-1], [t1,f1]=keys[end];
+      index=Math.round(f0+(f1-f0)*(t-t0)/(t1-t0));
+    }
+    if(images){
+      if(index!==last)video.src=images[index].src;
+      last=index;
+      const time=spec.samples[index][1];
+      caption='约 '+Math.floor(time/60)+':'+(time%60).toFixed(2).padStart(5,'0')+' · '+(index+1)+'/'+images.length+(t>keys.at(-1)[0]?' 定格':' 选帧');
+      return;
+    }
+    const time=index*spec.step;
+    if(index!==last)video.currentTime=time+spec.step*.25;
+    last=index;
+    caption=time.toFixed(2)+' 秒'+(t<keys[0][0]?' · 首帧定格':t>keys.at(-1)[0]?' · '+(spec.endLabel??'末帧定格，无出射'):' · '+(index+1)+'/'+spec.frames+' 帧');
+  }};
+}
+
+// The original player owns its canvas, renderer and assets. Limit the iframe to its arena.
+async function openSource(){
+  const effectPage=manifest.effect_page??('/vfx-web/outputs/'+(scene?.entry??manifest.entry));
+  $('original').href=effectPage;
+  const selected=footage.get($('reference').value);
+  for(const item of footage.values())item.video.style.display=item===selected?'block':'none';
+  web.style.display=selected?'none':'';
+  if(selected)return clipSource(selected);
+  if(footage.size)$('full-clip').hidden=true;
+  const domain=manifest.id==='sword-domain';
+  const motion=manifest.motion_reference&&!$('reference').hidden&&$('reference').value!=='effect';
+  const url=new URL(motion?'/outputs/'+manifest.motion_reference.page:effectPage,location.href);
+  // The 111 arena-only candidate omits the ninja eye pass. The dressed
+  // V7 page owns both the original mark and its synchronized cast.
+  const ocular=!motion&&manifest.id==='111'&&manifest.pose;
+  if(ocular && url.pathname!=='/outputs/'+manifest.pose)throw Error('天照网页版本不符');
+  if(motion&&/^003-(ninja|spartan)$/.test(scene.id)){
+    url.pathname='/outputs/costume-charge-reference.html';
+    url.search='?outfit='+scene.id.slice(4);
+  }
+  if(motion&&scene?.id==='003-classic-martial')url.searchParams.set('charge','classic');
+  if(motion&&manifest.id==='110'){
+    url.searchParams.set('vanish',scene.native_visuals[0].vanish??0);
+    url.searchParams.set('release',scene.event_map?.[1]?.[0]??0);
+    url.searchParams.set('length',scene.duration);
+  }
+  if(motion&&scene?.id==='120-both')url.searchParams.set('miss','1');
+  $('reference-title').textContent=motion?'动作参考 · '+$('reference').selectedOptions[0].textContent:'网页候选 · 原擂台';
+  url.searchParams.set('paused','1');
+  if(!motion&&['122','040'].includes(manifest.id))url.searchParams.set('arenaOnly','1');
+  if(domain)url.searchParams.set('ref','none');
+  // Changing only the annotation layer must not decode the same source images again.
+  const active=web.contentWindow.MotionReference??web.contentWindow.SolarMotionReference;
+  if(motion&&source?.motion&&!source.clip&&web.src===url.href&&active){
+    active.setMode($('reference').value);
+    return source;
+  }
+  // Keep the source page's optional, lazy-loaded external art guide outside
+  // the embedded arena. The original link still opens the full study.
+  if(manifest.id==='131')web.style.display='none';
+  await new Promise((resolve,reject)=>{
+    const timer=setTimeout(()=>finish('原网页载入超时'),30000);
+    function finish(message){
+      clearTimeout(timer);
+      web.onload=web.onerror=null;
+      if(message)reject(Error(message));else resolve();
+    }
+    web.onload=()=>finish();
+    web.onerror=()=>finish('原网页载入失败');
+    web.src=url;
+  });
+  const win=web.contentWindow, doc=web.contentDocument, arena=doc.getElementById(ocular?'stage':win.rashomon?'scene':'arena');
+  if(!arena)throw Error('原网页缺少擂台');
+  if(win.rashomon)doc.getElementById('stage-reference').open=false;
+  const style=doc.createElement('style');
+  style.textContent=`
+    html,body{margin:0!important;overflow:hidden!important;background:#090d14!important}
+    body *{visibility:hidden!important}
+    #${arena.id}{visibility:visible!important;position:fixed!important;inset:0!important;width:100%!important;
+      height:100%!important;object-fit:contain!important;max-width:none!important;max-height:none!important}
+  `;
+  doc.head.append(style);
+  web.style.removeProperty('display');
+  if(motion){
+    const player=win.MotionReference??win.SolarMotionReference;
+    if(!player)throw Error('动作原始选帧播放器缺失');
+    await player.ready;
+    player.setMode($('reference').value);
+    return {duration:player.duration,motion:true,seek(t){return player.seek(t)},readout(){const s=player.status();return s.caption||'原片 '+s.sourceTime.toFixed(3)+' s'+(s.frozen?' · 定格／项目适配':'')}};
+  }
+  if(ocular){
+    const slider=doc.getElementById('timeline'),limit=performance.now()+30000;
+    while(!slider?.oninput){
+      if(performance.now()>limit)throw Error('忍者天照 V7 初始化超时');
+      await new Promise(resolve=>setTimeout(resolve,40));
+    }
+    if(doc.getElementById('take').value!=='v7')throw Error('天照瞳印对照版本不符');
+    $('reference-title').textContent='网页忍者 V7 · 瞳印与黑炎';
+    return {duration:Number(slider.max)/60,seek(t){
+      slider.value=Math.round(t*60);
+      slider.dispatchEvent(new win.Event('input'));
+      return Number(slider.value)/60;
+    }};
+  }
+  if(domain){
+    const player=win.swordPreviewV2;
+    await player.ready;
+    player.stop();
+    if(player.status().mode!==scene.mode||scene.id==='silver-swarm'&&!doc.getElementById('identity').textContent.includes('WebGL 2'))
+      throw Error('剑系原网页版本不符');
+    return {duration:scene.duration, seek(t){
+      player.seek(t);
+      const actual=player.status().t;
+      if(Math.abs(actual-t)>.0001)throw Error('原网页时码不符');
+      return actual;
+    }};
+  }
+  if(manifest.id==='033'){
+    const player=win.swordPreviewV2;
+    await player.ready;
+    player.stop();
+    if(player.status().mode!=='current'||!doc.getElementById('identity').textContent.startsWith('银白剑阵 · WebGL 2'))
+      throw Error('原网页未启用逐回合银白剑阵');
+    function issue(key){
+      if(!player.issue(key))throw Error('原网页拒绝剑阵指令 '+key);
+      player.stop();
+    }
+    return {duration:manifest.source_duration,prepare(){
+      // An explicit command discards the demo's automatic shots at 2 and 4.1 s.
+      player.choose('current','none');
+      const distance=doc.getElementById('distance'), target=String(scene.source_ops?.[0]?.target??660);
+      if(![...distance.options].some(option=>option.value===target))
+        distance.add(new win.Option('实机战距',target));
+      distance.value=target;
+      doc.getElementById('mirror').checked=scene.id==='033-mirror';
+      distance.dispatchEvent(new win.Event('change'));
+      player.seek(.12);
+      issue('off');
+      issue('on');
+      player.seek(2.15);
+      const field=player.status().swarm;
+      if(field?.orbit!==41||field.flight!==0)throw Error('原网页初施剑阵状态不符');
+      for(const op of scene.source_ops??[]){
+        if(String(op.target)!==target)throw Error('原网页无法同时复现不同战距');
+        player.seek(op.start);
+        issue('single');
+        player.seek(op.contact-.0001);
+        if(player.status().swarm.flight!==1)throw Error('原网页单剑未出列');
+        player.seek(op.contact+.0001);
+        if(player.status().swarm.forming!==1)throw Error('原网页单剑接触时刻不符');
+      }
+      if(scene.round&&scene.terminal.kind==='result'){
+        player.seek(scene.source_start+scene.duration);
+        issue('off');
+      }
+      this.duration=scene.round?(scene.source_terminal??scene.source_start+scene.duration):manifest.source_duration;
+    },seek(t){
+      player.seek(t);
+      return player.status().t;
+    }};
+  }
+  if(manifest.id==='031'){
+    const player=win.PlanetPreview, meteor=win.MeteorSpell;
+    await player.ready;
+    if(!meteor||win.PlanetCollision!==meteor||arena.hidden||manifest.cases.some(c=>
+        c.duration!==player.duration||c.event_map[1][1]!==meteor.contact||
+        c.source_arrivals.some((t,i)=>Math.abs(t-meteor.arrivals[i])>.00001)))
+      throw Error('陨石术原网页场景或冲击时码与采集不符');
+    return {duration:player.duration,seek(t){player.seek(t);return player.time}};
+  }
+  if(win.DragonPreview){
+    const player=win.DragonPreview;
+    await player.ready;
+    if(manifest.id==='123'&&!win.DragonBeamArena?.sourceMaterials)throw Error('原网页未载入横版原材质');
+    if(manifest.id==='140'){
+      const spirit=win.DragonSpiritAnimeArena;
+      if(!spirit?.realtime||doc.getElementById('spiritScenario').value!=='far'||
+        Math.abs(spirit.timeline(spirit.layout).impactAt-manifest.source_timeline.impactAt)>.00001||
+        Math.abs(player.duration-manifest.source_timeline.duration)>.00001)
+        throw Error('元气弹原网页场景或时码与采集不符');
+    }
+    if(arena.hidden)throw Error('原网页未启用实时擂台渲染');
+    return {duration:player.duration,seek(t){player.seek(t);return player.at}};
+  }
+  if(win.AmaterasuPreview||win.AnimeTrioPreview){
+    const player=win.AmaterasuPreview||win.AnimeTrioPreview;
+    await player.ready;
+    if(manifest.id==='142'){
+      const hit=win.AnimeTrioEffects.bijuu.sample(player.duration,player.settings).bijuu.hit;
+      if(!hit||manifest.cases.some(c=>Math.abs(c.event_map[2][1]-hit.time)>.00001))
+        throw Error('尾兽玉原网页接触时码与采集不符');
+    }
+    const impulses=manifest.id==='132'?win.AnimeTrioEffects.kikoho.sample(0,player.settings).pulses:null;
+    return {duration:player.duration,impulses,seek(t){player.seek(t);return player.time}};
+  }
+  const deadline=performance.now()+30000;
+  const ready=win.rashomon?doc.body:arena;
+  while(ready.dataset.ready!=='true'){
+    const message=doc.getElementById(win.rashomon?'phase':'clock').textContent;
+    if(/失败/.test(message))throw Error(message);
+    if(performance.now()>deadline)throw Error('原网页载入超时');
+    await new Promise(resolve=>setTimeout(resolve,50));
+  }
+  if(win.rashomon){
+    return {duration:win.rashomon.DURATION,seek(t){
+      win.seek(t);
+      return Number(doc.getElementById('time').value)/1000;
+    }};
+  }
+  const seek=doc.getElementById('seek'), move=win.remainingMoves?.[scene?.source_id??manifest.id];
+  if(!seek||!move)throw Error('原网页进度接口不可用');
+  if(manifest.id==='003'){
+    const fx=win.chargeFX;
+    if(!fx?.volume||fx.study||fx.hidden.size||move.reviewFps!==60||Number(seek.max)!==186||
+        !doc.getElementById('effect-renderer').textContent.includes('WebGL 2')||
+        Object.entries(manifest.source_events).some(([key,t])=>!(Math.abs(fx.events[key]-t)<.00001)))
+      throw Error('原网页需使用完整体积蓄气，且时序与录制一致');
+  }
+  if(manifest.id==='040'){
+    const mode=doc.getElementById('mode').value, target=Number(doc.getElementById('distance').value);
+    const state=win.sunFX?.state({x:270,y:330,target,mode});
+    if(mode!=='hit'||!Number.isFinite(state?.contact)||win.sunFX.hidden.size||
+        !doc.getElementById('effect-renderer').textContent.includes('WebGL 2')||
+        manifest.cases.some(c=>Math.abs(c.event_map[2][1]-state.contact)>.00001))
+      throw Error('石中剑原网页模式、图层或接触时码不符');
+  }
+  const fps=move.reviewFps??move.fps??30, clock=doc.getElementById('clock');
+  const control=doc.getElementById('mode'),initialMode=control?.value;
+  return {duration:Number(seek.max)/fps,prepare(){
+    // Returning from a later shot to construction must also reset the
+    // source page. It otherwise keeps the previous block or miss state.
+    const mode=scene.source_mode??initialMode;
+    if(!scene.source_mode&&control?.value===initialMode)return;
+    if(!control||![...control.options].some(item=>item.value===mode))
+      throw Error('原网页缺少指定对战模式');
+    if(scene.source_target!==undefined&&Number(doc.getElementById('distance').value)!==scene.source_target)
+      throw Error('原网页战距与接触时码不匹配');
+    control.value=mode;
+    control.dispatchEvent(new win.Event('change'));
+    if(!scene.source_mode)return;
+    if(['012','013','030','041'].includes(manifest.id)){
+      // Let the original renderer report its own arrow timings. The displayed
+      // canvas stays under the source player's controls.
+      const probe={ctx:doc.createElement('canvas').getContext('2d'),x:270,y:330,target:scene.source_target,
+                   mode:control.value,fighter(){}};
+      win.drawWarrior(probe,manifest.id,0);
+      // The original shield preview calls its first contact the intercept.
+      const expected=manifest.id==='013'?scene.source_events.intercept:scene.source_events.contact;
+      if(!(Math.abs(probe.crossbowEvents.release-scene.source_events.release)<.00001&&
+           Math.abs(probe.crossbowEvents.contact-expected)<.00001))
+        throw Error('原网页弩箭离手或接触时刻与采集不符');
+    }
+  },seek(t){
+    seek.value=Math.round(t*fps);
+    seek.dispatchEvent(new win.Event('input',{bubbles:true}));
+    const at=Number(seek.value)/fps;
+    if(!clock.textContent.startsWith(at.toFixed(2)+' / '))throw Error('原网页未能渲染 '+at.toFixed(2)+' 秒');
+    return at;
+  }};
+}
+
+// Event anchors are expressed in seconds on each side of the comparison.
+function webTime(t){
+  if(source?.motion)return t;
+  if(scene.round)return t===scene.duration?scene.source_terminal??scene.source_start+t:scene.source_start+t;
+  const anchors=scene.event_map;
+  if(!anchors)return t;
+  for(let i=1;i<anchors.length;i++){
+    const [start,from]=anchors[i-1], [end,to]=anchors[i];
+    if(t<=end)return from+(to-from)*(t-start)/(end-start);
+  }
+  return anchors.at(-1)[1];
+}
+function show(index){
+  index=Math.max(0,Math.min(scene.count-1,index));
+  if(index===frame)return;
+  frame=index;
+  const t=frame===scene.count-1?scene.duration:frame/fps;
+  $('native-time').value=t.toFixed(2)+' / '+scene.duration.toFixed(2)+' s';
+  if(source&&!sourceLoading){
+    const mapped=webTime(t), at=source.seek(Math.min(mapped,source.duration));
+    const hold=mapped>source.duration+.00001;
+    $('web-time').value=source.motion?source.readout():
+      at.toFixed(2)+' / '+source.duration.toFixed(2)+' s'+(hold?' · 末帧定格':'');
+    $('web-time').classList.toggle('hold',hold);
+  }
+  timeline.value=scene.round||scene.frame_steps?frame:t;
+  $('position').value=$('native-time').value;
+  timeline.setAttribute('aria-valuetext',$('position').value);
+}
+function pause(){
+  stage.pause();
+  $('play').textContent='播放';
+}
+function locate(index){
+  pause();
+  try{show(index)}catch(error){fail(error);return}
+  stage.currentTime=frame/fps;
+}
+// A slow external reference must never block viewing or seeking the game clip.
+function alignImpulses(){
+  if(source?.impulses){
+    // The web and game stages have different distances. Preserve launch times
+    // and align each arrival using the actual default web scene's target.
+    const anchors=[[0,0]];
+    for(const [i,pulse] of source.impulses.entries()){
+      const arrival=scene.native_impulses[scene.primary][i];
+      if(!(arrival>pulse.time&&pulse.time>anchors.at(-1)[0]))throw Error('气功炮时码不匹配');
+      anchors.push([pulse.time,pulse.time],[arrival,pulse.arrival]);
+    }
+    scene.event_map=[...anchors,[scene.duration,source.duration]];
+  }
+}
+function updateReference(){
+  sourceLoading=true;
+  web.classList.remove('ready');
+  $('web-time').value='对照加载中…';
+  $('reference').disabled=true;
+  $('scenario').disabled=true;
+  return openSource().then(next=>{
+    source=next;
+    source.prepare?.();
+    alignImpulses();
+    sourceLoading=false;
+    if(frame>=0){const index=frame;frame=-1;show(index)}
+    web.classList.add('ready');
+  }).catch(error=>{
+    source=undefined;
+    sourceLoading=false;
+    $('web-time').value='对照不可用 · '+error.message;
+    console.error(error);
+  }).finally(()=>{
+    $('reference').disabled=$('play').disabled;
+    $('scenario').disabled=$('play').disabled;
+  });
+}
+async function choose(){
+
+  pause();
+  lock(true);
+  $('status').textContent='载入实机…';
+  scene=manifest.cases[Number($('scenario').value)];
+  fps=scene.fps??manifest.fps;
+  const domain=manifest.id==='sword-domain'||manifest.id==='web-examples';
+  if(manifest.id==='003')$('reference').hidden=/^003-classic-(ninja|spartan)$/.test(scene.id);
+  frame=-1;
+  if(manifest.motion_reference){
+    updateReference();
+  }else{
+    if(domain){
+      web.classList.remove('ready');
+      source=await openSource();
+      web.classList.add('ready');
+    }
+    source.prepare?.();
+  }
+  $('reset-image').textContent=scene.terminal?.kind==='result'?'结算原图':scene.terminal?.kind==='next_turn'?'选招原图':'复位原图';
+  $('reset-image').hidden=!scene.reset_image;
+  if(domain)$('reset-image').textContent='末帧原图';
+  if(scene.reset_image)$('reset-image').href=scene.reset_image;
+  if(!sourceLoading)alignImpulses();
+  $('phases').replaceChildren();
+  for(const [t,label] of scene.phases??manifest.phases){
+    const button=document.createElement('button');
+    button.textContent=label;
+    button.disabled=true;
+    button.onclick=()=>locate(t===scene.duration?scene.count-1:Math.round(t*fps));
+    $('phases').append(button);
+  }
+  const response=await fetch(scene.video,{cache:'no-store'});
+  if(!response.ok)throw Error(scene.video+' · HTTP '+response.status);
+  const old=stage.src;
+  const url=URL.createObjectURL(await response.blob());
+  try{
+    await new Promise((resolve,reject)=>{
+      stage.onloadeddata=resolve;
+      stage.onerror=()=>reject(Error('实机视频解码失败'));
+      stage.src=url;
+    });
+  }finally{
+    stage.onloadeddata=stage.onerror=null;
+    if(old)URL.revokeObjectURL(old);
+  }
+  const shape=domain?stage.videoWidth===960&&stage.videoHeight===400:stage.videoWidth*9===stage.videoHeight*16;
+  if(!shape||Math.abs(stage.duration*fps-scene.count)>.01)
+    throw Error('实机视频尺寸或时长不符合采集记录');
+  stage.playbackRate=Number($('rate').value);
+  // Non-integral game endpoints (e.g. 1.17 s) occupy a separate video sample.
+  timeline.step=scene.round||scene.frame_steps?1:1/fps;
+  timeline.max=scene.round||scene.frame_steps?scene.count-1:scene.duration;
+  frame=-1;
+  show(0);
+  const mappedEnd=manifest.motion_reference?scene.duration:webTime(scene.duration);
+  $('note').textContent=(scene.profile_note??manifest.note)+(manifest.motion_reference?'':scene.note?' '+scene.note:
+    mappedEnd>source.duration+.00001?' 原网页在 '+source.duration.toFixed(2)+' 秒后定格。':
+    mappedEnd<source.duration-.00001?' 原网页在 '+mappedEnd.toFixed(2)+' 秒之后的片段未覆盖。':'');
+  $('status').textContent='实景已载入';
+  lock(false);
+  if(sourceLoading)$('scenario').disabled=$('reference').disabled=true;
+}
+function start(){
+  if(frame===scene.count-1)locate(0);
+  $('play').textContent='暂停';
+  stage.play().catch(error=>{if(!stage.paused||error.name!=='AbortError')fail(error)});
+}
+function tick(){
+  if(!stage.paused&&scene){
+    try{show(Math.floor(stage.currentTime*fps+1e-6))}catch(error){fail(error)}
+  }
+  requestAnimationFrame(tick);
+}
+stage.onended=()=>{
+  if($('loop').checked){locate(0);start()}
+  else locate(scene.count-1);
+};
+$('play').onclick=()=>stage.paused?start():locate(frame);
+$('scenario').onchange=()=>choose().catch(fail);
+$('rate').onchange=()=>stage.playbackRate=Number($('rate').value);
+$('previous').onclick=()=>locate(frame-1);
+$('next').onclick=()=>locate(frame+1);
+timeline.oninput=()=>locate(Math.round(Number(timeline.value)*(scene.round||scene.frame_steps?1:fps)));
+
+async function init(){
+  if(parent!==window)document.body.classList.add('embed');
+  lock(true);
+  const id=new URLSearchParams(location.search).get('id')||'111';
+  const study=['sword-domain','web-examples'].includes(id);
+  if(!study&&!/^\d{3}$/.test(id))throw Error('无效技能编号');
+  const response=await fetch(id+'.json',{cache:'no-store'});
+  if(!response.ok)throw Error(id+' 缺少采集清单');
+  manifest=await response.json();
+
+  $('reference').hidden=!manifest.motion_reference;
+  document.title=$('heading').textContent=manifest.title+' · '+id;
+  if(manifest.id==='111'){
+    $('full-clip').href='/vfx-web/outputs/amaterasu/reference/cast.gif';
+    $('full-clip').hidden=false;
+  }
+  if(manifest.pose){$('pose').href='/outputs/'+manifest.pose;$('pose').hidden=false}
+  manifest.cases.forEach((c,i)=>$('scenario').add(new Option(c.label,i)));
+  const initialScene=new URLSearchParams(location.search).get('scene');
+  if(initialScene){
+    const index=manifest.cases.findIndex(c=>c.id===initialScene);
+    if(index<0)throw Error('未找到指定的实机场景');
+    $('scenario').value=String(index);
+  }
+  if(manifest.motion_reference?.required){
+    scene=manifest.cases[Number($('scenario').value)];
+    $('status').textContent='核对指定参考…';
+    try{
+      // Decode the actual motion sequence even if a secondary clip opens first.
+      source=await openSource();
+      if(manifest.effect_page)$('reference').value='effect';
+      if(manifest.reference_shots)await loadShots(manifest.reference_shots);
+      if(manifest.reference_clip)await loadClip(manifest.reference_clip);
+      if(manifest.form_clip)await loadClip(manifest.form_clip,'form');
+    }catch(error){
+      throw Error('指定参考验收阻塞 · '+error.message);
+    }
+  }
+  if(study)document.body.classList.add('domain');
+  else if(!manifest.motion_reference)source=await openSource();
+  await choose();
+  if(!manifest.motion_reference)web.classList.add('ready');
+  requestAnimationFrame(tick);
+}
+$('reference').onchange=()=>{
+  pause();
+  updateReference();
+};
+init().catch(fail);
+</script>
+</html>
