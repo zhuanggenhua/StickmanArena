@@ -307,6 +307,7 @@ class Exposure(NamedTuple):
     sides: np.ndarray
     feet: np.ndarray
     boots: np.ndarray
+    span: np.ndarray
     burst: Burst
 
 
@@ -342,6 +343,16 @@ def exposure(directory, tick):
     # These patches are on the two dark boot shafts once the camera
     # returns home. Fire solely behind the legs cannot light them in turn.
     boots = np.stack((r[517:534, 280:290], r[517:534, 381:391]))
+    # At battle scale the eye joins bright pieces even when they have no
+    # pixels in common. Check the finished composite in 14 bands from shin
+    # to above the hair, beyond the approved short hooks. Ignore lone sparks.
+    hot = bands((r > 240) & (g > 208) & (b > 82) & (r-b > 32), .4, .8, .2, 1.2)
+    filled = (hot.sum(2) >= 9).reshape(2, 14, 25).mean(2) > .55
+    run = np.zeros(2, dtype=int)
+    span = np.zeros_like(run)
+    for row in filled.T:
+        run = (run+1)*row
+        span = np.maximum(span, run)
     return Exposure(
         rgb[:, 150:530, 150:490].mean(),
         ((r > 239) & (g > 239) & (b > 220))[100:540, 100:550].mean(),
@@ -354,8 +365,21 @@ def exposure(directory, tick):
         sides,
         bands(gold, .22, .37, .13, .32),
         (boots > 225).mean(axis=(1, 2)),
-        motion(rgb, center, floor, height),
+        span, motion(rgb, center, floor, height),
     )
+
+
+def check_composition(shots, errors):
+    # Individual shots and even a moving outside edge can pass the pulse
+    # test while successive groups still refill the same visible arc.
+    span = np.stack([shots[n].span for n in range(60, 110)])
+    joined = (span >= 10).all(1)
+    wall = span >= 12
+    print(f"141 both sides joined {joined.sum()}/50, full side spans {wall.sum(0)}")
+    if joined.sum() > 5 or (joined[1:] & joined[:-1]).any():
+        errors.append("Overlapping jets surround the fighter in a bright arc")
+    if any(wall[i:i+4].all(axis=0).any() for i in range(len(wall)-3)):
+        errors.append("Successive jets relight a complete flank for four frames")
 
 
 def check_tongue(folder):
@@ -512,6 +536,7 @@ def check(directory, pose=False, reference=None):
     if (cover.mean(axis=0) > .80).any():
         errors.append("Sustained glare hides the boot shafts")
     if not pose:
+        check_composition(shots, errors)
         check_bursts([shots[i].burst for i in range(60, 110)], errors, reference, directory)
     feet = [s.feet for s in hold]
     moving = np.mean(np.diff(feet, axis=0))

@@ -77,7 +77,9 @@ void vertex() {
 		float foot = 1.-smoothstep(.032,.125,VERTEX.z);
 		float delay = .54*seed;
 		float age = seconds*30.-launch-delay;
-		float life = 9.39+1.73*seed;
+		// Send the fastest tongue through the preceding wake. A vertical
+		// stack of tips must not reach its brightest point at the same radius.
+		float life = 7.83+1.41*seed+1.46*smoothstep(.04,.068,VERTEX.y);
 		if (launch<emission_window.x || launch>emission_window.y || age<=0. || age>=life) {
 			VERTEX = vec3(0.);
 		} else {
@@ -86,21 +88,24 @@ void vertex() {
 			// Integrate drag, then lift the crest and roll the fastest
 			// tongues back. The leading edge keeps travelling as it erodes.
 			float kick = smoothstep(.18,2.96,age);
-			float drift = (1.-exp(-.186*age))/.186*mix(.68,1.,kick);
+			float drag = mix(.155,.133,foot);
+			float drift = (1.-exp(-drag*age))/drag*mix(.65,1.,kick);
 			float speed = 1.22+.142*key+.082*(seed-.5)+.125*(1.-step(0.,side))*(1.-foot);
-			float x = .055+abs(VERTEX.x)*drift*speed-.00054*age*age*high;
+			speed *= (.94+.16*(seed-.44))*(1.-.07*high);
+			float x = .055+abs(VERTEX.x)*drift*speed-.00024*age*age*high;
 			float y = VERTEX.z+VERTEX.y*age*(.912+.182*seed)-.00053*age*age*high+.00042*age*age;
 			float z = -.126+(.031+.079*spread)*sin(31.1*key+VERTEX.z*9.35);
 			vec2 size = vec2(.036+.064*spread,.069+.107*spread)*(.89+.21*seed);
 			size *= 1.+.26*high;
 			size *= 1.+.07*smoothstep(.55,.72,y);
 			size.y *= 1.+.13*smoothstep(.56,.76,y);
-			size.x *= mix(.71,1.015,smoothstep(1.6,5.7,age))*(.94-.07*foot);
-			size.y *= mix(.74,1.09,smoothstep(1.,4.,age));
+			size.x *= mix(.67,1.046,smoothstep(1.6,5.3,age))*(1.+.105*high);
+			size.x *= 1.+.12*smoothstep(.56,.72,y);
+			size.y *= mix(.65,.85,smoothstep(1.,4.,age))*(1.+.19*high);
 			size *= 1.+.38*(1.-smoothstep(.035,.079,VERTEX.z));
 			vec2 p = particle_uv(UV);
 			float roll = smoothstep(.56,.806,y);
-			float angle = (.29-.51*high+.21*(key-.41))*spread-1.036*roll;
+			float angle = (.585-.47*high+.29*(key-.41))*spread-.862*roll;
 			vec2 delta = mat2(vec2(cos(angle),-sin(angle)),vec2(sin(angle),cos(angle)))*(p*size);
 			x += delta.x;
 			y += delta.y;
@@ -108,7 +113,7 @@ void vertex() {
 			local = VERTEX;
 			plume = vec4(seed,age,age/life,high);
 			fade = UV2.y*(1.-.73*foot*(1.-smoothstep(1.2,3.6,age)));
-			fade *= smoothstep(0.,.65,age)*(1.-smoothstep(.624,1.,age/life));
+			fade *= smoothstep(0.,.65,age)*(1.-smoothstep(.535,.985,age/life));
 		}
 	} else if (pass_id==3) {
 		float u = fract(VERTEX.y+seconds*(1.37+UV2.x*1.55));
@@ -139,8 +144,8 @@ vec4 flame(vec2 uv,vec4 jet) {
 	float grain = texture(field,vec2(seed,.47*seed)+flow*vec2(.68,.55)-vec2(.04,.099)*age).r;
 	float curl = texture(field,vec2(.17,seed)+p*vec2(.38,.36)-vec2(.038,.061)*age).r;
 	float comb = texture(wisps,vec2(.52*flow.x+seed,.31*p.y-.113*age)).r;
-	float rough = .23*(curl-.5)+.16*(grain-.5)+.093*(comb-.5);
-	float split = smoothstep(.49,.97,progress);
+	float rough = .211*(curl-.5)+.16*(grain-.5)+.093*(comb-.5);
+	float split = smoothstep(.445,.86,progress);
 	// Unequal forks on the leading side, swept along the moving front.
 	float spike = pow(smoothstep(.29,.84,comb),2.)*smoothstep(.12,.55,progress);
 	float u = p.x-(.33+.07*seed)*spike-.064*sin(5.33*p.y+5.*seed-.42*age)-rough;
@@ -152,15 +157,16 @@ vec4 flame(vec2 uv,vec4 jet) {
 	float burn = smoothstep(-.226,.61,head+.093*comb)*(.38+.62*smoothstep(1.12,4.65,age));
 	float haze = max(0.,1.-length(vec2(p.x+.13,p.y)))*(.84+.24*grain);
 	float bounds = 1.-smoothstep(.77,1.,max(abs(p.x),abs(p.y)));
-	float flare = .123+.752*smoothstep(2.11+.95*seed,4.57+.89*seed,age);
-	flare += .38*(1.-smoothstep(.99,2.91,age));
+	// A single rising crest, lit already on its outward flight. Do
+	// not go dark in the middle and relight against the far side.
+	float flare = .41+.532*smoothstep(1.57+.66*seed,3.94+.56*seed,age);
 	float cover = (density*.738+.417*haze)*bounds*flare;
 	// The soft wake is drawn behind this moving head and shares its
 	// lifetime. It cannot stay behind when the particle breaks up.
-	float trail = 1.-smoothstep(.0,1.,length(vec2((p.x+1.55)/2.35,p.y)));
-	float warmth = .252*trail*(.78+.42*grain)*smoothstep(1.,3.68,age)*(1.-smoothstep(.51,.74,progress));
+	float trail = 1.-smoothstep(.0,1.,length(vec2((p.x+1.32)/2.32,p.y)));
+	float warmth = .352*trail*(.78+.42*grain)*smoothstep(.95,3.32,age)*(1.-smoothstep(.53,.924,progress));
 	vec3 color = mix(vec3(1.27,.666,.116),vec3(1.167,1.026,.573),burn);
-	return vec4(color*cover+vec3(1.05,.49,.055)*warmth,cover*.953+warmth*.91);
+	return vec4(color*cover+vec3(1.054,.471,.051)*warmth,cover*.953+warmth*.91);
 }
 
 // Variable-width strokes follow the two lips of the rolling flame.

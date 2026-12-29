@@ -187,20 +187,31 @@ const FORWARD_BOOT := [670.,675.5,679.,684.,690.,694.6,710.6,715.4,718.85,720.82
 # F695–744 follows the shot. Earlier keys accompany our own lead-in.
 # Strength is independent of the simultaneous flame at the knees.
 const BACK_SHOULDER := [Vector2(670.5,1.), Vector2(677.,.68), Vector2(685.,.86),
-	Vector2(693.,.43), Vector2(705.,.91), Vector2(713.,.24), Vector2(717.65,.68),
+	Vector2(693.,.66), Vector2(705.,.91), Vector2(713.,.24), Vector2(717.65,.68),
 	Vector2(721.,.61), Vector2(729.,1.), Vector2(734.,.29), Vector2(742.,1.)]
 const FRONT_SHOULDER := [Vector2(671.,.84), Vector2(681.,.56), Vector2(688.,1.),
-	Vector2(693.,.32), Vector2(701.,.55), Vector2(712.,1.), Vector2(716.37,.42),
+	Vector2(693.,.63), Vector2(701.,.55), Vector2(712.,1.), Vector2(716.37,.42),
 	Vector2(723.,.27), Vector2(729.44,.48), Vector2(737.,.31), Vector2(742.,.93)]
 const HIGH_HOOKS := [Vector2(694.,.7),Vector2(740.,.8)]
 
 
 # The low jets, the fold passing the elbow, and the crest have different
 # departure times. One ankle pulse never fills the whole height of a flank.
-const LEFT_MID := [670.5,675.,681.,685.,689.,693.,697.,701.5,706.,710.5,714.5,719.,724.15,727.55,732.6,737.,741.3]
-const RIGHT_MID := [670.5,674.,679.,682.,686.75,693.,698.4,702.,705.5,711.5,715.25,721.,725.,730.,734.5,739.,743.]
-const LEFT_HIGH := [670.5,674.,679.,684.,688.,693.,698.,702.5,707.,711.,716.,720.5,723.5,728.,732.5,737.,741.]
-const RIGHT_HIGH := [670.5,676.,681.,684.,687.,693.,697.,700.5,704.,707.5,712.36,717.5,721.5,724.8,730.7,735.6,740.]
+# The elbow is a crossing point. A smaller release here lets the
+# preceding low tongue escape before another crest passes overhead.
+# As for shoulder keys, x is onset and y is launch strength.
+const LEFT_MID := [Vector2(670.5,1.), Vector2(675.,.55), Vector2(681.,.73),
+	Vector2(685.,1.), Vector2(689.,.61), Vector2(692.15,.74), Vector2(697.,1.),
+	Vector2(701.5,1.), Vector2(706.,.54), Vector2(710.5,1.), Vector2(714.5,.7),
+	Vector2(719.,1.), Vector2(723.7,.82), Vector2(728.2,1.), Vector2(733.15,.54),
+	Vector2(736.5,.77), Vector2(741.3,.49)]
+const RIGHT_MID := [Vector2(670.5,.9), Vector2(674.,.72), Vector2(679.,1.),
+	Vector2(682.,.63), Vector2(686.75,.74), Vector2(691.55,.64), Vector2(694.72,.96),
+	Vector2(702.8,.7), Vector2(707.38,.65), Vector2(711.15,.68), Vector2(714.98,.66),
+	Vector2(719.27,.58), Vector2(722.5,1.), Vector2(727.75,1.), Vector2(732.62,.67),
+	Vector2(738.4,.74), Vector2(742.35,.53)]
+const LEFT_HIGH := [670.5,675.65,681.5,686.7,690.,695.18,699.2,705.5,709.55,716.25,720.25,726.95,731.35,735.45,741.35]
+const RIGHT_HIGH := [670.5,677.25,682.5,686.15,691.1,699.15,705.25,712.,716.2,723.85,729.,734.7,740.9]
 # Source height, outward speed and lift. Only the shoulder patch draws
 # a short hooked tongue. The other groups carry the larger travelling wake.
 const LOW := [
@@ -233,8 +244,8 @@ func _plumes() -> ArrayMesh:
 			# Leave the elbow visible while the late fork is uncurling.
 			var ankle_only: bool = side < 0 and (key == 729. or key == 704.5)
 			_emit(surface,side,key,1.,LOW.slice(0,1) if ankle_only else LOW)
-		for key: float in LEFT_MID if side < 0 else RIGHT_MID:
-			_emit(surface,side,key,1.,MID)
+		for key: Vector2 in LEFT_MID if side < 0 else RIGHT_MID:
+			_emit(surface,side,key.x,key.y,MID)
 		for key: float in LEFT_HIGH if side < 0 else RIGHT_HIGH:
 			_emit(surface,side,key,1.,HIGH)
 		for key: Vector2 in BACK_SHOULDER if side < 0 else FRONT_SHOULDER:
