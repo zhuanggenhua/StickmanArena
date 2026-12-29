@@ -92,13 +92,15 @@ void vertex() {
 			float kick = smoothstep(.18,2.96,age);
 			float drag = mix(.155,.133,foot);
 			float drift = (1.-exp(-drag*age))/drag*mix(.65,1.,kick);
-			float speed = 1.22+.142*key+.082*(seed-.5)+.125*(1.-step(0.,side))*(1.-foot);
+			float rear = 1.-step(0.,side);
+			float speed = 1.22+.142*key+.082*(seed-.5)+.125*rear*(1.-foot);
 			speed *= (.94+.16*(seed-.44))*(1.-.08*high);
 			float x = .055+abs(VERTEX.x)*drift*speed-.00024*age*age*high;
 			float y = VERTEX.z+VERTEX.y*age*(.912+.182*seed)-.00053*age*age*high+.00042*age*age;
 			float z = -.126+(.031+.079*spread)*sin(31.1*key+VERTEX.z*9.35);
 			vec2 size = vec2(.036+.064*spread,.069+.107*spread)*(.89+.21*seed);
-			size *= 1.+.26*high+.105*soft;
+			// Keep the faster rear spray broad while it passes the next wave.
+			size *= 1.+.26*high+(.105+.18*rear)*soft;
 			size *= 1.+.07*smoothstep(.55,.72,y);
 			size.y *= 1.+.13*smoothstep(.56,.76,y);
 			size.x *= mix(.67,1.046,smoothstep(1.6,5.3,age))*(1.+.105*high);
@@ -157,12 +159,14 @@ vec4 flame(vec2 uv,vec4 jet,float fold) {
 	float grain = texture(field,vec2(seed,.47*seed)+flow*vec2(.68,.55)-vec2(.04,.099)*age).r;
 	float curl = texture(field,vec2(.17,seed)+p*vec2(.38,.36)-vec2(.038,.061)*age).r;
 	float comb = texture(wisps,vec2(.52*flow.x+seed,.31*p.y-.113*age)).r;
-	float rough = .211*(curl-.5)+.16*(grain-.5)+.093*(comb-.5);
+	// Move the whole crest with the curl. Keep fine striations inside
+	// the flow so they cannot pull its silhouette into long needles.
+	float roll = .56*curl+.34*grain+.10*comb;
 	float split = smoothstep(.445+.135*fold,.86+.08*fold,progress);
-	// Unequal forks on the leading side, swept along the moving front.
-	float spike = pow(smoothstep(.29,.84,comb),2.)*smoothstep(.12,.55,progress);
-	float u = p.x-(.33+.07*seed)*spike-.064*sin(5.33*p.y+5.*seed-.42*age)-rough;
-	float v = p.y-.16*(grain-.5)-.28*(comb-.5)-.12*spike;
+	float crest = smoothstep(.21,.79,roll)*smoothstep(.12,.55,progress);
+	float rough = .33*(roll-.5);
+	float u = p.x-(.234+.055*seed)*crest-.064*sin(5.33*p.y+5.*seed-.42*age)-rough;
+	float v = p.y-.164*(grain-.5)-.063*(comb-.5)-.098*crest;
 	// As the lip rises its base trails the leading tip. Cut a notch into
 	// the upper half so the two streams peel away at different speeds.
 	float opening = fold*smoothstep(.40,.74,progress);
@@ -175,14 +179,20 @@ vec4 flame(vec2 uv,vec4 jet,float fold) {
 	head += spread*(.084+.16*grain-.19*abs(v));
 	float notch = 1.-smoothstep(.01,.19,abs(u+.14*v+.05*grain));
 	head -= opening*notch*smoothstep(-.12,.38,v);
-	float density = smoothstep(-.59,.85,head);
-	float burn = smoothstep(-.226,.61,head+.093*comb)*(.38+.62*smoothstep(1.12,4.65,age));
+	// A widening fringe peels off the moving fold as it cools.
+	float fringe = smoothstep(.13,.68,progress);
+	float density = smoothstep(-.59-.19*fringe,.85+.13*fringe,head);
+	float burn = smoothstep(.03+.14*fringe,.295+.08*fringe,head+.097*roll)*(.38+.62*smoothstep(1.12,4.65,age));
 	float haze = max(0.,1.-length(vec2(p.x+.13,p.y)))*(.84+.24*grain);
 	float bounds = 1.-smoothstep(.77,1.,max(abs(p.x),abs(p.y)));
 	// A single rising crest, lit already on its outward flight. Do
 	// not go dark in the middle and relight against the far side.
-	float flare = .41+.532*smoothstep(1.57+.66*seed,3.94+.56*seed,age);
+	float flare = .41+.567*smoothstep(1.57+.66*seed,3.94+.56*seed,age);
 	flare = mix(flare,.982,fold);
+	// Cool the broken tips before the denser body of the wave fades.
+	float cooling = smoothstep(.345,.72,progress)*(1.-density*density);
+	// A low tongue loses its thin edges first as it lifts away.
+	flare *= 1.-.102*(1.-high)*fringe*(1.-density);
 	float cover = (density*.738+.417*haze)*bounds*flare;
 	// The soft wake is drawn behind this moving head and shares its
 	// lifetime. It cannot stay behind when the particle breaks up.
@@ -190,7 +200,7 @@ vec4 flame(vec2 uv,vec4 jet,float fold) {
 	float warmth = (.258-.232*fold)*trail*(.78+.42*grain)*smoothstep(.95,3.32,age)*(1.-smoothstep(.53,.924,progress));
 	// The broad outer lip cools to gold first, then breaks apart.
 	float lip = smoothstep(.31,.46,progress)*(1.-smoothstep(.54,.68,progress));
-	vec3 color = mix(vec3(1.27,.666,.116),vec3(1.167,1.026,.573),burn);
+	vec3 color = mix(vec3(1.27,.666,.116),vec3(1.167,1.035,.77),burn*(1.-.94*cooling));
 	color = mix(color,vec3(1.265,.815,.092),fold*(1.-.82*lip));
 	return vec4(color*cover+vec3(1.054,.471,.051)*warmth,cover*.953+warmth*.91);
 }
@@ -238,15 +248,17 @@ vec2 hook(vec2 point,float age,float back,float seed,float bud) {
 	}
 	d = min(d,taper(p,stem,spine,stem_width,.29*thickness));
 	d = min(d,taper(p,spine,bridge,.29*thickness,.321*lip));
-	d = min(d,taper(p,bridge,peak,.311*lip,.008));
+	d = min(d,taper(p,bridge,peak,.311*lip,.024*lip));
 	d = min(d,taper(p,bridge,bend,.265*lip,.166*lip));
 	d = min(d,taper(p,bend,tail,.166*lip,.004));
 	// Unequal secondary points grow out of the hot core, then dissolve.
 	vec2 chip = vec2(.183+.07*seed-.21*open,-.214-.56*open);
 	d = min(d,taper(p,bend,chip,.149*lip,.0));
 	d = min(d,taper(p,spine,vec2(-.76,-.51-.14*open),.224*thickness,.0));
-	float core = 1.-smoothstep(-.082,.099,d);
-	float warm = 1.-smoothstep(-.073,.226,d);
+	// Soften the turning lip without widening the receding wrist trail.
+	float fringe = smoothstep(-1.12,-.35,p.y);
+	float core = 1.-smoothstep(-.082-.022*fringe,.099+.064*fringe,d);
+	float warm = 1.-smoothstep(-.073-.019*fringe,.226+.076*fringe,d);
 	float life = smoothstep(.01,.69,age)*(1.-smoothstep(1.28,3.72,age));
 	float torn = smoothstep(-.25,.18,grain+.32*line-burn*.93);
 	return vec2(core,warm)*life*torn;
@@ -313,7 +325,7 @@ void fragment() {
 		vec4 volume = (plume.w < -2.5 ? folded_jet(UV,plume) : flame(UV,plume,COLOR.g))*fade*(1.+.18*blast)*smoothstep(-.012,.063,t)*smoothstep(.0,.035,local.y);
 		rgb = volume.rgb;
 		// A passing spray carries gold without a second white crest.
-		if (COLOR.r>.5) rgb *= vec3(.968,.69,.43);
+		if (COLOR.r>.5) rgb *= vec3(.998,.735,.448);
 		alpha = volume.a;
 	} else {
 		float ember = texture(spark,vec2(.565+.432*UV.y,.194+.102*UV.x)).r;

@@ -190,6 +190,17 @@ def check_flanks(samples, errors, label):
     if variation > .11 or step.max() > .10:
         errors.append(f"{label} whole aura pulses or a flank collapses between bursts")
     lit = np.stack([s.bright for s in samples])
+    # A broad core can hide a comb of narrow tips. Count light outside
+    # vertical runs of 0.025 H, on the same grid in both cameras. A few
+    # short points are natural (1.9% in ZERO F695–744, 3.2% before).
+    runs = np.lib.stride_tricks.sliding_window_view(lit, 5, axis=1).all(axis=-1)
+    supported = np.zeros_like(lit)
+    for offset in range(5):
+        supported[:, offset:offset + runs.shape[1]] |= runs
+    needles = ((lit & ~supported).sum((1, 2)) / np.maximum(1, lit.sum((1, 2)))).mean()
+    print(f"{label} thin tip fraction {needles:.1%}")
+    if needles > .030:
+        errors.append(f"{label} too many narrow teeth on the moving flame")
     # Follow the thick part of each passing fold. Counting all yellow
     # pixels would let separate needles or brighter boots hide a gap.
     # 0.38 to 0.90 body heights, with 200 samples per body height.
