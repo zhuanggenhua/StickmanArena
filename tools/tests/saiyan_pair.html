@@ -64,6 +64,7 @@
   </div>
   <nav aria-label="按原片帧号定位">
     <button data-start="697" data-end="700"><b>F697–700</b>　外喷<span>追踪亮部离开身体的距离</span></button>
+    <button data-start="707" data-end="709"><b>F707–709</b>　从身侧外喷<span>先看右手和小腿，再追到腰外</span></button>
     <button data-start="710" data-end="714"><b>F710–714</b>　脚焰与火星<span>看小腿前的焰尖和上冲的亮线</span></button>
     <button data-start="719" data-end="722"><b>F719–722</b>　左右错峰<span>比较两侧最亮时刻的先后</span></button>
     <button data-start="724" data-end="727"><b>F724–727</b>　头顶翻卷<span>看顶部亮边如何分开、卷起</span></button>
@@ -153,8 +154,8 @@
     }
     const layers = byId('layers');
     layers.replaceChildren();
-    const partNames = { boots:'靴前与膝前', belt:'穿过腰带的上冲焰', wake:'肩臂与腿后向外喷出的气焰',
-                        outer:'外围亮芯与内侧暖雾', sparks:'上冲火星', ground:'地面反光与人物亮边' };
+    const partNames = { boots:'靴前与膝前', belt:'穿过腰带的上冲焰', wake:'手臂与腿后的短焰',
+                        outer:'身侧起焰、外喷与顶部翻卷', sparks:'上冲火星', ground:'地面反光与人物亮边' };
     const suffix = '-' + String(ref-first+live).padStart(3,'0') + '.png';
     for (const [id, name] of Object.entries(partNames)) {
       const a = document.createElement('a'), img = document.createElement('img');

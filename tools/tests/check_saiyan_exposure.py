@@ -17,6 +17,7 @@ class Burst(NamedTuple):
     belt: np.ndarray
     feather: np.ndarray
     details: np.ndarray
+    bright: np.ndarray
 
 
 def motion(rgb, center, floor, height):
@@ -36,10 +37,19 @@ def motion(rgb, center, floor, height):
             return [np.nan, np.nan]
         return .415 + np.searchsorted(profile, profile[-1]*np.array([.06, .94])) / height
 
+    def breadth(level):
+        # Luminous thickness, ignoring empty gaps between detached tips.
+        return patch(core, .18, .78, level-.025, level+.025).sum(axis=1).mean() / height
+
     details = np.array([*borders(.5), *borders(.6),
                         patch(core, .30, .45, 1.16, 1.25).mean(),
                         np.median(patch(r-b, -.056, .056, .06, .107)),
-                        patch(core, .10, .213, 1.16, 1.25).mean()])
+                        patch(core, .10, .213, 1.16, 1.25).mean(),
+                        breadth(.6), breadth(1.1), breadth(1.25),
+                        patch(gold, .31, .41, .248, .322).mean(),
+                        patch(gold, .35, .45, .423, .497).mean(),
+                        patch(gold, .24, .74, .08, .12).sum(1).mean() / height,
+                        patch(gold, .24, .74, .16, .24).sum(1).mean() / height])
     # No foreground architecture in the right half at this height.
     xs = np.nonzero(patch(core, .365, .755, .856, .904))[1]
     reach = .365 + np.median(xs) / height if len(xs) > 8 else np.nan
@@ -48,6 +58,9 @@ def motion(rgb, center, floor, height):
     offsets = np.rint(np.arange(80, 150) * height / 200).astype(int)
     cols = center + np.array([[-1], [1]]) * offsets
     flanks = gold[rows[:, None], cols[:, None, :]]
+    # A change from deep yellow to pale cream is still light. Track the
+    # unoccluded side independently so a colour shift cannot fake a gap.
+    bright = ((r > 240) & (g > 200) & (r - b > 24))[rows[:, None], cols[1]]
     # Follow a release past the elbow into the space before the outer front.
     # The offsets are relative to character height in each camera.
     belt = np.array([[patch(gold, *sorted((sign*x, sign*(x+.07))), .43, .55).mean()
@@ -62,7 +75,7 @@ def motion(rgb, center, floor, height):
     edge = (r[yy[valid,None], xx] - b[yy[valid,None], xx]).astype(float)
     return Burst(reach, patch(gold, -.40, -.26, .32, .59).mean(),
                  patch(gold, .26, .40, .32, .59).mean(),
-                 patch(gold, -.095, .095, .08, .14).mean(), flanks, belt, edge, details)
+                 patch(gold, -.095, .095, .08, .14).mean(), flanks, belt, edge, details, bright)
 
 
 def check_body_release(samples, errors, label):
@@ -108,17 +121,51 @@ def check_flow(samples, errors, label):
         print(f"{label} at {level} H inner/outer travel {drift.round(3)}, correlation {coupled:.2f}")
         if drift.max() > .035 or not np.isfinite(coupled) or coupled > .71:
             errors.append(f"{label} bright strip moves as a single bar at {level} H")
-    crown, bounce, gap = measures[:, 4:].mean(axis=0)
+    crown, bounce, gap = measures[:, 4:7].mean(axis=0)
     print(f"{label} crown {crown:.1%}, ground R-B {bounce:.0f}, bridge {gap:.1%}")
     if not .46 < crown < .93 or gap > .16:
         errors.append(f"{label} crown lost its inward turn or closed into an arch")
     if bounce < 43:
         errors.append(f"{label} light missing on the floor between the feet")
 
+    waist, turn, top = measures[:, 7:10].mean(axis=0)
+    print(f"{label} luminous width at waist, turn and top {waist:.3f}/{turn:.3f}/{top:.3f} H")
+    if top < max(.15, waist+.018) or turn < .12:
+        errors.append(f"{label} upper plume too narrow compared to the waist")
+    # Just above the ground, a fine point looks disconnected. A wide,
+    # steady foot looks like a bar joining the two sides of a hoop.
+    root, ankle = measures[:, 12:14].T
+    print(f"{label} root {root.mean():.3f} H, variation {root.std():.3f} H, "
+          f"ankle {ankle.mean():.3f} H")
+    if not (.13 < root.mean() < .24 and .01 < root.std() < .065 and .15 < ankle.mean() < .255):
+        errors.append(f"{label} lower spray pinched off or spread into a solid band")
+    # The same puff appears at knee height before it arrives beside the
+    # elbow. A simultaneous blink or jittering outline must not pass.
+    knee, elbow = measures[:, 10:12].T
+    if min(np.std(knee), np.std(elbow)) < .08:
+        errors.append(f"{label} missing outgoing jets from the legs")
+        return
+    simultaneous = np.corrcoef(knee, elbow)[0, 1]
+    travel = np.corrcoef(knee[:-1], elbow[1:])[0, 1]
+    print(f"{label} knee to elbow {simultaneous:.2f} same frame, {travel:.2f} one frame later")
+    if not (travel > .36 and travel > simultaneous+.1):
+        errors.append(f"{label} jets fail to move from knee to elbow")
+
 
 def check_flanks(samples, errors, label):
     check_flow(samples, errors, label)
     check_body_release(samples, errors, label)
+    lit = np.stack([s.bright for s in samples])
+    run = np.zeros_like(lit[0], dtype=int)
+    longest = np.zeros_like(run)
+    for active in lit:
+        run = (run + 1) * active
+        longest = np.maximum(longest, run)
+    visible = longest[lit.sum(0) > 10]
+    hold = float(visible.mean()) if visible.size else 0.
+    print(f"{label} right flank mean longest bright run {hold:.1f} frames")
+    if not 17 < hold < 23:
+        errors.append(f"{label} right plume flickers or lingers too long")
     masks = np.stack([s.flanks for s in samples])
     # Fraction of an average plume that stays lit for >=48/50 frames,
     # and fraction of lit pixels newly reached on each successive frame.
@@ -142,7 +189,7 @@ def check_flanks(samples, errors, label):
         errors.append(f"{label} missing left shoulder opening and outward refill at F735–738")
     # ZERO has ~23/28% persistent coverage and ~16/19% newly lit pixels.
     for i, side in enumerate(("left", "right")):
-        if standing[i] > .40:
+        if standing[i] > .33:
             errors.append(f"{label} {side} flank stays lit in place")
         if fresh[i] > .275:
             errors.append(f"{label} {side} flank disappears too quickly between bursts")
@@ -190,7 +237,9 @@ def check_bursts(samples, errors, reference, directory):
             labels += [f"{side}腰侧{start}–{start + 7}%身高金色占比" for side in ("左", "右")
                        for start in (17, 24, 31, 38, 45)]
             labels += ["半身内缘/H", "半身外缘/H", "六成高内缘/H", "六成高外缘/H",
-                       "上方翻卷亮芯占比", "足下红蓝差", "头顶内侧亮芯占比"]
+                       "上方翻卷亮芯占比", "足下红蓝差", "头顶内侧亮芯占比",
+                       "腰部芯宽/H", "翻卷处芯宽/H", "顶端芯宽/H", "膝外金色占比", "肘外金色占比",
+                       "焰根金色宽度/H", "踝外金色宽度/H"]
             writer.writerow(["原片帧", "原片秒", "实机帧", "实机秒"] +
                             [name + label for label in labels for name in ("原片", "实机")])
             for i, (src, game) in enumerate(zip(source, samples)):

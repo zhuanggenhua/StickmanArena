@@ -45,12 +45,72 @@ void vertex() {
 	}
 }
 
-// The inside lip of the flame does not travel with the spray. Slow pressure
-// changes bend the column, while short jets punch through and disintegrate.
-float travelling_fold(float dx, float age) {
-	float trail = smoothstep(-2.84,-1.51,age)*(1.-smoothstep(-.86,.16,age));
-	float d = dx-mix(-.142,.012,smoothstep(-2.9,.21,age));
-	return trail*(1.-smoothstep(.006,.063,abs(d)));
+// A packet moves in one direction. The next packet overlaps the tail of
+// the previous one. No term survives the end of its lifetime.
+vec2 closing_spray(float age, float dx, float width, float spray, float split, float roll) {
+	float live = smoothstep(.0,.50,age)*(1.-smoothstep(.90,1.55,age));
+	float opening = smoothstep(.0,.54,age);
+	float travel = mix(-.046,-.009,opening)+.025*smoothstep(.51,1.52,age);
+	float offset = dx-travel*(1.-.43*roll);
+	float hot_width = width*(.84+.16*opening);
+	float inside = smoothstep(-1.69*hot_width,-.18*hot_width,offset);
+	float torn = offset-split;
+	float reach = .93*hot_width+spray*smoothstep(.1,.77,age);
+	float heat = inside*(1.-smoothstep(-.012,reach,torn));
+	float burn = inside*(1.-smoothstep(-.003,.68*reach,torn));
+	float haze = inside*smoothstep(-.012,.036,torn)*(1.-smoothstep(.012,reach+.097,torn));
+	haze *= 1.-smoothstep(.59,1.2,age);
+	return vec2(heat+.14*haze,burn)*live;
+}
+
+// The leading fold passes the knee, then the elbow, then joins the outer
+// spray. Its head and root move at different speeds. Old folds travel on
+// when the next one lights up by the boots.
+vec2 rising_fold(float age, float x, float y, float side, float z, float seed) {
+	if (age < .01 || age >= 5.6 || y>.49 || z>.02 || z<-.204) return vec2(0.);
+	float drift = smoothstep(.08,4.91,age);
+	float radius = .059+.239*drift+.024*side*pulse(age,.5,2.25,3.86);
+	float level = .012+.067*age-.019*side;
+	float col = x-radius;
+	float rise = y-level;
+	vec2 uv = vec2(col*3.04+side*.63+z*.61, rise*3.24+.18*seed-.062*age);
+	float n = texture(field,uv).r;
+	float strand = texture(wisps,vec2(4.84*col+seed+.41*rise,1.85*rise-.15*age)).r;
+	float life = smoothstep(.08,1.48,age)*(1.-smoothstep(3.23,5.57,age));
+	float bend = rise*(.08+.43*drift)+.016*(n-.5);
+	float spread = .027+.024*seed+.031*strand;
+	float v = (col-bend)/spread;
+	float top = .011+.049*strand+.039*n-.047*abs(v-.22);
+	float edge = top-rise;
+	float tongue = smoothstep(-.028,.026,edge)*(1.-smoothstep(.024,.111,edge));
+	float intensity = tongue*(1.-smoothstep(.22,1.10,abs(v)))*life;
+	intensity *= (.72+.44*n)*(1.-smoothstep(.02,.105,abs(z+.081)));
+	// The tip peels away above the fist while the lower fork is still
+	// at the knee. Stagger the two on the leading and trailing arms.
+	float curl_age = age-.42*side;
+	float flight = smoothstep(.12,4.52,curl_age);
+	float head = .069+.249*flight;
+	float gap = x-head+.013*(n-.5);
+	float crest = .195+.067*seed+.081*flight+.027*strand;
+	float dist = crest-y-.62*abs(gap)-.49*max(0.,gap);
+	float flare = smoothstep(-.014,.019,dist)*(1.-smoothstep(.009,.059,dist));
+	float hook = 1.-smoothstep(.006,.036,abs(gap-.019+.2*dist-.083*seed*flight));
+	float loft = max(flare,hook*smoothstep(.0,.05,dist)*(1.-smoothstep(.05,.14,dist)));
+	loft *= (1.-smoothstep(.031,.074,abs(gap)))*pulse(curl_age,.19,1.71,4.21);
+	loft *= 1.-smoothstep(.012,.092,abs(z+.092));
+	// Light starts behind the forearm. Stretch the leading fold away
+	// from the torso while the trailing part peels off the wrist.
+	float sweep = smoothstep(-.12,3.98,age);
+	float reach = .089+.209*sweep;
+	float root = .031+.246*smoothstep(.91,4.,age);
+	float u = (x-root)/max(.018,reach-root);
+	float fling = smoothstep(.08,.91,age)*(1.-smoothstep(1.68,3.82,age));
+	float line = .089+.022*seed+.103*sweep+u*(.057+.047*seed)
+		+.023*sin(5.7*u+age+4.61*seed)+.032*(n-.5);
+	float tail = abs(y-line)/(.028+.051*strand+.025*(1.-sweep));
+	float foil = (1.-smoothstep(.03,1.,tail))*smoothstep(-.13,.35,u)*(1.-smoothstep(.54,1.17,u));
+	foil *= fling*(1.-smoothstep(.006,.079,abs(z+.049)));
+	return max(foil*vec2(.94,1.24),max(intensity*vec2(.47,.59),loft*vec2(.62,.84)));
 }
 
 vec4 mantle(vec3 p, float t, float lift) {
@@ -64,15 +124,15 @@ vec4 mantle(vec3 p, float t, float lift) {
 	float surge = smoothstep(-.008,.11,t-.073*y);
 	float kick = pulse(t-.057*y,.034,.126,.262);
 	float high = smoothstep(.358,.492,h);
-	float middle = mix(waist.x-.057,waist.y,side);
-	float extent = mix(flanks.x-.033,flanks.y,side);
+	float middle = mix(waist.x-.064,waist.y,side);
+	float extent = mix(flanks.x-.04,flanks.y,side);
 	float radius = mix(.204,.579*middle,smoothstep(-.064,.291,h));
 	radius = mix(radius,.577*extent+.012*side*pulse(h,.365,.45,.55),high);
 	// Above the hair, turn the flow inwards and broaden its broken crown.
 	float turn = smoothstep(.535,.863,h+.044*wind);
 	float crown = smoothstep(.60,.79,h);
-	radius -= .152*turn+.058*crown;
-	radius += .033*wind*turn+.044*turn*(fuel-.4);
+	radius -= .125*turn+.037*crown;
+	radius += .028*wind*turn+.039*turn*(fuel-.4)+.024*turn-.016*pulse(h,.527,.617,.695);
 	radius *= mix(.39,1.,surge)+.092*kick;
 	float hollow = (1.-side)*shoulder_release*pulse(y,.308,.391,.508);
 	float newest = mix(release_age.x,release_age.y,side);
@@ -81,12 +141,18 @@ vec4 mantle(vec3 p, float t, float lift) {
 	float arrival = max(pulse(newest,delay-1.49,delay,delay+1.62),
 		pulse(older,delay-1.49,delay,delay+1.62));
 	float contact = arrival*pulse(y,.058,.249,.55);
-	float dx = x-radius+.39*p.z*p.z+.061*hollow;
+	// Gas catching the side is swept out and cools before another
+	// discharge arrives. The upper and lower sections vent separately.
+	float vent = side*pulse(h,.217,.36,.505);
+	float eject = arrival-.47;
+	float dx = x-radius+.39*p.z*p.z+.054*hollow-vent*(.003+.012*eject);
 	// A sheared coordinate follows the direction of travel. Coarse
 	// packets split into smaller, faster filaments at their leading edge.
 	float beat = mix(waves.x,waves.y,side);
-	float tilt = .29+.21*smoothstep(.03,.302,y)+.49*smoothstep(.43,.62,y);
-	float along = y-(x-.31)*tilt;
+	float tilt = .26+.31*smoothstep(.035,.365,y)+.41*smoothstep(.376,.725,y);
+	float along = y-(x-.31)*tilt+.022*wind;
+	float crest = smoothstep(.426,.682,y);
+	along += crest*(.055*p.z+.023*(fuel-.4));
 	float flow = along+.021*wind-.025*beat+.032*side+.052*p.z;
 	float billow = texture(field,vec2(flow*2.5,1.26*x-1.28*t+.26*p.z)).r;
 	float grain = texture(wisps,vec2(flow*3.7+.034*billow,1.74*x-1.71*t)).r;
@@ -94,49 +160,57 @@ vec4 mantle(vec3 p, float t, float lift) {
 	float fold = texture(field,vec2((y-.073*t)*3.27,x*1.55-.87*t+.54*side)).r;
 	float ridge = smoothstep(.33,1.,.57*billow+.35*grain+.405*fray);
 	float shreds = texture(wisps,vec2(6.13*along+.043*billow-.21*t,1.11*x-.97*t)).r;
-	float inside = .048*(fold-.5)+.019*wind+.028*(fuel-.5)+.014*(grain-.38);
 	float taper = smoothstep(.005,.209,y);
-	float width = (.015+.013*taper+.015*turn+.02*crown)*(1.-.33*hollow)*mix(1.124,.823,side);
-	float pulse_in = smoothstep(.18,.81,.64*fold+.33*grain+.17*fuel);
-	// Let the same crest reach higher up the flank after it crosses the
-	// elbow. It erodes the inside lip on arrival; a second tongue enters
-	// from the arm and cools on contact. No radial reversal at the join.
-	float shoulder = smoothstep(.19,.31,y)*(1.-smoothstep(.436,.534,y));
-	float pocket = smoothstep(.38,.85,.69*fold+.41*grain+.21*fray);
-	float peel = shoulder*(.027*pocket-.01+.01*arrival+.006*side);
-	float inner = smoothstep(-1.61*width,-.13*width,dx-inside-peel);
+	float foot = 1.-smoothstep(.061,.154,h);
+	float width = (.019+.01*taper+.008*foot+.042*turn+.025*crown+.02*pulse(h,.53,.629,.72))
+		*(1.-.38*hollow)*mix(1.134,.81,side)*(1.-.16*vent);
 	float ray = smoothstep(.36,.95,.67*shreds+.47*fray+.24*billow);
-	float spray = .003+.017*contact+.016*(billow-.46)+.051*ridge*ridge+.33*peel;
-	spray += .056*ray*ray;
-	float split = .014*(grain-.34)+.019*(fray-.5);
-	float outer = 1.-smoothstep(-.009,.86*width+spray,dx-split);
-	float heat = inner*outer;
-	float burn = inner*(1.-smoothstep(-.003,.63*width+.62*spray,dx-.72*split));
-	// Thin the inside when the front tears. Keep a narrow stream flowing
-	// through the waist, even as its outer spray separates.
-	float flow_center = .01*wind+.61*inside+.49*peel+.65*split;
-	float thread = 1.-smoothstep(.002,.034,abs(dx-flow_center));
-	thread *= (.34+.32*side)*(1.-hollow)*smoothstep(.07,.21,y)*(1.-turn);
-	heat = max(heat,thread*.87);
-	burn = max(burn,thread*.89);
-	float fringe = inner*smoothstep(-.008,.03,dx)*(1.-smoothstep(.018,width+spray+.071,dx));
-	float billowing = (.427+.73*pulse_in+.22*billow+.19*contact);
-	float root = smoothstep(.002,.112,y+.019*wind-.015*fold);
-	float tip = 1.-smoothstep(.761,.894,h-.035*grain);
-	float live = root*depth*tip*(1.-.45*hollow);
-	float chase = max(travelling_fold(dx,newest-delay),travelling_fold(dx,older-delay));
-	float tongue = shoulder*chase*smoothstep(.2,.92,.83*billow+.61*grain);
-	heat += .39*tongue;
-	burn += .27*tongue;
-	heat = (heat*billowing+.124*fringe)*live;
-	burn = clamp(burn*1.53*billowing*live,0.,1.);
+	float spray = .003+.013*contact+.016*(billow-.46)+.038*ridge*ridge+.058*ray*ray;
+	spray *= 1.-.36*vent*(1.-arrival);
+	float split = .012*(grain-.34)+.012*(fray-.5);
+	float shear = .014*(fold-.5)+.012*wind+.013*(fuel-.5);
+	float root = smoothstep(.002,.122,y+.019*wind-.015*fold);
+	float tip = 1.-smoothstep(.766,.909,h-.042*grain);
+	float phase = beat-.29*smoothstep(.118,.364,y)-.54*smoothstep(.314,.743,y);
+	phase += (1.-side)*(.14*wind+.235*(billow-.5));
+	phase += .139*wind+.121*(fold-.5)+.065*grain;
+	float age = fract(phase);
+	vec2 front = closing_spray(age,dx-shear,width,spray,split,turn)
+		+ closing_spray(age+1.,dx-shear,width,spray,split,turn);
+	float live = root*depth*tip*(1.-.52*hollow);
+	live *= 1.-.305*(1.-side)*smoothstep(.52,.94,fold)*smoothstep(.15,.38,y);
+	// The part overtaken by the pulse thins out behind the leading edge.
+	float cool = 1.-smoothstep(.0,.29,min(age,1.-age));
+	live *= 1.-.34*vent*cool;
+	float brightness = .749+.30*billow+.197*fold+.109*contact+.126*vent*eject;
+	float heat = front.x*brightness*live;
+	float burn = min(1.,front.y*1.58*brightness*live);
+	// A hot crest pales briefly as it catches up, then cools to amber.
+	// Carry that highlight from the inner lip towards the torn edge.
+	float flash = pulse(age,.10,.53,.99);
+	float shock = dx-mix(-.041,.046,age);
+	float white = flash*(1.-smoothstep(.009,.047,abs(shock-split)))*smoothstep(.29,.68,billow);
+	float frame = seconds*30.+.501;
+	vec2 rising = rising_fold(newest,x,y,side,p.z,fract(.618*floor(frame-newest)))
+		+ rising_fold(older,x,y,side,p.z,fract(.618*floor(frame-older)));
+	heat = max(heat,rising.x);
+	burn = max(burn,rising.y);
 	// A warm backlight through the middle, kept behind the silhouette.
 	float back = 1.-smoothstep(-.119,-.01,p.z);
 	float mist = back*(1.-smoothstep(-.123,.005,dx))*tip;
 	mist *= (.104+.071*fuel+.042*wind)*smoothstep(.013,.286,y);
-	float alpha = .49*heat + mist;
-	vec3 rgb = mix(vec3(1.24,.695,.117),vec3(1.16,1.04,.65),burn)*.516*heat;
-	rgb += vec3(.96,.483,.051)*mist;
+	// The foot of the spray spreads over the ground as the next fold
+	// lifts off. Keep this amber light below the white-hot flank.
+	float sweep = max(pulse(newest,.31,2.41,5.62),pulse(older,.31,2.41,5.62));
+	float base = y-.026*wind-.011*(grain-.5);
+	float skirt = smoothstep(-.018,.018,base)*(1.-smoothstep(.027,.119,base));
+	float run = x-.67*base-.029*sweep-.014*wind;
+	float footlight = smoothstep(.034,.109,run)*(1.-smoothstep(.187,.304,run));
+	footlight *= back*skirt*(.146+.093*sweep+.06*billow)*surge;
+	float alpha = .49*heat + mist+.95*footlight;
+	float cream = .555-.21*foot+.192*smoothstep(.464,.747,h)+.137*white*(1.-turn);
+	vec3 rgb = mix(vec3(1.24,.68,.113),vec3(1.16,1.026,cream),burn)*.516*heat;
+	rgb += vec3(.96,.483,.051)*mist+vec3(1.01,.658,.186)*footlight;
 	float reveal = 1.-smoothstep(.0,.176,y-lift*.91-.086*fuel);
 	return vec4(rgb,alpha)*reveal;
 }

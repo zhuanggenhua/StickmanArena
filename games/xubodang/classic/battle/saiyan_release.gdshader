@@ -50,27 +50,27 @@ void vertex() {
 		// tip. Its leading edge is never clipped by the last mesh segment.
 		float fork = step(2.,mod(lane,4.));
 		float arm = step(4.,lane);
-		float wake = clamp(age-.56*fork,0.,6.6);
+		float wake = clamp(age-.57*fork-.51*side*arm,0.,6.6);
 		float flight = smoothstep(.14,mix(5.71,4.92,arm),wake);
 		float rise = smoothstep(.03,1.38,wake);
 		float lose = smoothstep(2.48,mix(6.15,4.93,arm),wake);
 		float delay = smoothstep(2.12,6.28,wake);
 		if (lane<4.) {
-			float root = .002+.017*fork+.096*delay;
-			reach = (.152+.079*seed+.034*fork)*(.69+.34*rise)*(1.-.31*delay);
+			float root = .003+.021*fork+.147*delay;
+			reach = (.14+.064*seed+.042*fork)*(.58+.44*rise)*(1.-.31*delay);
 			lift = root+u*reach;
-			x = .086+.065*fork+(.083+.046*depth)*flight;
-			half_width = .066+.016*k;
-			strength = rise*(1.-lose)*(.96+.24*depth);
+			x = .063+.044*fork+(.168+.036*depth)*smoothstep(.012,4.16,wake);
+			half_width = .067+.026*k;
+			strength = rise*(1.-lose)*(.66+.18*depth);
 		} else {
-			float root = .087+.046*fork+.126*lose;
-			reach = (.216+.125*seed-.043*fork)*(.61+.49*rise)*(1.-.29*lose);
+			float root = .024+.023*fork+.179*smoothstep(.55,4.66,wake);
+			reach = (.162+.093*seed-.018*fork)*(.42+.63*rise)*(1.-.12*lose);
 			lift = root+u*reach;
 			float peel = (1.-side)*smoothstep(.13,1.45,wake)*(1.-smoothstep(2.04,3.33,wake));
-			x = .066+.216*flight+.049*fork+peel*(.064+.005*fork);
-			half_width = .073+.029*seed-.019*peel;
+			x = .052+.239*flight+.042*fork+peel*(.045+.012*fork);
+			half_width = .077+.027*seed-.016*peel;
 			strength = rise*(1.-lose)*(.50+.43*seed)*(1.-.32*fork);
-			strength *= .81+.37*smoothstep(.19,.65,flight)+peel*(.182*fork-.11);
+			strength *= .78+.43*smoothstep(.19,.65,flight)+peel*(.182*fork-.11);
 		}
 		curl = plume;
 		crest_shape = vec4(seed,wake,arm,fork);
