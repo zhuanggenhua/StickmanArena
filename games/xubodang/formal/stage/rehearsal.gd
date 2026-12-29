@@ -140,6 +140,12 @@ func legal(id: int) -> bool:
 	if cards()[id].target == "分身" and clones.is_empty(): return false
 	return energy >= cards()[id].cost
 
+func energy_after(id: int) -> int:
+	if not legal(id): return energy
+	var card: Card = cards()[id]
+	var restored := 0 if card.target=="分身" else card.restore
+	return mini(MAX_ENERGY,energy-card.cost+restored)
+
 func _protect_team(amount: int) -> void:
 	for member: Dictionary in members:
 		if member.hp > 0: member.guard += amount
@@ -186,10 +192,12 @@ func preview(id: int, target: int) -> Array[Dictionary]:
 	return _sequence(id, target, enemies.duplicate())
 
 func play(id: int, target: int) -> Array[Dictionary]:
+	# The last hit may end the battle, so check affordability before resolving it.
+	var remaining := energy_after(id)
 	var events: Array[Dictionary] = _sequence(id, target, enemies)
 	if events.is_empty(): return events
 	var user: Dictionary = members[active]
-	user.energy -= events[0].cost
+	user.energy = remaining
 	for hit: Dictionary in events:
 		if hit.clone >= 0: clones[hit.clone] -= hit.cost
 	if id in aces:
@@ -207,8 +215,6 @@ func play(id: int, target: int) -> Array[Dictionary]:
 		clones.fill(CLONE_ENERGY)
 	if card.target=="分身":
 		for i: int in clones.size(): clones[i] += card.restore
-	elif card.restore:
-		user.energy = mini(MAX_ENERGY,energy+card.restore)
 	return events
 
 # Forecast consecutive hits so a later enemy never advertises an already fallen target.

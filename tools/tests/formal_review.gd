@@ -194,12 +194,21 @@ func arena_movie() -> void:
 
 func inspect_field() -> void:
 	await snap("opening")
+	var turn_button := stage.hud.slot(Stage.FINISH)
+	assert(turn_button.position.x>1000 and turn_button.position.y>600 and turn_button.end.x<=1280 and turn_button.end.y<=720)
+	assert(stage.hud.at(Vector2(1243,322))!=Stage.FINISH)
+	for point: Vector2 in [turn_button.position+Vector2(15,4),turn_button.get_center(),turn_button.end-Vector2(15,4)]:
+		assert(stage.hud.at(point)==Stage.FINISH)
+	await move(turn_button.get_center())
+	assert(stage.hover==Stage.FINISH and not stage.busy)
+	await snap("end_solo")
 	await control(7)
 	await settled()
 	await control(8)
 	for i: int in [2,1]:
 		await move(person(i))
 		assert(stage.target==i and stage.forecast.size()==(2 if i==2 else 3))
+		assert(stage.group_selected())
 		await snap("storm%d"%i)
 	await click(person(1),MOUSE_BUTTON_RIGHT)
 	assert(stage.selection==-1 and stage.forecast.is_empty())
@@ -233,7 +242,12 @@ func inspect_field() -> void:
 		await move(card.get_center())
 		assert(stage.hover==id and stage.hud.slot(id).position.y<card.position.y)
 		assert(stage.hud.slot(id).size==Vector2(228,314))
-		if id==2: await snap("hover")
+		if id==2:
+			await create_timer(.42).timeout
+			assert(stage.cam.v_offset<0.)
+			for unit: Node3D in stage.friends+stage.foes:
+				assert(stage.screen(unit.position).y+16<stage.hud.slot(id).position.y)
+			await snap("hover")
 		if id==3: await snap("guard")
 	for id: int in [0,3]:
 		await move(Vector2(630,535))
@@ -251,17 +265,31 @@ func inspect_field() -> void:
 		await move(next)
 		assert(stage.hover==id)
 	await control(2)
+	await create_timer(.42).timeout
+	assert(stage.cam.v_offset==0. and stage.group_selected())
 	for index: int in [0,1,3,2]:
 		await move(person(index))
 		assert(stage.target==index and stage.forecast.size()==3)
+		for step: Dictionary in stage.forecast:
+			assert(step.victims==[0,1,2,3] and step.damage==2)
 		await snap("target%d"%index if index!=2 else "sweep")
 	await click(person(2))
 	await settled()
 	assert(stage.health==[12,15,13,9] and stage.game.clones==[2,2])
 	await snap("spent")
+	await move(stage.hud.slot(1).get_center())
+	assert(stage.hover==1 and not stage.game.legal(1))
+	await create_timer(.38).timeout
+	await snap("insufficient")
+	await click(stage.hud.slot(1).get_center())
+	assert(stage.selection<0 and stage.game.energy==1)
 	await move(stage.hud.slot(Stage.ASSIST).get_center())
 	await snap("aid")
 	await control(Stage.ASSIST)
+	await move(turn_button.get_center())
+	await create_timer(.4).timeout
+	assert(stage.hover==Stage.FINISH and stage.cam.v_offset==0.)
+	await snap("end_team")
 	await control(Stage.FINISH)
 	await settled()
 	assert(stage.game.guard==2 and stage.game.active==1)
@@ -273,6 +301,128 @@ func inspect_field() -> void:
 	print("FIELD_COMPLETE")
 	quit()
 
+func read_card(id: int, key: String) -> void:
+	await move(Vector2(640,159))
+	await move(stage.hud.slot(id).get_center())
+	assert(stage.hover==id)
+	await create_timer(.36).timeout
+	await snap(key)
+
+func inspect_cards() -> void:
+	await scene(4)
+	await read_card(7,"ace")
+	assert(stage.hud.reading_ace())
+	assert(not stage.hud.ACE_READ.intersects(stage.hud.slot(Stage.ASSIST)))
+	for unit in stage.friends+stage.foes:
+		assert(stage.screen(unit.position).y+16<stage.hud.ACE_READ.position.y)
+	await control(7)
+	await settled()
+	assert(stage.homes.size()==10 and stage.game.energy==3)
+	await move(Vector2(640,159))
+	await create_timer(.25).timeout
+	await snap("rest")
+	await read_card(2,"read")
+	await control(2)
+	await move(person(2))
+	await create_timer(.40).timeout
+	assert(stage.selection==2)
+	await snap("aim")
+	await click(person(2),MOUSE_BUTTON_RIGHT)
+	assert(stage.selection<0)
+	await read_card(1,"spiral")
+	await control(Stage.FINISH)
+	await settled()
+	assert(stage.game.active==1)
+	await read_card(1,"shield")
+	await control(Stage.FINISH)
+	await settled()
+	await cast_at(0,1)
+	await control(3)
+	await settled()
+	for i: int in 3:
+		await control(Stage.FINISH)
+		await settled()
+	assert(stage.game.active==2 and 5 in stage.game.hand)
+	await read_card(5,"gather")
+	await cast_at(2,0)
+	assert(stage.game.energy==3)
+	await read_card(5,"restore")
+	await control(5)
+	await settled()
+	assert(stage.game.energy==5)
+	print("CARD_REVIEW_COMPLETE")
+	quit()
+
+func check_intent_positions() -> void:
+	for i: int in stage.foes.size():
+		if stage.health[i]<=0: continue
+		var tab := stage.hud.intent_anchor(i)
+		assert(stage._pick(tab)==Stage.ENEMY_BASE+i)
+		for j: int in stage.foes.size():
+			if i==j or stage.health[j]<=0: continue
+			var foot: Vector2 = stage.screen(stage.foes[j].position)
+			assert(not Rect2(foot-Vector2(78,23),Vector2(148,53)).has_point(tab))
+
+func inspect_hud() -> void:
+	check_intent_positions()
+	await move(stage.hud.slot(Stage.FINISH).get_center())
+	await snap("solo")
+	await scene(4)
+	await control(7)
+	await settled()
+	await move(Vector2(650,121))
+	assert(stage.homes.size()==10 and stage.game.energy==3)
+	await snap("party")
+	check_intent_positions()
+	for i: int in stage.foes.size():
+		await move(stage.hud.intent_anchor(i))
+		assert(stage.target==i and stage.hover==Stage.ENEMY_BASE+i)
+	await move(person(0))
+	assert(stage.game.intent(0)==0 and stage.hover==Stage.ENEMY_BASE)
+	await snap("intent")
+	await read_card(1,"read")
+	check_intent_positions()
+	await control(1)
+	await move(person(3))
+	await create_timer(.40).timeout
+	assert(stage.target==3 and stage.forecast.size()==3)
+	await snap("lethal")
+	await move(person(1))
+	assert(stage.target==1 and stage.forecast.size()==3)
+	await snap("single")
+	await move(stage.hud.slot(Stage.FINISH).get_center())
+	assert(stage.selection==1 and stage.forecast.is_empty() and not stage.previewing_attack())
+	await move(person(1))
+	assert(stage.previewing_attack() and stage.forecast.size()==3)
+	await click(person(1),MOUSE_BUTTON_RIGHT)
+	assert(stage.selection<0 and stage.forecast.is_empty())
+	await control(2)
+	await move(person(2))
+	await create_timer(.40).timeout
+	assert(stage.group_selected() and stage.forecast.size()==3)
+	await snap("all")
+	await click(person(2),MOUSE_BUTTON_RIGHT)
+	await control(Stage.ASSIST)
+	await move(stage.hud.slot(Stage.FINISH).get_center())
+	await create_timer(.4).timeout
+	await snap("turn")
+	await control(Stage.FINISH)
+	await settled()
+	assert(stage.game.active==1 and stage.game.guard==2)
+	await move(person(1))
+	await snap("blocked")
+	await scene(1)
+	await control(0)
+	await move(person(2))
+	await create_timer(.40).timeout
+	await snap("pass")
+	check_intent_positions()
+	for id: int in [5,2,3]:
+		await scene(id)
+		check_intent_positions()
+	print("HUD_COMPLETE")
+	quit()
+
 func run() -> void:
 	dest = OS.get_cmdline_user_args()[0]
 	movie = OS.get_cmdline_user_args().has("movie")
@@ -280,6 +430,12 @@ func run() -> void:
 	root.add_child(stage)
 	stage.resolved.connect(func(_win:bool,_hp:Array[int])->void: results+=1)
 	await create_timer(.8).timeout
+	if OS.get_cmdline_user_args().has("hud"):
+		await inspect_hud()
+		return
+	if OS.get_cmdline_user_args().has("cards"):
+		await inspect_cards()
+		return
 	if OS.get_cmdline_user_args().has("field"):
 		await inspect_field()
 		return

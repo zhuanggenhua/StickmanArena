@@ -17,10 +17,10 @@ void fragment() {
 	}
 	float corner = length((UV-vec2(.03,.03))*vec2(4.9,4.4));
 	c = mix(c,vec3(.025,.075,.12),.79*(1.-smoothstep(.18,1.12,corner))*(1.-focus));
-	if (reading) c *= .40-.11*edge;
+	if (reading) c *= .76-.10*edge;
 	if (aiming) {
 		float falloff = smoothstep(.26,.93,UV.y);
-		c *= (1.-.11*falloff)*(1.-.32*edge);
+		c *= (1.-.05*falloff)*(1.-.19*edge);
 	}
 	COLOR = vec4(c,1.);
 }

@@ -28,32 +28,18 @@ func _header(g: Game) -> void:
 	draw_line(Vector2(33,57),Vector2(154,57),Color(IVORY,.74),1.)
 	draw_line(Vector2(138,57),Vector2(155,57),RED,3.)
 	text("第 %02d 回合" % g.round_number,78,81,18,IVORY,false,1)
-	if stage.selection>=0:
-		_skill(g)
-	elif stage.hover>=stage.ENEMY_BASE:
-		var who := g.intent(stage.target)
-		if who>=0: _badge(103,119,"敌方攻击   "+Encounter.LABELS[stage.friends[who].outfit],RED)
+	if stage.previewing_attack(): _aim_note(g)
 
-func _skill(g: Game) -> void:
-	var data: Game.Card = g.cards()[stage.selection]
-	var hp: int = stage.health[stage.target]
-	var hits := PackedStringArray()
-	var fallback := 0
-	for step: Dictionary in stage.forecast:
-		if stage.target in step.victims:
-			hp = maxi(0,hp-step.damage)
-			hits.append(str(step.damage))
-			if step.fallback: fallback += 1
-	var detail := "主目标倒下，追击停止" if hp==0 and hits.size()<=g.clones.size() else ""
-	if fallback: detail = "%d 个分身改用直拳"%fallback
-	elif data.block: detail = "自身防护 +%d"%data.block
-	elif detail.is_empty() and hits.size()>1: detail = "分身追击 %d 次"%(hits.size()-1)
-	wash(Rect2(0,94,290,112),Color("090d17cd"),Color(INK,0),true)
-	text(data.title,33+data.title.length()*11,123,22,GOLD,true,1,true)
-	text(data.target,141,122,15,PAPER,false,1)
-	var outcome := " + ".join(hits)+"  伤害"
-	text(outcome,33+strong.get_string_size(outcome,HORIZONTAL_ALIGNMENT_LEFT,-1,17).x*.5,151,17,PAPER,false,2,true)
-	if detail: text(detail,33+font.get_string_size(detail,HORIZONTAL_ALIGNMENT_LEFT,-1,15).x*.5,179,15,ICE,false,1)
+# Surface only decisions the selected card alone cannot explain.
+func _aim_note(g: Game) -> void:
+	var note := ""
+	for event: Dictionary in stage.forecast:
+		if event.fallback: note = "分身气不足，改用直拳"
+	if stage.forecast.size()<g.clones.size()+1:
+		note = "目标倒下，后续追击停止"
+	elif note.is_empty() and stage.hover<stage.ENEMY_BASE:
+		note = "点选敌人确认群攻" if stage.group_selected() else "点选目标确认"
+	if note: _badge(640,518,note,PAPER)
 
 func _allies(g: Game, targets: Array[int]) -> void:
 	for i: int in g.members.size():
@@ -61,193 +47,196 @@ func _allies(g: Game, targets: Array[int]) -> void:
 		if member.hp<=0: continue
 		var incoming: int = targets.count(i)*Game.ENEMY_DAMAGE
 		var armor: int = member.guard
-		if stage.selection>=0 and i==g.active: armor += g.cards()[stage.selection].block
+		var current := i==g.active
+		if stage.previewing_attack() and current: armor += g.cards()[stage.selection].block
 		var loss: int = clampi(incoming-armor,0,member.hp)
 		var unit: Actor = stage.friends[i]
 		var p: Vector2 = stage.screen(unit.position)
 		var threatened: bool = stage.selection<0 and stage.hover>=stage.ENEMY_BASE and targets[stage.target]==i
-		var shield: Vector2 = _health(p,member.hp,member.max_hp,ICE,maxi(0,member.hp-loss),i==g.active)
-		_seal(shield,("免" if armor>=90 else str(armor)) if armor else "",ICE)
-		if threatened:
-			_badge(p.x,minf(p.y+41,547.),
-				"本轮合计 −%d"%loss if loss else "本轮全挡",RED if loss else ICE)
+		_health(p,member.hp,member.max_hp,ICE,member.hp-loss,current,armor)
+		if incoming and (stage.hover==stage.FINISH or (threatened and targets.count(i)>1)):
+			var outcome := "合计 −%d"%loss if loss else "全挡"
+			if loss==member.hp: outcome = "致命 −%d"%loss
+			_badge(p.x,minf(p.y+44,552.),outcome,RED if loss else ICE)
+		if not current or not stage.previewing_attack(): continue
 		for j: int in member.clones.size():
 			var echo: Actor = stage.shadows[i][j]
 			var left: int = member.clones[j]
 			var q: Vector2 = stage.screen(echo.position+Vector3.UP*1.73*echo.scale.y)
-			if i==g.active and stage.selection>=0:
-				var fuel: String = "保留 %d"%left
-				if stage.forecast.size()>j+1:
-					var copy: Dictionary = stage.forecast[j+1]
-					fuel = "普攻" if copy.fallback else "%d→%d 气" % [left,left-copy.cost]
-				text(fuel,q.x,q.y-6,14,ICE if stage.forecast.size()>j+1 else DIM,false,4,true)
+			var fuel: String = "保留 %d"%left
+			if stage.forecast.size()>j+1:
+				var copy: Dictionary = stage.forecast[j+1]
+				fuel = "普攻" if copy.fallback else "%d→%d 气" % [left,left-copy.cost]
+			text(fuel,q.x,q.y-6,15,ICE if stage.forecast.size()>j+1 else DIM,true,3,true)
 
-func _seal(at: Vector2, value: String, c: Color) -> void:
-	if value.is_empty(): return
-	draw_circle(at,11.5,Color("11101c"),true,-1,true)
-	draw_arc(at,10,0,TAU,32,BRASS,1.,true)
-	draw_circle(at,8,Color("354353"),true,-1,true)
-	draw_arc(at,7,3.35,5.4,18,Color(IVORY,.56),1.5,true)
-	text(value,at.x,at.y+5,13,c,false,2,true)
+# A single front arc under the soles. Empty, predicted and current sectors
+# all follow the same ellipse, including fractional health at the tips.
+func _lip(from: float, to: float, depth: float, color: Color, offset := 0.) -> void:
+	if to<=from: return
+	var arc := PackedVector2Array()
+	for i: int in 19:
+		var a := lerpf(-1.20,1.20,lerpf(from,to,i/18.))
+		arc.append(Vector2((39.+offset)*sin(a),(14.5+offset)*cos(a)))
+	draw_polyline(arc,color,2.*depth,true)
 
-# Low faceted arc. Wide upturned tips, narrow centre and two brass joints.
-func _rim(u: float, depth: float) -> Vector2:
-	var t := 2.*u-1.
-	var d := absf(t)
-	var rise := maxf(d-.75,0.)*28.
-	return Vector2(t*(34.+depth),10.-4.*d-rise+depth*(.48+.31*d))
-
-func _band(start: float, end: float, color: Color, depth: float) -> void:
-	if end<=start: return
-	var line := PackedVector2Array()
-	for t: float in [start,.125,.5,.875,end]:
-		if t>=start and t<=end: line.append(_rim(t,depth))
-	for t: float in [end,.875,.5,.125,start]:
-		if t>=start and t<=end: line.append(_rim(t,-depth))
-	draw_colored_polygon(line,color)
-	line.append(line[0])
-	draw_polyline(line,Color(color,.60),1.,true)
-
-func _health(p: Vector2, hp: int, total: int, tint: Color, predicted: int = -1, marked: bool = false) -> Vector2:
-	var scale_ui: float = (1.+.50*stage.shot)*(1.28 if marked else 1.)
+func _health(p: Vector2, hp: int, total: int, tint: Color, predicted: int = -1, marked: bool = false, armor := 0) -> void:
+	var enemy := tint==RED
 	var center := p.round()+Vector2(0,stage.shot*11.)
+	var scale_ui: float = (1.+.37*stage.shot)*(1.055 if marked else 1.)
 	draw_set_transform(center,0,Vector2.ONE*scale_ui)
-	var life: float = clampf(float(hp)/total,0,1)
-	var safe: float = clampf(float(predicted)/total,0,life) if predicted>=0 else life
-	var blood := Color("e55640") if tint==RED else Color("159a9d")
-	_band(0,1,Color("0e0c13"),4.65)
-	_band(0,1,Color("422732"),3.4)
-	_band(0,safe,blood,3.05)
-	_band(safe,life,Color("792c31") if tint==ICE else GOLD,3.)
-	_band(0,safe,Color("fe9664") if tint==RED else ICE,1.05)
-	for u: float in [.28,.72]:
-		draw_line(_rim(u,-3.)+Vector2(1.5,0),_rim(u,3.)-Vector2(1,0),INK,2.8,true)
-		draw_line(_rim(u,-3.)+Vector2(1.5,0),_rim(u,3.)-Vector2(1,0),GOLD,1.3,true)
+	var life := clampf(float(hp)/total,0,1)
+	var safe := clampf(float(predicted)/total,0,life) if predicted>=0 else life
+	var blood := Color("ed6039") if enemy else Color("27b9b8")
+	_lip(0,1,5.2,INK)
+	if marked: _lip(0,1,4.2,GOLD)
+	_lip(0,1,3.4,Color("23303d"))
+	_lip(0,safe,2.9,blood)
+	_lip(0,safe,.7,Color("ffaf77") if enemy else Color("9ff6df"),-1.9)
+	if safe<life:
+		_lip(safe,life,3.,GOLD if enemy else Color("db5836"))
+		_lip(safe,minf(life,safe+.018),3.6,PAPER)
+	var edge := PackedVector2Array([Vector2(-51,-2),Vector2(-45,-9),Vector2(-20,-9),Vector2(-25,9),Vector2(-33,13),Vector2(-51,9)])
+	_cut_shape(edge,PRINT,GOLD if marked else tint,1.2)
+	_number(hp,-36,7,19,PAPER)
+	if armor:
+		var seal := PackedVector2Array([Vector2(25,-8),Vector2(36,-12),Vector2(48,-8),Vector2(46,6),Vector2(36,14),Vector2(27,6)])
+		_cut_shape(seal,Color("124856"),ICE,1.5)
+		if armor>=90: text("免",36,6,15,PAPER,true,0,true)
+		else: _number(armor,36,6,18,PAPER)
+	if enemy and predicted>=0 and predicted<hp:
+		if predicted==0:
+			bevel(Rect2(23,-10,43,22),Color("982d1c"),GOLD,4)
+			text("击破",44,6,16,PAPER,true,0,true)
+		elif marked:
+			var tag := PackedVector2Array([Vector2(23,7),Vector2(29,-9),Vector2(52,-9),Vector2(48,10),Vector2(34,12)])
+			_cut_shape(tag,GOLD,PRINT,1.4)
+			_number(predicted,38,7,19,PRINT)
 	draw_set_transform(Vector2.ZERO)
-	var number := center+Vector2(-36,-3)*scale_ui
-	draw_set_transform(number,0,Vector2(.77,1.18))
-	text(str(hp),0,0,roundi(16*scale_ui),Color("ff8267") if tint==RED else ICE,false,4,true)
-	draw_set_transform(Vector2.ZERO)
-	return center+Vector2(34,-6)*scale_ui
-
-func _reticle(p: Vector2, c: Color, sign_x: float, label: String) -> void:
-	var pulse: float = sin(5.1*stage.elapsed)*.5+.5
-	for i: int in range(8,0,-1):
-		draw_circle(p,(2.+.6*pulse)*i,Color(c,.084),true,-1,true)
-	for angle: float in [0.,PI*.5,PI,PI*1.5]:
-		var axis := Vector2.from_angle(angle)
-		var normal := axis.orthogonal()
-		var length: float = 65. if absf(axis.y)<.5 else 39.
-		draw_polygon(PackedVector2Array([p-normal*1.5,p+axis*length,p+normal*1.5]),PackedColorArray([c,Color(c,0),c]))
-	var shape := PackedVector2Array()
-	for j: int in 7: shape.append(p+Vector2.from_angle(PI/6.+j*TAU/6.)*14.)
-	draw_polyline(shape,Color(c,.77),1.,true)
-	flare(p,11.+pulse*3,c)
-	draw_circle(p,2.8,Color.WHITE,true,-1,true)
-	for j: int in 10:
-		var age: float = fposmod(stage.elapsed*.78+.31*j,1.)
-		var q := p+Vector2.from_angle(2.39*j)*age*39.
-		draw_circle(q,1.6-age*.65,Color(c,1.-age),true,-1,true)
-	if label: text(label,p.x+sign_x*37,p.y+7,17,IVORY,false,4,true)
 
 func _anchor(unit: Actor) -> Vector2:
-	var top: Vector2 = stage.screen(unit.position+Vector3.UP*1.6*unit.scale.y)
-	return top-Vector2(0,26)
+	return stage.screen(unit.position+Vector3.UP*1.6*unit.scale.y)-Vector2(0,20)
 
-func _path(source: Actor, victim: Actor, damage: String) -> void:
-	var a := _anchor(source)
-	var b := _anchor(victim)
-	var height: float = clampf(absf(b.x-a.x)*.26,49.,148.)
-	# Clear intervening badges while keeping both endpoints over their actors.
-	for unit: Actor in stage.homes:
-		if not unit.visible or unit==source or unit==victim: continue
-		var head := _anchor(unit)
-		var u: float = inverse_lerp(a.x,b.x,head.x)
-		if u>.1 and u<.9:
-			height = maxf(height,(lerpf(a.y,b.y,u)-head.y+36.)/(4.*u*(1.-u)))
-	height = minf(height,minf((a.y+b.y)*.5-97.,absf(b.x-a.x)*.47))
-	var curve := PackedVector2Array()
-	var late := clampf((height/absf(b.x-a.x)-.26)*5.,0.,.40)
-	for i: int in 65:
-		var u: float = i/64.
-		var t := u-late*u*(1.-u)
-		curve.append(a.lerp(b,u)-Vector2(0,4.*t*(1.-t)*height))
-	var gold := Color("ffdf81")
-	var red := Color("ff223c")
-	draw_polyline(curve,Color(INK,.73),3.6,true)
-	draw_polyline(curve,Color(gold,.26),2.8,true)
-	draw_polyline(curve,Color("fff2c0"),1.6,true)
-	# Moving highlights carry the direction without adding another label.
-	for i: int in 4:
-		var f := fposmod(stage.elapsed*.75+i*.25,1.)*63.
-		var p := curve[int(f)].lerp(curve[int(f)+1],f-floorf(f))
-		flare(p,4.1,gold)
-	_reticle(a,gold,-1.,"")
-	var side := 1. if b.x>a.x else -1.
-	for unit: Actor in stage.homes:
-		if not unit.visible or unit==victim: continue
-		var foot: Vector2 = stage.screen(unit.position)
-		if absf(foot.y-b.y)<29 and absf(foot.x-b.x-side*34.)<67:
-			side *= -1.
-			break
-	_reticle(b,red,side,damage)
-	var v: Vector2 = (b-curve[60]).normalized()
-	var n := v.orthogonal()
-	for i: int in 2:
-		var k: float = 1.-.37*i
-		draw_colored_polygon(PackedVector2Array([b,b-v*25+n*5*k,b-v*22,b-v*25-n*5*k]),gold if i==0 else Color.WHITE)
+# The camera shifts while reading. Keep the attack tab out of a rear unit's
+# projected foot area and use the same point for its incoming/outgoing line.
+func intent_anchor(index: int) -> Vector2:
+	var point := _anchor(stage.foes[index])
+	for i: int in stage.foes.size():
+		if i==index or stage.health[i]<=0: continue
+		var foot: Vector2 = stage.screen(stage.foes[i].position)
+		if absf(point.y-foot.y-4.)>32.: continue
+		var gap := point.x-foot.x
+		if absf(gap)<88.: point.x = foot.x+(-88. if gap<0 else 88.)
+	return point
 
-func _plan(g: Game) -> void:
-	var source: Actor = stage.friends[g.active]
-	var to: Actor = stage.foes[stage.target]
-	if stage.selection >= 0:
-		var damage: int = 0
-		for event: Dictionary in stage.forecast:
-			if stage.target in event.victims: damage += event.damage
-		_path(source,to,"−%d"%mini(damage,stage.health[stage.target]))
-	elif stage.hover >= stage.ENEMY_BASE:
-		var i: int = g.intent(stage.target)
-		if i>=0:
-			var earlier := g.intents().slice(0,stage.target).count(i)
-			var remaining_guard := maxi(0,g.members[i].guard-earlier*Game.ENEMY_DAMAGE)
-			var loss := clampi(Game.ENEMY_DAMAGE-remaining_guard,0,g.members[i].hp-maxi(0,earlier*Game.ENEMY_DAMAGE-g.members[i].guard))
-			_path(to,stage.friends[i],"−%d"%loss if loss else "抵挡")
+# A hand-cut sword on the vermilion end of the tab denotes incoming attacks.
+func _blade(q: Vector2) -> void:
+	draw_set_transform(q,-.76)
+	_cut_shape(PackedVector2Array([Vector2(-8,-1),Vector2(4,-1.9),Vector2(11,0),Vector2(4,2),Vector2(-8,1)]),PAPER)
+	draw_line(Vector2(-4,-4.6),Vector2(-4,4.6),PAPER,2.2,true)
+	draw_set_transform(Vector2.ZERO)
 
-func _badge(x: float, y: float, s: String, c: Color) -> void:
-	var width: float = font.get_string_size(s,HORIZONTAL_ALIGNMENT_LEFT,-1,15).x+22
-	bevel(Rect2(x-width*.5,y-19,width,26),Color(INK,.92),Color(c,.63),6)
-	text(s,x,y,15,c)
+func _intent(at: Vector2, amount: int, hot: bool) -> void:
+	var p := at.round()
+	draw_set_transform(p)
+	var tab := PackedVector2Array([Vector2(-27,8),Vector2(-21,-11),Vector2(24,-11),Vector2(27,-7),Vector2(21,11),Vector2(-23,11)])
+	_cut_shape(tab,Color("7d271c") if hot else PRINT,GOLD if hot else Color("e89a6d"),1.3)
+	_cut_shape(PackedVector2Array([Vector2(-25,8),Vector2(-20,-10),Vector2(1,-10),Vector2(-5,10),Vector2(-22,10)]),Color("be3920"))
+	_number(amount,11,7,19,PAPER)
+	draw_set_transform(Vector2.ZERO)
+	_blade(p+Vector2(-12,0))
 
-func _hex(q: Vector2, c: Color, value: String, side := 1.) -> void:
-	var hex := PackedVector2Array()
-	for i: int in 7: hex.append(q+Vector2.from_angle(PI/6+i*TAU/6)*14)
-	draw_colored_polygon(hex,Color("151221ed"))
-	draw_polyline(hex,c,1.15,true)
-	draw_texture_rect(BLADE,Rect2(q-Vector2(8,7),Vector2(16,14)),false)
-	text(value,q.x+26*side,q.y+6,17,c,false,4,true)
+func _result_mark(p: Vector2, amount: int, lethal: bool) -> void:
+	draw_set_transform(p.round())
+	var base := PackedVector2Array([Vector2(-26,10),Vector2(-19,-12),Vector2(26,-12),Vector2(19,10),Vector2(4,10),Vector2(0,15),Vector2(-4,10)])
+	_cut_shape(base,Color("a33220") if lethal else PRINT,GOLD if lethal else RED,1.4)
+	draw_line(Vector2(-15,0),Vector2(-7,0),RED if not lethal else PAPER,2.4,true)
+	_number(amount,6,7,21,PAPER)
+	draw_set_transform(Vector2.ZERO)
 
 func _hostile(g: Game, targets: Array[int]) -> void:
 	for i: int in stage.foes.size():
-		if stage.health[i] <= 0: continue
+		var life: int = stage.health[i]
+		if life<=0: continue
 		var unit: Actor = stage.foes[i]
 		var p: Vector2 = stage.screen(unit.position)
-		var top: Vector2 = stage.screen(unit.position+Vector3.UP*1.46*unit.scale.y)
-		var hp: int = stage.health[i]
-		var primary: bool = stage.selection>=0 and stage.target==i
-		var affected: bool = false
+		var top := intent_anchor(i)
+		var selected: bool = stage.previewing_attack()
+		var hot: bool = stage.hover==stage.ENEMY_BASE+i
+		var hp := life
 		for e: Dictionary in stage.forecast:
-			if i in e.victims:
-				hp = maxi(0,hp-e.damage)
-				affected = true
-		if affected and not primary:
-			var side := -1. if top.x<stage.screen(stage.foes[stage.target].position).x else 1.
-			_hex(top+Vector2(10*side,-18),GOLD,"−%d"%(stage.health[i]-hp),side)
-		elif stage.selection < 0 and targets[i]>=0 and stage.hover!=stage.ENEMY_BASE+i:
-			_hex((top-Vector2(0,20)).round(),RED,str(Game.ENEMY_DAMAGE))
-		_health(p,stage.health[i],g.max_enemies[i],RED,hp if affected else -1,primary)
-		if primary:
-			var result := "击破" if hp==0 else "%d → %d"%[stage.health[i],hp]
-			_badge(p.x,p.y+41,result,GOLD if hp else RED)
+			if i in e.victims: hp = maxi(0,hp-e.damage)
+		var affected := hp<life
+		if affected:
+			_result_mark(top,life-hp,hp==0)
+		elif not selected and targets[i]>=0:
+			_intent(top,Game.ENEMY_DAMAGE,hot)
+		_health(p,life,g.max_enemies[i],RED,hp if affected else -1,hot or (affected and not stage.group_selected()))
+
+func _path(a: Vector2, b: Vector2, hostile: bool) -> void:
+	var height: float = clampf(absf(b.x-a.x)*.29,60.,146.)
+	for unit: Actor in stage.homes:
+		if not unit.visible: continue
+		var head := _anchor(unit)
+		var u := inverse_lerp(a.x,b.x,head.x)
+		if u>.10 and u<.90:
+			height = maxf(height,(lerpf(a.y,b.y,u)-head.y+30.)/(4.*u*(1.-u)))
+	height = clampf(height,42.,minf((a.y+b.y)*.5-85.,absf(b.x-a.x)*.53))
+	var curve := PackedVector2Array()
+	var upper := PackedVector2Array()
+	var lower := PackedVector2Array()
+	var ink := Color("ff704b") if hostile else Color("ffce67")
+	for i: int in 65:
+		var u := i/64.
+		var point := a.lerp(b,u)-Vector2(0,4.*u*(1.-u)*height)
+		var tangent := b-a-Vector2(0,4.*(1.-2.*u)*height)
+		var normal := tangent.normalized().orthogonal()*(.6+2.7*u*u)
+		upper.append(point+normal)
+		lower.insert(0,point-normal)
+		curve.append(point)
+	draw_polyline(curve,Color(ink,.12),10.,true)
+	draw_polyline(curve,Color(INK,.82),5.,true)
+	_cut_shape(upper+lower,ink)
+	draw_polyline(upper,PAPER,1.4,true)
+	var f := fposmod(stage.elapsed*.83,1.)*63.
+	var glint := curve[int(f)].lerp(curve[int(f)+1],f-floorf(f))
+	flare(glint,6,PAPER)
+	var v := (b-curve[61]).normalized()
+	var n := v.orthogonal()
+	_cut_shape(PackedVector2Array([b+v*2,b-v*24+n*7,b-v*17,b-v*24-n*7]),ink,PRINT,1.)
+	_cut_shape(PackedVector2Array([b,b-v*22+n*5,b-v*17]),PAPER)
+
+func _origin(p: Vector2) -> void:
+	for i: int in range(5,0,-1):
+		draw_circle(p,5.*i,Color(GOLD,.085),true,-1,true)
+	draw_arc(p,10,0,TAU,32,GOLD,1.3,true)
+	flare(p,19,GOLD)
+	flare(p,9,PAPER)
+
+func _plan(g: Game) -> void:
+	if stage.previewing_attack():
+		var a := _anchor(stage.friends[g.active])
+		if not stage.group_selected():
+			var b := intent_anchor(stage.target)
+			_path(a,b-Vector2(0,16),false)
+		_origin(a)
+	elif stage.hover>=stage.ENEMY_BASE:
+		var i: int = g.intent(stage.target)
+		if i<0: return
+		var start := intent_anchor(stage.target)
+		var end := _anchor(stage.friends[i])
+		_path(start-Vector2(0,12),end-Vector2(0,16),true)
+		var earlier := g.intents().slice(0,stage.target).count(i)
+		var member: Dictionary = g.members[i]
+		var guard := maxi(0,member.guard-earlier*Game.ENEMY_DAMAGE)
+		var hp := maxi(0,member.hp-maxi(0,earlier*Game.ENEMY_DAMAGE-member.guard))
+		var hit := clampi(Game.ENEMY_DAMAGE-guard,0,hp)
+		var name_tag: String = Encounter.LABELS[stage.friends[i].outfit]
+		_badge(end.x,end.y+5,name_tag+(" −%d"%hit if hit else " 格挡"),RED if hit else ICE)
+
+func _badge(x: float, y: float, s: String, c: Color) -> void:
+	var width: float = title_face.get_string_size(s,HORIZONTAL_ALIGNMENT_LEFT,-1,16).x+22
+	bevel(Rect2(x-width*.5,y-19,width,26),Color(INK,.96),Color(c,.68),6)
+	text(s,x,y,16,c,true,0,true)
 
 func _cut(g: Game) -> void:
 	var e: Dictionary = stage.chain[stage.current]
@@ -356,9 +345,9 @@ func _draw() -> void:
 		wash(Rect2(0,548,1280,172),Color(INK,0),Color("030c19ce"))
 		_assist(g)
 		var targets: Array[int] = g.intents(stage.forecast)
+		_plan(g)
 		_allies(g,targets)
 		_hostile(g,targets)
-		_plan(g)
-		if stage.hover in g.hand and stage.selection<0: draw_rect(Rect2(0,0,1280,720),Color(INK,.26))
+		if reading_card(): draw_rect(Rect2(0,0,1280,720),Color(INK,.19))
 		deck(g)
 	if stage.menu: _menu()

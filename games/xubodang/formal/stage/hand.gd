@@ -10,42 +10,56 @@ const PAINTINGS := {
 }
 const ACES := preload("res://assets/court/forgotten/cards/Aces.png")
 const ACE_ROW := {&"ninja":0, &"spartan":1, &"martial":2}
-const FACES := [
-	preload("res://assets/court/forgotten/terrace/Fist.png"),
-	preload("res://assets/court/forgotten/terrace/Spiral.png"),
-	preload("res://assets/court/forgotten/terrace/Shuriken.png"),
-	preload("res://assets/court/forgotten/terrace/Guard.png")
-]
-const NINJA_ACES := [
-	preload("res://assets/court/forgotten/terrace/Copies.png"),
-	preload("res://assets/court/forgotten/terrace/Storm.png"),
-	preload("res://assets/court/forgotten/terrace/Log.png")
-]
-const BLADE := preload("res://assets/court/forgotten/terrace/Blade.png")
+const FACES := {
+	0:preload("res://assets/court/forgotten/terrace/Fist.png"),
+	2:preload("res://assets/court/forgotten/cards/ShurikenCast.png"),
+	3:preload("res://assets/court/forgotten/terrace/Guard.png")
+}
+# The printed words in the concept sheets are outside these art windows.
+# Key by move, since different outfits reuse both slot and atlas indices.
+const PRINTS := {
+	"螺旋丸":[preload("res://assets/court/forgotten/cards/SpiralCast.png"),Rect2(207,42,829,956),Vector2(.47,.35)],
+	"盾击":[preload("res://assets/court/forgotten/cards/ShieldBash.png"),Rect2(198,67,837,921),Vector2(.07,.6)],
+	"聚气":[preload("res://assets/court/forgotten/cards/GatherQi.png"),Rect2(189,36,842,939),Vector2(.72,.6)],
+	"影分身":[preload("res://assets/court/forgotten/cards/ShadowClone.png"),Rect2(210,45,812,933),Vector2(.5,.56)]
+}
+const ACE_FOCUS := {&"ninja":[.5,.42,.56], &"spartan":[.37,.34,.62], &"martial":[.36,.2,.66]}
 # Measured on the supplied 1914 x 1080 frames. Resting cards continue below
 # the screen. Only inspection opens the rules panel, targeting folds it away.
 const CARD_SIZE := Vector2(146,202)
-const CARD_STEP := 103.
-const HAND_X := 598.
-const DIAL := preload("res://assets/court/forgotten/cards/dial.svg")
-const SEAL := preload("res://assets/court/forgotten/cards/seal.svg")
+const CARD_STEP := 109.
+const HAND_X := 610.
+const END_ACTION := Rect2(1053,630,198,62)
+const READ_TOP := 395.
 const READ := Vector2(228,314)
-const PAPER := Color("f7efdf")
-const PRINT := Color("221d29")
+const ACE_READ := Rect2(Vector2(260,READ_TOP),READ)
+const PAPER := Color("fff2d8")
+const PRINT := Color("0a1823")
 const GLOW := Color("72eaff")
 var stage: SubViewportContainer
 var read_shift := 0.
+var numerals := SystemFont.new()
+
+func _ready() -> void:
+	super._ready()
+	numerals.font_names = PackedStringArray(["Cambria", "Georgia", "Noto Serif"])
+	numerals.font_weight = 700
+
+func _number(value: int, x: float, baseline: float, size: int, color: Color) -> void:
+	draw_string(numerals,Vector2(round(x)-40,round(baseline)),str(value),HORIZONTAL_ALIGNMENT_CENTER,80,size,color)
 
 func inspect_at(id: int, point: Vector2) -> void:
 	if stage.selection>=0 or id==stage.hover or id not in stage.game.hand: return
 	# Keep the exposed edge the pointer entered inside the raised card.
 	var center: float = _rest(stage.game.hand.find(id)).get_center().x
 	var reach := READ.x*.5-6.
-	read_shift = clampf(clampf(HAND_X-center,-45.,45.),point.x-center-reach,point.x-center+reach)
+	read_shift = clampf(clampf(HAND_X-center,-20.,20.),point.x-center-reach,point.x-center+reach)
 
 func _rest(index: int) -> Rect2:
 	var spread: float = index - (stage.game.hand.size()-1)*.5
-	return Rect2(Vector2(HAND_X+CARD_STEP*spread-CARD_SIZE.x*.5,559.+5.5*spread*spread),CARD_SIZE)
+	if reading_ace():
+		return Rect2(Vector2(643.+88.*spread,575.+4.*spread*spread),CARD_SIZE)
+	return Rect2(Vector2(HAND_X+CARD_STEP*spread-CARD_SIZE.x*.5,563.+4.*spread*spread),CARD_SIZE)
 
 func _face(id: int) -> Rect2:
 	var hand: Array[int] = stage.game.hand
@@ -55,10 +69,10 @@ func _face(id: int) -> Rect2:
 	if focus not in hand: return r
 	var reading: bool = stage.selection<0
 	if id == focus:
-		if reading: return Rect2(Vector2(r.get_center().x+read_shift-READ.x*.5,403),READ)
-		return Rect2(Vector2(r.position.x,529),CARD_SIZE)
+		if reading: return Rect2(Vector2(r.get_center().x+read_shift-READ.x*.5,READ_TOP),READ)
+		return Rect2(Vector2(r.position.x,539),CARD_SIZE)
 	var side: float = signf(float(index-hand.find(focus)))
-	r.position += Vector2(side*(77. if reading else 28.),40. if reading else 2.)
+	r.position += Vector2(side*(48. if reading else 20.),18. if reading else 0.)
 	return r
 
 func slot(id: int) -> Rect2:
@@ -69,7 +83,7 @@ func slot(id: int) -> Rect2:
 	if id >= 7 and id <= 9:
 		return Rect2(14,568+(id-7)*49,233,44)
 	match id:
-		13: return Rect2(529,487,222,44) if g.ended() else Rect2(1214,262,58,119)
+		13: return Rect2(529,487,222,44) if g.ended() else END_ACTION
 		14: return Rect2((stage.screen(stage.flag.position) if stage.flag else Vector2.ZERO)+Vector2(-66,3),Vector2(60,28))
 		15: return Rect2(1208,12,59,41)
 		16: return Rect2(842,90,48,46)
@@ -79,7 +93,8 @@ func slot(id: int) -> Rect2:
 	return Rect2()
 
 func _tilt(r: Rect2) -> float:
-	return clampf((r.get_center().x-HAND_X)*.00107,-.206,.206)
+	var center := 716. if reading_ace() else HAND_X
+	return clampf((r.get_center().x-center)*.00107,-.206,.206)
 
 func _raised(id: int) -> bool:
 	return stage.selection == id or (stage.hover==id and stage.selection<0)
@@ -116,61 +131,136 @@ func at(pos: Vector2) -> int:
 func destination(i: int) -> Rect2:
 	return Rect2(407,172+Encounter.ORDER.find(i)*65,466,55)
 
+func reading_ace() -> bool:
+	return stage.selection<0 and stage.hover in [7,8,9]
+
+func reading_card() -> bool:
+	return reading_ace() or (stage.selection<0 and stage.hover in stage.game.hand)
+
+func _fit_art(tex: Texture2D, source: Rect2, bias: Vector2, where: Rect2, tint: Color) -> void:
+	var size := where.size*minf(source.size.x/where.size.x,source.size.y/where.size.y)
+	draw_texture_rect_region(tex,where,Rect2(source.position+(source.size-size)*bias,size),tint)
+
 func _illustration(outfit: StringName, id: int, where: Rect2, tint: Color) -> void:
+	var card: Game.Card = Game.DECKS[outfit][id]
+	if PRINTS.has(card.title):
+		var art: Array = PRINTS[card.title]
+		_fit_art(art[0],art[1],art[2],where,tint)
+		return
+	if id>=7:
+		var unit: Vector2 = ACES.get_size()/3.
+		var region := Rect2(unit*Vector2(id-7,ACE_ROW[outfit]),unit).grow(-5)
+		_fit_art(ACES,region,Vector2(ACE_FOCUS[outfit][id-7],.5),where,tint)
+		return
 	var tile: int = PAINTINGS[outfit][id]
-	if tile < FACES.size():
+	if tile in FACES:
 		var tex: Texture2D = FACES[tile]
-		var used := Rect2(Vector2.ZERO,tex.get_size())
-		if is_equal_approx(where.size.x,where.size.y):
-			used = Rect2(0,60,tex.get_width(),tex.get_width())
-		else:
-			var height: float = tex.get_width()*where.size.y/where.size.x
-			var top: float = clampf((tex.get_height()-height)*[.36,.24,.14,.46][tile],0.,tex.get_height())
-			used = Rect2(0,top,tex.get_width(),height)
-		draw_texture_rect_region(tex,where,used,tint)
+		var bias := Vector2(.40 if tile==2 else .5,[.36,.24,.20,.46][tile])
+		_fit_art(tex,Rect2(Vector2.ZERO,tex.get_size()),bias,where,tint)
 		return
 	var cell: Vector2 = ART.get_size()/4.
 	var origin := cell*Vector2(tile%4,floori(tile/4.))
 	var src := Rect2(origin,cell).grow(-4)
-	var fit: float = minf(src.size.x/where.size.x,src.size.y/where.size.y)
-	var crop: Vector2 = where.size*fit
-	draw_texture_rect_region(ART,where,Rect2(src.get_center()-crop*.5,crop),tint)
+	_fit_art(ART,src,Vector2(.5,.5),where,tint)
 
 func _glow(r: Rect2, strength: float) -> void:
 	for i: int in range(5,0,-1):
-		bevel(r.grow(i*1.2),Color.TRANSPARENT,Color(Color("20c9ff"),strength*.095),8.,i*2.2)
-	bevel(r.grow(.8),Color.TRANSPARENT,Color(GLOW,strength),6.,2.2)
+		bevel(r.grow(i*1.2),Color.TRANSPARENT,Color(Color("30e6ed"),strength*.064),8.,i*2.2)
+	bevel(r.grow(.8),Color.TRANSPARENT,Color(GLOW,strength),6.,1.65)
 
-# One cost glyph across the fan and reserve. The dial shows the remaining budget.
+# Reserve prices use the same numerals and availability colors as the hand.
 func _price(p: Vector2, radius: float, cost: int, enabled: bool) -> void:
 	var hue: Color = ICE if enabled else DIM
 	draw_circle(p,radius+2,INK,true,-1,true)
 	draw_circle(p,radius,Color("123949") if enabled else Color("31313b"),true,-1,true)
 	draw_arc(p,radius,0,TAU,40,hue,1.6,true)
 	draw_arc(p,radius-3.,3.5,5.7,20,Color(hue,.45),1.,true)
-	text(str(cost),p.x,p.y+radius*.46,roundi(radius*1.34),PAPER,false,1,true)
+	_number(cost,p.x,p.y+radius*.48,roundi(radius*1.48),PAPER if enabled else DIM)
 
-func _extra(g: Game, id: int) -> String:
-	var card: Game.Card = g.cards()[id]
+# The main line describes one play. Conditional notes never replace the printed value.
+func _note(g: Game, id: int) -> String:
+	var data: Game.Card = g.cards()[id]
+	if id>=7 and id not in g.aces: return "本场已使用"
 	if not g.legal(id):
-		return "还差 %d 气"%(card.cost-g.energy) if card.cost>g.energy else "需要先召唤分身"
-	if card.damage:
-		if not g.clones.is_empty():
-			var copies := g.clones.size()
-			var fallback := 0
-			for energy: int in g.clones:
-				if energy<card.cost: fallback += 1
-			if fallback: return "追击时，气不足改用直拳"
-			return "主目标存活时，最多追击 %d 次"%copies
-		if card.block: return "防护持续至本轮结束"
-		return "选择主目标" if card.target=="全体" else "选择一名敌人"
-	if card.counter: return "本轮首次受击时反击"
-	if card.block: return "持续至本轮结束"
-	if card.target=="分身": return "每个分身独立耗气"
-	return "使用后剩余 %d 气"%mini(Game.MAX_ENERGY,g.energy-card.cost+card.restore)
+		return "还差 %d 气"%(data.cost-g.energy) if data.cost>g.energy else "需要先召唤分身"
+	if data.summon: return "每个分身 %d 气"%Game.CLONE_ENERGY
+	if data.damage and not g.clones.is_empty():
+		for energy: int in g.clones:
+			if energy<data.cost: return "分身气不足时改用直拳"
+		return "分身最多追击 %d 次"%g.clones.size()
+	if data.counter: return "本轮首次受击时反击"
+	if data.block: return "防护持续至本轮结束"
+	if data.restore and data.target=="自身":
+		var gain := g.energy_after(id)-g.energy
+		return "气已满，本次无收益" if gain==0 else "本次净回 %d 气"%gain
+	return ""
+
+func _spine(card: Game.Card, read: bool, can: bool, wide: float, bottom: float) -> void:
+	var x := (wide+4.)*.5
+	var cap := 47. if read else 33.
+	wash(Rect2(4,5,wide-4,bottom-5),PAPER,Color("f8e5c3"),true)
+	draw_line(Vector2(wide,5),Vector2(wide,bottom),PRINT,1.5)
+	draw_colored_polygon(PackedVector2Array([Vector2(4,5),Vector2(wide,5),Vector2(wide,cap-8),Vector2(4,cap+4)]),
+		Color("0b2131") if can else Color("493d42"))
+	_number(card.cost,x,cap-11 if read else cap-8,37 if read else 26,IVORY if can else RED)
+	var n := 32 if read else 21
+	var step := 36 if read else 22
+	var y := (cap+bottom+float(n)*.72-step*(card.title.length()-1))*.5
+	for i: int in card.title.length():
+		text(card.title[i],x,y+i*step,n,PRINT,true,0,true)
+
+func _summary(data: Game.Card) -> String:
+	if data.damage and data.block: return "%d伤 %d防"%[data.damage,data.block]
+	if data.counter: return "%d防 %d反"%[data.block,data.counter]
+	if data.damage: return ("全体各%d伤" if data.target=="全体" else "单体 %d伤")%data.damage
+	if data.block: return ("全队 %d防" if data.target=="全队" else "防护 %d")%data.block
+	return ("分身 %d气" if data.target=="分身" else "回复 %d气")%data.restore
+
+func _effect_line(data: Game.Card, center: float, base: float) -> void:
+	var words := data.effect().trim_prefix("全队").trim_prefix("分身").replace("，","， ").split(" ",false)
+	var size := 18 if words.size()>3 else 21
+	var widths := PackedFloat32Array()
+	var total := 0.
+	for word: String in words:
+		var numeric := word.is_valid_int()
+		var face: Font = numerals if numeric else title_face
+		var width := face.get_string_size(word,HORIZONTAL_ALIGNMENT_LEFT,-1,size+12 if numeric else size).x
+		widths.append(width)
+		total += width
+	var left := center-(total+5.*(words.size()-1))*.5
+	for i: int in words.size():
+		var mid := left+widths[i]*.5
+		if words[i].is_valid_int():
+			var attack := (data.damage>0 and i<=1) or (data.counter>0 and i>0)
+			_number(int(words[i]),mid,base+2,size+12,Color("ffac7c") if attack else ICE)
+		else:
+			text(words[i],mid,base,size,PAPER,true,0,true)
+		left += widths[i]+5.
+
+func _rules(g: Game, id: int, bounds: Rect2, tint: Color) -> void:
+	var data: Game.Card = g.cards()[id]
+	var x := bounds.get_center().x
+	var y := bounds.position.y
+	var right := bounds.end.x
+	var note := _note(g,id)
+	# Print the recipient once, on the seam. Reserve the bottom line for live conditions.
+	wash(bounds,Color("112b3b"),Color("081725"))
+	draw_line(Vector2(4,y),Vector2(right,y),GOLD,1.4,true)
+	var target := "敌方全体" if data.target=="全体" else ("单个敌人" if data.target=="单体" else data.target)
+	var half := 20.+target.length()*8.5
+	var tab := PackedVector2Array([Vector2(x-half-5,y+11),Vector2(x-half+5,y-12),
+		Vector2(x+half+5,y-12),Vector2(x+half-5,y+11),Vector2(x-half-5,y+11)])
+	draw_colored_polygon(tab,tint)
+	draw_polyline(tab,GOLD,1.2,true)
+	text(target,x,y+6,17,IVORY,true,0,true)
+	if id>=7 and id in g.aces:
+		note = "本场限一次" if note.is_empty() else "限一次 · "+note
+	_effect_line(data,x,y+(45 if note else 58))
+	if not note.is_empty():
+		text(note,x,y+73,14,Color("d3dce0") if g.legal(id) else RED)
 
 func _card(g: Game, id: int) -> void:
-	var r: Rect2 = _face(id)
+	var r := ACE_READ if id>=7 else _face(id)
 	var data: Game.Card = g.cards()[id]
 	var can := g.legal(id)
 	var lit := _raised(id)
@@ -178,55 +268,29 @@ func _card(g: Game, id: int) -> void:
 	var angle: float = 0. if lit else _tilt(r)
 	var w := r.size.x
 	var h := r.size.y
-	var hue := Color("963425") if data.damage else Color("116065")
-	draw_set_transform(r.get_center()-(r.size*.5).rotated(angle),angle)
+	var tint := Color("a43022") if data.damage else Color("126963")
 	var rect := Rect2(Vector2.ZERO,r.size)
-	bevel(rect.grow(4.),Color("090f19dc"),Color.TRANSPARENT,9)
-	if can and lit: _glow(rect,1.)
-	bevel(rect,INK,Color("f9deab") if can else DIM,7,1.6)
-	var seam := 194. if read else 133.
-	_illustration(g.members[g.active].outfit,id,Rect2(5,5,w-10,seam-4),Color.WHITE)
-	wash(Rect2(5,seam-38,w-10,39),Color(INK,0),Color(INK,.76 if lit else .47))
-	# The exposed spine stays readable when the card to its right overlaps the art.
-	var column := 41. if read else 32.
-	var edge := 161. if read else 112.
-	var strip := PackedVector2Array([Vector2(5,5),Vector2(column,5),Vector2(column,edge-10),
-		Vector2((column+5)*.5,edge),Vector2(5,edge-7)])
-	draw_colored_polygon(strip,PAPER)
-	draw_polyline(strip,Color(PRINT,.69),1.,true)
-	draw_line(Vector2(column-3,7),Vector2(column-3,edge-12),Color(BRASS,.7),1.,true)
-	var cx := (column+4.)*.5
-	var px := 24 if read else 18
-	_price(Vector2(cx,22 if read else 17),20 if read else 16,data.cost,can)
-	for i: int in data.title.length():
-		text(data.title[i],cx,(69 if read else 52)+i*(px+1),px,PRINT,true,0,true)
-	flare(Vector2(cx,edge-13),5,hue)
+	draw_set_transform(r.get_center()-(r.size*.5).rotated(angle),angle)
+	bevel(rect.grow(3),Color("070b13df"),Color.TRANSPARENT,8.)
+	if lit: _glow(rect,.92 if can else .3)
+	bevel(rect,PRINT,GOLD if can else DIM,8.,1.65 if read else 1.2)
+	var spine := 44. if read else 31.
+	var seam := 223. if read else (139. if lit else 108.)
+	var inspecting_other: bool = reading_card() and not read
+	if inspecting_other: seam = 142.
+	var window := Rect2(spine,5,w-spine-5,seam-5)
+	_illustration(g.members[g.active].outfit,id,window,Color.WHITE)
+	_spine(data,read,can,spine,seam)
 	if read:
-		draw_rect(Rect2(5,seam+1,w-10,h-seam-6),PAPER)
-		draw_rect(Rect2(5,seam,w-10,30),hue)
-		text(data.kind(),37,seam+21,18,PAPER,true,0,true)
-		gem(Vector2(68,seam+15),3,GOLD)
-		text(data.target,99,seam+20,15,PAPER,false,0,true)
-		text(Encounter.LABELS[g.members[g.active].outfit],w-40,seam+20,14,PAPER)
-		text(data.effect(),w*.5,seam+62,20,PRINT,true,0,true)
-		draw_line(Vector2(21,seam+77),Vector2(w-21,seam+77),Color(BRASS,.65),1.)
-		gem(Vector2(w*.5,seam+77),4,BRASS)
-		text(_extra(g,id),w*.5,seam+100,14,hue,false,0,true)
-	elif lit or stage.selection>=0 or stage.hover not in g.hand:
-		# Quick comparison on the exposed part. Keep the same order for every card.
-		var metric: String = ("各" if data.target in ["全体","全队","分身"] else "")+str(data.damage if data.damage else (data.block if data.block else data.restore))
-		var label := "伤" if data.damage else ("防" if data.block else "气")
-		bevel(Rect2(5,110,75,24),Color(INK,.94),Color(BRASS,.85),4.)
-		var summary := metric+label
-		if data.damage and data.block: summary = "%d伤 %d防"%[data.damage,data.block]
-		elif data.counter: summary = "%d防 %d反"%[data.block,data.counter]
-		text(summary,42,128,15,GOLD if data.damage else ICE,false,0,true)
-		if lit:
-			text(data.target,w-33,128,15,IVORY,false,3,true)
-			draw_line(Vector2(6,139),Vector2(w-6,139),BRASS,1.)
-			text("选择主目标" if data.target=="全体" else "选择敌人",w*.5,166,18,PAPER,true,0,true)
-		if not can or (stage.selection>=0 and not lit):
-			bevel(rect,Color(INK,.57 if not can else .43),Color.TRANSPARENT)
+		_rules(g,id,Rect2(5,seam,w-10,h-seam-5),tint)
+	elif not inspecting_other:
+		draw_rect(Rect2(5,seam,w-10,h-seam-5),Color("0a1d2a"))
+		draw_line(Vector2(5,seam),Vector2(w-5,seam),BRASS,1.)
+		var summary := _summary(data)
+		var cx := w*.5 if lit or id==g.hand.back() else 53.
+		text(summary,cx,seam+(24 if lit else 20),19 if lit else 15,PAPER if data.damage else ICE,lit,0,true)
+	if not read and (not can or (stage.selection>=0 and not lit) or inspecting_other):
+		bevel(rect,Color(INK,.60 if not can else .42),Color.TRANSPARENT)
 	draw_set_transform(Vector2.ZERO)
 
 func _ace(g: Game, id: int) -> void:
@@ -242,96 +306,96 @@ func _ace(g: Game, id: int) -> void:
 		Vector2(q.x,p.y+9),q-Vector2(5,8),q-Vector2(14,1),Vector2(p.x+7,q.y-1),
 		Vector2(p.x,q.y-10),p+Vector2(6,9),p+Vector2(16,1)])
 	draw_colored_polygon(shape,fill)
-	if g.members[g.active].outfit == &"ninja":
-		draw_texture_rect(NINJA_ACES[id-7],Rect2(p,Vector2(112,44)),false,Color("b3bbbe") if used else Color.WHITE)
-	else:
-		var cell: Vector2 = ACES.get_size()/3.
-		var region := Rect2(cell*Vector2(id-7,ACE_ROW[g.members[g.active].outfit]),cell).grow(-4)
-		draw_texture_rect_region(ACES,Rect2(p+Vector2(12,3),Vector2(104,34)),region,Color("7692a7") if used else Color.WHITE)
-	wash(Rect2(p+Vector2(80,2),Vector2(36,36)),Color(fill,0),fill,true)
+	_illustration(g.members[g.active].outfit,id,Rect2(p+Vector2(11,4),Vector2(98,36)),Color("7692a7") if used else Color.WHITE)
+	wash(Rect2(p+Vector2(11,4),Vector2(12,36)),fill,Color(fill,0),true)
+	wash(Rect2(p+Vector2(81,4),Vector2(28,36)),Color(fill,0),fill,true)
 	draw_polyline(shape,c if hot else Color("e1c39d"),1.05,true)
 	text(data.title,p.x+136,p.y+30,22,c,true,0,true)
 	if used: text("已用",p.x+204,p.y+29,16,c,false,0,true)
 	else: _price(p+Vector2(204,22),14,data.cost,g.legal(id))
 
+# Printed cuts use the same ivory, deep blue and warm keyline as the card face.
+func _cut_shape(points: PackedVector2Array, fill: Color, edge: Color = Color.TRANSPARENT, width := 1.) -> void:
+	draw_colored_polygon(points,fill)
+	if edge.a>0.:
+		var loop := points.duplicate()
+		loop.append(loop[0])
+		draw_polyline(loop,edge,width,true)
+
+func _sweep(p: Vector2, radius: float, start: float, length: float, thick: float, hue: Color) -> void:
+	var strip := PackedVector2Array()
+	for i: int in 33:
+		var t := i/32.
+		strip.append(p+Vector2.from_angle(start+t*length)*(radius+thick*t*.5))
+	for i: int in range(32,0,-1):
+		var t := i/32.
+		strip.append(p+Vector2.from_angle(start+t*length)*(radius-thick*t*.5))
+	_cut_shape(strip,hue)
+
 func _energy(g: Game) -> void:
-	var p := Vector2(971,654)
-	var preview: int = stage.selection if stage.selection>=0 else stage.hover
-	var cost: int = g.cards()[preview].cost if preview in g.hand or preview in g.aces else 0
-	var left: int = g.energy-cost if cost>0 and g.legal(preview) else g.energy
-	var start := PI*.77
-	var step := TAU*.86/Game.MAX_ENERGY
-	for radius: int in [90,85,71]:
-		draw_arc(p,radius,0,TAU,90,Color(PAPER,.34),1.,true)
-	draw_texture_rect(DIAL,Rect2(p-Vector2(74,74),Vector2(148,148)),false)
-	draw_circle(p,64,Color("10121e8a"),true,-1,true)
-	draw_arc(p,61,0,TAU,90,Color("a89980"),1.5,true)
+	var p := Vector2(992,661)
+	var preview: int = stage.selection if stage.previewing_attack() else stage.hover
+	var left := g.energy_after(preview)
+	draw_circle(p,49,INK,true,-1,true)
+	draw_arc(p,48,.35,TAU-.35,80,GOLD,1.4,true)
+	draw_circle(p,39,Color("0a2a38"),true,-1,true)
+	_sweep(p,29,1.4,3.45,14,Color("145361"))
+	_sweep(p,31,4.5,3.9,11,Color("17616c"))
+	_sweep(p,35,.32,2.1,4,Color("43b2ad"))
+	var step := (TAU-1.)/Game.MAX_ENERGY
 	for i: int in Game.MAX_ENERGY:
-		var hue: Color = (GOLD if i>=left else ICE) if i<g.energy else Color("43515c")
-		draw_arc(p,53,start+i*step,start+(i+1)*step-.036,24,hue,6.,true)
-	draw_circle(p,44,Color("132435c3"),true,-1,true)
-	for i: int in 30:
-		draw_circle(p+Vector2(-5,-9)*i/30.,42-i,Color(.17,.77,.9,.047),true,-1,true)
-	text(str(g.energy),p.x,p.y+9,44,PAPER,false,2,true)
-	text("气",p.x,p.y+30,18,ICE,true,1,true)
-	if cost>0:
-		draw_circle(p+Vector2(0,-74),24,INK,true,-1,true)
-		draw_arc(p+Vector2(0,-74),21,0,TAU,48,GOLD,1.5,true)
-		var quote := "−%d"%cost
-		if not g.legal(preview): quote = "缺%d"%(cost-g.energy) if cost>g.energy else "锁"
-		text(quote,p.x,p.y-68,17,GOLD if g.legal(preview) else RED,false,1,true)
-	# Draw pile count remains visible without hovering the end control.
-	var q := Vector2(1169,597)
-	text("牌堆  %d"%g.pile.size(),q.x,q.y,17,IVORY,false,3,true)
-	for i: int in mini(4,g.pile.size()):
-		draw_set_transform(Vector2(1124+47*i,687+i*3),-.25+i*.12)
-		bevel(Rect2(-43,-66,86,147),Color("132135"),Color("ad9272"),6,1.5)
-		bevel(Rect2(-38,-61,76,137),Color.TRANSPARENT,Color("746249"),5)
-		draw_texture_rect(SEAL,Rect2(-39,-61,78,130),false)
-	draw_set_transform(Vector2.ZERO)
+		var hue := Color("394453")
+		if i<mini(left,g.energy): hue = ICE
+		elif i<g.energy: hue = Color("ffab68")
+		elif i<left: hue = GOLD
+		var a := .50+i*step
+		draw_arc(p,42,a+.032,a+step-.032,20,hue,6.,true)
+	_number(g.energy,p.x-5,p.y+13,46,PAPER)
+	text("气",p.x+17,p.y+10,20,ICE,true,0,true)
+	if left!=g.energy:
+		var q := p-Vector2(0,59)
+		bevel(Rect2(q-Vector2(38,13),Vector2(76,26)),PRINT,GOLD,5)
+		text("余 %d 气"%left,q.x,q.y+6,17,GOLD,true,0,true)
 
 func _turn(g: Game) -> void:
 	var b: Rect2 = slot(13)
 	var p: Vector2 = b.get_center()
 	var bright: bool = stage.hover==13
-	var outline := PackedVector2Array([Vector2(0,-60),Vector2(27,-41),Vector2(27,43),Vector2(0,60),
-		Vector2(-27,43),Vector2(-27,-41),Vector2(0,-60)])
-	draw_set_transform(p)
-	for i: int in range(4,0,-1):
-		draw_polyline(outline,Color(GLOW,.16 if bright else .08),i*3.,true)
-	draw_colored_polygon(outline,Color("234450" if bright else "211f27"))
-	draw_polyline(outline,ICE,1.5,true)
-	draw_set_transform(p,0,Vector2(.88,.93))
-	draw_polyline(outline,BRASS,1.,true)
-	draw_set_transform(Vector2.ZERO)
-	text("结",p.x,p.y-7,28,IVORY,true,1,true)
-	text("束",p.x,p.y+25,28,IVORY,true,1,true)
 	if bright:
-		var following: String = "敌方行动"
+		var following := "敌方"
 		for i: int in range(g.active+1,g.members.size()):
 			if g.members[i].hp>0:
 				following = Encounter.LABELS[g.members[i].outfit]
 				break
-		text("结束行动  ·  接下来 %s" % following,p.x-112,b.position.y-12,15,IVORY,false,3)
+		text("下一位　"+following,p.x,b.position.y-17,18,PAPER,true,3,true)
+	draw_set_transform(p)
+	var outer := PackedVector2Array([Vector2(-138,0),Vector2(-91,-32),Vector2(87,-32),Vector2(103,-15),Vector2(91,20),Vector2(76,32),Vector2(-107,32)])
+	_cut_shape(outer,INK,GOLD,1.4)
+	var body := PackedVector2Array([Vector2(-108,25),Vector2(-91,-26),Vector2(84,-26),Vector2(96,-13),Vector2(85,16),Vector2(73,25)])
+	_cut_shape(body,Color("ba3c25") if bright else PAPER,GOLD,1.)
+	var accent := PAPER if bright else Color("ae3321")
+	_cut_shape(PackedVector2Array([Vector2(-103,25),Vector2(-89,-25),Vector2(-79,-25)]),accent)
+	for offset: int in [0,13]:
+		var x := 51.+offset+(3. if bright else 0.)
+		_cut_shape(PackedVector2Array([Vector2(x,-13),Vector2(x+17,0),Vector2(x-6,14),Vector2(x+5,0)]),accent)
+	text("结束行动",-16,10,30,PAPER if bright else PRINT,true,0,true)
+	draw_set_transform(Vector2.ZERO)
 
 func deck(g: Game) -> void:
 	for id: int in [7,8,9]: _ace(g,id)
-	_energy(g)
 	_turn(g)
+	_energy(g)
 	for id: int in g.hand:
 		if not _raised(id): _card(g,id)
 	for id: int in g.hand:
 		if _raised(id): _card(g,id)
+	if reading_ace():
+		_card(g,stage.hover)
+		return
 	var info: String = ""
-	if stage.hint_time>0: info = stage.toast
+	if stage.hint_time>0 and not (stage.hover in g.hand and not g.legal(stage.hover)): info = stage.toast
 	elif stage.hover==stage.ASSIST:
 		info = "旗手援护   全队 +%d 盾"%Game.BANNER_GUARD if g.banner_cd==0 else "旗手休整 %d 回合"%g.banner_cd
-	elif stage.hover >= 7 and stage.hover <= 9 and stage.selection<0:
-		var h: int = stage.hover
-		var ace: Game.Card = g.cards()[h]
-		info = "本场已使用" if not h in g.aces else "本场限一次  ·  "+ace.effect()
-		if h in g.aces and ace.summon: info += "，各 %d 气"%Game.CLONE_ENERGY
-		if h in g.aces and not g.legal(h): info += "   ·   气不足"
 	if not info.is_empty():
 		var w: float = font.get_string_size(info,HORIZONTAL_ALIGNMENT_LEFT,-1,16).x+22
 		var x: float = 24+w*.5

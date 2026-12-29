@@ -41,7 +41,7 @@ void fragment() {
 	vec2 dy = dFdy(UV)*.25;
 	vec4 paint = (texture(pose,UV-dx-dy)+texture(pose,UV+dx-dy)
 		+texture(pose,UV-dx+dy)+texture(pose,UV+dx+dy))*.25*COLOR;
-	vec3 aura = aim_side>0. ? vec3(.94,.76,.18) : vec3(.86,.072,.13);
+	vec3 aura = aim_side>0. ? vec3(1.,.78,.30) : vec3(1.,.19,.062);
 	if (abs(aim_side)>.5) {
 		float edge = 0.;
 		for(int i=0; i<8; i++){

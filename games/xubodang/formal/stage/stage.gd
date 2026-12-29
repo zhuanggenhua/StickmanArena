@@ -46,6 +46,7 @@ var sand_material: StandardMaterial3D
 var masonry := ShaderMaterial.new()
 var wings: Dictionary[Material, ShaderMaterial] = {}
 var shot: float = 0.0
+var reading_offset := 0.
 var zoom: float = 0.0
 var focus: Vector3
 var distance: float = 24.0
@@ -210,6 +211,8 @@ func _arrange() -> void:
 		if $World/Sanctum.visible: assert(Layout.inside_shrine(unit.position))
 
 func _restore() -> void:
+	cam.v_offset = 0.
+	reading_offset = 0.
 	shot = 0
 	zoom = 0
 	hit = 0
@@ -245,6 +248,9 @@ func _process(dt: float) -> void:
 	if menu:
 		hud.queue_redraw()
 		return
+	if not busy and cam.v_offset != reading_offset:
+		cam.v_offset = lerpf(cam.v_offset,reading_offset,1.-exp(-dt*22.))
+		if absf(cam.v_offset-reading_offset)<.001: cam.v_offset = reading_offset
 	elapsed += dt
 	hint_time = maxf(0,hint_time-dt)
 	hit = maxf(0,hit-dt*2.7)
@@ -285,6 +291,24 @@ func _camera(t: float) -> void:
 func screen(p: Vector3) -> Vector2:
 	return cam.unproject_position(p) * Layout.DESIGN / Vector2(world.size)
 
+# Reserve a common reading area across the fan. Switching cards never moves the camera again.
+func _reading(open: bool) -> void:
+	material.set_shader_parameter("reading",open)
+	if not open:
+		reading_offset = 0.
+		return
+	if reading_offset != 0.: return
+	var gap := 0.
+	var view := cam.global_transform.affine_inverse()
+	for unit: Actor in friends + foes:
+		if not unit.visible: continue
+		var p := screen(unit.position)
+		# Perspective projection at this unit's depth, converted to design pixels.
+		var depth := -(view*unit.position).z
+		var units_per_pixel := 2.*depth*tan(deg_to_rad(cam.fov*.5))/Layout.DESIGN.y
+		gap = maxf(gap,(p.y+32.-Board.READ_TOP)*units_per_pixel-cam.v_offset)
+	reading_offset = -gap
+
 func _pick(at: Vector2) -> int:
 	var control: int = hud.at(at)
 	if control >= 0 or menu or game.ended(): return control
@@ -292,6 +316,9 @@ func _pick(at: Vector2) -> int:
 	var chosen: int = -1
 	for i: int in foes.size():
 		if health[i] <= 0: continue
+		# The projected attack tab can shift away from a rear fighter's feet.
+		if Rect2(hud.intent_anchor(i)-Vector2(27,13),Vector2(54,26)).has_point(at):
+			return ENEMY_BASE+i
 		var bottom: Vector2 = screen(foes[i].position)
 		var top: Vector2 = screen(foes[i].position+Vector3.UP*1.48*foes[i].scale.y)
 		var center: Vector2 = bottom.lerp(top,.5)
@@ -313,24 +340,35 @@ func _input(event: InputEvent) -> void:
 	var point: Vector2 = make_input_local(event).position / hud.scale
 	var picked := _pick(point)
 	hud.inspect_at(picked,point)
+	var was_finishing := hover==FINISH
 	hover = picked
-	self.material.set_shader_parameter("reading",selection<0 and hover in game.hand and not menu)
+	_reading(hud.reading_card() and not menu)
 	if hover >= ENEMY_BASE and target != hover-ENEMY_BASE:
 		target = hover-ENEMY_BASE
+		_forecast()
+	elif selection>=0 and was_finishing!=(hover==FINISH):
 		_forecast()
 	if event is InputEventMouseButton and event.pressed:
 		if event.button_index == MOUSE_BUTTON_RIGHT: choose(BACK)
 		elif event.button_index == MOUSE_BUTTON_LEFT: choose(hover)
 
+func group_selected() -> bool:
+	return selection>=0 and game.cards()[selection].target=="全体"
+
+func previewing_attack() -> bool:
+	return selection>=0 and hover!=FINISH and not busy and not menu
+
 func _forecast() -> void:
-	if selection >= 0: forecast = game.preview(selection,target)
+	if previewing_attack(): forecast = game.preview(selection,target)
 	else: forecast.clear()
 	_mark_targets()
 
 func _mark_targets() -> void:
-	var aiming: bool = selection>=0 and not busy and not menu
+	var aiming := previewing_attack()
+	var group := aiming and group_selected()
 	self.material.set_shader_parameter("aiming",aiming)
-	self.material.set_shader_parameter("reading",not busy and not menu and selection<0 and hover in game.hand)
+	_reading(not busy and not menu and hud.reading_card())
+	if busy or menu: cam.v_offset = 0.
 	for mat: ShaderMaterial in [masonry,floor_mat,horizon]:
 		mat.set_shader_parameter("aiming",aiming)
 	for mat: ShaderMaterial in wings.values(): mat.set_shader_parameter("aiming",aiming)
@@ -340,7 +378,7 @@ func _mark_targets() -> void:
 		var emphasis := 0.
 		if aiming:
 			if unit == friends[game.active]: emphasis = 1.
-			if unit == foes[target]: emphasis = -1.
+			if unit == foes[target] or (group and unit in foes): emphasis = -1.
 		unit.emphasize(emphasis,aiming)
 	for mark: MeshInstance3D in marks.values(): mark.hide()
 	if busy or menu or game.ended(): return
@@ -350,7 +388,7 @@ func _mark_targets() -> void:
 	_light(friends[game.active],Board.GOLD)
 	for step: Dictionary in forecast:
 		for i: int in step.victims:
-			_light(foes[i],Board.RED if i==target else Color(Board.GOLD,.62))
+			_light(foes[i],Board.RED if group or i==target else Color(Board.GOLD,.62))
 
 func _light(unit: Actor, tint: Color) -> void:
 	var mark: MeshInstance3D = marks[unit]
