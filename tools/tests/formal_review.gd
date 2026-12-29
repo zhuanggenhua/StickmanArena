@@ -87,7 +87,7 @@ func journey(invite: bool) -> void:
 		await snap("enter%d" % i)
 		await control(7)
 		await settled()
-		if i==3:
+		if i in [0,3]:
 			assert(not stage.game.banner and stage.game.members.size()==1)
 			await cast_at(1,0)
 		else:
@@ -192,7 +192,40 @@ func arena_movie() -> void:
 	print("ARENA_COMPLETE frames=",frame)
 	quit()
 
+func inspect_training() -> void:
+	for outfit: StringName in [&"ninja",&"spartan",&"martial"]:
+		var battle: Stage.Encounter = Stage.Encounter.sample(0)
+		battle.party.assign([outfit])
+		stage.deploy(battle)
+		await move(Vector2(640,140))
+		await settled()
+		assert(stage.game.members.size()==1 and stage.friends[0].outfit==outfit)
+		assert(stage.foes.size()==1 and stage.foes[0].outfit==&"lost" and not stage.flag)
+		await snap("lesson_"+str(outfit))
+		await cast_at(0,0)
+		assert(stage.game.enemies==[7])
+		await move(Vector2(640,140))
+		await settled()
+		await snap("block_"+str(outfit))
+		await control(3)
+		await settled()
+		assert(stage.game.guard>=Stage.Game.ENEMY_DAMAGE)
+		await control(Stage.FINISH)
+		await settled()
+		assert(stage.game.hp==Stage.Game.LIFE[outfit] and stage.game.round_number==2)
+		if outfit==&"ninja":
+			await cast_at(1,0)
+			await cast_at(2,0)
+		else:
+			await cast_at(9,0)
+		assert(stage.game.won())
+		print("TRAINING_OK ",outfit)
+	assert(results==3)
+	quit()
+
 func inspect_field() -> void:
+	assert(stage.foes.size()==1 and stage.foes[0].outfit==&"lost" and stage.foes[0].body==null)
+	assert(stage.friends.size()==1 and not stage.flag and stage.game.clones.is_empty())
 	await snap("opening")
 	var turn_button := stage.hud.slot(Stage.FINISH)
 	assert(turn_button.position.x>1000 and turn_button.position.y>600 and turn_button.end.x<=1280 and turn_button.end.y<=720)
@@ -205,12 +238,10 @@ func inspect_field() -> void:
 	await control(7)
 	await settled()
 	await control(8)
-	for i: int in [2,1]:
-		await move(person(i))
-		assert(stage.target==i and stage.forecast.size()==(2 if i==2 else 3))
-		assert(stage.group_selected())
-		await snap("storm%d"%i)
-	await click(person(1),MOUSE_BUTTON_RIGHT)
+	await move(person(0))
+	assert(stage.target==0 and stage.forecast.size()==3 and stage.group_selected())
+	await snap("storm0")
+	await click(person(0),MOUSE_BUTTON_RIGHT)
 	assert(stage.selection==-1 and stage.forecast.is_empty())
 	await scene(4)
 	await control(7)
@@ -499,6 +530,9 @@ func run() -> void:
 	root.add_child(stage)
 	stage.resolved.connect(func(_win:bool,_hp:Array[int])->void: results+=1)
 	await create_timer(.8).timeout
+	if OS.get_cmdline_user_args().has("training"):
+		await inspect_training()
+		return
 	if OS.get_cmdline_user_args().has("moves"):
 		await inspect_moves()
 		return
@@ -546,27 +580,27 @@ func run() -> void:
 	assert(stage.game.clones==[4,4])
 	await snap("clones")
 	if solo: await create_timer(.65).timeout
-	await control(1)
+	await control(0)
 	await move(person(0))
-	assert(stage.forecast.size()==2)
+	assert(stage.forecast.size()==3)
 	await snap("target")
 	if solo: await create_timer(.8).timeout
 	await click(person(0))
 	if solo:
-		for i: int in 2:
+		for i: int in 3:
 			while stage.busy and (stage.current<i or stage.hit<.5): await process_frame
 			assert(stage.busy and stage.current==i)
 			await snap("hit%d"%i)
 	await settled()
-	assert(stage.game.enemies==[0,10,8] and stage.game.energy==0)
-	assert(stage.game.clones==[1,4])
+	assert(stage.game.enemies==[3] and stage.game.energy==2)
+	assert(stage.game.clones==[3,3])
 	await snap("return")
 	if solo: await create_timer(.75).timeout
 	await control(8)
 	assert(stage.selection==-1 and not stage.busy)
 	await control(Stage.FINISH)
 	await settled()
-	assert(stage.game.hp==11 and stage.game.round_number==2 and stage.game.clones==[0,3])
+	assert(stage.game.hp==13 and stage.game.round_number==2 and stage.game.clones==[2,2])
 	await snap("next")
 	if solo:
 		await create_timer(.68).timeout

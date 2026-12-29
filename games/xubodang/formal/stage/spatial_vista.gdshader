@@ -30,8 +30,9 @@ void fragment() {
 		// Only sky beyond the imported city, arches, statues and staircase.
 		vec2 ray = pan+vec2(.5);
 		float glow = exp(-4.7*length((ray-vec2(.73,.08))*vec2(1.1,.62)));
-		vec3 sky = mix(vec3(.34,.54,.73),vec3(.91,.94,.97),smoothstep(-.05,.33,ray.y));
-		ALBEDO = (sky + glow*vec3(.61,.35,.18))*(1.-focus*.49);
+		vec3 sky = mix(vec3(.56,.71,.83),vec3(.94,.95,.97),smoothstep(-.08,.25,ray.y));
+		ALBEDO = (sky + glow*vec3(.28,.16,.05))*(1.-focus*.49);
+		ALBEDO = mix(ALBEDO,vec3(.46,.48,.50),smoothstep(.36,.94,focus));
 	}
 	if (aiming) ALBEDO *= vec3(.57,.59,.61);
 }

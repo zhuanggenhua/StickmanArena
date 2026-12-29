@@ -10,7 +10,7 @@ static func _clear(a: Vector3, b: Vector3, others: PackedVector3Array) -> bool:
 		if p.distance_squared_to(near) < GAP * GAP: return false
 	return true
 
-static func _detour(a: Vector3, b: Vector3, others: PackedVector3Array, duel: bool, sacred: bool) -> PackedVector3Array:
+static func _detour(a: Vector3, b: Vector3, others: PackedVector3Array, duel: bool) -> PackedVector3Array:
 	# Corners of a circumscribed octagon leave room even along the shortest chord.
 	# The inset playing surfaces are convex, so checking each endpoint suffices.
 	var graph := AStar3D.new()
@@ -21,7 +21,6 @@ static func _detour(a: Vector3, b: Vector3, others: PackedVector3Array, duel: bo
 		for i: int in SIDES:
 			var corner := p + Vector3.RIGHT.rotated(Vector3.UP, i * TAU / SIDES) * radius
 			if Layout.margin(corner, duel) < Layout.CLEARANCE + 0.01: continue
-			if sacred and not Layout.inside_shrine(corner): continue
 			var id: int = graph.get_point_count()
 			graph.add_point(id, corner)
 			for j: int in id:
@@ -29,10 +28,10 @@ static func _detour(a: Vector3, b: Vector3, others: PackedVector3Array, duel: bo
 					graph.connect_points(j, id)
 	return graph.get_point_path(0, 1)
 
-static func route(a: Vector3, b: Vector3, others: PackedVector3Array, duel: bool, sacred: bool) -> Curve3D:
-	if sacred: assert(Layout.inside_shrine(a) and Layout.inside_shrine(b))
+static func route(a: Vector3, b: Vector3, others: PackedVector3Array, duel: bool) -> Curve3D:
+	assert(Layout.margin(a,duel)>=Layout.CLEARANCE and Layout.margin(b,duel)>=Layout.CLEARANCE)
 	var points := PackedVector3Array([a, b])
-	if not _clear(a, b, others): points = _detour(a, b, others, duel, sacred)
+	if not _clear(a, b, others): points = _detour(a, b, others, duel)
 	assert(not points.is_empty(), "Occupied strike endpoint or impassable formation")
 	var path := Curve3D.new()
 	for p: Vector3 in points: path.add_point(p)

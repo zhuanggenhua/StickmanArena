@@ -28,7 +28,15 @@ func _header(g: Game) -> void:
 	draw_line(Vector2(33,57),Vector2(154,57),Color(IVORY,.74),1.)
 	draw_line(Vector2(138,57),Vector2(155,57),RED,3.)
 	text("第 %02d 回合" % g.round_number,78,81,18,IVORY,false,1)
-	if stage.previewing_attack(): _aim_note(g)
+	if stage.previewing_attack():
+		_aim_note(g)
+	elif stage.encounter.training and g.round_number==1 and not stage.menu and not reading_card() and stage.hint_time<=0:
+		if g.hand.size()==4 and g.aces.size()==3:
+			_badge(640,518,"试试%s的「%s」 · 选牌后点击对手" % [Encounter.LABELS[g.members[0].outfit],g.cards()[0].title],PAPER)
+		elif g.energy==0:
+			_badge(640,518,"气已用尽 · 结束行动后进入敌方回合",PAPER)
+		elif g.guard==0 and 3 in g.hand and g.legal(3):
+			_badge(640,518,"对手将造成 %d 点伤害 · 可用「%s」抵挡" % [Game.ENEMY_DAMAGE,g.cards()[3].title],PAPER)
 
 # Surface only decisions the selected card alone cannot explain.
 func _aim_note(g: Game) -> void:
@@ -338,6 +346,7 @@ func _menu() -> void:
 		var e: Encounter = Encounter.sample(i)
 		var lit: bool = stage.hover == 20+i
 		var label: String = "主角单挑" if e.duel else "%d 人出战" % e.party.size()
+		if e.training: label = e.name
 		if e.banner and not e.duel: label+="  +  旗手"
 		bevel(r,Color("234052" if lit else "132337"),ICE if lit else Color("364863"),7)
 		text(e.chapter,464,r.position.y+36,18,GOLD)

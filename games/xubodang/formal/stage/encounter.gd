@@ -13,7 +13,7 @@ const CHOICES: Dictionary = {
 	3: ["归队参加十六强"]
 }
 const SCENES: Array = [
-	["序幕", "遗忘之地", "初遇", [&"ninja"], [9,10,8], false, false],
+	["序幕", "遗忘之地", "熟悉舞装", [&"ninja"], Game.TRAINING_FOES, false, false],
 	["第二幕", "温泉关", "守住隘口", [&"ninja",&"spartan"], [12,14,11], true, false],
 	["第三幕", "云庭武会", "并肩作战", [&"ninja",&"spartan",&"martial"], [15,17,13], true, false],
 	["遭遇", "罗马角斗场", "独自迎战", [&"ninja",&"spartan",&"martial"], [12], true, true],
@@ -21,6 +21,7 @@ const SCENES: Array = [
 	["第一幕", "雾隐山道", "山门守卫", [&"ninja"], [9,11,10], false, false]
 ]
 var sample_id: int = -1
+var training := false
 var chapter: String
 var location: String
 var name: String
@@ -41,6 +42,7 @@ static func sample(index: int) -> RefCounted:
 	var data: Array = SCENES[index]
 	var battle := new()
 	battle.sample_id = index
+	battle.training = index == 0
 	battle.chapter = data[0]
 	battle.palette = index
 	match index:

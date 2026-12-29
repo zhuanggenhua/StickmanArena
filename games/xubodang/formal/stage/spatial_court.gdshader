@@ -8,6 +8,7 @@ uniform vec2 contacts[4];
 uniform int contact_count;
 uniform vec3 flash_color : source_color;
 uniform float flash;
+#include "moss.gdshaderinc"
 
 void fragment() {
 	vec2 p = (UV - 0.5) * vec2(22.56,10.2);
@@ -41,36 +42,31 @@ void fragment() {
 	stone *= .88+.12*shafts*shafts;
 	stone += vec3(1.,.89,.70)*c*beam*shafts*.18;
 	float trim = min(abs(edge-3.98),abs(edge-4.08));
-	stone = mix(stone,vec3(.86,.65,.40),.4*(1.-smoothstep(.01,.04,trim)));
+	if (act!=0 && act!=4) stone = mix(stone,vec3(.86,.65,.40),.4*(1.-smoothstep(.01,.04,trim)));
 	if (act == 2) {
 		stone = mix(stone,vec3(0.78,0.72,0.63),0.23);
 		stone = mix(stone,vec3(0.64,0.16,0.09),gild*0.79);
 		gild = 0.0;
 	}
-	stone = mix(stone,vec3(1.0,0.82,0.52),gild*c.r*0.76);
+	if (act!=0 && act!=4) stone = mix(stone,vec3(1.0,0.82,0.52),gild*c.r*0.76);
 	if (act==0 || act==4) {
-		// The curving stair descends onto this surface. Echo its joints and shadows.
-		float radius = length((p+vec2(0.,-.19)) / vec2(9.45,5.23));
-		float walls = smoothstep(.82,1.08,radius);
-		stone *= 1.-.32*walls;
-		stone += vec3(.59,.42,.19)*.42*exp(-abs(radius-.891)*210.);
-		stone += vec3(.59,.42,.19)*.25*exp(-abs(radius-.861)*285.);
-		float field = smoothstep(.28,.79,radius)*(1.-walls);
-		stone *= 1.-.16*field*smoothstep(.6,.87,sin(2.4*(p.x+.53*p.y)));
-		float reflected = exp(-abs(p.x+.53*p.y-1.2)*.57)*smoothstep(-2.,4.,-p.y);
-		stone += reflected*vec3(.15,.128,.086);
-		vec3 limestone = pow(max(c,vec3(.02)),vec3(.7)) * vec3(1.23,1.2,1.18);
-		stone = mix(stone,limestone,.79) * mix(vec3(.88,.93,1.),vec3(1.03,1.,.96),beam);
-		stone *= 1.-.22*walls;
-		stone += .05*vec3(1.,.85,.58)*gild;
-		// Diffuse daylight reaches both formations, outside the direct sun shaft.
-		if (!aiming) {
-			vec3 daylight = limestone * vec3(1.,1.04,1.06) * (1.-.13*walls);
-			// The centre already receives direct and reflected sunlight.
-			daylight *= mix(vec3(1.),vec3(.94,.96,.98),beam);
-			stone = mix(stone,daylight,.64*(1.-focus));
-			stone += vec3(.036,.023,.009)*gild*(1.-focus);
+		// The old paving fades into dry grass at the broken walls.
+		vec3 limestone = pow(max(c,vec3(.02)),vec3(.7))*vec3(1.19,1.17,1.14);
+		float fleck = sin(2.2*p.x+sin(4.2*p.y))+cos(3.1*p.y+.7*p.x)+sin(23.*p.x+19.*p.y)*.19;
+		float bank = max(abs(p.x)-8.8,abs(p.y)-4.8);
+		float patch = sin(.96*p.x+.55*p.y)+cos(1.49*p.y-.56*p.x);
+		float grass = smoothstep(-.33,.46,bank+.18*fleck+.44*patch+(c.g-.49)*.48);
+		stone = mix(limestone,vec3(.83,.80,.72),.19);
+		stone *= mix(vec3(.88,.94,1.),vec3(1.06,1.02,.95),beam);
+		stone = mix(stone,vec3(.82,.775,.52)*(.84+.21*c.g+.04*fleck),grass*.71);
+		// Keep the court clear. Thin colonies track cracks in the outer stones.
+		float edge_wet = smoothstep(-1.87,.04,bank+.16*fleck);
+		if (edge_wet>0.) {
+			float joint = 1.-smoothstep(.19,.47,c.g);
+			float damp = edge_wet*(.62+.52*joint+.087*patch);
+			stone = mix(stone,weathered(stone,vec3(p.x,0.,p.y),damp),edge_wet);
 		}
+		stone *= 1.-.20*smoothstep(2.8,5.1,p.y);
 	}
 	if (flash > 0.) {
 		float glow = 0.;

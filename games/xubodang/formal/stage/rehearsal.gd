@@ -68,6 +68,7 @@ const CLONE_ENERGY := 4
 const LIFE: Dictionary = {&"ninja":15, &"spartan":17, &"martial":14}
 const MAX_ENERGY: int = 5
 const ENEMY_DAMAGE: int = 2
+const TRAINING_FOES: Array[int] = [9]
 const BANNER_GUARD: int = 2
 const BANNER_COOLDOWN: int = 2
 
@@ -96,7 +97,7 @@ var energy: int:
 var guard: int:
 	get: return members[active].guard
 
-func _init(team: Array[StringName] = [&"ninja"], foes: Array[int] = [9,10,8],
+func _init(team: Array[StringName] = [&"ninja"], foes: Array[int] = TRAINING_FOES,
 		with_banner: bool = false, duel: bool = false) -> void:
 	assert(not team.is_empty() and not foes.is_empty())
 	banner = with_banner and not duel

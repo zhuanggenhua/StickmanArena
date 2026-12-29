@@ -30,12 +30,31 @@ func _surface(duel: bool) -> bool:
 		assert(ruins.scene_file_path == "res://assets/court/forgotten/Sanctum.glb")
 		var limits: AABB
 		var vertices := 0
+		# Check the three distant ruins independently of the combat surface.
+		var crowns := [0.,0.,0.]
+		var piers := [Vector3(.6,-7.9,-27.),Vector3(10.6,-14.72,-40.),Vector3(19.7,-12.12,-37.)]
 		for part: MeshInstance3D in ruins.find_children("*","MeshInstance3D"):
 			assert(part.material_override == stage.masonry)
 			limits = limits.merge(part.global_transform * part.get_aabb())
 			for surface: int in part.mesh.get_surface_count():
 				vertices += part.mesh.surface_get_array_len(surface)
-		assert(vertices>100000 and limits.size.x>60. and limits.size.z>40. and limits.end.y>5.)
+				var data := part.mesh.surface_get_arrays(surface)
+				var positions: PackedVector3Array = data[Mesh.ARRAY_VERTEX]
+				var colors: PackedColorArray = data[Mesh.ARRAY_COLOR]
+				for k: int in positions.size():
+					var p: Vector3 = part.global_transform*positions[k]
+					if p.z>-8. and p.z< -4. and absf(p.x)<5.2:
+						assert(p.y<2.5)
+					if p.z> -15.: continue
+					for i: int in piers.size():
+						var delta: Vector3 = p-piers[i]
+						if delta.y<.10 or Vector2(delta.x,delta.z).length()>1.45: continue
+						crowns[i]=maxf(crowns[i],delta.y)
+						var c := colors[k]
+						assert(absf(c.r-c.g)<.06 and absf(c.b-c.g)<.06)
+		assert(vertices>100000 and limits.size.x>60. and limits.size.z>40.)
+		assert(absf(crowns[0]-3.52)<.08 and absf(crowns[1]-3.46)<.08 and absf(crowns[2]-2.89)<.08)
+		assert(not stone.get_node("Foundation").is_visible_in_tree())
 		assert(stage.world.get_node("Sun").shadow_enabled)
 		assert(stage.floor_mat.shader.resource_path.ends_with("spatial_court.gdshader"))
 	assert(stage.world.find_child("Masonry", true, false).is_visible_in_tree() == duel)
@@ -51,11 +70,11 @@ func _surface(duel: bool) -> bool:
 		var p: Vector3 = ground.global_transform * vertex
 		if absf(p.y - bounds.end.y) < EPS: top.append(Vector2(p.x, p.z))
 	edge = Geometry2D.convex_hull(top)
+	if not duel: assert(edge.size()==5)
 	return edge.size() >= 4
 
 func _grounded(p: Vector3) -> bool:
 	var feet := Vector2(p.x, p.z)
-	if stage.encounter.in_shrine(): assert(Layout.inside_shrine(p))
 	assert(absf(p.y) < EPS and Geometry2D.is_point_in_polygon(feet, edge))
 	var distance: float = INF
 	for i: int in edge.size() - 1:
@@ -92,7 +111,7 @@ func _formation(homes: Dictionary) -> bool:
 	return true
 
 func _route(a: Vector3, b: Vector3, others: PackedVector3Array) -> bool:
-	var path := Transit.route(a, b, others, stage.encounter.duel, stage.encounter.in_shrine())
+	var path := Transit.route(a, b, others, stage.encounter.duel)
 	assert(path.point_count >= 2 and path.sample_baked(0).is_equal_approx(a))
 	assert(path.sample_baked(path.get_baked_length()).is_equal_approx(b))
 	routes += 1

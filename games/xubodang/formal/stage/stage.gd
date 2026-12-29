@@ -176,7 +176,7 @@ func restart() -> void:
 	$World/Architecture.visible = not encounter.duel and not sacred
 	$World/Sanctum.visible = sacred
 	$World/Sun.visible = sacred
-	$World/Arena/Court5/Foundation.visible = not encounter.duel
+	$World/Arena/Court5/Foundation.visible = not encounter.duel and not sacred
 	$World/Colosseum.visible = encounter.duel
 	horizon.set_shader_parameter("act",encounter.palette)
 	self.material.set_shader_parameter("skylight",sacred)
@@ -214,7 +214,6 @@ func _arrange() -> void:
 	for unit: Actor in homes:
 		unit.position = homes[unit]
 		assert(Layout.margin(unit.position, encounter.duel) >= Layout.CLEARANCE)
-		if $World/Sanctum.visible: assert(Layout.inside_shrine(unit.position))
 
 func _restore() -> void:
 	cam.v_offset = 0.
@@ -475,7 +474,7 @@ func _travel(unit: Actor, to: Vector3, time: float) -> void:
 	var others := PackedVector3Array()
 	for actor: Actor in homes:
 		if actor != unit and actor != opponent and actor.visible: others.append(actor.position)
-	var path: Curve3D = preload("transit.gd").route(unit.position, to, others, encounter.duel, encounter.in_shrine())
+	var path: Curve3D = preload("transit.gd").route(unit.position, to, others, encounter.duel)
 	unit.play(&"Run")
 	unit.set_facing(to.x < unit.position.x)
 	# Ease once over the entire distance. Don't stop and accelerate at each corner.
