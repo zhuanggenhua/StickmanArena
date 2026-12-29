@@ -30,6 +30,8 @@ const SHEETS: Dictionary[StringName, Texture2D] = {
 }
 # Map companion, baked from art/forgotten_land/prologue/bake_route_roles.py.
 const BANNER: Texture2D = preload("res://assets/court/forgotten/cast/Companion.png")
+const RALLY: Texture2D = preload("res://assets/court/forgotten/cast/Rally.png")
+const SIGNAL_RATE := 18.
 # Original round-head centres in the local spaces of 05_03 bone 30 and
 # 28_02 bone 5, respectively. Their unscaled white discs have unit radius.
 const HEAD_05 := Vector2(.442, -.546)
@@ -172,9 +174,9 @@ func _atlas_light() -> void:
 	var figure: Sprite3D = stand.figure
 	var sheet: Texture2D = figure.texture
 	if not _baked_heads.has(sheet):
-		var banner := sheet == BANNER
+		var banner := sheet == BANNER or sheet == RALLY
 		var rig: Dictionary = DuelBody.SPARTAN.data if banner else DuelBody.MARTIAL.data
-		var clip: Dictionary = rig.motions[&"Attack01" if cue == &"Attack" else cue]
+		var clip: Dictionary = rig.motions[&"Idle" if banner else (&"Attack01" if cue == &"Attack" else cue)]
 		var poses: PackedFloat32Array = Marshalls.base64_to_raw(clip.frames).to_float32_array()
 		var cells: int = figure.hframes * figure.vframes
 		var centres := PackedVector3Array()
@@ -227,6 +229,13 @@ void fragment() {
 
 func approach_reach() -> float:
 	return (strike.reach * UNIT if body else .92) * scale.x
+
+# Mirror spatial_actor's fixed-Y billboard. Sample this pose, including
+# the held wind-up, rather than borrowing the eventual contact position.
+func palm(camera: Camera3D) -> Vector3:
+	var pixel := body.transform * body.punch_axis().origin - Vector2(432,384)
+	var plane := Basis(Vector3.UP,camera.global_rotation.y)
+	return stand.figure.to_global(plane * Vector3(pixel.x,-pixel.y,0.) * stand.figure.pixel_size)
 
 func contact_delay() -> float:
 	if not body: return .185
@@ -282,9 +291,7 @@ func play(action: StringName) -> void:
 		body.play(motion, 1.0)
 		return
 	if outfit == &"banner":
-		# The map only has a one-second idle loop for this noncombatant.
-		cue = &"Idle"
-		stand.figure.texture = BANNER
+		stand.figure.texture = RALLY if cue == &"Rally" else BANNER
 	else:
 		stand.figure.texture = SHEETS[action]
 	stand.figure.frame = 0
@@ -299,8 +306,12 @@ func _process(delta: float) -> void:
 		_head_uv(bone * (HEAD_28 if spartan else HEAD_05), bone.x.length(), stand.figure.texture.get_size())
 		return
 	clock += delta
+	if cue == &"Rally" and clock >= 12./SIGNAL_RATE:
+		play(&"Idle")
+		return
 	var count: int = stand.figure.hframes * stand.figure.vframes
 	var speed: float = 12.0 if cue == &"Idle" else (28.0 if cue == &"Run" else count / 0.45)
+	if cue == &"Rally": speed = SIGNAL_RATE
 	var sample: int = int(clock * speed)
 	var next: int = sample % count if cue in [&"Idle", &"Run"] else mini(count - 1, sample)
 	if next != stand.figure.frame:

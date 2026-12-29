@@ -3,6 +3,7 @@ extends SubViewportContainer
 const Game := preload("rehearsal.gd")
 const Actor := preload("cast.gd")
 const Board := preload("playbill.gd")
+const Effects := preload("battle_effects.gd")
 const Layout := preload("formation.gd")
 const Encounter := preload("encounter.gd")
 const FINISH := 13
@@ -67,6 +68,7 @@ var travel_phase := 0.
 var release := Vector3.ZERO
 var toast: String
 var hint_time: float = 0.0
+var rally: Tween
 var outcome_reported: bool = false
 
 func _ready() -> void:
@@ -160,6 +162,7 @@ func restart() -> void:
 	foes.clear()
 	shadows.clear()
 	flag = null
+	rally = null
 	lead = null
 	opponent = null
 	game = encounter.start()
@@ -261,7 +264,7 @@ func _process(dt: float) -> void:
 	elapsed += dt
 	hint_time = maxf(0,hint_time-dt)
 	hit = maxf(0,hit-dt*2.7)
-	if busy:
+	if busy and not chain.is_empty():
 		step_time += dt
 		shot = lerpf(shot,zoom,1.0-exp(-dt*10.0))
 		_camera(shot)
@@ -438,11 +441,12 @@ func choose(id: int) -> void:
 		advance()
 	elif id == ASSIST:
 		if game.assist():
-			_hint("旗手举旗   ·   全队防护 +%d" % Game.BANNER_GUARD)
+			hint_time = 0.
+			rally = Effects.signal_flag(flag,friends,cam)
 		else: _hint("旗手还需休整 %d 回合" % game.banner_cd)
 	elif id >= ENEMY_BASE and id-ENEMY_BASE < foes.size() and selection >= 0:
 		target = id-ENEMY_BASE
-		_execute(game.play(selection,target))
+		_play_card(selection)
 	elif id >= 0 and id < 10:
 		if not game.legal(id):
 			if id >= 7 and not id in game.aces: _hint("这张王牌已使用")
@@ -450,11 +454,25 @@ func choose(id: int) -> void:
 			else: _hint("召唤分身后才能调息")
 			return
 		hint_time = 0
-		if game.cards()[id].damage == 0: _execute(game.play(id,target))
+		if game.cards()[id].damage == 0: _play_card(id)
 		else: selection = -1 if selection == id else id
 	else:
 		selection = -1
 	_forecast()
+
+func _play_card(id: int) -> void:
+	if rally and rally.is_valid(): await _finish_signal()
+	_execute(game.play(id,target))
+
+# Keep menus, aiming and turn switching responsive. Queue a confirmed
+# action before settling it, so the HUD never reads the next step early.
+func _finish_signal() -> void:
+	busy = true
+	selection = -1
+	hover = -1
+	_forecast()
+	await rally.finished
+	busy = false
 
 func advance() -> void:
 	if busy or menu or game.ended(): return
@@ -464,6 +482,7 @@ func advance() -> void:
 		hover = -1
 		_forecast()
 		return
+	if rally and rally.is_valid(): await _finish_signal()
 	_execute(game.enemy_phase())
 
 func _wait(seconds: float) -> void:
@@ -518,17 +537,23 @@ func _strike(e: Dictionary) -> void:
 	var toward: float = -1.0 if enemy else 1.0
 	var point: Vector3 = opponent.position - Vector3.RIGHT*toward*lead.approach_reach()
 	var ranged: bool = not enemy and game.cards(e.actor)[e.card].target == "全体"
+	var spiral: bool = not enemy and lead.outfit==&"ninja" and e.card==1
+	var wind_time := .44 if current==0 else .25
+	var vortex: MeshInstance3D
 	# Keep the same two-shot and focus for the entire chain of copies.
 	focus = (point+opponent.position)*.5
 	if ranged:
 		zoom = 0
 		await _wait(.19)
 	else:
-		zoom = .30 if current==0 or enemy else .86
+		zoom = .30 if current==0 or enemy else (.48 if spiral else .86)
 		await _travel(lead,point,.40 if current==0 or enemy else .27)
 		zoom = .94
-	lead.play(&"Attack")
-	await _wait(lead.contact_delay())
+	if spiral:
+		vortex = await Effects.vortex(lead,cam,wind_time)
+	else:
+		lead.play(&"Attack")
+		await _wait(lead.contact_delay())
 	if ranged:
 		release = lead.contact_position()
 		await create_tween().tween_method(func(t: float) -> void: travel_phase = t,0.,1.,.25).finished
@@ -538,12 +563,17 @@ func _strike(e: Dictionary) -> void:
 		var actual: int = mini(e.damage,values[k])
 		values[k] -= actual
 		_impact(victims[k],actual,toward,not enemy and not ranged)
+		if spiral: impacts.back().at = vortex.global_position
 	if e.counter > 0:
 		var returned := mini(health[e.actor],e.counter)
 		health[e.actor] -= returned
 		_impact(lead,returned,-toward)
 	_contact_batch()
-	await _wait(.42 if impact_weight>=.9 else .37)
+	hud.queue_redraw()
+	if spiral:
+		await Effects.release(vortex,lead,wind_time)
+	else:
+		await _wait(.42 if impact_weight>=.9 else .37)
 	for k: int in e.victims:
 		victims[k].visible = (lives[k] if enemy else health[k]) > 0
 		victims[k].play(&"Idle")
@@ -552,6 +582,7 @@ func _strike(e: Dictionary) -> void:
 		if lives[victim] <= 0:
 			for echo: Actor in shadows[victim]: echo.hide()
 	var follow: bool = not enemy and current+1 < chain.size()
+	if follow and spiral: zoom = .46
 	if not follow: zoom = 0.0
 	if not ranged and lead.visible:
 		await _travel(lead,homes[lead],.17 if follow else .32)

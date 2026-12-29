@@ -174,10 +174,33 @@ def javelin():
     d(wine, [(-5, -14), (5, -14), (5, 15), (-5, 15)], 2.1)
 
 
+def signal_pose(t):
+    # Lift the standard, plant on cel 5 and point the free hand at the party.
+    # Rotate the original skin palette in model space, keeping the feet and
+    # head on the idle track so this one-shot can enter the loop again.
+    def pivot(ids, centre, angle):
+        c, s = math.cos(angle), math.sin(angle)
+        for k in ids:
+            a, b, u, w, x, y = pose[k]
+            x, y = x-centre.x, y-centre.y
+            pose[k] = (c*a-s*b, s*a+c*b, c*u-s*w, s*u+c*w,
+                       c*x-s*y+centre.x, s*x+c*y+centre.y)
+
+    lift = (0, .24, .78, 1, .74, 0, 0, 0, 0, 0, 0, 0)[t]
+    reach = (0, .15, .34, .52, .78, 1, 1, 1, .84, .51, .18, 0)[t]
+    palm = (0, .25, .67, 1, .56, -.25, -.28, -.24, -.18, -.07, .04, 0)[t]
+    before = skin(9)[12].lerp(bone(28), .065)
+    pivot(range(25, 30), bone(25), .54*lift)
+    pivot((28, 29), bone(28), -.41*lift)
+    pivot((31, 32, 33, 34, 35, 136), bone(31), -.99*reach)
+    pivot((34, 35, 136), bone(34), -1.25*palm)
+    after = skin(9)[12].lerp(bone(28), .065)
+    return v(after.x-before.x - 4*lift, -16*lift)
+
+
 def standard():
-    # Fixed ferrule on the paving. Angle changes with each grip pose.
     grip = skin(9)[12].lerp(bone(28), .065)
-    foot = v(-55, -9)
+    foot = v(-55, -9) + pole_shift
     up = (grip-foot).normalized()
     side = -normal(up)
     top = foot+up*281
@@ -309,14 +332,15 @@ def material(c):
 
 
 def bake(name):
-    global points, uvs, faces, colors, indices, pose, phase, frame, cell, depth
-    assert name in ("Sentry", "Companion")
+    global points, uvs, faces, colors, indices, pose, phase, frame, cell, depth, pole_shift
+    assert name in ("Sentry", "Companion", "Rally")
     points, uvs, faces, colors, indices = [], [], [], [], []
     for cell in range(12):
         depth = 0
         phase = math.tau*cell/12
         frame = cell*5
         pose = bones[frame*rig["bones"]:(frame+1)*rig["bones"]]
+        pole_shift = signal_pose(cell) if name == "Rally" else v(0, 0)
         accessories(name == "Sentry")
     bpy.ops.wm.read_factory_settings(use_empty=True)
     s = bpy.context.scene
@@ -330,7 +354,8 @@ def bake(name):
     s.render.image_settings.file_format = "PNG"
     s.render.image_settings.color_mode = "RGBA"
     s.render.image_settings.compression = 80
-    s.render.filepath = str(folder/(name+".png"))
+    dest = folder.parents[2] / "assets/court/forgotten/cast" if name == "Rally" else folder
+    s.render.filepath = str(dest/(name+".png"))
     camera = bpy.data.objects.new("Cel", bpy.data.cameras.new("Orthographic"))
     s.collection.objects.link(camera)
     camera.data.type = "ORTHO"

@@ -311,15 +311,10 @@ func _cut(g: Game) -> void:
 		var r: float = lerpf(.48,1.0,stage.shot)
 		var color: Color = stage.impact_color if impact.amount else ICE
 		var count := 6 if not impact.amount else (10 if stage.impacts.size()>1 else 17)
+		if stage.action_id==1 and stage.lead.outfit==&"ninja": count = 0
 		for j: int in count:
 			var v: Vector2 = Vector2.RIGHT.rotated(j*2.4)*r
 			draw_line(p+v*(1-life)*89,p+v*(24+j%6*12+(1-life)*65),Color(color,life),3*life,true)
-		if stage.action_id==1 and stage.lead.outfit == &"ninja":
-			for j: int in range(8,0,-1): draw_circle(p,life*(13+6*j),Color(.07,.6,1.0,.16))
-			for j: int in 5:
-				var angle: float = j*TAU/5+life*8
-				draw_arc(p+Vector2.RIGHT.rotated(angle)*life*11,27*life,angle,angle+PI*1.4,28,Color("b2faff"),2,true)
-			draw_circle(p,12*life,IVORY)
 		if 38*life*r >= 1.0: flare(p,38*life*r,IVORY)
 		var label: Vector2 = p+Vector2((82+171*stage.shot)*impact.dir,-36.)
 		if not e.enemy and e.victims.size()>1:
@@ -381,7 +376,7 @@ func _result(g: Game) -> void:
 func _draw() -> void:
 	if not stage or not stage.game: return
 	var g: Game = stage.game
-	if stage.busy:
+	if stage.busy and not stage.chain.is_empty():
 		_cut(g)
 		return
 	_header(g)
