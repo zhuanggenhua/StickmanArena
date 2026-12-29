@@ -49,7 +49,11 @@ def motion(rgb, center, floor, height):
                         patch(gold, .31, .41, .248, .322).mean(),
                         patch(gold, .35, .45, .423, .497).mean(),
                         patch(gold, .24, .74, .08, .12).sum(1).mean() / height,
-                        patch(gold, .24, .74, .16, .24).sum(1).mean() / height])
+                        patch(gold, .24, .74, .16, .24).sum(1).mean() / height,
+                        patch(gold, -.42, -.09, .59, .86).mean(),
+                        patch(gold, .17, .27, .45, .67).mean(),
+                        patch(gold, .26, .36, .50, .77).mean(),
+                        patch(gold, .33, .43, .67, .87).mean()])
     # No foreground architecture in the right half at this height.
     xs = np.nonzero(patch(core, .365, .755, .856, .904))[1]
     reach = .365 + np.median(xs) / height if len(xs) > 8 else np.nan
@@ -139,6 +143,19 @@ def check_flow(samples, errors, label):
           f"ankle {ankle.mean():.3f} H")
     if not (.13 < root.mean() < .24 and .01 < root.std() < .065 and .15 < ankle.mean() < .255):
         errors.append(f"{label} lower spray pinched off or spread into a solid band")
+    # F712–715 follows one jet diagonally from behind the hand. A
+    # bright halo accompanied by sparks never lights these patches in
+    # sequence. The rear side overlaps the hair, so use its *change*
+    # across F729–730, not raw yellow area, as the cue for a new launch.
+    back, hand, arm, high = measures[:, 14:18].T
+    onset = back[35] - back[34]
+    print(f"{label} F713–715 hand {hand[18]:.0%}, arm {arm[19]:.0%}, "
+          f"hair side {high[20]:.0%}, F730 rear burst {onset:+.0%}")
+    if not (hand[18] > hand[17]+.26 and hand[18] > hand[20]+.24 and
+            arm[19] > arm[18]+.09 and high[20] > high[18]+.05):
+        errors.append(f"{label} F713–715 missing rise from the hand past the shoulder")
+    if onset < .06 or max(back[35:38]) < back[39]+.035:
+        errors.append(f"{label} F730 rear shoulder did not ignite and clear")
     # The same puff appears at knee height before it arrives beside the
     # elbow. A simultaneous blink or jittering outline must not pass.
     knee, elbow = measures[:, 10:12].T
@@ -239,7 +256,8 @@ def check_bursts(samples, errors, reference, directory):
             labels += ["半身内缘/H", "半身外缘/H", "六成高内缘/H", "六成高外缘/H",
                        "上方翻卷亮芯占比", "足下红蓝差", "头顶内侧亮芯占比",
                        "腰部芯宽/H", "翻卷处芯宽/H", "顶端芯宽/H", "膝外金色占比", "肘外金色占比",
-                       "焰根金色宽度/H", "踝外金色宽度/H"]
+                       "焰根金色宽度/H", "踝外金色宽度/H", "左肩后金色占比",
+                       "右手侧金色占比", "右臂侧金色占比", "右发侧金色占比"]
             writer.writerow(["原片帧", "原片秒", "实机帧", "实机秒"] +
                             [name + label for label in labels for name in ("原片", "实机")])
             for i, (src, game) in enumerate(zip(source, samples)):
@@ -280,7 +298,7 @@ def compare_shot(directory, reference):
             repr(reference.resolve().as_uri()) + " + '#t=' + ref / fps")
     layers = directory.parent / "flame-layers"
     parts = ("boots", "belt", "wake", "outer", "sparks", "ground")
-    if all((layers / f"{part}-{n:03}.png").is_file() for n in (76, 96, 97) for part in parts):
+    if all((layers / f"{part}-{n:03}.png").is_file() for n in (76, 95, 96, 97) for part in parts):
         template = template.replace('id="diagnostic" hidden', 'id="diagnostic"')
     player.write_text(template, encoding="utf-8")
 

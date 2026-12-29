@@ -66,15 +66,17 @@
     <button data-start="697" data-end="700"><b>F697–700</b>　外喷<span>追踪亮部离开身体的距离</span></button>
     <button data-start="707" data-end="709"><b>F707–709</b>　从身侧外喷<span>先看右手和小腿，再追到腰外</span></button>
     <button data-start="710" data-end="714"><b>F710–714</b>　脚焰与火星<span>看小腿前的焰尖和上冲的亮线</span></button>
+    <button data-start="713" data-end="716"><b>F713–716</b>　右臂起焰<span>从肘后跟到发侧，看焰尖离身</span></button>
     <button data-start="719" data-end="722"><b>F719–722</b>　左右错峰<span>比较两侧最亮时刻的先后</span></button>
     <button data-start="724" data-end="727"><b>F724–727</b>　头顶翻卷<span>看顶部亮边如何分开、卷起</span></button>
-    <button data-start="730" data-end="733"><b>F730–733</b>　肩后折焰<span>看肩后的小股亮焰在哪里转向</span></button>
+    <button data-start="729" data-end="733"><b>F729–733</b>　左肩起焰<span>从肩后空隙开始，看亮焰分叉散开</span></button>
     <button data-start="735" data-end="738"><b>F735–738</b>　外侧断口<span>看外沿的空隙何时露出、填回</span></button>
   </nav>
   <details id="diagnostic" hidden>
     <summary>实机分层诊断 · 逐项看同一帧的遮挡和亮度</summary>
     <div class="row">
       <button data-still="711">F711　起焰</button>
+      <button data-still="730">F730　肩后起焰</button>
       <button data-still="731">F731　手臂外侧</button>
       <button data-still="732">F732　交叠</button>
       <small>每张仅打开对应效果，保留角色和场景光照。点击可放大，上方视频显示完整合成。</small>
@@ -155,7 +157,7 @@
     const layers = byId('layers');
     layers.replaceChildren();
     const partNames = { boots:'靴前与膝前', belt:'穿过腰带的上冲焰', wake:'手臂与腿后的短焰',
-                        outer:'身侧起焰、外喷与顶部翻卷', sparks:'上冲火星', ground:'地面反光与人物亮边' };
+                        outer:'肩背起焰、外喷与顶部翻卷', sparks:'上冲火星', ground:'地面反光与人物亮边' };
     const suffix = '-' + String(ref-first+live).padStart(3,'0') + '.png';
     for (const [id, name] of Object.entries(partNames)) {
       const a = document.createElement('a'), img = document.createElement('img');

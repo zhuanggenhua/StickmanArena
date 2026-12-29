@@ -220,6 +220,29 @@ const FRONT_LIFTS := [671,676,682,686,690,695,711,720,723,727,729,732,736]
 const REAR_BOOT := [670.,674.8,681.,687.,692.,695.,711.,717.65,723.,726.8,729.,732.21,736.]
 const FORWARD_BOOT := [670.,675.5,679.,684.,690.,694.6,710.6,715.4,718.85,720.82,725.75,729.,735.9]
 
+# Each key gives the onset (30 Hz) and relative strength of an upper jet.
+# F695–744 follows the shot. Earlier keys accompany our own lead-in.
+# Strength is independent of the simultaneous flame at the knees.
+const BACK_SHOULDER := [Vector2(670.,1.), Vector2(677.,.68), Vector2(685.,.86),
+	Vector2(693.,.74), Vector2(705.,.91), Vector2(713.,.57), Vector2(717.65,1.),
+	Vector2(721.,.61), Vector2(729.,1.), Vector2(734.,.68), Vector2(742.,1.)]
+const FRONT_SHOULDER := [Vector2(671.,.84), Vector2(681.,.56), Vector2(688.,1.),
+	Vector2(693.,.8), Vector2(701.,.55), Vector2(712.,1.), Vector2(716.,.86),
+	Vector2(723.,.62), Vector2(729.,.85), Vector2(737.,.63), Vector2(741.,.94)]
+
+
+func _shoulder(keys: Array, frame: float) -> Vector4:
+	for i in range(keys.size() - 1, -1, -1):
+		var key: Vector2 = keys[i]
+		if frame < key.x: continue
+		# A new puff may start before the old curl has cleared the head.
+		var previous := Vector2(12., 0.)
+		if i > 0:
+			var prior: Vector2 = keys[i-1]
+			previous = Vector2(frame - prior.x, prior.y)
+		return Vector4(frame - key.x, key.y, previous.x, previous.y)
+	return Vector4.ZERO
+
 
 func _pressure(keys: Array, frame: float) -> Vector2:
 	var a: Vector3 = keys[0]
@@ -263,14 +286,17 @@ func _animate_fire(seconds: float) -> void:
 	var launch := _burst_age(FRONT_LIFTS,frame+.5)-Vector2(.5,.5)
 	var left_boot := _burst_age(REAR_BOOT,frame+.5)
 	var right_boot := _burst_age(FORWARD_BOOT,frame+.5)
+	var mantle := _nodes[4].material_override as ShaderMaterial
+	mantle.set_shader_parameter(&"rear_shoulder", _shoulder(BACK_SHOULDER, frame))
+	mantle.set_shader_parameter(&"front_shoulder", _shoulder(FRONT_SHOULDER, frame))
 	var waves := Vector2(_arrival_phase(REAR_LAUNCHES,frame), _arrival_phase(FORWARD_LAUNCHES,frame))
 	# The bright rear shoulder breaks up while the other side is still
 	# pushing. Most visible on ZERO F735–737, filled again on F738.
 	var release := smoothstep(733.,735.,frame)*(1.-smoothstep(736.,738.,frame))
-	_nodes[4].material_override.set_shader_parameter(&"shoulder_release",release)
-	_nodes[4].material_override.set_shader_parameter(&"waves",waves)
-	_nodes[4].material_override.set_shader_parameter(&"flanks",tips)
-	_nodes[4].material_override.set_shader_parameter(&"waist",waist)
+	mantle.set_shader_parameter(&"shoulder_release", release)
+	mantle.set_shader_parameter(&"waves", waves)
+	mantle.set_shader_parameter(&"flanks", tips)
+	mantle.set_shader_parameter(&"waist", waist)
 	for idx in [0,4]:
 		_nodes[idx].material_override.set_shader_parameter(&"release_age",Vector2(rear.x,forward.x))
 		_nodes[idx].material_override.set_shader_parameter(&"previous_age",Vector2(rear.y,forward.y))

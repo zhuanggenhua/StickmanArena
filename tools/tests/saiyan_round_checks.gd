@@ -108,7 +108,7 @@ func _record(left: String, right: String) -> bool:
 # reinstates all five passes and both active releases before each sample.
 func _capture_layers() -> void:
 	var passes := {"ground":[1,2], "sparks":[3], "outer":[4], "wake":[0], "boots":[0], "belt":[0]}
-	for frame in [76,96,97]:
+	for frame in [76,95,96,97]:
 		for part: String in passes:
 			clock.seek_display(frame/30.)
 			var fx: Node3D = arena._native.visuals[0].effect
