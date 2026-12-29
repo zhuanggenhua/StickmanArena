@@ -51,7 +51,7 @@ func _rival() -> String: return "animeMan"
 
 func _matches() -> Array:
 	if mode == "orbit": return [[["141","141"]]]
-	if mode == "pose": return [[["141","003"]]]
+	if mode == "pose" or mode == "burst": return [[["141","003"]]]
 	if mode == "flame": return [[["141","003"]],[["141","113"]],[["141","141"]]]
 	var fights := [
 		[["141","003"]], [["141","113"],["123","003"]],
@@ -134,6 +134,7 @@ func _reset() -> bool:
 
 
 func _capture_frame(key: String, i: int) -> bool:
+	if mode == "burst": return i >= 16 and i <= 116
 	if mode == "flame": return key != "141-141" or i in [19,20,22,31,32,35,36,37,39,40,41,43,45,54,61,76,93,114,115,116]
 	if mode == "video": return true
 	if mode == "pose": return i in [0,9,12,14,15,16,17,18,19,20,21,22,23,24,26,28,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,49,54,61,74,75,76,77,78,93,107,110,112,114,115,116]
@@ -164,7 +165,7 @@ func _verify(key: String, keys: Array) -> void:
 
 	_check(keys.count("141.awaken")==1,key+" double or missing awakening")
 	var lead: float = arena._lead
-	for t in [0.,.48,.57,.58,.63,.66,.91,1.02,1.05,1.11,1.18,1.19,1.21,1.25,1.48,1.50,1.619,1.62,1.621,1.85,2.55,3.80,3.83,3.99,2.10,2.00,64./30.,76./30.,.3,1.28]:
+	for t in [0.,.48,.57,.58,.63,.66,.91,1.02,1.05,1.11,1.18,1.19,1.21,1.25,1.48,1.50,1.619,1.62,1.621,1.85,2.55,3.80,3.83,3.99,103./30.,101./30.,103./30.,2.10,2.00,64./30.,76./30.,.3,1.28]:
 		clock.seek(lead+t)
 		for side in 2:
 			if arena._outcome.effective[side]!="141": continue
@@ -193,10 +194,17 @@ func _verify(key: String, keys: Array) -> void:
 				if key=="141-003":
 					var flanks: Vector2 = sheets[4].material_override.get_shader_parameter(&"flanks")
 					var launch: float = sheets[0].material_override.get_shader_parameter(&"launch")
+					var release: float = sheets[4].material_override.get_shader_parameter(&"shoulder_release")
+					if is_equal_approx(t,101./30.):
+						_check(is_equal_approx(release,1.),"F736 missing shoulder gap after rewind")
+					if is_equal_approx(t,103./30.):
+						_check(is_zero_approx(release),"F738 new front failed to fill the gap")
 					if is_equal_approx(t,2.0):
 						_check(is_equal_approx(flanks.y,.51),"F695 flank pressure after rewind")
 					if is_equal_approx(t,64./30.):
 						_check(is_equal_approx(flanks.y,.54),"F699 outward motion after rewind")
+						var waves: Vector2 = sheets[4].material_override.get_shader_parameter(&"waves")
+						_check(is_equal_approx(fposmod(waves.y,1.),.67) and absf(waves.y-waves.x)>.2,"F699 stalled or synchronized fronts")
 					if is_equal_approx(t,76./30.):
 						_check(absf(launch)<.001,"F711 missing front ignition")
 				var cel: MeshInstance3D = sheets[4]

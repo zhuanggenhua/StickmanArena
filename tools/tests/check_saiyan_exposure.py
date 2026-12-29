@@ -13,6 +13,7 @@ class Burst(NamedTuple):
     left: float
     right: float
     floor: float
+    flanks: np.ndarray
 
 
 def motion(rgb, center, floor, height):
@@ -27,9 +28,46 @@ def motion(rgb, center, floor, height):
     # No foreground architecture in the right half at this height.
     xs = np.nonzero(patch(core, .365, .755, .856, .904))[1]
     reach = .365 + np.median(xs) / height if len(xs) > 8 else np.nan
+    # Same 0.005 H grid in both cameras. Columns run from inside to outside.
+    rows = floor - np.rint(np.arange(46, 180) * height / 200).astype(int)
+    offsets = np.rint(np.arange(80, 150) * height / 200).astype(int)
+    cols = center + np.array([[-1], [1]]) * offsets
+    flanks = gold[rows[:, None], cols[:, None, :]]
     return Burst(reach, patch(gold, -.40, -.26, .32, .59).mean(),
                  patch(gold, .26, .40, .32, .59).mean(),
-                 patch(gold, -.095, .095, .08, .14).mean())
+                 patch(gold, -.095, .095, .08, .14).mean(), flanks)
+
+
+def check_flanks(samples, errors, label):
+    masks = np.stack([s.flanks for s in samples])
+    # Fraction of an average plume that stays lit for >=48/50 frames,
+    # and fraction of lit pixels newly reached on each successive frame.
+    persistent = (masks.sum(axis=0) >= 48).sum(axis=(1, 2))
+    standing = persistent / np.maximum(1, masks.sum(axis=(2, 3)).mean(axis=0))
+    new = (masks[1:] & ~masks[:-1]).sum(axis=(0, 2, 3))
+    fresh = new / np.maximum(1, masks[1:].sum(axis=(0, 2, 3)))
+    # Left shoulder, 0.62–0.74 H. Ignore isolated sparks and report the
+    # median outer edge. The foreground pillar limits travel in-game.
+    edge = []
+    for mask in masks[40:44, 0, 78:102]:
+        rows = mask[mask.sum(axis=1) >= 4]
+        outside = rows[:, ::-1].cumsum(axis=1) >= .1 * rows.sum(axis=1, keepdims=True)
+        edge.append((149 - np.median(outside.argmax(axis=1))) / 200 if len(rows) else np.nan)
+    print(f"{label} L/R persistent {standing[0]:.1%}/{standing[1]:.1%}, "
+          f"newly lit {fresh[0]:.1%}/{fresh[1]:.1%}, left F735–738 edge/H "
+          f"{np.round(edge, 3)} (outward {edge[-1]-edge[0]:+.3f} H)")
+    # An entire curtain blinking on/off can also pass a lower bound
+    # on newly reached pixels. Check both turnover and directed motion.
+    if not .06 < edge[-1] - edge[0] < .21:
+        errors.append(f"{label} missing left shoulder opening and outward refill at F735–738")
+    # ZERO has ~23/28% persistent coverage and ~16/19% newly lit pixels.
+    for i, side in enumerate(("left", "right")):
+        if standing[i] > .40:
+            errors.append(f"{label} {side} flank stays lit in place")
+        if fresh[i] > .275:
+            errors.append(f"{label} {side} flank disappears too quickly between bursts")
+        if fresh[i] < .115:
+            errors.append(f"{label} {side} flank lacks repeated bursts")
 
 
 def selected_shot(path):
@@ -47,6 +85,7 @@ def selected_shot(path):
 
 
 def check_bursts(samples, errors, reference, directory):
+    check_flanks(samples, errors, "141")
     right = np.array([s.reach for s in samples])
     feet = np.array([s.floor for s in samples])
     waist = np.array([[s.left, s.right] for s in samples])
@@ -64,6 +103,7 @@ def check_bursts(samples, errors, reference, directory):
     if reference:
         import csv
         source = list(selected_shot(reference))
+        check_flanks(source, errors, "ZERO")
         with (directory / "141-motion.csv").open("w", encoding="utf-8-sig", newline="") as out:
             writer = csv.writer(out)
             labels = ["右焰横距/身高", "左腰金色占比", "右腰金色占比", "脚间金色占比"]
@@ -71,9 +111,27 @@ def check_bursts(samples, errors, reference, directory):
                             [name + label for label in labels for name in ("原片", "实机")])
             for i, (src, game) in enumerate(zip(source, samples)):
                 writer.writerow([695+i, round((695+i)/30, 4), 60+i, round((60+i)/30, 4)] +
-                                [round(v, 4) for values in zip(src, game) for v in values])
+                                [round(v, 4) for values in zip(src[:4], game[:4]) for v in values])
         print(f"ZERO outward {source[5].reach-source[2].reach:.3f} H, "
               f"foot gap gold {np.median([s.floor for s in source]):.1%}")
+
+
+def compare_shot(directory, reference):
+    """Show both full viewports in a single 30 Hz clock, with no re-timing."""
+    import subprocess
+    out = directory / "141-pair.mp4"
+    if out.is_symlink() or out.resolve() == reference.resolve():
+        raise ValueError("Expected a separate comparison file in the capture directory")
+    subprocess.run([
+        "ffmpeg", "-v", "error", "-y", "-i", str(reference),
+        "-framerate", "30", "-start_number", "60", "-i", str(directory / "141-003-%03d.png"),
+        "-filter_complex",
+        "[0:v]trim=start_frame=695:end_frame=745,settb=1/30,setpts=N,setsar=1[ref];"
+        "[1:v]trim=end_frame=50,settb=1/30,setpts=N,setsar=1[live];"
+        "[ref][live]hstack=2:shortest=1[out]",
+        "-map", "[out]", "-frames:v", "50", "-fps_mode", "passthrough", "-an",
+        "-c:v", "libx264", "-crf", "14", "-pix_fmt", "yuv420p", "-movflags", "+faststart", str(out)
+    ], check=True)
 
 
 class Exposure(NamedTuple):
@@ -238,7 +296,12 @@ if __name__ == "__main__":
     parser.add_argument("directory", type=Path)
     parser.add_argument("--pose", action="store_true", help="Use the reduced pose-mode frame selection")
     parser.add_argument("--reference", type=Path, help="Compare the selected power-zero.mp4 and log all 50 frame pairs")
+    parser.add_argument("--compare", action="store_true", help="Also render 141-pair.mp4 at original speed")
     args = parser.parse_args()
+    if args.compare and not args.reference:
+        parser.error("--compare requires --reference")
     if args.reference and args.pose:
         parser.error("Motion comparison needs the full flame capture")
     check(args.directory, args.pose, args.reference)
+    if args.compare:
+        compare_shot(args.directory, args.reference)

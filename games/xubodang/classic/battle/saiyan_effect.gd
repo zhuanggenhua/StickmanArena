@@ -210,6 +210,10 @@ const UPDRAFTS := [
 	Vector3(736,.1,.95), Vector3(738,.03,.86), Vector3(741,.0,.85),
 	Vector3(742,.05,.95), Vector3(744,.02,.81)
 ]
+# Arrival of the broad fronts near the shoulders, in the same timebase.
+# The opening is choreographed to this battle's shorter transformation.
+const LEFT_FRONTS := [662., 669., 675., 682., 690., 697., 703., 711., 718., 724., 730., 737., 744., 752.]
+const RIGHT_FRONTS := [661., 668., 675., 681., 687., 693., 699., 705., 711., 719., 728.5, 737., 744., 751.]
 const FRONT_LIFTS := [695,711,720,723,727,732,736]
 
 
@@ -224,6 +228,13 @@ func _pressure(keys: Array, frame: float) -> Vector2:
 	return Vector2(a.y,a.z)
 
 
+func _wave_phase(arrivals: Array, frame: float) -> float:
+	for i in range(1, arrivals.size()):
+		if frame <= arrivals[i]:
+			return (i - 1) + .67 + inverse_lerp(arrivals[i - 1], arrivals[i], frame)
+	return arrivals.size() - .33
+
+
 func _animate_fire(seconds: float) -> void:
 	# F60..109 maps directly to F695..744. Reuse the F711 burst at
 	# the earlier switch (F40), easing into the start of the full shot.
@@ -236,6 +247,12 @@ func _animate_fire(seconds: float) -> void:
 	for at: int in FRONT_LIFTS:
 		var elapsed := (lead if frame<694.5 else frame) - at
 		if elapsed >= -.5: launch = elapsed
+	var waves := Vector2(_wave_phase(LEFT_FRONTS,frame), _wave_phase(RIGHT_FRONTS,frame))
+	# The bright rear shoulder breaks up while the other side is still
+	# pushing. Most visible on ZERO F735–737, filled again on F738.
+	var release := smoothstep(733.,735.,frame)*(1.-smoothstep(736.,738.,frame))
+	_nodes[4].material_override.set_shader_parameter(&"shoulder_release",release)
+	_nodes[4].material_override.set_shader_parameter(&"waves",waves)
 	_nodes[4].material_override.set_shader_parameter(&"flanks",tips)
 	_nodes[0].material_override.set_shader_parameter(&"jets",jets)
 	_nodes[0].material_override.set_shader_parameter(&"launch",launch)
