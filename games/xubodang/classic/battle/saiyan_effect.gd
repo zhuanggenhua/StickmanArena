@@ -199,21 +199,11 @@ const FLANKS := [
 	Vector3(734,.61,.55), Vector3(737,.52,.62), Vector3(738,.52,.62),
 	Vector3(741,.61,.61), Vector3(743,.67,.62), Vector3(744,.67,.60)
 ]
-const UPDRAFTS := [
-	Vector3(695,.58,.08), Vector3(697,.04,.55), Vector3(699,.15,.07),
-	Vector3(701,.41,.12), Vector3(704,.0,.05), Vector3(705,.18,.0),
-	Vector3(708,.02,.93), Vector3(710,.0,1.), Vector3(711,.45,.69),
-	Vector3(712,.92,.92), Vector3(713,.26,.88), Vector3(716,.05,.41),
-	Vector3(718,.12,.20), Vector3(720,.85,.0), Vector3(723,.95,.65),
-	Vector3(725,.08,.10), Vector3(727,.0,.97), Vector3(729,.23,.19),
-	Vector3(731,.91,.83), Vector3(733,.18,.03), Vector3(734,.89,.0),
-	Vector3(736,.1,.95), Vector3(738,.03,.86), Vector3(741,.0,.85),
-	Vector3(742,.05,.95), Vector3(744,.02,.81)
-]
-# Arrival of the broad fronts near the shoulders, in the same timebase.
-# The opening is choreographed to this battle's shorter transformation.
-const LEFT_FRONTS := [662., 669., 675., 682., 690., 697., 703., 711., 718., 724., 730., 737., 744., 752.]
-const RIGHT_FRONTS := [661., 668., 675., 681., 687., 693., 699., 705., 711., 719., 728.5, 737., 744., 751.]
+# Start of each rising flame beside the arm, in 30 Hz shot frames.
+# A tongue crosses the waist and joins the outside about four frames later.
+# Keep the unequal spacing of the left double release at F719 and F722.
+const REAR_LAUNCHES := [669., 675., 683., 690., 693., 699., 704.5, 710., 714., 717.65, 721., 729., 732.7, 739., 742.]
+const FORWARD_LAUNCHES := [669., 674., 680., 687., 693., 696., 701., 706.75, 709.85, 715.35, 721., 725.5, 730., 734., 738., 741.]
 const FRONT_LIFTS := [695,711,720,723,727,732,736]
 
 
@@ -228,11 +218,22 @@ func _pressure(keys: Array, frame: float) -> Vector2:
 	return Vector2(a.y,a.z)
 
 
-func _wave_phase(arrivals: Array, frame: float) -> float:
-	for i in range(1, arrivals.size()):
-		if frame <= arrivals[i]:
-			return (i - 1) + .67 + inverse_lerp(arrivals[i - 1], arrivals[i], frame)
-	return arrivals.size() - .33
+func _burst_age(launches: Array, frame: float) -> Vector2:
+	var age := Vector2(12., 12.)
+	for start: float in launches:
+		if frame < start: break
+		age = Vector2(frame - start, age.x)
+	return age
+
+
+# Derive impact at the outer flame from the very same launch. The
+# preceding wave loses heat while the new one crosses the gap.
+func _arrival_phase(launches: Array, frame: float) -> float:
+	var emitted := frame - 2.35
+	for i in range(1, launches.size()):
+		if emitted < launches[i]:
+			return i - 1 + inverse_lerp(launches[i - 1], launches[i], emitted)
+	return launches.size() - 1 + (emitted - launches.back()) / 6.
 
 
 func _animate_fire(seconds: float) -> void:
@@ -242,19 +243,22 @@ func _animate_fire(seconds: float) -> void:
 	var blend := smoothstep(691.,695.,frame)
 	var lead := clampf(frame+36.,695.,731.)
 	var tips := _pressure(FLANKS,lead).lerp(_pressure(FLANKS,frame),blend)
-	var jets := _pressure(UPDRAFTS,lead).lerp(_pressure(UPDRAFTS,frame),blend)
+	var rear := _burst_age(REAR_LAUNCHES, frame)
+	var forward := _burst_age(FORWARD_LAUNCHES, frame)
 	var launch := 10.
 	for at: int in FRONT_LIFTS:
 		var elapsed := (lead if frame<694.5 else frame) - at
 		if elapsed >= -.5: launch = elapsed
-	var waves := Vector2(_wave_phase(LEFT_FRONTS,frame), _wave_phase(RIGHT_FRONTS,frame))
+	var waves := Vector2(_arrival_phase(REAR_LAUNCHES,frame), _arrival_phase(FORWARD_LAUNCHES,frame))
 	# The bright rear shoulder breaks up while the other side is still
 	# pushing. Most visible on ZERO F735–737, filled again on F738.
 	var release := smoothstep(733.,735.,frame)*(1.-smoothstep(736.,738.,frame))
 	_nodes[4].material_override.set_shader_parameter(&"shoulder_release",release)
 	_nodes[4].material_override.set_shader_parameter(&"waves",waves)
 	_nodes[4].material_override.set_shader_parameter(&"flanks",tips)
-	_nodes[0].material_override.set_shader_parameter(&"jets",jets)
+	for idx in [0,4]:
+		_nodes[idx].material_override.set_shader_parameter(&"release_age",Vector2(rear.x,forward.x))
+		_nodes[idx].material_override.set_shader_parameter(&"previous_age",Vector2(rear.y,forward.y))
 	_nodes[0].material_override.set_shader_parameter(&"launch",launch)
 
 

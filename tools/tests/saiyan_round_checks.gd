@@ -165,7 +165,7 @@ func _verify(key: String, keys: Array) -> void:
 
 	_check(keys.count("141.awaken")==1,key+" double or missing awakening")
 	var lead: float = arena._lead
-	for t in [0.,.48,.57,.58,.63,.66,.91,1.02,1.05,1.11,1.18,1.19,1.21,1.25,1.48,1.50,1.619,1.62,1.621,1.85,2.55,3.80,3.83,3.99,103./30.,101./30.,103./30.,2.10,2.00,64./30.,76./30.,.3,1.28]:
+	for t in [0.,.48,.57,.58,.63,.66,.91,1.02,1.05,1.11,1.18,1.19,1.21,1.25,1.48,1.50,1.619,1.62,1.621,1.85,2.55,3.80,3.83,3.99,103./30.,101./30.,103./30.,98./30.,96./30.,97./30.,98./30.,2.10,2.00,64./30.,76./30.,.3,1.28]:
 		clock.seek(lead+t)
 		for side in 2:
 			if arena._outcome.effective[side]!="141": continue
@@ -195,6 +195,14 @@ func _verify(key: String, keys: Array) -> void:
 					var flanks: Vector2 = sheets[4].material_override.get_shader_parameter(&"flanks")
 					var launch: float = sheets[0].material_override.get_shader_parameter(&"launch")
 					var release: float = sheets[4].material_override.get_shader_parameter(&"shoulder_release")
+					var emission: Vector2 = sheets[4].material_override.get_shader_parameter(&"release_age")
+					var wake: Vector2 = sheets[0].material_override.get_shader_parameter(&"release_age")
+					_check(emission.is_equal_approx(wake),"body and outer flame out of phase")
+					if is_equal_approx(t,96./30.) or is_equal_approx(t,97./30.):
+						_check(absf(emission.x-(t*30.-94.))<.001,"F731–732 broken waist progression")
+					if is_equal_approx(t,98./30.):
+						var older: Vector2 = sheets[4].material_override.get_shader_parameter(&"previous_age")
+						_check(absf(older.x-4.)<.001 and emission.x<1.,"F733 missing overlapping launches")
 					if is_equal_approx(t,101./30.):
 						_check(is_equal_approx(release,1.),"F736 missing shoulder gap after rewind")
 					if is_equal_approx(t,103./30.):
@@ -204,7 +212,7 @@ func _verify(key: String, keys: Array) -> void:
 					if is_equal_approx(t,64./30.):
 						_check(is_equal_approx(flanks.y,.54),"F699 outward motion after rewind")
 						var waves: Vector2 = sheets[4].material_override.get_shader_parameter(&"waves")
-						_check(is_equal_approx(fposmod(waves.y,1.),.67) and absf(waves.y-waves.x)>.2,"F699 stalled or synchronized fronts")
+						_check(absf(fposmod(waves.y,1.)-.13)<.001 and absf(waves.y-waves.x)>.2,"F699 stalled or synchronized fronts")
 					if is_equal_approx(t,76./30.):
 						_check(absf(launch)<.001,"F711 missing front ignition")
 				var cel: MeshInstance3D = sheets[4]

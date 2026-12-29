@@ -14,6 +14,8 @@ class Burst(NamedTuple):
     right: float
     floor: float
     flanks: np.ndarray
+    belt: np.ndarray
+    feather: np.ndarray
 
 
 def motion(rgb, center, floor, height):
@@ -33,12 +35,53 @@ def motion(rgb, center, floor, height):
     offsets = np.rint(np.arange(80, 150) * height / 200).astype(int)
     cols = center + np.array([[-1], [1]]) * offsets
     flanks = gold[rows[:, None], cols[:, None, :]]
+    # Follow a release past the elbow into the space before the outer front.
+    # The offsets are relative to character height in each camera.
+    belt = np.array([[patch(gold, *sorted((sign*x, sign*(x+.07))), .43, .55).mean()
+                      for x in (.17, .24, .31, .38, .45)] for sign in (-1, 1)])
+    # Sample the warm falloff beyond the last gold on the unobstructed side.
+    # Resample to the source character's 440 px height before comparing.
+    yy = np.arange(floor-round(.89*height), floor-round(.27*height))
+    limit = center + round(.82*height)
+    last = (gold[yy, :limit] * np.arange(limit)).max(axis=1)
+    valid = (last > center+.45*height) & (last < limit-38*height/440)
+    xx = last[valid, None] + np.rint(np.arange(-16, 39)*height/440).astype(int)
+    edge = (r[yy[valid,None], xx] - b[yy[valid,None], xx]).astype(float)
     return Burst(reach, patch(gold, -.40, -.26, .32, .59).mean(),
                  patch(gold, .26, .40, .32, .59).mean(),
-                 patch(gold, -.095, .095, .08, .14).mean(), flanks)
+                 patch(gold, -.095, .095, .08, .14).mean(), flanks, belt, edge)
+
+
+def check_body_release(samples, errors, label):
+    # F731–733: a release at the left elbow traverses the space between
+    # the arm and the outside. A blinking edge cannot substitute for it.
+    belt = np.stack([s.belt for s in samples])
+    a, b, c = belt[36:39, 0]
+    near = a[:2].mean()
+    through = b[2:4].mean()
+    far = c[-1]
+    clear = c[:3].mean()
+    print(f"{label} F731–733 arm {near:.0%}, crossing {through:.0%}, "
+          f"outside {far:.0%}, arm after {clear:.0%}")
+    if near < .18 or through < .22 or far < .59 or clear >= .20:
+        errors.append(f"{label} F731–733 release failed to travel clear of the elbow")
+    # Check the trailing warm gradient at equal scale, not the outermost
+    # spike. A bright dot with a sharp cutoff should fail even in motion.
+    samples = np.concatenate([s.feather for s in samples])
+    if len(samples) < 1000:
+        errors.append(f"{label} missing outer edge")
+        return
+    profile = np.median(samples, axis=0)
+    profile -= profile[-4:].mean()
+    warm = np.flatnonzero(profile >= profile.max()*.1)
+    reach = (warm[-1] - 16) if len(warm) else 0
+    print(f"{label} warm falloff {reach} px at 440 px body height")
+    if not 14 <= reach <= 32:
+        errors.append(f"{label} gold edge too sharp or washed out")
 
 
 def check_flanks(samples, errors, label):
+    check_body_release(samples, errors, label)
     masks = np.stack([s.flanks for s in samples])
     # Fraction of an average plume that stays lit for >=48/50 frames,
     # and fraction of lit pixels newly reached on each successive frame.
@@ -107,11 +150,14 @@ def check_bursts(samples, errors, reference, directory):
         with (directory / "141-motion.csv").open("w", encoding="utf-8-sig", newline="") as out:
             writer = csv.writer(out)
             labels = ["右焰横距/身高", "左腰金色占比", "右腰金色占比", "脚间金色占比"]
+            labels += [f"{side}腰侧{start}–{start + 7}%身高金色占比" for side in ("左", "右")
+                       for start in (17, 24, 31, 38, 45)]
             writer.writerow(["原片帧", "原片秒", "实机帧", "实机秒"] +
                             [name + label for label in labels for name in ("原片", "实机")])
             for i, (src, game) in enumerate(zip(source, samples)):
+                values = zip((*src[:4], *src.belt.flat), (*game[:4], *game.belt.flat))
                 writer.writerow([695+i, round((695+i)/30, 4), 60+i, round((60+i)/30, 4)] +
-                                [round(v, 4) for values in zip(src[:4], game[:4]) for v in values])
+                                [round(v, 4) for pair in values for v in pair])
         print(f"ZERO outward {source[5].reach-source[2].reach:.3f} H, "
               f"foot gap gold {np.median([s.floor for s in source]):.1%}")
 
