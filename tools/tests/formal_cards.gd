@@ -40,10 +40,27 @@ func _test_forecast() -> bool:
 
 func _initialize() -> void:
 	assert(_test_forecast())
+	var reserve: Array[AtlasTexture] = [
+		preload("res://assets/court/forgotten/cards/NinjaCharge.tres"),
+		preload("res://assets/court/forgotten/cards/SpartanCharge.tres"),
+		preload("res://assets/court/forgotten/cards/MartialCharge.tres")
+	]
+	for art: AtlasTexture in reserve:
+		assert(Rect2(Vector2.ZERO,art.atlas.get_size()).encloses(art.region))
+		for other: AtlasTexture in reserve:
+			if art!=other: assert(not art.region.intersects(other.region))
+	var windows := {}
 	for outfit: StringName in Game.DECKS:
 		for id: int in 10:
 			var sample := Game.new([outfit],[20,20])
 			var card: Game.Card = sample.cards()[id]
+			var art := preload("res://games/xubodang/formal/stage/hand.gd").artwork(outfit,card.title)
+			var sheet: Texture2D = art[0]
+			var window: Rect2 = art[1]
+			assert(Rect2(Vector2.ZERO,sheet.get_size()).encloses(window))
+			var key := sheet.resource_path+str(window)
+			assert(not windows.has(key), "Duplicate illustration: "+card.title)
+			windows[key] = true
 			assert(not card.effect().is_empty() and not card.kind().is_empty())
 			if id in sample.pile:
 				sample.pile.erase(id)
@@ -54,6 +71,8 @@ func _initialize() -> void:
 			var plan := sample.preview(id,0)
 			assert(plan.size()==1 and plan[0].cost==card.cost and plan[0].damage==card.damage)
 			var predicted := sample.energy_after(id)
+			if card.restore and card.target=="自身":
+				assert(plan[0].energy_before==sample.energy and plan[0].energy_after==predicted)
 			assert(predicted==mini(Game.MAX_ENERGY,sample.energy-card.cost+(0 if card.target=="分身" else card.restore)))
 			assert(sample.play(id,0)==plan)
 			assert(sample.energy==predicted)

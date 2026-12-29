@@ -2,28 +2,33 @@ extends "ink.gd"
 ## Hand layout, hit areas and the atlas share the same design coordinates.
 const Game := preload("rehearsal.gd")
 const Encounter := preload("encounter.gd")
-const ART := preload("res://assets/court/forgotten/cards/Strikes.png")
-const PAINTINGS := {
-	&"ninja":[0,1,2,3,4,5,6],
-	&"spartan":[8,9,10,12,11,9,8],
-	&"martial":[0,14,15,3,4,5,6]
+const SHEETS := {
+	&"ninja":preload("res://assets/court/forgotten/cards/NinjaMoves.png"),
+	&"spartan":preload("res://assets/court/forgotten/cards/SpartanMoves.png"),
+	&"martial":preload("res://assets/court/forgotten/cards/MartialMoves.png")
 }
-const ACES := preload("res://assets/court/forgotten/cards/Aces.png")
-const ACE_ROW := {&"ninja":0, &"spartan":1, &"martial":2}
-const FACES := {
-	0:preload("res://assets/court/forgotten/terrace/Fist.png"),
-	2:preload("res://assets/court/forgotten/cards/ShurikenCast.png"),
-	3:preload("res://assets/court/forgotten/terrace/Guard.png")
+# Bind by both costume and move. Deck order is a rule, not an atlas coordinate.
+const TILES := {
+	&"ninja":{"直拳":0,"格挡":1,"连击":2,"调息":3,"反击":4,"风暴":5,"替身术":6},
+	&"spartan":{"矛刺":0,"横扫":1,"举盾":2,"突刺":3,"结阵":4,"刺盾":5,"盾墙":6,"箭雨":7,"破阵":8},
+	&"martial":{"直拳":0,"崩拳":1,"震波":2,"招架":3,"连拳":4,"反击":5,"爆气":6,"气功炮":7,"穿心拳":8}
 }
 # The printed words in the concept sheets are outside these art windows.
-# Key by move, since different outfits reuse both slot and atlas indices.
 const PRINTS := {
-	"螺旋丸":[preload("res://assets/court/forgotten/cards/SpiralCast.png"),Rect2(207,42,829,956),Vector2(.47,.35)],
-	"盾击":[preload("res://assets/court/forgotten/cards/ShieldBash.png"),Rect2(198,67,837,921),Vector2(.07,.6)],
-	"聚气":[preload("res://assets/court/forgotten/cards/GatherQi.png"),Rect2(189,36,842,939),Vector2(.72,.6)],
-	"影分身":[preload("res://assets/court/forgotten/cards/ShadowClone.png"),Rect2(210,45,812,933),Vector2(.5,.56)]
+	&"ninja":{
+		"手里剑":[preload("res://assets/court/forgotten/cards/ShurikenCast.png"),Rect2(0,0,1254,1254),Vector2(.4,.2)],
+		"螺旋丸":[preload("res://assets/court/forgotten/cards/SpiralCast.png"),Rect2(207,42,829,956),Vector2(.47,.35)],
+		"影分身":[preload("res://assets/court/forgotten/cards/ShadowClone.png"),Rect2(210,45,812,933),Vector2(.5,.56)]
+	},
+	&"spartan":{"盾击":[preload("res://assets/court/forgotten/cards/ShieldBash.png"),Rect2(198,67,837,921),Vector2(.07,.6)]},
+	&"martial":{"聚气":[preload("res://assets/court/forgotten/cards/GatherQi.png"),Rect2(189,36,842,939),Vector2(.72,.6)]}
 }
-const ACE_FOCUS := {&"ninja":[.5,.42,.56], &"spartan":[.37,.34,.62], &"martial":[.36,.2,.66]}
+const CROP := {
+	"矛刺":Vector2(.74,.5),"突刺":Vector2(.69,.5),"调息":Vector2(.5,.68),
+	"盾墙":Vector2(.50,.51),"箭雨":Vector2(.50,.29),"破阵":Vector2(.5,.38),
+	"爆气":Vector2(.5,.34),"气功炮":Vector2(.2,.47),"穿心拳":Vector2(.47,.41),
+	"风暴":Vector2(.5,.36),"替身术":Vector2(.38,.48)
+}
 # Measured on the supplied 1914 x 1080 frames. Resting cards continue below
 # the screen. Only inspection opens the rules panel, targeting folds it away.
 const CARD_SIZE := Vector2(146,202)
@@ -141,27 +146,20 @@ func _fit_art(tex: Texture2D, source: Rect2, bias: Vector2, where: Rect2, tint: 
 	var size := where.size*minf(source.size.x/where.size.x,source.size.y/where.size.y)
 	draw_texture_rect_region(tex,where,Rect2(source.position+(source.size-size)*bias,size),tint)
 
+static func artwork(outfit: StringName, title: String, strip := false) -> Array:
+	# The narrow reserve button needs all three heads side by side.
+	if strip and outfit==&"ninja" and title=="影分身":
+		return [SHEETS[outfit],Rect2(425,843,404,404),Vector2(.5,.36)]
+	if PRINTS[outfit].has(title): return PRINTS[outfit][title]
+	var tile: int = TILES[outfit][title]
+	var sheet: Texture2D = SHEETS[outfit]
+	var cell := sheet.get_size()/3.
+	var region := Rect2(cell*Vector2(tile%3,floori(tile/3.)),cell).grow(-7)
+	return [sheet,region,CROP.get(title,Vector2(.5,.5))]
+
 func _illustration(outfit: StringName, id: int, where: Rect2, tint: Color) -> void:
-	var card: Game.Card = Game.DECKS[outfit][id]
-	if PRINTS.has(card.title):
-		var art: Array = PRINTS[card.title]
-		_fit_art(art[0],art[1],art[2],where,tint)
-		return
-	if id>=7:
-		var unit: Vector2 = ACES.get_size()/3.
-		var region := Rect2(unit*Vector2(id-7,ACE_ROW[outfit]),unit).grow(-5)
-		_fit_art(ACES,region,Vector2(ACE_FOCUS[outfit][id-7],.5),where,tint)
-		return
-	var tile: int = PAINTINGS[outfit][id]
-	if tile in FACES:
-		var tex: Texture2D = FACES[tile]
-		var bias := Vector2(.40 if tile==2 else .5,[.36,.24,.20,.46][tile])
-		_fit_art(tex,Rect2(Vector2.ZERO,tex.get_size()),bias,where,tint)
-		return
-	var cell: Vector2 = ART.get_size()/4.
-	var origin := cell*Vector2(tile%4,floori(tile/4.))
-	var src := Rect2(origin,cell).grow(-4)
-	_fit_art(ART,src,Vector2(.5,.5),where,tint)
+	var art := artwork(outfit,Game.DECKS[outfit][id].title,where.size.x>where.size.y*2.)
+	_fit_art(art[0],art[1],art[2],where,tint)
 
 func _glow(r: Rect2, strength: float) -> void:
 	for i: int in range(5,0,-1):
@@ -289,7 +287,7 @@ func _card(g: Game, id: int) -> void:
 		var summary := _summary(data)
 		var cx := w*.5 if lit or id==g.hand.back() else 53.
 		text(summary,cx,seam+(24 if lit else 20),19 if lit else 15,PAPER if data.damage else ICE,lit,0,true)
-	if not read and (not can or (stage.selection>=0 and not lit) or inspecting_other):
+	if not read and (not can or (stage.selection>=0 and not lit)):
 		bevel(rect,Color(INK,.60 if not can else .42),Color.TRANSPARENT)
 	draw_set_transform(Vector2.ZERO)
 

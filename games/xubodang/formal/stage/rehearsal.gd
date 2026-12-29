@@ -170,6 +170,9 @@ func _sequence(id: int, target: int, health: Array[int]) -> Array[Dictionary]:
 	var price: int = deck[id].cost
 	if deck[id].damage == 0:
 		events.append(_event(active, id, price))
+		if deck[id].restore and deck[id].target=="自身":
+			events[0].energy_before = energy
+			events[0].energy_after = energy_after(id)
 		return events
 	if target < 0 or target >= health.size() or health[target] <= 0: return events
 	for source: int in range(-1, clones.size()):

@@ -1,0 +1,8 @@
+[gd_resource type="AtlasTexture" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/court/forgotten/cards/ChargeMoves.png" id="charge"]
+
+[resource]
+atlas = ExtResource("charge")
+region = Rect2(3, 3, 718, 718)
+filter_clip = true
