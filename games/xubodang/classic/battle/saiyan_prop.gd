@@ -5,7 +5,7 @@ const CHARGE:=preload("res://assets/presentation/fx/saiyan-web/hair-charge.png")
 
 
 static func draw(canvas: Node2D,back: bool=false) -> void:
-	var charging: bool=canvas._motion==&"SaiyanWeb" and canvas._clip.source_cels[canvas._frame]=="saiyan-gold-charge"
+	var charging: bool=canvas._motion==&"SaiyanWeb" and canvas._clip.source_cels[canvas._frame] in ["saiyan-release"]
 	var image: Dictionary=SOURCE.data.images["charge" if charging else "idle"]
 	var attach: Dictionary=SOURCE.data.headAttach
 	var matrix: Transform2D=canvas._matrices[int(attach.bone)]

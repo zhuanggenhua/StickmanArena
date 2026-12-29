@@ -1,0 +1,221 @@
+extends "res://tools/tests/guard_round_checks.gd"
+## Real skill tray and round clock. A strike may replace the pose without
+## removing the form. A knockout before the change must suppress the burst.
+const GAIN := 1.19
+const BADGE := ^"SaiyanBuff"
+
+var records := []
+var dest := ""
+var mode := "logic"
+
+
+func _run() -> void:
+	var args := OS.get_cmdline_user_args()
+	if args.size() >= 2:
+		dest = args[0]
+		mode = args[1]
+		if not dest.is_absolute_path() or dest.simplify_path().to_lower().begins_with(ProjectSettings.globalize_path("res://").to_lower()) or DirAccess.make_dir_recursive_absolute(dest) != OK:
+			push_error("Use an absolute capture directory outside the project")
+			quit(1)
+			return
+	seed(41042)
+	var host: Host = load(ProjectSettings.get_setting("application/run/main_scene")).instantiate()
+	root.add_child(host)
+	current_scene = host
+	if not await _until(func(): return host.active is ClassicGame and is_instance_valid(host.active.screen), "home"): return
+	game = host.active
+	game.profile = {"id":"test","nickname":"演练","godname":""}
+	game.animation_speed = 2
+	for match_list in _matches():
+		if not await _start(_rival(),_player()): return
+		for pair in match_list:
+			if mode.begins_with("mirror"): pair.reverse()
+			if not await _record(pair[0],pair[1]): return
+		battle._leave()
+		if not await _until(func(): return is_instance_valid(game.screen) and game.screen.scene_file_path==ClassicGame.HOME,"home again"): return
+	if dest:
+		var file := FileAccess.open(dest.path_join("events.json"),FileAccess.WRITE)
+		file.store_string(JSON.stringify(records,"  "))
+		file.close()
+	host.queue_free()
+	await process_frame
+	await process_frame
+	CostumePlayer._loaded.clear()
+	print("SAIYAN_ROUND turns=", records.size(), " errors=", errors)
+	quit(int(errors!=0))
+
+
+func _player() -> String: return "animeMan"
+func _rival() -> String: return "animeMan"
+
+
+func _matches() -> Array:
+	if mode == "orbit": return [[["141","141"]]]
+	if mode == "pose": return [[["141","003"]]]
+	if mode == "flame": return [[["141","003"]],[["141","113"]],[["141","141"]]]
+	var fights := [
+		[["141","003"]], [["141","113"],["123","003"]],
+		[["141","120"]], [["141","141"]]
+	]
+	if mode != "video":
+		fights.append_array([
+			[["121","141"]], [["141","112"]], [["141","111"]],
+			[["141","123"]], [["141","132"]], [["141","000"]]
+		])
+	if mode == "logic":
+		fights.append_array([[["ko","113"]],[["ko","000"]],[["ko","120"]]])
+	return fights
+
+
+func _record(left: String, right: String) -> bool:
+	if mode == "orbit": return await _check_orbit(left,right)
+	if left == "ko":
+		battle._fighters[0].hp = 1
+		left = "141"
+	for fighter in battle._fighters: fighter.power = 4
+	battle._update_skill_tray()
+	if not await _turn(left,right): return false
+	var key := left+"-"+right
+	var impact := 0.0
+	for event: Dictionary in arena._outcome.events:
+		impact = BattleArena.event_contact(event,-1)
+	var keys := arena.impacts.cues.map(func(c):return c.key)
+	var row := {"pair":key,"impact":impact,"length":clock.duration,"holds":clock.holds.duplicate(true),"cues":keys,"sounds":[]}
+	for cue: Dictionary in arena.impacts.cues:
+		row.sounds.append({"key":cue.key,"at":cue.display,"params":cue.params})
+	print(key," contact=",impact," hp=",battle._fighters[0].hp,"/",battle._fighters[1].hp," length=",clock.duration," cues=",keys)
+	row.frames = ceili(clock.display_for(clock.duration)*30.0-1e-6)
+	records.append(row)
+	if mode == "logic": _verify(key,keys)
+	if mode == "play":
+		clock.seek(0)
+		clock.pause(false)
+		if not await _until(func(): return battle._phase==Battle.Phase.SELECT,"play"): return false
+		turns += 1
+		return true
+	for i in row.frames:
+		clock.seek_display(i/30.0)
+		if _capture_frame(key,i):
+			for step in 2: await RenderingServer.frame_post_draw
+			_check(root.get_texture().get_image().save_png(dest.path_join("%s-%03d.png"%[key,i]))==OK,"capture")
+	return await _reset()
+
+
+func _check_orbit(left: String, right: String) -> bool:
+	for fighter in battle._fighters: fighter.power = 4
+	battle._update_skill_tray()
+	if not await _turn(left,right): return false
+	var camera := arena._views[0]._camera
+	var home := camera.global_transform
+	for frame in [21,31,35,37,40,43,61,76]:
+		clock.seek_display(frame/30.)
+		for angle in [0,18,-18]:
+			camera.global_transform = home.rotated(Vector3.UP,deg_to_rad(angle))
+			for step in 3: await RenderingServer.frame_post_draw
+			for visual: Dictionary in arena._native.visuals:
+				var fx: Node3D = visual.effect
+				var sheet: MeshInstance3D = fx._nodes[2]
+				_check(fx._nodes[4].global_basis.x.normalized().is_equal_approx(Vector3.RIGHT),"aura rotates with camera")
+				if not sheet.visible: continue
+				var right_axis: Vector3 = visual.actor._model.figure.global_basis.x.normalized()
+				_check(absf(sheet.global_basis.x.normalized().dot(right_axis))>.9999,"frozen aura crosses fighter")
+				_check(is_equal_approx(fx._sheet_time,frame/30.),"camera advanced the effect")
+			var path := dest.path_join("frame-%02d-view-%d.png"%[frame,angle])
+			_check(root.get_texture().get_image().save_png(path)==OK,"orbit capture")
+		camera.global_transform = home
+	records.append({"pair":left+"-"+right})
+	return await _reset()
+
+
+func _reset() -> bool:
+	# Lethal cases end the battle rather than resetting for another choice.
+	if battle._fighters[0].hp == 0: return true
+	return await super._reset()
+
+
+func _capture_frame(key: String, i: int) -> bool:
+	if mode == "flame": return key != "141-141" or i in [19,20,22,31,32,35,36,37,39,40,41,43,45,54,61,76,93,114,115,116]
+	if mode == "video": return true
+	if mode == "pose": return i in [0,9,12,14,15,16,17,18,19,20,21,22,23,24,26,28,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,49,54,61,74,75,76,77,78,93,107,110,112,114,115,116]
+	if mode != "shots": return false
+	if key == "121-141": return i in [54,57,84,92,94,103,116,132]
+	return i in [10,11,16,20,27,35,36,41,47,51,52,59,76,90,119]
+
+
+func _verify(key: String, keys: Array) -> void:
+	var left: DuelFighter = arena._views[0]
+	if key == "123-003":
+		for t in [0.,1.,2.5,4.]:
+			clock.seek(t)
+			_check(left._body.has_powerup("赛亚人"),"form lost in the next round")
+		_check(battle._fighters[1].hp == 4 and not keys.has("141.awaken"),"powered next move")
+		return
+	if battle._fighters[0].hp == 0:
+		var hit := BattleArena.first_damage_time(arena._outcome,0)
+		var gain: float = arena._native.gain_time(0)
+		_check(is_finite(gain) and (gain>=0) == (hit>GAIN),key+" invalid activation time")
+		clock.seek(hit+.2)
+		_check(left._body.motion()==&"Defeat",key+" knockout overwritten")
+		_check(not arena._native.visuals[0].effect.visible,key+" aura after knockout")
+		clock.seek(3.8)
+		_check(left._body.has_powerup("赛亚人") == (hit>GAIN),key+" change after knockout")
+		_check(keys.has("141.awaken") == (hit>GAIN),key+" sound after knockout")
+		return
+
+	_check(keys.count("141.awaken")==1,key+" double or missing awakening")
+	var lead: float = arena._lead
+	for t in [0.,.48,.57,.58,.63,.66,.91,1.02,1.05,1.11,1.18,1.19,1.21,1.25,1.48,1.50,1.619,1.62,1.621,1.85,2.55,3.80,3.83,3.99,2.10,2.00,64./30.,76./30.,.3,1.28]:
+		clock.seek(lead+t)
+		for side in 2:
+			if arena._outcome.effective[side]!="141": continue
+			var fighter: DuelFighter = arena._views[side]
+			var badge := fighter._status.get_node_or_null(BADGE) as Sprite2D
+			_check(fighter._body.has_powerup("赛亚人")== (t>=GAIN),key+" gain at "+str(t))
+			if fighter.outfit == &"martial":
+				_check(not badge,key+" duplicate marker over hair")
+			else:
+				_check(badge and badge.visible==(t>=GAIN) and badge.position.y < -285,key+" copy marker")
+			if t < .35:
+				_check(fighter.position.is_equal_approx(fighter.home),key+" stale juggle offset after rewind")
+		for track: Dictionary in arena._native.visuals:
+			if track.motion!=&"SaiyanWeb": continue
+			var sheets: Array = track.effect._nodes
+			var flame: bool = t >= .57 and t < 3.83
+			_check(sheets.size()==5,key+" missing aura pass")
+			for i in sheets.size():
+				var ink: ShaderMaterial = sheets[i].material_override
+				_check(sheets[i].visible == flame,key+" aura timing at "+str(t))
+				if not flame or not sheets[i].visible: continue
+				if i != 0: _check(ink.get_shader_parameter(&"pass_id")==i,key+" wrong aura pass")
+				_check(is_equal_approx(ink.get_shader_parameter(&"seconds"),t),key+" stale shader time")
+				_check(is_equal_approx(ink.get_shader_parameter(&"gain_time"),GAIN),key+" flame out of sync")
+			if flame:
+				if key=="141-003":
+					var flanks: Vector2 = sheets[4].material_override.get_shader_parameter(&"flanks")
+					var launch: float = sheets[0].material_override.get_shader_parameter(&"launch")
+					if is_equal_approx(t,2.0):
+						_check(is_equal_approx(flanks.y,.51),"F695 flank pressure after rewind")
+					if is_equal_approx(t,64./30.):
+						_check(is_equal_approx(flanks.y,.54),"F699 outward motion after rewind")
+					if is_equal_approx(t,76./30.):
+						_check(absf(launch)<.001,"F711 missing front ignition")
+				var cel: MeshInstance3D = sheets[4]
+				_check(sheets[4].mesh is ArrayMesh and sheets[4].mesh.get_aabb().size.z > .4 and sheets[3].mesh is ArrayMesh,key+" missing spatial flame or ember geometry")
+				_check(sheets[2].material_override.get_shader_parameter(&"pose")==track.actor._model.figure.texture,key+" wrong actor mask")
+				_check(sheets[1].mesh is PlaneMesh and sheets[1].global_position.y<.03,key+" airborne floor")
+				if cel.visible:
+					_check(absf(cel.global_position.x-sheets[1].global_position.x)<.01,key+" drifting aura")
+			if key=="141-003":
+				var f := floori(t*60.+.000001)
+				var expected := "idle" if f<10 else "coil" if f<24 else "cross" if f<36 else "drive" if f<49 else "gather" if t<GAIN else "release" if f<93 else "settle" if f<128 else "gold-idle"
+				_check(left._body._clip.source_cels[left._body._frame] == "saiyan-"+expected,key+" wrong hold at "+str(t))
+	var hits := {"141-113":.45,"141-120":1.6,"141-111":1.18,"141-132":1.18,"141-123":2.5,"141-000":.7,"141-112":1.55}
+	if hits.has(key):
+		clock.seek(hits[key])
+		_check(left._body.motion()==(&"Sokidan" if key=="141-112" else &"Hurt"),key+" injury overwritten")
+		if key in ["141-113","141-000"]:
+			clock.seek(1.20)
+			_check(left._body.motion()==&"SaiyanWeb" and left._body.has_powerup("赛亚人"),key+" recovery")
+	if key=="121-141":
+		clock.seek(.8)
+		_check(left.outfit==&"ninja" and not left._body.has_powerup("赛亚人"),"copy cut-in")

@@ -33,3 +33,11 @@
 - 用 `godot --headless --path . --script tools/tests/tier_one_checks.gd -- <已建输出目录> logic` 记录各回合的事件、音效和顿帧。
 - 画面只通过独立桌面启动器执行同一脚本，项目根目录，1280×720，参数为 `<独立采集目录> video`。该模式采前三组真实技能栏回合。旧版需在修改前用 shots 模式留取帧和 events.json。dig 模式可单独重采挖地。
 - `node tools/animation/work/round-actions/tier.cjs <输出目录> <旧版采集根目录> <本版采集目录> [挖地重采目录] [爱心盾重采目录]` 生成 battle.mp4 和 review.html。优先传上一版完整 video 目录，校验帧数、接触时刻、顿帧与事件一致后逐帧对比。兼容旧分组 guardFinal、ground、movie 和 shots 的定格对照。合成音轨取本回合事件和游戏音效。对照页引用本机旧帧和参考素材，移动目录后应重新生成。
+
+#### 变身实机对照
+
+141 以用户选定的[《电光炸裂！ZERO》23.700 秒](https://www.bilibili.com/video/BV1K12pYeEJs/?t=23.7) F711 为基准。逐帧核对同镜头 F695–744（30 fps，对应实机 141 对 003 的 F60–109）。原片这一段已经在喷发，起焰与收焰按本项目四秒回合和 1.19 秒强化点安排。原片只用于目视和测量，未用于生成或游戏贴图。
+
+以前的亮边沿弧线连到脚下，火尖上移时亮芯几乎不向外走。现在两侧亮焰分开发力，脚前短焰掠过靴子后离地，腰侧间歇喷起。按各自画面的人物身高归一化，F697 到 F700 右侧亮焰横移为身高的 10.9%，实机 F62 到 F65 为 11.1%。F710–713 复查脚前亮起、离地和上移。50 帧中双脚间采样区的金色覆盖率中位数，原片为 1.1%，改前 72.5%，改后 2.5%。指标只适用于本场景和这两个机位，整体观感仍需看原速。
+
+用 Godot 在项目根运行 `--script res://tools/tests/saiyan_round_checks.gd -- <测试目录绝对路径>/flame-game flame`，在有渲染的桌面采集 1280 × 720 完整视口。再运行 `python -B -X utf8 tools/tests/check_saiyan_exposure.py <测试目录>/flame-game --reference <测试目录>/power-zero.mp4`。校验原片后输出同目录的 `141-motion.csv`。不带 `--reference` 可单独检查实机。原片、录像与测量表留在测试目录。

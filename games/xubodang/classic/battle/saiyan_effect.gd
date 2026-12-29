@@ -1,51 +1,281 @@
 extends "web_source_sheet.gd"
-## Original 141 held raster poses, aura strip and persistent original hair.
-const DURATION: float=4
-const MOTION: StringName=&"SaiyanWeb"
-const AURA:=preload("res://assets/presentation/fx/saiyan-web/aura.png")
-const HIT:=preload("res://assets/presentation/fx/saiyan-web/hit.webp")
-const SOURCE:=preload("res://assets/presentation/fx/saiyan-web/source.json")
-const Anchor:=preload("web_pose_anchor.gd")
-const REAR:=preload("web_rear_sheet.gdshader")
+## 141. The shared rig owns the body timeline. Hair and aura follow
+## the form's clock even if a concurrent attack takes over the body.
+const DURATION := 4.0
+const MOTION: StringName = &"SaiyanWeb"
+const SOURCE := preload("res://assets/presentation/fx/saiyan-web/source.json")
+const Anchor := preload("web_pose_anchor.gd")
+const AURA := preload("saiyan_aura.gdshader")
+const RELEASE := preload("saiyan_release.gdshader")
+const Bo := preload("bo_projectile.gd")
 var _turn: Dictionary
 var _side: int
-var _unit: float
+var _effect_edge: float
+var _origin: Vector3
+var _sheet_plane := Basis.IDENTITY
+var _sheet_time := -1.
+var _injuries: Array[Dictionary] = []
+var _down := INF
+var stage_tint := Color.WHITE
+var _light := Color.WHITE
 
 
-func configure_passive(turn: Dictionary,side: int) -> void:_turn=turn;_side=side
-func gain_time() -> float:return 1.19
-func sample_actor(_seconds: float) -> void:pass
+func actor_light(figure: Sprite3D) -> Color:
+	return _light if figure == _actor._model.figure else Color.WHITE
 
 
-func start(actor: DuelFighter,_target: DuelFighter,layer: CanvasItem,_hit: bool) -> void:
+func configure_passive(turn: Dictionary, side: int) -> void:
+	_turn = turn
+	_side = side
+	var hp := int(turn.prepared[side].hp)
+	for event: Dictionary in turn.events:
+		var after := int(event.after[side].hp)
+		if after < hp and event.target == side:
+			_injuries.append(event)
+			if after == 0: _down = BattleArena.event_contact(event,INF)
+		hp = after
+
+
+func gain_time() -> float:
+	var gain := float(SOURCE.data.goldTime)
+	# NativeEngagement uses -1 for an absent gain. Only a valid in-round
+	# timestamp may enter the action clock or schedule an awakening cue.
+	return gain if _down > gain else -1.
+
+
+func preserves_reaction(seconds: float) -> bool:
+	for event in _injuries:
+		if not event.has("_ranged_contact"): continue
+		var age := seconds - float(event._ranged_contact)
+		if age >= 0 and (age < Bo.IMPACT_LENGTH or seconds >= _down): return true
+	return false
+
+
+func protects_body(seconds: float) -> bool:
+	for event in _injuries:
+		if seconds >= float(event.get("_native_reaction",INF)): return false
+	return true
+
+
+func pose_frame(seconds: float) -> int:
+	# Use the native 60 Hz clip. The gameplay cue can fall between samples,
+	# so show the first post-switch key on the same tick as the hair change.
+	var frame := maxi(0, floori(seconds * 60.0 + .000001))
+	var gain := float(SOURCE.data.goldTime)
+	if seconds >= gain:
+		frame = maxi(frame, ceili(gain * 60.0 - .000001))
+	return mini(frame, _actor._body._clip.orders.size() - 1)
+
+
+func sample_actor(seconds: float) -> void:
+	# A previous seek may have left the actor high in a juggle. The native
+	# reaction owns it only from first touch, including on a backward seek.
+	for event in _injuries:
+		if event.has("_native_reaction") and seconds < event._native_reaction and _actor.position != _actor.home:
+			_actor.position = _actor.home
+			_actor._sync_world()
+	# A single melee strike normally leaves the reaction to BattleArena.
+	# Native passive clips own that slot, so sample its same grounded clip.
+	for event in _injuries:
+		if not event.has("_melee_contact"): continue
+		var age := seconds - float(event._melee_contact)
+		if age < 0: continue
+		if seconds >= _down:
+			_actor._body.sample_ground_defeat(seconds-_down,"clash")
+		elif age < DuelBody.HIT_END/60.0:
+			_actor._body.sample_ground_hit(age,_actor.playback_speed,-1.0)
+
+
+func start(actor: DuelFighter, _target: DuelFighter, layer: CanvasItem, _hit: bool) -> void:
 	begin_source(actor,layer,"SaiyanOriginal")
-	var attach: Dictionary=SOURCE.data.headAttach
-	var head: Vector2=actor._body.pose_matrix(int(attach.bone))*Vector2(attach.center[0],attach.center[1])
-	var source_head: Array=SOURCE.data.trace.points.idle[0]
-	var span: float=(718-source_head[1])*.21
-	var up: Vector3=actor._model.figure.global_basis.y.normalized()
-	_unit=absf((Anchor.body_point(actor,head)-actor.world_point(Vector2.ZERO)).dot(up))/span
-	var aura: MeshInstance3D=add_sheet(AURA)
-	aura.material_override.shader=REAR;aura.material_override.set_shader_parameter(&"atlas",AURA)
-	aura.material_override.render_priority=-8
-	actor.require_depth_cut(self)
-	add_sheet(HIT);finish_source()
+	process_priority = actor.process_priority + 1
+	actor.play_animation(MOTION)
+	actor._body.seek_frame(0)
+	_origin = actor.world_point(Vector2.ZERO)
+	_effect_edge = Anchor.body_point(actor,Vector2(0,-600)).distance_to(Anchor.body_point(actor,Vector2.ZERO))
+	source_ldr = false
+	source_direct = false
+	var figure := actor._model.figure
+	var ground := PlaneMesh.new()
+	ground.size = Vector2.ONE * _effect_edge
+	var silhouette := QuadMesh.new()
+	silhouette.size = figure.texture.get_size() * figure.pixel_size
+	var meshes := [_strips(29,20),ground,silhouette,_embers(),_mantle()]
+	for index in meshes.size():
+		var sheet := add_sheet(null)
+		sheet.mesh = meshes[index]
+		var ink := sheet.material_override as ShaderMaterial
+		ink.shader = RELEASE if index == 0 else AURA
+		ink.render_priority = [-6,-9,10,11,-8][index]
+		ink.set_shader_parameter(&"facing",float(actor.home_facing))
+		if ink.shader == AURA: ink.set_shader_parameter(&"pass_id",index)
+		ink.set_shader_parameter(&"gain_time",float(SOURCE.data.goldTime))
+		ink.set_shader_parameter(&"field",preload("res://assets/presentation/fx/kame/Noise34.png"))
+		ink.set_shader_parameter(&"wisps",preload("res://assets/presentation/fx/kame/Trail36.png"))
+		if index == 3: ink.set_shader_parameter(&"spark",preload("res://assets/presentation/fx/kame/Mask27.3.png"))
+		if index == 2: ink.set_shader_parameter(&"pose",figure.texture)
+	finish_source()
+
+
+# Each pair of vertices is an independently deformable cross section.
+# Local updrafts launch from different depths near the feet.
+func _strips(count: int, steps: int) -> ArrayMesh:
+	var surface := SurfaceTool.new()
+	surface.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for i in count:
+		for j in steps+1:
+			var u := float(j)/steps
+			for edge in 2:
+				surface.set_uv(Vector2(u,edge))
+				surface.add_vertex(Vector3(u,edge,i))
+			if j == 0: continue
+			var root := ((steps+1)*i+j-1)*2
+			for index in [0,1,2,2,1,3]: surface.add_index(root+index)
+	return surface.commit()
+
+
+# Back-to-front volume slices in the lane, sampled in object coordinates.
+# The source HDR pass tests each slice against the actual floor and figure.
+# The front pulses use separate strips. Keep both flanks off the boots.
+func _mantle() -> ArrayMesh:
+	var surface := SurfaceTool.new()
+	surface.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for i in range(-6,7):
+		var z := i * .04
+		var width := .595 - z * z * 1.84
+		for uv: Vector2 in [Vector2.ZERO,Vector2.RIGHT,Vector2.ONE,Vector2.ZERO,Vector2.ONE,Vector2.DOWN]:
+			surface.add_vertex(Vector3((2.*uv.x-1.)*width,uv.y*1.04,z))
+	return surface.commit()
+
+
+# Fixed particle seeds, with independent launch times and actual lane depth.
+# The battle clock can seek in either direction without simulating past frames.
+func _embers() -> ArrayMesh:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 141 + _side
+	var surface := SurfaceTool.new()
+	surface.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for i in 36:
+		var angle := rng.randf_range(0.,TAU)
+		var radius := rng.randf_range(.1,.27)
+		var seed := Vector3(radius*cos(angle),rng.randf(),radius*sin(angle))
+		var shape := Vector2(rng.randf(),rng.randf())
+		for uv: Vector2 in [Vector2.ZERO,Vector2.RIGHT,Vector2.ONE,Vector2.ZERO,Vector2.ONE,Vector2.DOWN]:
+			surface.set_uv(uv)
+			surface.set_uv2(shape)
+			surface.add_vertex(seed)
+	return surface.commit()
 
 
 func sample(seconds: float) -> void:
-	var clip: Dictionary=_actor._body._clip
-	var golden: bool=clip.has("source_cels") and str(clip.source_cels[_actor._body._frame]).begins_with("saiyan-gold")
+	var at := gain_time()
+	var golden := at >= 0 and seconds >= at
 	_actor._body.show_powerups(_turn.prepared[_side].buffs if golden else _turn.before[_side].buffs)
-	visible=_layer.visible and seconds>=0 and seconds<DURATION
-	if not visible:return
-	var origin: Vector3=_actor.world_point(Vector2.ZERO)
-	var up: Vector3=_actor._model.figure.global_basis.y.normalized()
-	var rear: Vector3=-_actor._model.figure.global_basis.z.normalized()*.004
-	burst(_nodes[0],seconds,.5,1.33,origin-up*4*_unit+rear,182,9,9,1,Vector2(182,185),Vector2(91,185),_unit)
-	_nodes[0].visible=_nodes[0].visible and seconds>.5
-	burst(_nodes[1],seconds,1.14,.49,origin+up*64*_unit,180,16,8,2,Vector2(136,80),Vector2(68,40),_unit)
-	_nodes[1].visible=_nodes[1].visible and seconds>1.14
+	var badge := _actor._status.get_node_or_null("SaiyanBuff") as Sprite2D
+	if badge: badge.visible = _actor._body.has_powerup("赛亚人")
+	visible = _layer.visible and seconds >= 0 and seconds < minf(_down,DURATION)
+	if not visible: return
+	_place_sheets(seconds)
+
+
+func _process(_delta: float) -> void:
+	# The camera may orbit while the round is paused. Follow the same plane
+	# as the outfit after DuelFighter syncs it, without advancing the clock.
+	if not visible or _sheet_time < 0 or not _nodes[2].visible: return
+	if not _sheet_plane.is_equal_approx(_actor._model.figure.global_basis):
+		_place_sheets(_sheet_time)
+
+
+# 30 Hz, in the selected shot's frame numbers. Independent lateral
+# excursions at head height (in body heights), and groups of flames
+# crossing the space between each arm and the outer plume.
+const FLANKS := [
+	Vector3(695,.59,.51), Vector3(697,.57,.477), Vector3(698,.61,.49),
+	Vector3(699,.61,.54), Vector3(700,.60,.567), Vector3(702,.65,.56), Vector3(705,.64,.59),
+	Vector3(709,.58,.55), Vector3(711,.59,.54), Vector3(713,.60,.56),
+	Vector3(714,.62,.50), Vector3(717,.56,.54), Vector3(719,.57,.53),
+	Vector3(720,.56,.57), Vector3(723,.58,.55), Vector3(725,.66,.56),
+	Vector3(727,.62,.54), Vector3(728,.59,.60), Vector3(731,.58,.60),
+	Vector3(734,.61,.55), Vector3(737,.52,.62), Vector3(738,.52,.62),
+	Vector3(741,.61,.61), Vector3(743,.67,.62), Vector3(744,.67,.60)
+]
+const UPDRAFTS := [
+	Vector3(695,.58,.08), Vector3(697,.04,.55), Vector3(699,.15,.07),
+	Vector3(701,.41,.12), Vector3(704,.0,.05), Vector3(705,.18,.0),
+	Vector3(708,.02,.93), Vector3(710,.0,1.), Vector3(711,.45,.69),
+	Vector3(712,.92,.92), Vector3(713,.26,.88), Vector3(716,.05,.41),
+	Vector3(718,.12,.20), Vector3(720,.85,.0), Vector3(723,.95,.65),
+	Vector3(725,.08,.10), Vector3(727,.0,.97), Vector3(729,.23,.19),
+	Vector3(731,.91,.83), Vector3(733,.18,.03), Vector3(734,.89,.0),
+	Vector3(736,.1,.95), Vector3(738,.03,.86), Vector3(741,.0,.85),
+	Vector3(742,.05,.95), Vector3(744,.02,.81)
+]
+const FRONT_LIFTS := [695,711,720,723,727,732,736]
+
+
+func _pressure(keys: Array, frame: float) -> Vector2:
+	var a: Vector3 = keys[0]
+	for i in range(1,keys.size()):
+		var b: Vector3 = keys[i]
+		if frame <= b.x:
+			var p := a.lerp(b,clampf(inverse_lerp(a.x,b.x,frame),0.,1.))
+			return Vector2(p.y,p.z)
+		a = b
+	return Vector2(a.y,a.z)
+
+
+func _animate_fire(seconds: float) -> void:
+	# F60..109 maps directly to F695..744. Reuse the F711 burst at
+	# the earlier switch (F40), easing into the start of the full shot.
+	var frame := seconds*30. + 635.
+	var blend := smoothstep(691.,695.,frame)
+	var lead := clampf(frame+36.,695.,731.)
+	var tips := _pressure(FLANKS,lead).lerp(_pressure(FLANKS,frame),blend)
+	var jets := _pressure(UPDRAFTS,lead).lerp(_pressure(UPDRAFTS,frame),blend)
+	var launch := 10.
+	for at: int in FRONT_LIFTS:
+		var elapsed := (lead if frame<694.5 else frame) - at
+		if elapsed >= -.5: launch = elapsed
+	_nodes[4].material_override.set_shader_parameter(&"flanks",tips)
+	_nodes[0].material_override.set_shader_parameter(&"jets",jets)
+	_nodes[0].material_override.set_shader_parameter(&"launch",launch)
+
+
+func _place_sheets(seconds: float) -> void:
+	_sheet_time = seconds
+	_sheet_plane = _actor._model.figure.global_basis
+	var age := seconds - float(SOURCE.data.goldTime)
+	# The copy cut-in adds and subtracts a lead time. Keep the pass
+	# boundaries stable when seeking to the exact transition.
+	var age_us := roundi(age*1_000_000.)
+	var live := age_us >= -620_000 and age_us < 2_640_000
+	var strength := 0.
+	if live:
+		_animate_fire(seconds)
+		var coil := smoothstep(.57,.735,seconds)*(1.-smoothstep(.86,1.17,seconds))
+		strength = (.48*coil + smoothstep(-.02,.088,age))*(1.-smoothstep(2.44,2.64,age))
+	# Maintain the stage and outfit colours through the burst.
+	stage_tint = Color.WHITE.lerp(Color(.89,.858,.83),strength)
+	_light = Color.WHITE + Color(.144,.068,.014,0.)*strength
+	var figure := _actor._model.figure
+	for index in _nodes.size():
+		var sheet := _nodes[index]
+		sheet.visible = live
+		if not sheet.visible: continue
+		sheet.material_override.set_shader_parameter(&"seconds",seconds)
+		match index:
+			1:
+				sheet.global_position = Vector3(_origin.x,.022,_origin.z)
+			2:
+				# Project the current live silhouette, including the hair switch.
+				sheet.global_transform = figure.global_transform
+				sheet.global_position += _sheet_plane.z.normalized() * .006
+			_:
+				# The flame volume and sparks stay in world space on camera turns.
+				sheet.global_transform = Transform3D(Basis.IDENTITY.scaled(Vector3.ONE*_effect_edge),_origin)
 
 
 func cancel() -> void:
-	_actor._body.show_powerups(_turn.prepared[_side].buffs);hide();queue_free()
+	_actor._body.show_powerups(_turn.prepared[_side].buffs if gain_time() >= 0 else _turn.before[_side].buffs)
+	hide()
+	queue_free()

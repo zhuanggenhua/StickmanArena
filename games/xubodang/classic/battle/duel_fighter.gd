@@ -211,8 +211,15 @@ func show_state(actor: DuelRules.Fighter, sync_clones: bool = true, arrow_count:
 		if outfit == &"martial" and buff in ["护盾保留", "尖刺", "坚固"]:
 			continue
 		var icon: String = actor.buffs[buff]
+		# The hair itself carries this status. A badge would show the
+		# prepared buff over the forehead, even before the change.
+		if buff == "赛亚人" and outfit == &"martial": continue
 		if buff not in EXCLUDED_BUFF_ICONS and icon not in shown:
 			var badge: Sprite2D = _decoration(DuelData.icon(icon), Vector2(-18.0 + 32.0 * shown.size(), -242.0), 29.0)
+			if buff == "赛亚人":
+				# A copied transformation keeps its own outfit and needs a marker.
+				badge.name = "SaiyanBuff"
+				badge.position.y = -310.0
 			badge.material = GLYPH
 			shown.append(icon)
 	if actor.buffs.has("城墙") and not is_instance_valid(_wall_field):

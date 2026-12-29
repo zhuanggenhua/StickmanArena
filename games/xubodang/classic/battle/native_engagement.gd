@@ -150,7 +150,11 @@ func sample(seconds: float) -> void:
 	if _disaster!=null:
 		_disaster.sample(seconds)
 	for visual: Dictionary in visuals:
-		var at: float=_sample_motion(visual.actor,visual.motion,seconds,float(visual.duration),visual.effect)
+		# A passive change of form may outlive the action that started it.
+		# Leave a reaction already sampled by a different engagement intact.
+		var at := seconds
+		if not visual.effect.has_method("preserves_reaction") or not visual.effect.preserves_reaction(seconds):
+			at=_sample_motion(visual.actor,visual.motion,seconds,float(visual.duration),visual.effect)
 		visual.effect.sample_actor(at)
 		visual.effect.sample(at)
 	for track: Dictionary in tracks:

@@ -47,6 +47,7 @@ func prepare(arena: BattleArena, clock: ActionTimeline) -> void:
 	var cinematic: bool = "040" in turn.effective
 	var battle_casts: bool=not turn.get("_web_remaining",false) and not turn.get("_web_common",false)
 	if battle_casts:
+		_activation_cues(arena)
 		for visual: Dictionary in arena._native.visuals:
 			var shield_id: String=turn.effective[visual.source]
 			if shield_id in ["013","020"]:
@@ -209,3 +210,15 @@ func cancel() -> void:
 		voice.queue_free()
 	cues.clear()
 	_players.clear()
+
+
+func _activation_cues(arena: BattleArena) -> void:
+	# Both sides can share one beat after a copy or simultaneous cast.
+	var beats := {}
+	for side in 2:
+		match arena._outcome.effective[side]:
+			"141":
+				var gain := arena._native.gain_time(side)
+				if gain >= 0: beats["141.awaken"] = gain
+	for key: String in beats:
+		_cue(key, _lead + beats[key], 0, true)
