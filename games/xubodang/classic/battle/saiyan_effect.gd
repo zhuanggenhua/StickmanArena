@@ -97,10 +97,10 @@ func start(actor: DuelFighter, _target: DuelFighter, layer: CanvasItem, _hit: bo
 	source_direct = false
 	var figure := actor._model.figure
 	var ground := PlaneMesh.new()
-	ground.size = Vector2.ONE * _effect_edge
+	ground.size = Vector2.ONE * (1.54 * _effect_edge)
 	var silhouette := QuadMesh.new()
 	silhouette.size = figure.texture.get_size() * figure.pixel_size
-	var meshes := [_strips(29,20),ground,silhouette,_embers(),_mantle()]
+	var meshes := [_strips(32,24),ground,silhouette,_embers(),_mantle()]
 	for index in meshes.size():
 		var sheet := add_sheet(null)
 		sheet.mesh = meshes[index]
@@ -155,7 +155,7 @@ func _embers() -> ArrayMesh:
 	rng.seed = 141 + _side
 	var surface := SurfaceTool.new()
 	surface.begin(Mesh.PRIMITIVE_TRIANGLES)
-	for i in 36:
+	for i in 25:
 		var angle := rng.randf_range(0.,TAU)
 		var radius := rng.randf_range(.1,.27)
 		var seed := Vector3(radius*cos(angle),rng.randf(),radius*sin(angle))
@@ -190,8 +190,8 @@ func _process(_delta: float) -> void:
 # excursions at head height (in body heights), and groups of flames
 # crossing the space between each arm and the outer plume.
 const FLANKS := [
-	Vector3(695,.59,.51), Vector3(697,.57,.477), Vector3(698,.61,.49),
-	Vector3(699,.61,.54), Vector3(700,.60,.567), Vector3(702,.65,.56), Vector3(705,.64,.59),
+	Vector3(695,.59,.51), Vector3(697,.57,.467), Vector3(698,.61,.49),
+	Vector3(699,.61,.54), Vector3(700,.60,.577), Vector3(702,.65,.56), Vector3(705,.64,.59),
 	Vector3(709,.58,.55), Vector3(711,.59,.54), Vector3(713,.60,.56),
 	Vector3(714,.62,.50), Vector3(717,.56,.54), Vector3(719,.57,.53),
 	Vector3(720,.56,.57), Vector3(723,.58,.55), Vector3(725,.66,.56),
@@ -199,12 +199,26 @@ const FLANKS := [
 	Vector3(734,.61,.55), Vector3(737,.52,.62), Vector3(738,.52,.62),
 	Vector3(741,.61,.61), Vector3(743,.67,.62), Vector3(744,.67,.60)
 ]
+# The waist follows a slower, shallower motion than the shoulder. These
+# are the turns in its centre line, independent of the transient tips.
+const WAIST := [
+	Vector3(695,.64,.58), Vector3(699,.67,.593), Vector3(702,.65,.616),
+	Vector3(705,.64,.58), Vector3(707,.63,.55), Vector3(710,.635,.606),
+	Vector3(713,.62,.574), Vector3(716,.60,.553), Vector3(719,.632,.59),
+	Vector3(722,.615,.58), Vector3(724,.635,.575), Vector3(727,.61,.61),
+	Vector3(730,.615,.60), Vector3(733,.60,.608), Vector3(735,.59,.59),
+	Vector3(738,.659,.619), Vector3(741,.659,.614), Vector3(744,.634,.596)
+]
 # Start of each rising flame beside the arm, in 30 Hz shot frames.
 # A tongue crosses the waist and joins the outside about four frames later.
 # Keep the unequal spacing of the left double release at F719 and F722.
 const REAR_LAUNCHES := [669., 675., 683., 690., 693., 699., 704.5, 710., 714., 717.65, 721., 729., 732.7, 739., 742.]
 const FORWARD_LAUNCHES := [669., 674., 680., 687., 693., 696., 701., 706.75, 709.85, 715.35, 721., 725.5, 730., 734., 738., 741.]
-const FRONT_LIFTS := [695,711,720,723,727,732,736]
+# Foreground flames start independently of the taller wake behind the arm.
+# The F729 lift is already across the thighs when F732 starts at the feet.
+const FRONT_LIFTS := [671,676,682,686,690,695,711,720,723,727,729,732,736]
+const REAR_BOOT := [670.,674.8,681.,687.,692.,695.,711.,717.65,723.,726.8,729.,732.21,736.]
+const FORWARD_BOOT := [670.,675.5,679.,684.,690.,694.6,710.6,715.4,718.85,720.82,725.75,729.,735.9]
 
 
 func _pressure(keys: Array, frame: float) -> Vector2:
@@ -243,12 +257,12 @@ func _animate_fire(seconds: float) -> void:
 	var blend := smoothstep(691.,695.,frame)
 	var lead := clampf(frame+36.,695.,731.)
 	var tips := _pressure(FLANKS,lead).lerp(_pressure(FLANKS,frame),blend)
+	var waist := _pressure(WAIST,lead).lerp(_pressure(WAIST,frame),blend)
 	var rear := _burst_age(REAR_LAUNCHES, frame)
 	var forward := _burst_age(FORWARD_LAUNCHES, frame)
-	var launch := 10.
-	for at: int in FRONT_LIFTS:
-		var elapsed := (lead if frame<694.5 else frame) - at
-		if elapsed >= -.5: launch = elapsed
+	var launch := _burst_age(FRONT_LIFTS,frame+.5)-Vector2(.5,.5)
+	var left_boot := _burst_age(REAR_BOOT,frame+.5)
+	var right_boot := _burst_age(FORWARD_BOOT,frame+.5)
 	var waves := Vector2(_arrival_phase(REAR_LAUNCHES,frame), _arrival_phase(FORWARD_LAUNCHES,frame))
 	# The bright rear shoulder breaks up while the other side is still
 	# pushing. Most visible on ZERO F735–737, filled again on F738.
@@ -256,10 +270,14 @@ func _animate_fire(seconds: float) -> void:
 	_nodes[4].material_override.set_shader_parameter(&"shoulder_release",release)
 	_nodes[4].material_override.set_shader_parameter(&"waves",waves)
 	_nodes[4].material_override.set_shader_parameter(&"flanks",tips)
+	_nodes[4].material_override.set_shader_parameter(&"waist",waist)
 	for idx in [0,4]:
 		_nodes[idx].material_override.set_shader_parameter(&"release_age",Vector2(rear.x,forward.x))
 		_nodes[idx].material_override.set_shader_parameter(&"previous_age",Vector2(rear.y,forward.y))
-	_nodes[0].material_override.set_shader_parameter(&"launch",launch)
+	var front := _nodes[0].material_override as ShaderMaterial
+	front.set_shader_parameter(&"launch",launch.x)
+	front.set_shader_parameter(&"previous_lift",launch.y)
+	front.set_shader_parameter(&"boot_age",Vector4(left_boot.x,right_boot.x,left_boot.y,right_boot.y))
 
 
 func _place_sheets(seconds: float) -> void:

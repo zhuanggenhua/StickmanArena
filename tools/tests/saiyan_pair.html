@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>变身气焰 · 逐帧对照</title>
+<style>
+  * { box-sizing: border-box }
+  body { margin: 0; background: #101316; color: #f3f5f7; font: 15px/1.5 system-ui, "Microsoft YaHei", sans-serif; font-variant-numeric: tabular-nums }
+  main { max-width: 2600px; padding: 18px clamp(10px, 2vw, 24px); margin: auto }
+  header, .controls, .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center }
+  header { justify-content: space-between; margin-bottom: 12px }
+  h1 { font-size: 20px; margin: 0 }
+  small, span { color: #bac3cd; font-size: 14px }
+  .labels, nav { display: grid; grid-template-columns: repeat(2, 1fr) }
+  .labels { text-align: center; padding: 8px 0; background: #1c2126; border-radius: 8px 8px 0 0 }
+  .labels div + div { border-left: 1px solid #434c55 }
+  b { color: #ffcd74 }
+  a { color: #addafe; font-size: 14px; white-space: nowrap; text-underline-offset: 3px }
+  video { display: block; width: 100%; aspect-ratio: 32/9; object-fit: contain; background: black; cursor: pointer }
+  input { margin: 8px 0; width: 100%; height: 22px; accent-color: #ffcd74; cursor: pointer }
+  button { color: inherit; font: inherit; background: #20262d; border: 1px solid #3c444e; border-radius: 6px; padding: 7px 14px; cursor: pointer }
+  button:hover { background: #343e48 }
+  button[aria-pressed=true], #toggle { background: #ffcd74; border-color: #ffcd74; color: #20190d }
+  :focus-visible { outline: 2px solid #a9d8ff; outline-offset: 2px }
+  .controls { gap: 12px 24px; margin-bottom: 18px }
+  .controls small { margin-left: auto }
+  nav { gap: 8px; grid-template-columns: repeat(auto-fit, minmax(min(216px,100%), 1fr)) }
+  nav button { text-align: left; padding: 10px 12px }
+  nav button[aria-current] { border-color: #ffcd74; background: #30291f }
+  nav span { display: block; margin-top: 4px }
+  p { color: #ffcd74 }
+  details { margin: 18px 0; border-top: 1px solid #40474b; padding-top: 12px }
+  summary { cursor: pointer; color: #ffcd74 }
+  #layers { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(440px,100%),1fr)); gap: 15px }
+  #layers a { display: grid; gap: 5px }
+  #layers img { width: 100%; aspect-ratio: 16/9 }
+  details .row { margin: 12px 0 }
+  @media (max-width: 620px) {
+    .labels span, .labels a { display: block }
+    .controls small { margin: 0 }
+    button { padding: 7px 10px }
+    nav { grid-template-columns: repeat(2, 1fr) }
+  }
+</style>
+<main>
+  <header><h1>变身气焰 · 逐帧对照</h1><small>同步循环 · 30 帧/秒 · 共 50 帧</small></header>
+  <div class="labels">
+    <div>原片 <b id="ref"></b>　<span id="refTime"></span>　<a id="refImg" target="_blank" rel="noopener">原片全图 ↗</a></div>
+    <div>实机 <b id="game"></b>　<span id="gameTime"></span>　<a id="gameImg" target="_blank" rel="noopener">实机全图 ↗</a></div>
+  </div>
+  <video muted autoplay loop playsinline preload="auto" aria-label="左侧为选定原片，右侧为实机"></video>
+  <p id="error" role="alert" hidden>无法播放。请检查同目录下的 141-pair.mp4，并使用支持 H.264 的浏览器。</p>
+  <input id="frame" type="range" min="0" max="49" value="0" aria-label="同步定位原片和实机帧">
+  <div class="controls">
+    <div class="row">
+      <button id="prev">上一帧</button><button id="toggle">播放</button><button id="next">下一帧</button>
+    </div>
+    <div class="row" role="group" aria-label="播放速度">
+      <button data-rate="1" aria-pressed="true">原速</button>
+      <button data-rate="0.5" aria-pressed="false">0.5×</button>
+      <button data-rate="0.25" aria-pressed="false">0.25×</button>
+    </div>
+    <small>空格播放或暂停　← → 逐帧　点击下方片段定位首帧</small>
+  </div>
+  <nav aria-label="按原片帧号定位">
+    <button data-start="697" data-end="700"><b>F697–700</b>　外喷<span>追踪亮部离开身体的距离</span></button>
+    <button data-start="710" data-end="714"><b>F710–714</b>　脚焰与火星<span>看小腿前的焰尖和上冲的亮线</span></button>
+    <button data-start="719" data-end="722"><b>F719–722</b>　左右错峰<span>比较两侧最亮时刻的先后</span></button>
+    <button data-start="724" data-end="727"><b>F724–727</b>　头顶翻卷<span>看顶部亮边如何分开、卷起</span></button>
+    <button data-start="730" data-end="733"><b>F730–733</b>　肩后折焰<span>看肩后的小股亮焰在哪里转向</span></button>
+    <button data-start="735" data-end="738"><b>F735–738</b>　外侧断口<span>看外沿的空隙何时露出、填回</span></button>
+  </nav>
+  <details id="diagnostic" hidden>
+    <summary>实机分层诊断 · 逐项看同一帧的遮挡和亮度</summary>
+    <div class="row">
+      <button data-still="711">F711　起焰</button>
+      <button data-still="731">F731　手臂外侧</button>
+      <button data-still="732">F732　交叠</button>
+      <small>每张仅打开对应效果，保留角色和场景光照。点击可放大，上方视频显示完整合成。</small>
+    </div>
+    <div id="layers"></div>
+  </details>
+</main>
+<script>
+  const video = document.querySelector('video');
+  const byId = id => document.getElementById(id);
+  const slider = byId('frame');
+  const marks = document.querySelectorAll('nav button');
+  const rates = document.querySelectorAll('[data-rate]');
+  const fps = 30, first = 695, live = 60, last = Number(slider.max);
+  const time = f => (f / fps).toFixed(3) + ' 秒';
+
+  function show(index) {
+    const ref = first + index, game = live + index;
+    slider.value = index;
+    slider.setAttribute('aria-valuetext', '原片 F' + ref + '，实机 F' + game);
+    byId('ref').textContent = 'F' + ref;
+    byId('game').textContent = 'F' + game;
+    byId('refTime').textContent = time(ref);
+    byId('gameTime').textContent = time(game);
+    byId('refImg').href = '../impact-review/refs/zero-' + ref + '.jpg';
+    byId('gameImg').href = '141-003-' + String(game).padStart(3, '0') + '.png';
+    for (const mark of marks) {
+      if (ref >= mark.dataset.start && ref <= mark.dataset.end) mark.setAttribute('aria-current', 'true');
+      else mark.removeAttribute('aria-current');
+    }
+  }
+  function seek(index) {
+    video.pause();
+    index = Math.max(0, Math.min(last, index));
+    show(index);
+    // A redundant seek to the last frame can trigger the media loop in Chrome.
+    if (Math.floor(video.currentTime * fps) !== index) video.currentTime = (index + 0.25) / fps;
+  }
+  function step(delta) { seek(slider.valueAsNumber + delta); }
+  function toggle() {
+    if (video.paused) video.play().catch(() => { if (video.error) byId('error').hidden = false; });
+    else seek(slider.valueAsNumber);
+  }
+  function track(now, frame) {
+    if (!video.paused && !video.seeking) {
+      const index = frame ? Math.round(frame.mediaTime * fps) : Math.floor(video.currentTime * fps);
+      if (index !== slider.valueAsNumber) show(Math.min(last, index));
+    }
+    if (video.requestVideoFrameCallback) video.requestVideoFrameCallback(track);
+    else requestAnimationFrame(track);
+  }
+  video.onplay = () => byId('toggle').textContent = '暂停';
+  video.onpause = () => byId('toggle').textContent = '播放';
+  video.onerror = () => byId('error').hidden = false;
+  video.onclick = byId('toggle').onclick = toggle;
+  byId('prev').onclick = () => step(-1);
+  byId('next').onclick = () => step(1);
+  byId('refImg').onclick = byId('gameImg').onclick = () => seek(slider.valueAsNumber);
+  slider.oninput = () => seek(slider.valueAsNumber);
+  for (const mark of marks) mark.onclick = () => seek(mark.dataset.start - first);
+  for (const rate of rates) rate.onclick = () => {
+    video.playbackRate = Number(rate.dataset.rate);
+    for (const option of rates) option.setAttribute('aria-pressed', String(option === rate));
+  };
+  document.addEventListener('keydown', event => {
+    if (event.altKey || event.ctrlKey || event.metaKey) return;
+    if (event.key === 'ArrowLeft') step(-1);
+    else if (event.key === 'ArrowRight') step(1);
+    else if (event.code === 'Space') { if (!event.repeat) toggle(); }
+    else return;
+    event.preventDefault();
+  });
+  function isolate(ref) {
+    seek(ref-first);
+    for (const button of document.querySelectorAll('[data-still]')) {
+      button.setAttribute('aria-pressed', String(Number(button.dataset.still) === ref));
+    }
+    const layers = byId('layers');
+    layers.replaceChildren();
+    const partNames = { boots:'靴前与膝前', belt:'穿过腰带的上冲焰', wake:'肩臂与腿后向外喷出的气焰',
+                        outer:'外围亮芯与内侧暖雾', sparks:'上冲火星', ground:'地面反光与人物亮边' };
+    const suffix = '-' + String(ref-first+live).padStart(3,'0') + '.png';
+    for (const [id, name] of Object.entries(partNames)) {
+      const a = document.createElement('a'), img = document.createElement('img');
+      a.target = '_blank';
+      a.rel = 'noopener';
+      img.src = a.href = '../flame-layers/' + id + suffix;
+      img.alt = name;
+      a.append(img, 'F' + ref + ' 对应实机 F' + (ref-first+live) + '　' + name + ' ↗');
+      layers.append(a);
+    }
+  }
+  const diagnostic = byId('diagnostic');
+  diagnostic.ontoggle = () => { if (diagnostic.open) isolate(711); };
+  for (const button of document.querySelectorAll('[data-still]')) {
+    button.onclick = () => isolate(Number(button.dataset.still));
+  }
+  show(0);
+  video.src = '141-pair.mp4';
+  track();
+</script>
+</html>

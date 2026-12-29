@@ -51,7 +51,7 @@ func _rival() -> String: return "animeMan"
 
 func _matches() -> Array:
 	if mode == "orbit": return [[["141","141"]]]
-	if mode == "pose" or mode == "burst": return [[["141","003"]]]
+	if mode in ["pose","burst","layers"]: return [[["141","003"]]]
 	if mode == "flame": return [[["141","003"]],[["141","113"]],[["141","141"]]]
 	var fights := [
 		[["141","003"]], [["141","113"],["123","003"]],
@@ -87,6 +87,9 @@ func _record(left: String, right: String) -> bool:
 	row.frames = ceili(clock.display_for(clock.duration)*30.0-1e-6)
 	records.append(row)
 	if mode == "logic": _verify(key,keys)
+	if mode == "layers":
+		await _capture_layers()
+		return await _reset()
 	if mode == "play":
 		clock.seek(0)
 		clock.pause(false)
@@ -99,6 +102,30 @@ func _record(left: String, right: String) -> bool:
 			for step in 2: await RenderingServer.frame_post_draw
 			_check(root.get_texture().get_image().save_png(dest.path_join("%s-%03d.png"%[key,i]))==OK,"capture")
 	return await _reset()
+
+
+# Diagnostic only. Keep the same camera and pose. The live battle clock
+# reinstates all five passes and both active releases before each sample.
+func _capture_layers() -> void:
+	var passes := {"ground":[1,2], "sparks":[3], "outer":[4], "wake":[0], "boots":[0], "belt":[0]}
+	for frame in [76,96,97]:
+		for part: String in passes:
+			clock.seek_display(frame/30.)
+			var fx: Node3D = arena._native.visuals[0].effect
+			_check(is_equal_approx(fx._sheet_time,frame/30.),"wrong isolation time")
+			var strips: ShaderMaterial = fx._nodes[0].material_override
+			for i in fx._nodes.size(): fx._nodes[i].visible = i in passes[part]
+			if part != "wake":
+				for param in [&"release_age",&"previous_age"]:
+					strips.set_shader_parameter(param,Vector2.ONE*12.)
+			if part != "boots": strips.set_shader_parameter(&"boot_age",Vector4.ONE*12.)
+			if part != "belt":
+				strips.set_shader_parameter(&"launch",12.)
+				strips.set_shader_parameter(&"previous_lift",12.)
+			for step in 3: await RenderingServer.frame_post_draw
+			var path := dest.path_join("%s-%03d.png"%[part,frame])
+			_check(root.get_texture().get_image().save_png(path)==OK,"layer capture")
+	clock.seek_display(0.)
 
 
 func _check_orbit(left: String, right: String) -> bool:
@@ -197,6 +224,13 @@ func _verify(key: String, keys: Array) -> void:
 					var release: float = sheets[4].material_override.get_shader_parameter(&"shoulder_release")
 					var emission: Vector2 = sheets[4].material_override.get_shader_parameter(&"release_age")
 					var wake: Vector2 = sheets[0].material_override.get_shader_parameter(&"release_age")
+					var boots: Vector4 = sheets[0].material_override.get_shader_parameter(&"boot_age")
+					if is_equal_approx(t,96./30.):
+						_check(is_equal_approx(launch,2.) and is_equal_approx(boots.x,2.5),"F731 front lift after rewind")
+					if is_equal_approx(t,97./30.):
+						var previous: float = sheets[0].material_override.get_shader_parameter(&"previous_lift")
+						_check(is_zero_approx(launch) and is_equal_approx(previous,3.),"F732 lost previous lift")
+						_check(absf(boots.x-.29)<.001 and is_equal_approx(boots.z,3.5),"F732 ankle handoff")
 					_check(emission.is_equal_approx(wake),"body and outer flame out of phase")
 					if is_equal_approx(t,96./30.) or is_equal_approx(t,97./30.):
 						_check(absf(emission.x-(t*30.-94.))<.001,"F731–732 broken waist progression")
@@ -215,6 +249,7 @@ func _verify(key: String, keys: Array) -> void:
 						_check(absf(fposmod(waves.y,1.)-.13)<.001 and absf(waves.y-waves.x)>.2,"F699 stalled or synchronized fronts")
 					if is_equal_approx(t,76./30.):
 						_check(absf(launch)<.001,"F711 missing front ignition")
+						_check(absf(boots.x-.5)<.001 and absf(boots.y-.9)<.001,"F711 ankle offset")
 				var cel: MeshInstance3D = sheets[4]
 				_check(sheets[4].mesh is ArrayMesh and sheets[4].mesh.get_aabb().size.z > .4 and sheets[3].mesh is ArrayMesh,key+" missing spatial flame or ember geometry")
 				_check(sheets[2].material_override.get_shader_parameter(&"pose")==track.actor._model.figure.texture,key+" wrong actor mask")

@@ -16,6 +16,7 @@ class Burst(NamedTuple):
     flanks: np.ndarray
     belt: np.ndarray
     feather: np.ndarray
+    details: np.ndarray
 
 
 def motion(rgb, center, floor, height):
@@ -27,6 +28,18 @@ def motion(rgb, center, floor, height):
         return mask[floor-round(y2*height):floor-round(y1*height),
                     center+round(x1*height):center+round(x2*height)]
 
+    # Sample the clear side only. Trim the outer 6% on each side of the
+    # bright component's mass so isolated sparks have little influence.
+    def borders(level):
+        profile = patch(core, .415, .828, level-.023, level+.023).sum(0).cumsum()
+        if profile[-1] < height*.20:
+            return [np.nan, np.nan]
+        return .415 + np.searchsorted(profile, profile[-1]*np.array([.06, .94])) / height
+
+    details = np.array([*borders(.5), *borders(.6),
+                        patch(core, .30, .45, 1.16, 1.25).mean(),
+                        np.median(patch(r-b, -.056, .056, .06, .107)),
+                        patch(core, .10, .213, 1.16, 1.25).mean()])
     # No foreground architecture in the right half at this height.
     xs = np.nonzero(patch(core, .365, .755, .856, .904))[1]
     reach = .365 + np.median(xs) / height if len(xs) > 8 else np.nan
@@ -49,7 +62,7 @@ def motion(rgb, center, floor, height):
     edge = (r[yy[valid,None], xx] - b[yy[valid,None], xx]).astype(float)
     return Burst(reach, patch(gold, -.40, -.26, .32, .59).mean(),
                  patch(gold, .26, .40, .32, .59).mean(),
-                 patch(gold, -.095, .095, .08, .14).mean(), flanks, belt, edge)
+                 patch(gold, -.095, .095, .08, .14).mean(), flanks, belt, edge, details)
 
 
 def check_body_release(samples, errors, label):
@@ -80,7 +93,31 @@ def check_body_release(samples, errors, label):
         errors.append(f"{label} gold edge too sharp or washed out")
 
 
+def check_flow(samples, errors, label):
+    # A good average radius can hide a whole bar oscillating side to side.
+    # The two lips must be tracked independently, at more than one level.
+    measures = np.stack([s.details for s in samples])
+    for i, level in ((0, .5), (2, .6)):
+        speed = np.diff(measures[:, i:i+2], axis=0)
+        speed = speed[np.isfinite(speed).all(axis=1)]
+        if len(speed) < 38:
+            errors.append(f"{label} too few visible fronts at {level} H")
+            continue
+        drift = np.median(np.abs(speed), axis=0)
+        coupled = np.corrcoef(speed.T)[0, 1] if np.std(speed, axis=0).min() else np.nan
+        print(f"{label} at {level} H inner/outer travel {drift.round(3)}, correlation {coupled:.2f}")
+        if drift.max() > .035 or not np.isfinite(coupled) or coupled > .71:
+            errors.append(f"{label} bright strip moves as a single bar at {level} H")
+    crown, bounce, gap = measures[:, 4:].mean(axis=0)
+    print(f"{label} crown {crown:.1%}, ground R-B {bounce:.0f}, bridge {gap:.1%}")
+    if not .46 < crown < .93 or gap > .16:
+        errors.append(f"{label} crown lost its inward turn or closed into an arch")
+    if bounce < 43:
+        errors.append(f"{label} light missing on the floor between the feet")
+
+
 def check_flanks(samples, errors, label):
+    check_flow(samples, errors, label)
     check_body_release(samples, errors, label)
     masks = np.stack([s.flanks for s in samples])
     # Fraction of an average plume that stays lit for >=48/50 frames,
@@ -152,10 +189,13 @@ def check_bursts(samples, errors, reference, directory):
             labels = ["右焰横距/身高", "左腰金色占比", "右腰金色占比", "脚间金色占比"]
             labels += [f"{side}腰侧{start}–{start + 7}%身高金色占比" for side in ("左", "右")
                        for start in (17, 24, 31, 38, 45)]
+            labels += ["半身内缘/H", "半身外缘/H", "六成高内缘/H", "六成高外缘/H",
+                       "上方翻卷亮芯占比", "足下红蓝差", "头顶内侧亮芯占比"]
             writer.writerow(["原片帧", "原片秒", "实机帧", "实机秒"] +
                             [name + label for label in labels for name in ("原片", "实机")])
             for i, (src, game) in enumerate(zip(source, samples)):
-                values = zip((*src[:4], *src.belt.flat), (*game[:4], *game.belt.flat))
+                values = zip((*src[:4], *src.belt.flat, *src.details),
+                             (*game[:4], *game.belt.flat, *game.details))
                 writer.writerow([695+i, round((695+i)/30, 4), 60+i, round((60+i)/30, 4)] +
                                 [round(v, 4) for pair in values for v in pair])
         print(f"ZERO outward {source[5].reach-source[2].reach:.3f} H, "
@@ -178,6 +218,22 @@ def compare_shot(directory, reference):
         "-map", "[out]", "-frames:v", "50", "-fps_mode", "passthrough", "-an",
         "-c:v", "libx264", "-crf", "14", "-pix_fmt", "yuv420p", "-movflags", "+faststart", str(out)
     ], check=True)
+    player = out.with_suffix(".html")
+    if player.is_symlink():
+        raise ValueError("Expected a local comparison page")
+    template = Path(__file__).with_name("saiyan_pair.html").read_text(encoding="utf-8")
+    refs = directory.parent / "impact-review" / "refs"
+    if not all((refs / f"zero-{n}.jpg").is_file() for n in range(695, 745)):
+        # A fresh capture may have the reference clip but no review stills.
+        # Keep the source link usable without exporting a second frame set.
+        template = template.replace("原片全图 ↗", "原片定位 ↗").replace(
+            "'../impact-review/refs/zero-' + ref + '.jpg'",
+            repr(reference.resolve().as_uri()) + " + '#t=' + ref / fps")
+    layers = directory.parent / "flame-layers"
+    parts = ("boots", "belt", "wake", "outer", "sparks", "ground")
+    if all((layers / f"{part}-{n:03}.png").is_file() for n in (76, 96, 97) for part in parts):
+        template = template.replace('id="diagnostic" hidden', 'id="diagnostic"')
+    player.write_text(template, encoding="utf-8")
 
 
 class Exposure(NamedTuple):

@@ -1,5 +1,4 @@
-// 141. Arm wakes and low, rising tongues move with each release.
-// Local mesh coordinates are in the same units as the main flame volume.
+// Independently timed tongues in front of the shins and behind the body.
 shader_type spatial;
 render_mode unshaded,fog_disabled,cull_disabled,depth_draw_never,blend_premul_alpha;
 #include "source_hdr_transport.gdshaderinc"
@@ -9,92 +8,143 @@ uniform float facing;
 uniform vec2 release_age;
 uniform vec2 previous_age;
 uniform float launch;
+uniform float previous_lift;
+uniform vec4 boot_age;
 uniform sampler2D field : filter_linear,repeat_enable;
 uniform sampler2D wisps : filter_linear,repeat_enable;
-varying vec3 jet;
+varying vec4 jet;
+varying vec4 crest_shape;
 
 void vertex() {
 	float t = seconds-gain_time;
 	float id = VERTEX.z;
-	// The same strip moves from newest to previous on the next release.
-	// Keep its seed and texture coordinates across that hand-off.
-	float lane = (id<8. && t>-.016) ? mod(id,4.) : id;
-	float k = fract(lane*.618034+.021);
-	float depth = fract(lane*.317+.373);
-	float front = step(17.,id);
-	float side = mod(id,2.)*2.-1.;
-	float age_body = mix(release_age.x,release_age.y,step(0.,side));
-	float beat = seconds*(3.22+.82*depth)+k*.56+.29*side;
-	float seed = fract(floor(beat)*.381966+id*.439);
-	float phase = fract(beat);
+	// First two groups share seeds. When a new jet comes up, the old
+	// one finishes travelling on its own strip without snapping back.
+	float lane = mod(id+step(24.,id)*4.,8.);
+	float side = mod(id,2.);
+	float sign_x = 2.*side-1.;
+	float k = fract(.618034*lane+.021);
+	float depth = fract(.317*lane+.373);
+	float u = UV.x;
+	float wave = textureLod(field,vec2(.139*lane,u*.58-t*1.52),0.).r;
 	float charge = smoothstep(-.618,-.452,t)*(1.-.7*smoothstep(-.36,-.04,t));
 	float plume = smoothstep(-.016,.083,t);
-	float u = UV.x;
-	float wave = textureLod(field,vec2(.139*lane,u*.62-t*2.1),0.).r;
-	// One length per strip keeps successive vertices in order. Local
-	// turbulence can bend and taper a tongue without folding its tip.
-	float reach_noise = textureLod(field,vec2(.139*lane,.37-t*1.7),0.).r;
-	float x;
-	float lift;
-	float strength;
-	float half_width;
-	if (front<.5) {
-		// Flickers travel with the wake of the gas leaving the body.
-		// At the edge they bend upward, break apart and die off.
-		float age = clamp(age_body-.96*k,0.,5.4);
-		float flight = smoothstep(-.6,5.4,age);
-		float group = smoothstep(.09,1.22,age)*(1.-smoothstep(2.5,5.25,age));
+	float reach = 0.;
+	float lift = 0.;
+	float x = 0.;
+	float half_width = 0.;
+	float strength = 0.;
+	float z = -.048-.102*depth;
+	float curl = 0.;
+	crest_shape = vec4(0.);
+	if (id<16.) {
+		vec2 ages = mix(release_age,previous_age,step(8.,id));
+		float age = mix(ages.x,ages.y,side);
+		float seed = fract(floor(seconds*30.-age+.501)*.381966+.438*side);
+		float phase = fract(seconds*(3.22+.82*depth)+k*.56+.29*sign_x);
 		float live = smoothstep(0.,.14,phase)*(1.-smoothstep(.58,1.,phase));
-		float reach = mix(.21*charge,.14+.11*k+.06*flight,plume);
-		lift = u*reach*(.70+.54*seed)+mix(.021*phase,.012+.156*flight,plume);
 		float foot = (.096+.112*fract(.431*id+seed))*.74;
-		float arc = .066+.044*depth+.179*flight-.033*u*u+.025*sin(u*5.+4.*k+age);
-		x = side*mix(foot+lift*(.245*k-.114),arc,plume)+.02*(wave-.5);
-		half_width = (.010+.018*depth+.006*group)*(.57+.69*wave)*(1.-.83*u);
-		strength = mix(.81*charge*live,(.37+.39*live)*group,plume);
-		// Lower forks race out from the boots. Keep the last release
-		// visible under the new one as it curls up off the ground.
-		if (id<8. && t>-.016) {
-			float old = mix(previous_age.x,previous_age.y,step(0.,side));
-			float wake = clamp(mix(age_body,old,step(4.,id))-.51*k,0.,6.4);
-			float advance = smoothstep(.05,5.9,wake);
-			float rise = smoothstep(.17,3.2,wake);
-			float flare = smoothstep(.12,1.18,wake)*(1.-smoothstep(4.5,6.4,wake));
-			float root = .002+.022*k+.066*smoothstep(3.72,6.4,wake);
-			float toe = .095+.046*k+(.085+.038*depth)*advance;
-			float reach_up = (.14+.165*k)*(.43+.61*rise)*(.81+.34*reach_noise);
-			lift = mix(lift,root+u*reach_up,plume);
-			float bend = u*(.041+.018*depth)*sin(1.8+u*3.1-.65*wake+depth);
-			x = mix(x,side*(toe+bend+.023*(wave-.5)),plume);
-			half_width = mix(half_width,(.020+.020*depth)*(.75+.44*wave)*(1.-.78*u),plume);
-			strength = mix(strength,flare*(.69+.33*k),plume);
+		float low = .021*phase+u*.21*charge*(.7+.54*seed);
+		float thin = (.01+.018*depth)*(.57+.69*wave)*(1.-.83*u);
+		// Each strip carries the whole fold, including the return under the
+		// tip. Its leading edge is never clipped by the last mesh segment.
+		float fork = step(2.,mod(lane,4.));
+		float arm = step(4.,lane);
+		float wake = clamp(age-.56*fork,0.,6.6);
+		float flight = smoothstep(.14,mix(5.71,4.92,arm),wake);
+		float rise = smoothstep(.03,1.38,wake);
+		float lose = smoothstep(2.48,mix(6.15,4.93,arm),wake);
+		float delay = smoothstep(2.12,6.28,wake);
+		if (lane<4.) {
+			float root = .002+.017*fork+.096*delay;
+			reach = (.152+.079*seed+.034*fork)*(.69+.34*rise)*(1.-.31*delay);
+			lift = root+u*reach;
+			x = .086+.065*fork+(.083+.046*depth)*flight;
+			half_width = .066+.016*k;
+			strength = rise*(1.-lose)*(.96+.24*depth);
+		} else {
+			float root = .087+.046*fork+.126*lose;
+			reach = (.216+.125*seed-.043*fork)*(.61+.49*rise)*(1.-.29*lose);
+			lift = root+u*reach;
+			float peel = (1.-side)*smoothstep(.13,1.45,wake)*(1.-smoothstep(2.04,3.33,wake));
+			x = .066+.216*flight+.049*fork+peel*(.064+.005*fork);
+			half_width = .073+.029*seed-.019*peel;
+			strength = rise*(1.-lose)*(.50+.43*seed)*(1.-.32*fork);
+			strength *= .81+.37*smoothstep(.19,.65,flight)+peel*(.182*fork-.11);
 		}
+		curl = plume;
+		crest_shape = vec4(seed,wake,arm,fork);
+		x = mix(foot+low*(.245*k-.114),x,plume);
+		lift = mix(low,lift,plume);
+		half_width = mix(thin,half_width,plume);
+		strength = mix(.81*charge*live,strength,plume);
 	} else {
-		// One discrete front burst. The foot, thigh and belt must light
-		// in that order, with the ground visible again after the launch.
-		float age = clamp(launch+.397-.27*k,0.,4.);
-		float live = smoothstep(0.,.14,age)*(1.-smoothstep(1.44,3.54,age));
-		lift = .096*age+u*(.127+.09*depth)*(.76+.51*reach_noise);
-		x = side*(.021+.095*fract(.621*id)+.014*side+.058*lift)+.032*(wave-.5);
-		half_width = (.028+.035*depth)*(.62+.66*wave)*(1.-.83*u);
-		strength = live*plume*(.54+.24*depth);
+		// The burst crossing the belt and the next low jets overlap. Offset
+		// the two ankles in both time and depth so the boots can clear.
+		float front_id = id-16.;
+		float belt = 1.-step(4.,front_id)+step(12.,front_id);
+		float pair = step(8.,front_id);
+		float fork = step(2.,mod(front_id,4.));
+		vec2 boots = mix(boot_age.xy,boot_age.zw,pair);
+		float age = mix(mix(boots.x,boots.y,side),mix(launch,previous_lift,pair)+.5,belt)-.24*fork;
+		float seed = fract(floor(seconds*30.-age+.5)*.38+lane*.283);
+		float root = mix(.001+.029*age+.066*max(0.,age-1.)+.007*fork,.104*age,belt);
+		float live = smoothstep(.0,.47,age)*(1.-smoothstep(1.65,3.89,age));
+		float ankle = .075+.021*fork+.010*sign_x-.05*smoothstep(.6,3.62,age);
+		x = mix(ankle,.024+.054*k,belt);
+		x += (.011+.008*k)*u*sin(4.*u+.52*age+k)+.013*(wave-.5);
+		reach = mix(.136+.071*seed,.122+.091*depth,belt);
+		lift = root+u*reach;
+		half_width = mix(.031+.012*k,.045+.018*depth,belt)*(1.-.60*u)*(.78+.42*wave);
+		strength = live*plume*mix(.795,.48,belt)*(1.-smoothstep(.139,.362,lift));
+		z = .068+.082*depth;
 	}
-	float z = mix(-.042-.108*depth,.068+.082*depth,front);
-	VERTEX = vec3(facing*(x+(2.*UV.y-1.)*half_width),lift,z);
-	strength *= 1.-front*smoothstep(.287,.364,lift);
-	jet = vec3(strength*(1.-smoothstep(2.49,2.64,t)),k,lift);
+	VERTEX = vec3(facing*sign_x*(x+(2.*UV.y-1.)*half_width),lift,z);
+	jet = vec4(strength*(1.-smoothstep(2.49,2.64,t)),k,lift,curl);
 }
 
 void fragment() {
-	float v = UV.x*.47-2.31*seconds;
-	float braid = texture(wisps,vec2(jet.y+.18*UV.y,v)).r;
-	float hot = texture(field,vec2(.44*UV.y+jet.y,v*.91)).r;
-	float ridge = abs(2.*UV.y-1.)+.51*UV.x;
-	float body = .63+.63*braid+.31*hot-ridge;
-	float a = smoothstep(-.07,.44,body)*(1.-smoothstep(.42,.98,UV.x));
-	a *= 1.-smoothstep(.72,1.,abs(2.*UV.y-1.));
-	a *= smoothstep(0.,.22,UV.x)*smoothstep(.0,.028,jet.z)*jet.x*.67;
-	vec3 rgb = mix(vec3(1.112,.507,.022),vec3(1.23,.963,.3),smoothstep(.01,.69,body));
+	float u = UV.x;
+	float v = u*.39-1.93*seconds;
+	float grain = texture(wisps,vec2(jet.y+.17*UV.y,v)).r;
+	float beat = texture(field,vec2(.31*UV.y+jet.y,v*.8)).r;
+	float edge = abs(2.*UV.y-1.+.26*(beat-.5));
+	float taper = smoothstep(.32,1.,u);
+	float crest = (.84+.18*grain+.16*beat)-edge-.54*taper;
+	float band = smoothstep(-.18,.56,crest)*(1.-smoothstep(.54,1.,edge));
+	float hot = smoothstep(.17,.91,crest+.17*grain)*smoothstep(.03,.51,u);
+	float a = band*smoothstep(.0,.274,u)*(1.-smoothstep(.59,1.,u));
+	if (jet.w>0.) {
+		float seed = crest_shape.x;
+		float age = crest_shape.y;
+		float arm = crest_shape.z;
+		float fork = crest_shape.w;
+		float x = 2.*UV.y-1.;
+		float flow = .37*seed+.048*age+.41*jet.y;
+		float line = texture(wisps,vec2(.28*x+flow,u*.21-.19*age)).r;
+		float fall = smoothstep(1.76,4.4,age);
+		// Two sides of a breaking wave. One descends nearly vertically,
+		// the other peels back over the wrist, then breaks off.
+		float fleck = texture(field,vec2(1.26*x+flow,.76*u-.18*age)).r;
+		float tip = .18*sin(2.7*seed+.9*age)+.19*arm-.27*fork;
+		float dx = x-tip-.17*(beat-.5)-.148*(line-.5)-.057*(fleck-.5);
+		float slope = mix(.89+.38*seed,.69+.31*fork,arm);
+		float peak = .789-.079*fork+.064*grain+.087*(fleck-.5);
+		float crest_y = peak-slope*max(-dx,0.)-(1.62+.42*seed)*max(dx,0.);
+		float dist = crest_y-u;
+		float span = .27+.18*line+.15*seed-.23*fall-.079*arm;
+		float sheet = smoothstep(-.154,.15,dist)*(1.-smoothstep(.17*span,span+.084,dist));
+		float down = exp(-11.*abs(dx-.24+.34*u-.17*fork));
+		float tail = (1.-smoothstep(.04,.74,abs(dx)))*(.35+.34*grain+.48*line);
+		tail *= (1.-smoothstep(.13,.24,u-crest_y))*smoothstep(.0,.37,u);
+		float lace = max(sheet,down*(1.-smoothstep(.56,.91,u)));
+		float broken = max(lace*(.78+.46*line),tail*(1.-.77*fall)*(1.-.15*arm))*(.64+.54*fleck);
+		broken *= smoothstep(.01,.32,u)*(1.-smoothstep(.66,.99,abs(x)));
+		a = mix(a,broken,jet.w);
+		hot = mix(hot,clamp(.31+.48*lace+.29*line-.23*fall,0.,1.),jet.w);
+	}
+	a *= (.80+.26*grain)*smoothstep(.0,.016,jet.z)*jet.x;
+	vec3 rgb = mix(vec3(1.27,.57,.014),vec3(1.33,1.05,.162),hot);
 	ALBEDO = transported(rgb*a);
-	ALPHA = a;
+	ALPHA = a*.91;
 }
