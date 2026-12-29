@@ -72,6 +72,12 @@
     <button data-start="729" data-end="733"><b>F729–733</b>　左肩起焰<span>从肩后空隙开始，看亮焰分叉散开</span></button>
     <button data-start="735" data-end="738"><b>F735–738</b>　外侧断口<span>看外沿的空隙何时露出、填回</span></button>
   </nav>
+  <details id="outflow" hidden>
+    <summary>单股与停发实验 · 只看从身体喷出的气焰</summary>
+    <div class="row"><small id="pulseHint">固定实机人物、镜头和场景光照，只显示喷出的气焰。两边最后一股同时发出，随后停止发射。默认四分之一速循环。</small></div>
+    <div class="labels"><div>只发一股</div><div>连发后停发</div></div>
+    <video id="pulse" muted loop controls playsinline preload="none" aria-label="左边单发，右边连发后停发"></video>
+  </details>
   <details id="diagnostic" hidden>
     <summary>实机分层诊断 · 逐项看同一帧的遮挡和亮度</summary>
     <div class="row">
@@ -142,6 +148,7 @@
     for (const option of rates) option.setAttribute('aria-pressed', String(option === rate));
   };
   document.addEventListener('keydown', event => {
+    if (outflow.contains(event.target)) return;
     if (event.altKey || event.ctrlKey || event.metaKey) return;
     if (event.key === 'ArrowLeft') step(-1);
     else if (event.key === 'ArrowRight') step(1);
@@ -169,6 +176,18 @@
       layers.append(a);
     }
   }
+  const outflow = byId('outflow'), pulse = byId('pulse');
+  outflow.ontoggle = () => {
+    if (!outflow.open) return pulse.pause();
+    video.pause();
+    if (!pulse.src) pulse.src = '141-flow.mp4';
+    pulse.defaultPlaybackRate = pulse.playbackRate = .25;
+    pulse.play().catch(() => {
+      if (outflow.open) byId('pulseHint').textContent = '请用下方播放器手动播放单股与停发实验。';
+    });
+  };
+  video.addEventListener('play', () => pulse.pause());
+  pulse.addEventListener('play', () => video.pause());
   const diagnostic = byId('diagnostic');
   diagnostic.ontoggle = () => { if (diagnostic.open) isolate(711); };
   for (const button of document.querySelectorAll('[data-still]')) {

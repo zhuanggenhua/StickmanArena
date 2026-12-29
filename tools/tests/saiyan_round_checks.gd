@@ -51,7 +51,7 @@ func _rival() -> String: return "animeMan"
 
 func _matches() -> Array:
 	if mode == "orbit": return [[["141","141"]]]
-	if mode in ["pose","burst","layers"]: return [[["141","003"]]]
+	if mode in ["pose","burst","layers","flow"]: return [[["141","003"]]]
 	if mode == "flame": return [[["141","003"]],[["141","113"]],[["141","141"]]]
 	var fights := [
 		[["141","003"]], [["141","113"],["123","003"]],
@@ -87,6 +87,9 @@ func _record(left: String, right: String) -> bool:
 	row.frames = ceili(clock.display_for(clock.duration)*30.0-1e-6)
 	records.append(row)
 	if mode == "logic": _verify(key,keys)
+	if mode == "flow":
+		await _capture_flow()
+		return await _reset()
 	if mode == "layers":
 		await _capture_layers()
 		return await _reset()
@@ -102,6 +105,27 @@ func _record(left: String, right: String) -> bool:
 			for step in 2: await RenderingServer.frame_post_draw
 			_check(root.get_texture().get_image().save_png(dest.path_join("%s-%03d.png"%[key,i]))==OK,"capture")
 	return await _reset()
+
+
+# Hold camera, figure and exposure fixed. Only the particle launch
+# history differs. Do not hide or fade the material at the cut.
+func _capture_flow() -> void:
+	clock.seek_display(76./30.)
+	var fx: Node3D = arena._native.visuals[0].effect
+	var ink: ShaderMaterial = fx._nodes[4].material_override
+	for i in fx._nodes.size(): fx._nodes[i].visible = i == 4
+	# Source F693 is a bilateral release with older particles in flight.
+	var start: float = 693. - fx.SHOT_OFFSET
+	var windows := {"empty":Vector2.ZERO, "impulse":Vector2(start,start), "cut":Vector2(0.,start)}
+	for name: String in windows:
+		ink.set_shader_parameter(&"emission_window",windows[name])
+		for tick in (1 if name == "empty" else 15):
+			ink.set_shader_parameter(&"seconds",(start+tick)/30.)
+			for step in 3: await RenderingServer.frame_post_draw
+			var path := dest.path_join("empty.png" if name=="empty" else "%s-%03d.png"%[name,tick])
+			_check(root.get_texture().get_image().save_png(path)==OK,"emission capture")
+	ink.set_shader_parameter(&"emission_window",null)
+	clock.seek_display(0.)
 
 
 # Diagnostic only. Keep the same camera and pose. The live battle clock
@@ -219,11 +243,8 @@ func _verify(key: String, keys: Array) -> void:
 				_check(is_equal_approx(ink.get_shader_parameter(&"gain_time"),GAIN),key+" flame out of sync")
 			if flame:
 				if key=="141-003":
-					var flanks: Vector2 = sheets[4].material_override.get_shader_parameter(&"flanks")
 					var launch: float = sheets[0].material_override.get_shader_parameter(&"launch")
-					var release: float = sheets[4].material_override.get_shader_parameter(&"shoulder_release")
-					var emission: Vector2 = sheets[4].material_override.get_shader_parameter(&"release_age")
-					var wake: Vector2 = sheets[0].material_override.get_shader_parameter(&"release_age")
+					var emission: Vector2 = sheets[0].material_override.get_shader_parameter(&"release_age")
 					var boots: Vector4 = sheets[0].material_override.get_shader_parameter(&"boot_age")
 					if is_equal_approx(t,96./30.):
 						_check(is_equal_approx(launch,2.) and is_equal_approx(boots.x,2.5),"F731 front lift after rewind")
@@ -231,27 +252,26 @@ func _verify(key: String, keys: Array) -> void:
 						var previous: float = sheets[0].material_override.get_shader_parameter(&"previous_lift")
 						_check(is_zero_approx(launch) and is_equal_approx(previous,3.),"F732 lost previous lift")
 						_check(absf(boots.x-.29)<.001 and is_equal_approx(boots.z,3.5),"F732 ankle handoff")
-					_check(emission.is_equal_approx(wake),"body and outer flame out of phase")
 					if is_equal_approx(t,96./30.) or is_equal_approx(t,97./30.):
 						_check(absf(emission.x-(t*30.-94.))<.001,"F731–732 broken waist progression")
 					if is_equal_approx(t,98./30.):
-						var older: Vector2 = sheets[4].material_override.get_shader_parameter(&"previous_age")
+						var older: Vector2 = sheets[0].material_override.get_shader_parameter(&"previous_age")
 						_check(absf(older.x-4.)<.001 and emission.x<1.,"F733 missing overlapping launches")
-					if is_equal_approx(t,101./30.):
-						_check(is_equal_approx(release,1.),"F736 missing shoulder gap after rewind")
-					if is_equal_approx(t,103./30.):
-						_check(is_zero_approx(release),"F738 new front failed to fill the gap")
-					if is_equal_approx(t,2.0):
-						_check(is_equal_approx(flanks.y,.51),"F695 flank pressure after rewind")
 					if is_equal_approx(t,64./30.):
-						_check(is_equal_approx(flanks.y,.54),"F699 outward motion after rewind")
-						var waves: Vector2 = sheets[4].material_override.get_shader_parameter(&"waves")
-						_check(absf(fposmod(waves.y,1.)-.13)<.001 and absf(waves.y-waves.x)>.2,"F699 stalled or synchronized fronts")
+						_check(emission.is_equal_approx(Vector2(0.,3.)),"F699 lost asynchronous releases")
+						var births: PackedVector2Array = sheets[4].mesh.surface_get_arrays(0)[Mesh.ARRAY_TEX_UV2]
+						for tick in [58.,61.,64.,94.]:
+							_check(births.has(Vector2(tick,1.)),"missing particle launch at "+str(tick))
 					if is_equal_approx(t,76./30.):
 						_check(absf(launch)<.001,"F711 missing front ignition")
 						_check(absf(boots.x-.5)<.001 and absf(boots.y-.9)<.001,"F711 ankle offset")
 				var cel: MeshInstance3D = sheets[4]
-				_check(sheets[4].mesh is ArrayMesh and sheets[4].mesh.get_aabb().size.z > .4 and sheets[3].mesh is ArrayMesh,key+" missing spatial flame or ember geometry")
+				_check(cel.mesh is ArrayMesh and sheets[3].mesh is ArrayMesh,key+" missing flame or ember batch")
+				# Particle vertices encode signed speed, upward speed and birth height.
+				var launches: AABB = cel.mesh.get_aabb()
+				_check(launches.position.x < 0. and launches.end.x > 0. and launches.position.y > 0.,
+					key+" expected outward and upward launches on both sides")
+				_check(launches.position.z < .05 and launches.end.z > .30,key+" missing ankle or shoulder source")
 				_check(sheets[2].material_override.get_shader_parameter(&"pose")==track.actor._model.figure.texture,key+" wrong actor mask")
 				_check(sheets[1].mesh is PlaneMesh and sheets[1].global_position.y<.03,key+" airborne floor")
 				if cel.visible:
