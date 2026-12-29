@@ -4,7 +4,7 @@
 
 目标是让动作、武器、特效、受力、顿帧、音效、震屏、运镜和复位在 Godot 正式战斗里按同一组事件运行。技能编辑器和实战共用数据。网页只用于来源核查和同步对照。先读项目 [AGENTS](../AGENTS.md)、[制作交接](../.spec/knowledge/features/stickman-production.md)、[特效交接](../.spec/knowledge/features/vfx-handoff.md)、[参考核验](../.agents/skills/game-graphics/animation-reference.md#action-reference-search)、[本批说明](../tools/animation/work/round-actions/tier.md)。
 
-**141 变身金焰**　用户选定《电光炸裂！ZERO》F711。按同镜头 F695–744 逐帧核对肩臂起焰、腰侧外冲、外沿消散和靴旁短焰，保留原服装、1.19 秒强化与受击优先。已通过实机回归，画面待用户确认。继续调整时沿用这段原片，见[变身实机对照](../tools/animation/work/round-actions/tier.md#变身实机对照)。
+**141 变身金焰**　用户选定《电光炸裂！ZERO》F711。按同镜头 F695–744 逐帧核对肩臂起焰、腰侧外冲、外沿消散和靴旁短焰，保留原服装、1.19 秒强化与受击优先。已通过实机回归，用户确认保留 b7f93686，后续不重复制作。若指定返修，沿用这段原片，见[变身实机对照](../tools/animation/work/round-actions/tier.md#变身实机对照)。
 
 **下一步先补 011、013、020、021 的独立动态参考，再重做证据齐全的技能。找不到的先跳过。** 这一轮只搜到候选页，尚未实看完整片段，未制作新版本。不能把项目旧实现、画面采集或运行通过算成参考已通过。动画参考与稿件不需要等用户逐项确认。用户要求另找时必须实际补搜。未通过的技能不制作、不展示旧版或半成品。
 
