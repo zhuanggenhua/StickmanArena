@@ -60,8 +60,8 @@ void vertex() {
 			vec2 scale = vec2(.76+.19*back,.944+.036*back)*(.82+.18*abs(UV2.y));
 			vec2 p = head+hook_uv(UV)*scale;
 			float low = (1.-back)*(1.-step(.35,VERTEX.z));
-			p.y += VERTEX.z-.305-low*(.055-.029*smoothstep(1.,2.25,age));
-			p.x += .018*back-.024*low*(1.-smoothstep(1.,2.,age));
+			p.y += VERTEX.z-.305-low*(.047-.021*smoothstep(1.,2.25,age));
+			p.x += .018*back-.032*low*(1.-smoothstep(1.,2.,age));
 			VERTEX = vec3(facing*side*p.x,p.y,-.048-.037*seed);
 			local = VERTEX;
 			plume = vec4(seed,age,back,-3.);
@@ -79,7 +79,8 @@ void vertex() {
 		float age = seconds*30.-launch-delay;
 		// Send the fastest tongue through the preceding wake. A vertical
 		// stack of tips must not reach its brightest point at the same radius.
-		float life = 7.83+1.41*seed+1.46*smoothstep(.04,.068,VERTEX.y);
+		float soft = COLOR.r;
+		float life = 7.83+.98*soft+1.41*seed+2.38*smoothstep(.045,.068,VERTEX.y);
 		if (launch<emission_window.x || launch>emission_window.y || age<=0. || age>=life) {
 			VERTEX = vec3(0.);
 		} else {
@@ -91,21 +92,21 @@ void vertex() {
 			float drag = mix(.155,.133,foot);
 			float drift = (1.-exp(-drag*age))/drag*mix(.65,1.,kick);
 			float speed = 1.22+.142*key+.082*(seed-.5)+.125*(1.-step(0.,side))*(1.-foot);
-			speed *= (.94+.16*(seed-.44))*(1.-.07*high);
+			speed *= (.94+.16*(seed-.44))*(1.-.08*high);
 			float x = .055+abs(VERTEX.x)*drift*speed-.00024*age*age*high;
 			float y = VERTEX.z+VERTEX.y*age*(.912+.182*seed)-.00053*age*age*high+.00042*age*age;
 			float z = -.126+(.031+.079*spread)*sin(31.1*key+VERTEX.z*9.35);
 			vec2 size = vec2(.036+.064*spread,.069+.107*spread)*(.89+.21*seed);
-			size *= 1.+.26*high;
+			size *= 1.+.26*high+.105*soft;
 			size *= 1.+.07*smoothstep(.55,.72,y);
 			size.y *= 1.+.13*smoothstep(.56,.76,y);
 			size.x *= mix(.67,1.046,smoothstep(1.6,5.3,age))*(1.+.105*high);
 			size.x *= 1.+.12*smoothstep(.56,.72,y);
-			size.y *= mix(.65,.85,smoothstep(1.,4.,age))*(1.+.19*high);
+			size.y *= mix(.65,.875,smoothstep(1.,4.,age))*(1.+.19*high);
 			size *= 1.+.38*(1.-smoothstep(.035,.079,VERTEX.z));
 			vec2 p = particle_uv(UV);
 			float roll = smoothstep(.56,.806,y);
-			float angle = (.585-.47*high+.29*(key-.41))*spread-.862*roll;
+			float angle = (.585-.47*high+.29*(key-.41))*spread-.81*roll;
 			vec2 delta = mat2(vec2(cos(angle),-sin(angle)),vec2(sin(angle),cos(angle)))*(p*size);
 			x += delta.x;
 			y += delta.y;
@@ -113,6 +114,10 @@ void vertex() {
 			local = VERTEX;
 			plume = vec4(seed,age,age/life,high);
 			fade = UV2.y*(1.-.73*foot*(1.-smoothstep(1.2,3.6,age)));
+			// Soft follow-through behind a fast accent. The upper plume
+			// opens as it rises, leaving room for the short hand curl.
+			float open = smoothstep(1.45,3.3,age);
+			fade *= mix(1.,.35+.65*open,max(high,soft));
 			fade *= smoothstep(0.,.65,age)*(1.-smoothstep(.535,.985,age/life));
 		}
 	} else if (pass_id==3) {
@@ -164,7 +169,7 @@ vec4 flame(vec2 uv,vec4 jet) {
 	// The soft wake is drawn behind this moving head and shares its
 	// lifetime. It cannot stay behind when the particle breaks up.
 	float trail = 1.-smoothstep(.0,1.,length(vec2((p.x+1.32)/2.32,p.y)));
-	float warmth = .352*trail*(.78+.42*grain)*smoothstep(.95,3.32,age)*(1.-smoothstep(.53,.924,progress));
+	float warmth = .258*trail*(.78+.42*grain)*smoothstep(.95,3.32,age)*(1.-smoothstep(.53,.924,progress));
 	vec3 color = mix(vec3(1.27,.666,.116),vec3(1.167,1.026,.573),burn);
 	return vec4(color*cover+vec3(1.054,.471,.051)*warmth,cover*.953+warmth*.91);
 }
@@ -286,6 +291,8 @@ void fragment() {
 	} else if(pass_id==4) {
 		vec4 volume = (plume.w < -2.5 ? folded_jet(UV,plume) : flame(UV,plume))*fade*(1.+.18*blast)*smoothstep(-.012,.063,t)*smoothstep(.0,.035,local.y);
 		rgb = volume.rgb;
+		// A passing spray carries gold without a second white crest.
+		if (COLOR.r>.5) rgb *= vec3(.968,.69,.43);
 		alpha = volume.a;
 	} else {
 		float ember = texture(spark,vec2(.565+.432*UV.y,.194+.102*UV.x)).r;

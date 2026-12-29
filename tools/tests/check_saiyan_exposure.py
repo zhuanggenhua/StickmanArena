@@ -18,6 +18,8 @@ class Burst(NamedTuple):
     feather: np.ndarray
     details: np.ndarray
     bright: np.ndarray
+    area: np.ndarray
+    extent: np.ndarray
 
 
 def motion(rgb, center, floor, height):
@@ -77,9 +79,23 @@ def motion(rgb, center, floor, height):
     valid = (last > center+.45*height) & (last < limit-38*height/440)
     xx = last[valid, None] + np.rint(np.arange(-16, 39)*height/440).astype(int)
     edge = (r[yy[valid,None], xx] - b[yy[valid,None], xx]).astype(float)
+
+    # Measure both sides separately. A bright left half can conceal the
+    # disappearance of the right half in a frame-wide light average.
+    yy = floor - np.rint(np.arange(32, 240) * height / 200).astype(int)
+    xx = center + np.array([[-1], [1]]) * np.rint(np.arange(64, 160) * height / 200).astype(int)
+    red, green, blue = rgb[:, yy[:, None], xx[:, None, :]].astype(np.float32)
+    warm = (np.clip((red-blue-30)/115, 0, 1) * np.clip((red-180)/70, 0, 1)
+            * np.clip((green-92)/65, 0, 1))
+    area = warm.mean(axis=(1, 2))
+    # Follow the soft edge, allowing the individual hot tips to break.
+    reach_weight = (np.clip((warm-.12)*2, 0, 1)*np.arange(warm.shape[2])).max(axis=2)
+    extent = (reach_weight > 24).mean(axis=1)
+
     return Burst(reach, patch(gold, -.40, -.26, .32, .59).mean(),
                  patch(gold, .26, .40, .32, .59).mean(),
-                 patch(gold, -.095, .095, .08, .14).mean(), flanks, belt, edge, details, bright)
+                 patch(gold, -.095, .095, .08, .14).mean(), flanks, belt, edge,
+                 details, bright, area, extent)
 
 
 def check_body_release(samples, errors, label):
@@ -162,6 +178,17 @@ def check_flow(samples, errors, label):
 def check_flanks(samples, errors, label):
     check_flow(samples, errors, label)
     check_body_release(samples, errors, label)
+    # On the selected 50 frames the moving tips produce 6.5% variation
+    # in combined warm area. Losing a whole flank doubles this, or
+    # causes a jump in the vertical reach even if the other side fills in.
+    combined = np.stack([s.area for s in samples]).sum(axis=1)
+    variation = combined.std() / max(combined.mean(), .001)
+    extent = np.stack([s.extent for s in samples])
+    step = np.abs(np.diff(extent, axis=0)).mean(axis=0)
+    print(f"{label} warm area variation {variation:.1%}, "
+          f"edge height changes L/R {step[0]:.1%}/{step[1]:.1%}")
+    if variation > .11 or step.max() > .10:
+        errors.append(f"{label} whole aura pulses or a flank collapses between bursts")
     lit = np.stack([s.bright for s in samples])
     run = np.zeros_like(lit[0], dtype=int)
     longest = np.zeros_like(run)
@@ -194,15 +221,19 @@ def check_flanks(samples, errors, label):
 def selected_shot(path):
     # Use the original 30 Hz clip. Never use a rendered study as ground truth.
     import hashlib
-    import subprocess
     expected = "25d6d7735af4444290f4c533b49f89655ae73d3a0737cd1db3520bdf6772e11a"
     if hashlib.sha256(path.read_bytes()).hexdigest() != expected:
         raise ValueError("Expected the selected ZERO power-zero.mp4 (original 30 fps file)")
+    return video_bursts(path, "trim=start_frame=695:end_frame=745", 337, 631, 440)
+
+
+def video_bursts(path, region, center, floor, height):
+    import subprocess
     raw = subprocess.check_output(["ffmpeg", "-v", "error", "-i", str(path), "-an",
-                                   "-vf", "trim=start_frame=695:end_frame=745", "-fps_mode", "passthrough",
+                                   "-vf", region, "-fps_mode", "passthrough",
                                    "-pix_fmt", "rgb24", "-f", "rawvideo", "pipe:1"])
     for frame in np.frombuffer(raw, np.uint8).reshape(50, 720, 1280, 3):
-        yield motion(frame.astype(np.int16).transpose(2, 0, 1), 337, 631, 440)
+        yield motion(frame.astype(np.int16).transpose(2, 0, 1), center, floor, height)
 
 
 def check_bursts(samples, errors, reference, directory):
@@ -232,12 +263,13 @@ def check_bursts(samples, errors, reference, directory):
                        "上方翻卷亮芯占比", "足下红蓝差", "头顶内侧亮芯占比",
                        "腰部芯宽/H", "翻卷处芯宽/H", "顶端芯宽/H", "膝外金色占比", "肘外金色占比",
                        "焰根金色宽度/H", "踝外金色宽度/H", "左肩后金色占比",
-                       "右手侧金色占比", "右臂侧金色占比", "右发侧金色占比"]
+                       "右手侧金色占比", "右臂侧金色占比", "右发侧金色占比",
+                       "左侧暖光覆盖", "右侧暖光覆盖", "左侧外焰高度占比", "右侧外焰高度占比"]
             writer.writerow(["原片帧", "原片秒", "实机帧", "实机秒"] +
                             [name + label for label in labels for name in ("原片", "实机")])
             for i, (src, game) in enumerate(zip(source, samples)):
-                values = zip((*src[:4], *src.belt.flat, *src.details),
-                             (*game[:4], *game.belt.flat, *game.details))
+                values = zip((*src[:4], *src.belt.flat, *src.details, *src.area, *src.extent),
+                             (*game[:4], *game.belt.flat, *game.details, *game.area, *game.extent))
                 writer.writerow([695+i, round((695+i)/30, 4), 60+i, round((60+i)/30, 4)] +
                                 [round(v, 4) for pair in values for v in pair])
         print(f"ZERO outward {source[5].reach-source[2].reach:.3f} H, "
@@ -260,6 +292,13 @@ def compare_shot(directory, reference, flow=None):
         "-map", "[out]", "-frames:v", "50", "-fps_mode", "passthrough", "-an",
         "-c:v", "libx264", "-crf", "14", "-pix_fmt", "yuv420p", "-movflags", "+faststart", str(out)
     ], check=True)
+    # Verify what the player actually shows. Chroma subsampling can wipe
+    # out the initial small jet against the bright background.
+    encoded = list(video_bursts(out, "crop=1280:720:1280:0", 325, 545, 350))
+    errors = []
+    check_flanks(encoded, errors, "141 MP4")
+    if errors:
+        raise ValueError(", ".join(errors))
     player = out.with_suffix(".html")
     if player.is_symlink():
         raise ValueError("Expected a local comparison page")

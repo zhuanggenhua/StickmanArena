@@ -190,7 +190,7 @@ const BACK_SHOULDER := [Vector2(670.5,1.), Vector2(677.,.68), Vector2(685.,.86),
 	Vector2(693.,.66), Vector2(705.,.91), Vector2(713.,.24), Vector2(717.65,.68),
 	Vector2(721.,.61), Vector2(729.,1.), Vector2(734.,.29), Vector2(742.,1.)]
 const FRONT_SHOULDER := [Vector2(671.,.84), Vector2(681.,.56), Vector2(688.,1.),
-	Vector2(693.,.63), Vector2(701.,.55), Vector2(712.,1.), Vector2(716.37,.42),
+	Vector2(693.,.63), Vector2(701.,.55), Vector2(712.,1.06), Vector2(716.37,.42),
 	Vector2(723.,.27), Vector2(729.44,.48), Vector2(737.,.31), Vector2(742.,.93)]
 const HIGH_HOOKS := [Vector2(694.,.7),Vector2(740.,.8)]
 
@@ -202,8 +202,8 @@ const HIGH_HOOKS := [Vector2(694.,.7),Vector2(740.,.8)]
 # As for shoulder keys, x is onset and y is launch strength.
 const LEFT_MID := [Vector2(670.5,1.), Vector2(675.,.55), Vector2(681.,.73),
 	Vector2(685.,1.), Vector2(689.,.61), Vector2(692.15,.74), Vector2(697.,1.),
-	Vector2(701.5,1.), Vector2(706.,.54), Vector2(710.5,1.), Vector2(714.5,.7),
-	Vector2(719.,1.), Vector2(723.7,.82), Vector2(728.2,1.), Vector2(733.15,.54),
+	Vector2(701.5,1.), Vector2(706.,.74), Vector2(710.5,.87), Vector2(714.5,.7),
+	Vector2(719.,.86), Vector2(723.7,.91), Vector2(728.2,.89), Vector2(733.15,.68),
 	Vector2(736.5,.77), Vector2(741.3,.49)]
 const RIGHT_MID := [Vector2(670.5,.9), Vector2(674.,.72), Vector2(679.,1.),
 	Vector2(682.,.63), Vector2(686.75,.74), Vector2(691.55,.64), Vector2(694.72,.96),
@@ -221,9 +221,15 @@ const LOW := [
 const MID := [
 	Vector3(.17,.063,.028), Vector3(.228,.060,.037), Vector3(.272,.054,.048)
 ]
+# Diffuse spray between accents. Its lower path keeps the shoulder clear.
+const REAR_LOW_FOLLOW := [Vector2(696.,.68), Vector2(706.86,.68),
+	Vector2(725.32,.62), Vector2(731.22,.58)]
+const FORWARD_LOW_FOLLOW := [Vector2(699.45,.47), Vector2(711.83,.38), Vector2(718.56,.74)]
+const SPRAY := [Vector3(.193,.066,.030),Vector3(.239,.066,.040)]
+const HIGH_PHASE := [0.,.34,.66]
 const HIGH := [
-	Vector3(.308,.046,.061), Vector3(.326,.032,.068),
-	Vector3(.340,.030,.069)
+	Vector3(.308,.049,.061), Vector3(.326,.044,.066),
+	Vector3(.340,.039,.069)
 ]
 # One shoulder launch carries both the main fold and its delayed fork.
 const SHOULDER := [Vector3(.305,.057,.055)]
@@ -232,6 +238,7 @@ const SHOT_OFFSET := 635.
 static var _spray: ArrayMesh
 
 
+# COLOR.r distinguishes the softer spray from the bright shoots.
 # UV2 stores the emission key and signed strength (negative for shoulder).
 # The vertex shader reconstructs flight directly from the battle clock,
 # so a seek cannot respawn expired particles or cut the preceding wave.
@@ -243,11 +250,28 @@ func _plumes() -> ArrayMesh:
 		for key: float in REAR_LAUNCHES if side < 0 else FORWARD_LAUNCHES:
 			# Leave the elbow visible while the late fork is uncurling.
 			var ankle_only: bool = side < 0 and (key == 729. or key == 704.5)
-			_emit(surface,side,key,1.,LOW.slice(0,1) if ankle_only else LOW)
-		for key: Vector2 in LEFT_MID if side < 0 else RIGHT_MID:
+			# Pull back the low flash under the punch and the double release.
+			var attenuate: bool = (side < 0 and key == 717.65) or (side > 0 and key == 709.85)
+			_emit(surface,side,key,.82 if attenuate else 1.,LOW.slice(0,1) if ankle_only else LOW)
+		# Short low releases in the pauses beneath the shoulder.
+		for key: Vector2 in REAR_LOW_FOLLOW if side < 0 else FORWARD_LOW_FOLLOW:
+			_emit(surface,side,key.x,key.y,LOW.slice(1))
+		var spray_strength := .41 if side < 0 else .23
+		var mid := LEFT_MID if side < 0 else RIGHT_MID
+		for i in mid.size():
+			var key: Vector2 = mid[i]
+			var gap: float = mid[i+1].x-key.x if i+1 < mid.size() else 4.5
 			_emit(surface,side,key.x,key.y,MID)
-		for key: float in LEFT_HIGH if side < 0 else RIGHT_HIGH:
-			_emit(surface,side,key,1.,HIGH)
+			# Softer jets leave in the interval before the next accent.
+			var count := ceili(gap/2.05)
+			for j in range(1,count):
+				_emit(surface,side,key.x+gap*j/count,spray_strength,SPRAY,true)
+		var high := LEFT_HIGH if side < 0 else RIGHT_HIGH
+		for i in high.size():
+			var gap: float = high[i+1]-high[i] if i+1 < high.size() else 5.5
+			# Start each crest separately so they do not clear the top together.
+			for j in HIGH.size():
+				_emit(surface,side,high[i]+gap*HIGH_PHASE[j],.80,[HIGH[j]])
 		for key: Vector2 in BACK_SHOULDER if side < 0 else FRONT_SHOULDER:
 			_emit(surface,side,key.x,-key.y,SHOULDER)
 	for key: Vector2 in HIGH_HOOKS:
@@ -256,7 +280,8 @@ func _plumes() -> ArrayMesh:
 	return _spray
 
 
-func _emit(surface: SurfaceTool, side: float, start: float, strength: float, fan: Array) -> void:
+func _emit(surface: SurfaceTool, side: float, start: float, strength: float, fan: Array, soft := false) -> void:
+	surface.set_color(Color.WHITE if soft else Color.BLACK)
 	for p: Vector3 in fan:
 		for uv: Vector2 in [Vector2.ZERO,Vector2.RIGHT,Vector2.ONE,Vector2.ZERO,Vector2.ONE,Vector2.DOWN]:
 			surface.set_uv(uv)
