@@ -275,6 +275,9 @@ def compare_shot(directory, reference, flow=None):
     parts = ("boots", "belt", "wake", "outer", "sparks", "ground")
     if all((layers / f"{part}-{n:03}.png").is_file() for n in (76, 95, 96, 97) for part in parts):
         template = template.replace('id="diagnostic" hidden', 'id="diagnostic"')
+    tongues = directory.parent / "flame-tongue"
+    if all((tongues / f"{part}-{n:03}.png").is_file() for part in ("shoulder", "hand") for n in range(12)):
+        template = template.replace('id="tongue" hidden', 'id="tongue"')
     if flow:
         # Two full viewports, no crossfade or duplicated frames. Replay at
         # a reduced rate in the player to inspect the very short impulse.
@@ -353,6 +356,60 @@ def exposure(directory, tick):
         (boots > 225).mean(axis=(1, 2)),
         motion(rgb, center, floor, height),
     )
+
+
+def check_tongue(folder):
+    """One emission on the actual figure. Check the two tips separately."""
+    def sample(stem, x0, x1, cuts):
+        counts = []
+        outside = []
+        for tick in range(12):
+            with Image.open(folder / f"{stem}-{tick:03d}.png") as shot:
+                if shot.size != (1280, 720):
+                    raise ValueError("Expected a full tongue capture")
+                rgb = np.asarray(shot.convert("RGB"), dtype=np.int16).transpose(2, 0, 1)
+            r, g, b = rgb
+            if tick == 0:
+                unlit = r
+            lit = (r > 229) & (g > 153) & (r-b > 65) & (r-unlit > 31)
+            counts.append([lit[y0:y1, x0:x1].sum() for y0, y1 in zip(cuts, cuts[1:])])
+            if tick == 2 and stem == "hand":
+                # At F714 a single tapered tail slants back to the wrist.
+                # Two long vertical legs would give the same total area.
+                top = np.nonzero(lit[390:410, x0:x1])[1]
+                tip = np.nonzero(lit[428:451, x0:x1])[1]
+                if (top.size < 50 or tip.size < 30 or np.median(top)-np.median(tip) < 6
+                        or np.percentile(top, 90)-np.percentile(top, 10) > 26):
+                    raise ValueError("Expected one angled tail at the fist")
+            if tick == 2 and stem == "shoulder":
+                # The arch above the delayed branch must actually open.
+                turn = lit[303:320, 155:240]
+                if min(turn[:, :26].sum(), turn[:, 50:].sum()) < 30 or turn[:, 32:45].sum() > 48:
+                    raise ValueError("Shoulder jet did not fold around a clear gap")
+            # Both tips should move past the elbow before going dark.
+            # Keep the animated hair out of the outer measurement.
+            flank = slice(40, 180) if stem == "shoulder" else slice(470, 610)
+            outside.append(lit[130:335, flank].sum())
+        if max(outside[:2]) > 80 or min(outside[3:5]) < 350 or max(outside[5:]) > 80:
+            raise ValueError(f"Expected {stem} to reach the outside, break up and clear")
+        return np.array(counts)
+
+    # In F730 the first shoulder burst is compact. In F731 a thin high
+    # curl survives while a lower branch opens. F732 lifts that branch.
+    back = sample("shoulder", 115, 251, (215, 294, 366, 466))
+    high, mid, low = back.T
+    if not (mid[1] > 900 and low[1] < .45*mid[1] and
+            high[2] > 130 and low[2] > 1.45*low[1] and mid[2] < .6*mid[1] and
+            mid[3] > 320 and low[3] < .42*low[2]):
+        raise ValueError("Expected a high curl and a delayed lower tip behind the elbow")
+    # The other jet starts low, leaves the fist clear, then fades.
+    hand = sample("hand", 382, 541, (210, 318, 379, 471))
+    if not (hand[1, 2] > 1200 and hand[1, 0] < 120 and
+            hand[2, 1] > 480 and hand[2, 2] < .32*hand[1, 2]):
+        raise ValueError("Expected the near flame to peel up from the fist")
+    if max(back[5:].sum(1).max(), hand[5:].sum(1).max()) > 180:
+        raise ValueError("An isolated jet lingered after its release")
+    print("141 single shoulder fork and hand curl OK")
 
 
 def check_outflow(directory):
@@ -478,6 +535,8 @@ if __name__ == "__main__":
     parser.add_argument("--pose", action="store_true", help="Use the reduced pose-mode frame selection")
     parser.add_argument("--reference", type=Path, help="Compare the selected power-zero.mp4 and log all 50 frame pairs")
     parser.add_argument("--compare", action="store_true", help="Also render 141-pair.mp4 at original speed")
+    parser.add_argument("--tongue", type=Path, metavar="DIRECTORY",
+                        help="Inspect the isolated shoulder fork and rising hand jet")
     parser.add_argument("--flow", type=Path, metavar="DIRECTORY",
                         help="Also check volume-only empty, impulse and cutoff frames at 30 Hz")
     args = parser.parse_args()
@@ -485,6 +544,8 @@ if __name__ == "__main__":
         parser.error("--compare requires --reference")
     if args.reference and args.pose:
         parser.error("Motion comparison needs the full flame capture")
+    if args.tongue:
+        check_tongue(args.tongue)
     if args.flow:
         check_outflow(args.flow)
     check(args.directory, args.pose, args.reference)

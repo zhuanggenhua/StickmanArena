@@ -27,12 +27,47 @@ vec2 particle_uv(vec2 uv) {
 	return vec2(4.9*uv.x-3.9,2.*uv.y-1.);
 }
 
+// Offset from a moving tip in local body coordinates.
+vec2 hook_uv(vec2 uv) {
+	return uv*vec2(.42,.514)-vec2(.232,.346);
+}
+
+vec2 jet_tip(float age,float back,float seed) {
+	float snap = smoothstep(.0,1.17,age);
+	float reach = .063+.053*age+.041*snap-.0038*age*age;
+	float lift = .185+.079*age-.003*age*age+.034*snap;
+	reach += (.105-.075*back)*smoothstep(2.,4.35,age);
+	return vec2(reach+.033*back*snap,lift+back*(.101-.013*age)+.02*(seed-.5));
+}
+
 void vertex() {
 	float t = seconds-gain_time;
 	fade = 1.;
 	local = VERTEX;
 	plume = vec4(0.);
-	if (pass_id==4) {
+	if (pass_id==4 && UV2.y<0.) {
+		float launch = UV2.x;
+		float age = seconds*30.-launch;
+		float side = sign(VERTEX.x);
+		float back = 1.-step(0.,side);
+		float seed = fract(launch*.381966+.27*side);
+		if (launch<emission_window.x || launch>emission_window.y || age<=0. || age>=5.6) {
+			VERTEX = vec3(0.);
+		} else {
+			// A single local patch follows the leading tip. The trailing
+			// branch is free to separate within it without stretching the tip.
+			vec2 head = jet_tip(age,back,seed);
+			vec2 scale = vec2(.76+.19*back,.944+.036*back)*(.82+.18*abs(UV2.y));
+			vec2 p = head+hook_uv(UV)*scale;
+			float low = (1.-back)*(1.-step(.35,VERTEX.z));
+			p.y += VERTEX.z-.305-low*(.055-.029*smoothstep(1.,2.25,age));
+			p.x += .018*back-.024*low*(1.-smoothstep(1.,2.,age));
+			VERTEX = vec3(facing*side*p.x,p.y,-.048-.037*seed);
+			local = VERTEX;
+			plume = vec4(seed,age,back,-3.);
+			fade = -UV2.y;
+		}
+	} else if (pass_id==4) {
 		// Particle data: signed horizontal speed, lift, birth height.
 		// Only a living particle has any area, including during seeks.
 		float side = sign(VERTEX.x);
@@ -40,11 +75,9 @@ void vertex() {
 		float key = fract(.381966*launch+.218*side);
 		float seed = fract(key*.61+VERTEX.z*17.31+VERTEX.y*22.65);
 		float foot = 1.-smoothstep(.032,.125,VERTEX.z);
-		float lift = smoothstep(.093,.196,VERTEX.z);
-		float shoulder = 1.-step(0.,UV2.y);
-		float delay = .33*seed+(.39+.51*key)*lift*(1.-shoulder);
+		float delay = .54*seed;
 		float age = seconds*30.-launch-delay;
-		float life = 8.72+1.54*seed;
+		float life = 9.39+1.73*seed;
 		if (launch<emission_window.x || launch>emission_window.y || age<=0. || age>=life) {
 			VERTEX = vec3(0.);
 		} else {
@@ -53,35 +86,29 @@ void vertex() {
 			// Integrate drag, then lift the crest and roll the fastest
 			// tongues back. The leading edge keeps travelling as it erodes.
 			float kick = smoothstep(.18,2.96,age);
-			float drift = (1.-exp(-.186*age))/.186*mix(.66,1.,max(.64*shoulder,kick));
-			float speed = mix(1.163+.219*key+.113*(seed-.5),1.42,shoulder);
-			// The near hand leads. On the far side the jet has to clear
-			// the wider silhouette of the hair before it turns upward.
-			float back_side = 1.-step(0.,side);
-			float rear = shoulder*back_side;
-			float push = .069*rear*smoothstep(0.,1.08,age)*smoothstep(.179,.258,VERTEX.z)*(1.-smoothstep(1.,4.,age));
-			speed += back_side*(.27*shoulder+.264*lift*(1.-shoulder)*smoothstep(1.,4.,age));
-			float x = .055+.011*shoulder+push+abs(VERTEX.x)*drift*speed-.00064*age*age*high;
-			float y = VERTEX.z+.024*rear+VERTEX.y*age*(.933+.162*seed)-.00056*age*age*high+.00044*age*age;
+			float drift = (1.-exp(-.186*age))/.186*mix(.68,1.,kick);
+			float speed = 1.22+.142*key+.082*(seed-.5)+.125*(1.-step(0.,side))*(1.-foot);
+			float x = .055+abs(VERTEX.x)*drift*speed-.00054*age*age*high;
+			float y = VERTEX.z+VERTEX.y*age*(.912+.182*seed)-.00053*age*age*high+.00042*age*age;
 			float z = -.126+(.031+.079*spread)*sin(31.1*key+VERTEX.z*9.35);
 			vec2 size = vec2(.036+.064*spread,.069+.107*spread)*(.89+.21*seed);
 			size *= 1.+.26*high;
-			size *= 1.+.16*smoothstep(.55,.72,y);
-			size.y *= 1.+.27*smoothstep(.56,.76,y);
-			size.x *= 1.-.18*shoulder;
+			size *= 1.+.07*smoothstep(.55,.72,y);
+			size.y *= 1.+.13*smoothstep(.56,.76,y);
+			size.x *= mix(.71,1.015,smoothstep(1.6,5.7,age))*(.94-.07*foot);
+			size.y *= mix(.74,1.09,smoothstep(1.,4.,age));
 			size *= 1.+.38*(1.-smoothstep(.035,.079,VERTEX.z));
 			vec2 p = particle_uv(UV);
-			float roll = smoothstep(.54,.79,y);
-			float angle = (.31-.51*high)*spread-1.07*roll;
+			float roll = smoothstep(.56,.806,y);
+			float angle = (.29-.51*high+.21*(key-.41))*spread-1.036*roll;
 			vec2 delta = mat2(vec2(cos(angle),-sin(angle)),vec2(sin(angle),cos(angle)))*(p*size);
 			x += delta.x;
 			y += delta.y;
 			VERTEX = vec3(facing*side*x,y,z+.044*p.x*(key-.5));
 			local = VERTEX;
-			plume = vec4(seed,age,age/life,high-2.*shoulder);
-
-			fade = abs(UV2.y)*(1.-.73*foot*(1.-smoothstep(1.2,3.6,age)));
-			fade *= smoothstep(.0,mix(.65,.56,shoulder),age)*(1.-smoothstep(.59,1.,age/life));
+			plume = vec4(seed,age,age/life,high);
+			fade = UV2.y*(1.-.73*foot*(1.-smoothstep(1.2,3.6,age)));
+			fade *= smoothstep(0.,.65,age)*(1.-smoothstep(.624,1.,age/life));
 		}
 	} else if (pass_id==3) {
 		float u = fract(VERTEX.y+seconds*(1.37+UV2.x*1.55));
@@ -107,8 +134,7 @@ vec4 flame(vec2 uv,vec4 jet) {
 	float seed = jet.x;
 	float age = jet.y;
 	float progress = jet.z;
-	float shoulder = 1.-step(0.,jet.w);
-	float high = jet.w+2.*shoulder;
+	float high = jet.w;
 	vec2 flow = vec2(p.x-(.86-.77*high)*p.y,p.y);
 	float grain = texture(field,vec2(seed,.47*seed)+flow*vec2(.68,.55)-vec2(.04,.099)*age).r;
 	float curl = texture(field,vec2(.17,seed)+p*vec2(.38,.36)-vec2(.038,.061)*age).r;
@@ -117,24 +143,113 @@ vec4 flame(vec2 uv,vec4 jet) {
 	float split = smoothstep(.49,.97,progress);
 	// Unequal forks on the leading side, swept along the moving front.
 	float spike = pow(smoothstep(.29,.84,comb),2.)*smoothstep(.12,.55,progress);
-	float u = p.x-.32*spike-.064*sin(5.33*p.y+5.*seed-.42*age)-rough;
+	float u = p.x-(.33+.07*seed)*spike-.064*sin(5.33*p.y+5.*seed-.42*age)-rough;
 	float v = p.y-.16*(grain-.5)-.28*(comb-.5)-.12*spike;
 	float tip = .48*max(0.,v)+.22*max(0.,-v);
 	float head = 1.-length(vec2((u+.03)*mix(1.86,3.13,smoothstep(-.46,.31,u)),v*1.24));
 	head -= tip+split*(.68-.72*grain+.55*max(-u,0.));
-	float density = smoothstep(-.36,.72,head);
-	float burn = smoothstep(.014,.57,head+.11*comb)*(.38+.62*smoothstep(1.12,4.65,age));
+	float density = smoothstep(-.59,.85,head);
+	float burn = smoothstep(-.226,.61,head+.093*comb)*(.38+.62*smoothstep(1.12,4.65,age));
 	float haze = max(0.,1.-length(vec2(p.x+.13,p.y)))*(.84+.24*grain);
 	float bounds = 1.-smoothstep(.77,1.,max(abs(p.x),abs(p.y)));
-	float flare = .169+.85*smoothstep(2.18,5.41,age);
-	flare += mix(.59,1.,shoulder)*(1.-smoothstep(1.16,3.27,age));
-	float cover = (density*.811+.31*haze)*bounds*flare;
+	float flare = .123+.752*smoothstep(2.11+.95*seed,4.57+.89*seed,age);
+	flare += .38*(1.-smoothstep(.99,2.91,age));
+	float cover = (density*.738+.417*haze)*bounds*flare;
 	// The soft wake is drawn behind this moving head and shares its
 	// lifetime. It cannot stay behind when the particle breaks up.
 	float trail = 1.-smoothstep(.0,1.,length(vec2((p.x+1.55)/2.35,p.y)));
-	float warmth = .177*trail*(.78+.42*grain)*smoothstep(1.,3.68,age)*(1.-smoothstep(.41,.68,progress));
-	vec3 color = mix(vec3(1.29,.658,.076),vec3(1.172,1.037,.579),burn);
-	return vec4(color*cover+vec3(1.07,.57,.14)*warmth,cover*.953+warmth*.91);
+	float warmth = .252*trail*(.78+.42*grain)*smoothstep(1.,3.68,age)*(1.-smoothstep(.51,.74,progress));
+	vec3 color = mix(vec3(1.27,.666,.116),vec3(1.167,1.026,.573),burn);
+	return vec4(color*cover+vec3(1.05,.49,.055)*warmth,cover*.953+warmth*.91);
+}
+
+// Variable-width strokes follow the two lips of the rolling flame.
+// The outside lip peels off later than the filament towards the body.
+float taper(vec2 p, vec2 a, vec2 b, float base, float tip) {
+	vec2 axis = b-a;
+	float u = clamp(dot(p-a,axis)/dot(axis,axis),0.,1.);
+	return length(p-a-u*axis)-mix(base,tip,u);
+}
+
+vec2 hook(vec2 point,float age,float back,float seed,float bud) {
+	if (age<=0. || age>=4.2) return vec2(0.);
+	float open = smoothstep(.83,2.07,age);
+	float burn = smoothstep(1.53,3.89,age);
+	vec2 p = point/(.105-.012*bud);
+	float line = texture(wisps,vec2(.33*p.x+seed,p.y*.18-.14*age)).r;
+	float grain = texture(field,p*vec2(.53,.34)+vec2(seed,-age*.155)).r;
+	float rip = .103*(line-.5)+.119*(grain-.5);
+	p.x += .029*sin(4.6*p.y+3.4*seed+.68*age)+rip;
+	p.y += .038*sin(5.1*p.x-seed-age)+.071*(grain-.5);
+	float thickness = (.87-.583*open-.213*burn)*(1.-.14*bud);
+	float fold = smoothstep(.74,2.14,age);
+	vec2 root = vec2(-1.03+.05*back-.21*bud,-1.57+.19*back+.52*open-.22*bud);
+	// The fist jet wraps behind the wrist. As it opens the inner
+	// point lifts first, leaving a longer diagonal on the outer lip.
+	float wrist = 1.-back;
+	root += wrist*vec2(-.043*open,-.138+.792*open);
+	root -= back*(1.-open)*vec2(.225,.151);
+	vec2 spine = vec2(-.45-.24*fold,-.76+.28*open);
+	vec2 bridge = vec2(-.255-.054*bud,-.32+.17*open);
+	vec2 peak = vec2(.116-.23*fold,.155-.245*fold);
+	vec2 bend = vec2(.022+.124*fold,-.482+.08*open);
+	vec2 tail = vec2(-.29+.29*open,-1.17+.18*open)-wrist*open*vec2(.604,1.161);
+	peak += vec2(.088,.213)*open*(wrist+.5*bud);
+	vec2 stem = mix(root,spine,.54)+vec2(-.09+.174*back*(1.-open),-.05);
+	float stem_width = .112*thickness+.021*(1.-back)*open;
+	// Keep a wedge of hot gas at the turn after the stem has thinned.
+	float lip = thickness+(.232+.188*bud+.108*wrist)*open*(1.-burn);
+	float d = taper(p,root,stem,.004,stem_width);
+	if (wrist>.5 && age<2.07) {
+		vec2 heel = mix(root,stem,.435);
+		d = min(d,taper(p,heel,root+vec2(-.31,.71),.177*thickness,.002)+.37*open);
+	}
+	d = min(d,taper(p,stem,spine,stem_width,.29*thickness));
+	d = min(d,taper(p,spine,bridge,.29*thickness,.321*lip));
+	d = min(d,taper(p,bridge,peak,.311*lip,.008));
+	d = min(d,taper(p,bridge,bend,.265*lip,.166*lip));
+	d = min(d,taper(p,bend,tail,.166*lip,.004));
+	// Unequal secondary points grow out of the hot core, then dissolve.
+	vec2 chip = vec2(.183+.07*seed-.21*open,-.214-.56*open);
+	d = min(d,taper(p,bend,chip,.149*lip,.0));
+	d = min(d,taper(p,spine,vec2(-.76,-.51-.14*open),.224*thickness,.0));
+	float core = 1.-smoothstep(-.082,.099,d);
+	float warm = 1.-smoothstep(-.073,.226,d);
+	float life = smoothstep(.01,.69,age)*(1.-smoothstep(1.28,3.72,age));
+	float torn = smoothstep(-.25,.18,grain+.32*line-burn*.93);
+	return vec2(core,warm)*life*torn;
+}
+
+vec4 folded_jet(vec2 uv,vec4 jet) {
+	float seed = jet.x;
+	float age = jet.y;
+	float back = jet.z;
+	vec2 p = hook_uv(uv);
+	vec2 hot = hook(p,age,back,seed,0.);
+	float late = age-(1.05+.21*seed);
+	vec2 split = jet_tip(age,back,seed)-jet_tip(max(0.,late),back,seed);
+	split += vec2(.002,.052+.006*back);
+	if (back > .5) hot = max(hot,hook(p+split,late,back,1.-seed,1.));
+	// On leaving the hook the leading lip blows open, carrying the
+	// same crest out into the larger rising wave. No world-space rim.
+	if (age>2. && age<5.) {
+		float spread = smoothstep(2.,4.42,age);
+		vec2 q = p+vec2(.017,.018+.017*spread);
+		q.x -= (.62-.15*back)*q.y;
+		q /= mix(vec2(.026,.04),vec2(.087,.118),spread);
+		float grain = texture(field,q*vec2(.45,.298)+vec2(seed,-.116*age)).r;
+		float comb = texture(wisps,vec2(.29*q.x+seed,q.y*.356-.17*age)).r;
+		float torn = .58*(grain-.5)+.48*(comb-.5);
+		float gas = 1.-length(q*vec2(1.,.82))+torn-.21*abs(q.y);
+		gas -= 1.02*smoothstep(3.18,5.,age)*(1.2-grain);
+		vec2 veil = smoothstep(vec2(-.32,-.62),vec2(.58,.28),vec2(gas));
+		hot = max(hot,veil*pulse(age,2.,3.28,5.)*.61);
+	}
+	float flare = max(pulse(age,0.,1.,3.28),.75*back*pulse(late,0.,1.,3.11));
+	float air = .22*flare*exp(-31.*length(p+vec2(.022,.053)));
+	vec3 gold = mix(vec3(1.23,.566,.045),vec3(1.32,1.059,.196),hot.x);
+	float density = .66*hot.x+.337*hot.y+air;
+	return vec4(gold*density,.91*density);
 }
 
 void fragment() {
@@ -163,7 +278,7 @@ void fragment() {
 		rgb = hot*edge*(.96+.065*blast);
 		alpha = edge*.82;
 	} else if(pass_id==4) {
-		vec4 volume = flame(UV,plume)*fade*smoothstep(-.012,.063,t)*smoothstep(.0,.035,local.y);
+		vec4 volume = (plume.w < -2.5 ? folded_jet(UV,plume) : flame(UV,plume))*fade*(1.+.18*blast)*smoothstep(-.012,.063,t)*smoothstep(.0,.035,local.y);
 		rgb = volume.rgb;
 		alpha = volume.a;
 	} else {

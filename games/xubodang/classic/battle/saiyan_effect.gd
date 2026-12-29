@@ -187,27 +187,36 @@ const FORWARD_BOOT := [670.,675.5,679.,684.,690.,694.6,710.6,715.4,718.85,720.82
 # F695–744 follows the shot. Earlier keys accompany our own lead-in.
 # Strength is independent of the simultaneous flame at the knees.
 const BACK_SHOULDER := [Vector2(670.5,1.), Vector2(677.,.68), Vector2(685.,.86),
-	Vector2(693.,.74), Vector2(705.,.91), Vector2(713.,.57), Vector2(717.65,1.),
-	Vector2(721.,.61), Vector2(729.,1.), Vector2(734.,.68), Vector2(742.,1.)]
+	Vector2(693.,.43), Vector2(705.,.91), Vector2(713.,.24), Vector2(717.65,.68),
+	Vector2(721.,.61), Vector2(729.,1.), Vector2(734.,.29), Vector2(742.,1.)]
 const FRONT_SHOULDER := [Vector2(671.,.84), Vector2(681.,.56), Vector2(688.,1.),
-	Vector2(693.,.8), Vector2(701.,.55), Vector2(712.,1.), Vector2(716.,.86),
-	Vector2(723.,.62), Vector2(729.,.85), Vector2(737.,.63), Vector2(741.,.94)]
+	Vector2(693.,.32), Vector2(701.,.55), Vector2(712.,1.), Vector2(716.37,.42),
+	Vector2(723.,.27), Vector2(729.44,.48), Vector2(737.,.31), Vector2(742.,.93)]
+const HIGH_HOOKS := [Vector2(694.,.7),Vector2(740.,.8)]
 
 
-# Each row is a source on the body, then outward and upward velocity.
-# A release throws a fan, from the calves through the shoulders. Extra
-# shoulder puffs use the same trajectories with a narrower launch region.
-const FAN := [
+# The low jets, the fold passing the elbow, and the crest have different
+# departure times. One ankle pulse never fills the whole height of a flank.
+const LEFT_MID := [670.5,675.,681.,685.,689.,693.,697.,701.5,706.,710.5,714.5,719.,724.15,727.55,732.6,737.,741.3]
+const RIGHT_MID := [670.5,674.,679.,682.,686.75,693.,698.4,702.,705.5,711.5,715.25,721.,725.,730.,734.5,739.,743.]
+const LEFT_HIGH := [670.5,674.,679.,684.,688.,693.,698.,702.5,707.,711.,716.,720.5,723.5,728.,732.5,737.,741.]
+const RIGHT_HIGH := [670.5,676.,681.,684.,687.,693.,697.,700.5,704.,707.5,712.36,717.5,721.5,724.8,730.7,735.6,740.]
+# Source height, outward speed and lift. Only the shoulder patch draws
+# a short hooked tongue. The other groups carry the larger travelling wake.
+const LOW := [
 	Vector3(.023,.048,.005), Vector3(.075,.056,.013),
-	Vector3(.131,.061,.019), Vector3(.186,.063,.028),
-	Vector3(.232,.060,.037), Vector3(.279,.054,.050),
+	Vector3(.131,.061,.019)
+]
+const MID := [
+	Vector3(.17,.063,.028), Vector3(.228,.060,.037), Vector3(.272,.054,.048)
+]
+const HIGH := [
 	Vector3(.308,.046,.061), Vector3(.326,.032,.068),
 	Vector3(.340,.030,.069)
 ]
-const SHOULDER := [
-	Vector3(.182,.057,.026), Vector3(.236,.055,.041),
-	Vector3(.292,.047,.056), Vector3(.309,.036,.064)
-]
+# One shoulder launch carries both the main fold and its delayed fork.
+const SHOULDER := [Vector3(.305,.057,.055)]
+const HIGH_HOOK := [Vector3(.382,.057,.055)]
 const SHOT_OFFSET := 635.
 static var _spray: ArrayMesh
 
@@ -221,12 +230,17 @@ func _plumes() -> ArrayMesh:
 	surface.begin(Mesh.PRIMITIVE_TRIANGLES)
 	for side in [-1.,1.]:
 		for key: float in REAR_LAUNCHES if side < 0 else FORWARD_LAUNCHES:
-			# Two quick low jets precede the hand burst at F713 and
-			# the break at F720. Do not re-fire the shoulders with them.
-			var low: bool = side > 0 and (key == 709.85 or key == 715.35)
-			_emit(surface,side,key,1.,FAN.slice(0,3) if low else FAN)
+			# Leave the elbow visible while the late fork is uncurling.
+			var ankle_only: bool = side < 0 and (key == 729. or key == 704.5)
+			_emit(surface,side,key,1.,LOW.slice(0,1) if ankle_only else LOW)
+		for key: float in LEFT_MID if side < 0 else RIGHT_MID:
+			_emit(surface,side,key,1.,MID)
+		for key: float in LEFT_HIGH if side < 0 else RIGHT_HIGH:
+			_emit(surface,side,key,1.,HIGH)
 		for key: Vector2 in BACK_SHOULDER if side < 0 else FRONT_SHOULDER:
 			_emit(surface,side,key.x,-key.y,SHOULDER)
+	for key: Vector2 in HIGH_HOOKS:
+		_emit(surface,1.,key.x,-key.y,HIGH_HOOK)
 	_spray = surface.commit()
 	return _spray
 

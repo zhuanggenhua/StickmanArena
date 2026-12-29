@@ -51,7 +51,7 @@ func _rival() -> String: return "animeMan"
 
 func _matches() -> Array:
 	if mode == "orbit": return [[["141","141"]]]
-	if mode in ["pose","burst","layers","flow"]: return [[["141","003"]]]
+	if mode in ["pose","burst","layers","flow","tongue"]: return [[["141","003"]]]
 	if mode == "flame": return [[["141","003"]],[["141","113"]],[["141","141"]]]
 	var fights := [
 		[["141","003"]], [["141","113"],["123","003"]],
@@ -87,6 +87,9 @@ func _record(left: String, right: String) -> bool:
 	row.frames = ceili(clock.display_for(clock.duration)*30.0-1e-6)
 	records.append(row)
 	if mode == "logic": _verify(key,keys)
+	if mode == "tongue":
+		await _capture_tongue()
+		return await _reset()
 	if mode == "flow":
 		await _capture_flow()
 		return await _reset()
@@ -105,6 +108,30 @@ func _record(left: String, right: String) -> bool:
 			for step in 2: await RenderingServer.frame_post_draw
 			_check(root.get_texture().get_image().save_png(dest.path_join("%s-%03d.png"%[key,i]))==OK,"capture")
 	return await _reset()
+
+
+# Render one real launch with no overlapping plumes or foreground fire.
+# Rebuild just its mesh, leaving the actor, shader, projection and clock intact.
+func _capture_tongue() -> void:
+	for side in [-1.,1.]:
+		var launch := 729. if side < 0 else 712.
+		var name := "shoulder" if side < 0 else "hand"
+		clock.seek_display(76./30.)
+		var fx: Node3D = arena._native.visuals[0].effect
+		var sheet: MeshInstance3D = fx._nodes[4]
+		var original := sheet.mesh
+		var surface := SurfaceTool.new()
+		surface.begin(Mesh.PRIMITIVE_TRIANGLES)
+		fx._emit(surface,side,launch,-1.,fx.SHOULDER)
+		sheet.mesh = surface.commit()
+		for tick in 12:
+			clock.seek_display((launch+tick-fx.SHOT_OFFSET)/30.)
+			for i in fx._nodes.size(): fx._nodes[i].visible = i == 4
+			for step in 3: await RenderingServer.frame_post_draw
+			var path := dest.path_join("%s-%03d.png"%[name,tick])
+			_check(root.get_texture().get_image().save_png(path)==OK,"single flame capture")
+		sheet.mesh = original
+	clock.seek_display(0.)
 
 
 # Hold camera, figure and exposure fixed. Only the particle launch
