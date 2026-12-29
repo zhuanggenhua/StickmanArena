@@ -238,9 +238,34 @@ func _badge(x: float, y: float, s: String, c: Color) -> void:
 	bevel(Rect2(x-width*.5,y-19,width,26),Color(INK,.96),Color(c,.68),6)
 	text(s,x,y,16,c,true,0,true)
 
+# Carry the targeting line from the live fist/spear socket to each actual
+# recipient. Direction and end point remain tied to the moving world camera.
+func _trace_targets(e: Dictionary) -> void:
+	var t: float = stage.travel_phase
+	var cool: bool = stage.lead.outfit!=&"spartan"
+	var tint := ICE if cool else GOLD
+	var source: Vector3 = stage.release
+	for i: int in e.victims:
+		var target: Vector3 = stage.foes[i].position+Vector3(-.22,.86,0)
+		var arc := clampf(source.distance_to(target)*.065,.16,.8)
+		var edge := PackedVector2Array()
+		var tail := PackedVector2Array()
+		for j: int in 12:
+			var u := lerpf(maxf(0.,t-.38),t,j/11.)
+			var at := source.lerp(target,u)+Vector3.UP*4.*u*(1.-u)*arc
+			var p: Vector2 = stage.screen(at)
+			var dir: Vector2 = (stage.screen(at+target-source+Vector3.UP*4.*(1.-2.*u)*arc)-p).normalized()
+			var width := dir.orthogonal()*j*.24
+			edge.append(p+width)
+			tail.insert(0,p-width)
+		edge.append_array(tail)
+		_cut_shape(edge,Color(tint,.9),Color(INK,.48),1.)
+		var tip := (edge[11]+edge[12])*.5
+		flare(tip,8.,IVORY)
+
 func _cut(g: Game) -> void:
 	var e: Dictionary = stage.chain[stage.current]
-	var card: bool = not e.enemy and stage.action_id in range(7)
+	var card: bool = not e.enemy
 	var offset: float = 32 if card else 0
 	wash(Rect2(0,0,1280,120),Color("08111fe6"),Color(INK,0))
 	wash(Rect2(0,542,1280,178),Color(INK,0),Color("08101ee8"))
@@ -249,6 +274,7 @@ func _cut(g: Game) -> void:
 		bevel(frame.grow(3),INK,BRASS,5)
 		_illustration(stage.lead.outfit,stage.action_id,frame,Color.WHITE)
 	text(stage.title,640+offset,54,25,IVORY,true,3)
+	if stage.travel_phase>0.: _trace_targets(e)
 	if not e.victims.is_empty():
 		for i: int in stage.foes.size():
 			var unit: Actor = stage.foes[i]
@@ -258,7 +284,14 @@ func _cut(g: Game) -> void:
 			var unit: Actor = stage.friends[i]
 			if unit.visible and (stage.shot<=.28 or unit==stage.lead or unit==stage.opponent):
 				_health(stage.screen(unit.position),stage.lives[i],g.members[i].max_hp,ICE)
-	if not e.enemy and not stage.remaining[e.actor].is_empty():
+	for actor: Actor in stage.support:
+		var spot: Vector2 = stage.screen(actor.position)
+		spot.y += 38.-6.*smoothstep(.1,.52,stage.step_time)
+		# Rear clones stand directly above the front rank in projection.
+		if actor not in stage.friends: spot = _anchor(actor)
+		if not e.victims.is_empty(): spot.y += 22.
+		_badge(spot.x,spot.y,stage.support[actor],ICE)
+	if not e.enemy and not stage.remaining[e.actor].is_empty() and stage.support.is_empty():
 		var list: PackedStringArray = []
 		for j: int in stage.remaining[e.actor].size():
 			list.append("影%d  %d气" % [j+1,stage.remaining[e.actor][j]])
@@ -268,8 +301,9 @@ func _cut(g: Game) -> void:
 		var p: Vector2 = stage.screen(impact.at)
 		var life: float = stage.hit
 		var r: float = lerpf(.48,1.0,stage.shot)
-		var color: Color = ICE if stage.action_id == 1 and stage.lead.outfit == &"ninja" else GOLD
-		for j: int in 17:
+		var color: Color = stage.impact_color if impact.amount else ICE
+		var count := 6 if not impact.amount else (10 if stage.impacts.size()>1 else 17)
+		for j: int in count:
 			var v: Vector2 = Vector2.RIGHT.rotated(j*2.4)*r
 			draw_line(p+v*(1-life)*89,p+v*(24+j%6*12+(1-life)*65),Color(color,life),3*life,true)
 		if stage.action_id==1 and stage.lead.outfit == &"ninja":
@@ -279,8 +313,11 @@ func _cut(g: Game) -> void:
 				draw_arc(p+Vector2.RIGHT.rotated(angle)*life*11,27*life,angle,angle+PI*1.4,28,Color("b2faff"),2,true)
 			draw_circle(p,12*life,IVORY)
 		if 38*life*r >= 1.0: flare(p,38*life*r,IVORY)
-		var x: float = clampf(p.x+(82+171*stage.shot)*impact.dir,67,1210)
-		text("−%d"%impact.amount if impact.amount else "抵挡",x,p.y-36-(1-life)*32,28+int(19*stage.shot),color,false,6)
+		var label: Vector2 = p+Vector2((82+171*stage.shot)*impact.dir,-36.)
+		if not e.enemy and e.victims.size()>1:
+			label = intent_anchor(stage.foes.find(impact.unit))
+		var value := "−%d"%impact.amount if impact.amount else "抵挡"
+		text(value,clampf(label.x,67,1210),maxf(110.,label.y-16.*(1.-life)),28+int(19*stage.shot),color,false,5)
 
 func _folio(r: Rect2) -> void:
 	bevel(r,Color("091421fc"),Color("b5ad91"),16)
@@ -348,6 +385,5 @@ func _draw() -> void:
 		_plan(g)
 		_allies(g,targets)
 		_hostile(g,targets)
-		if reading_card(): draw_rect(Rect2(0,0,1280,720),Color(INK,.19))
 		deck(g)
 	if stage.menu: _menu()

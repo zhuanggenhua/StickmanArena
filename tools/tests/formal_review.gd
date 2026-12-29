@@ -423,6 +423,75 @@ func inspect_hud() -> void:
 	print("HUD_COMPLETE")
 	quit()
 
+func inspect_moves() -> void:
+	await scene(4)
+	if movie: begin_movie()
+	for outfit: String in ["ninja","spartan","martial"]:
+		await move(Vector2(640,159))
+		await create_timer(.45).timeout
+		await snap(outfit)
+		match outfit:
+			"ninja":
+				await control(7)
+				await settled()
+				await control(2)
+				await move(person(1))
+				await create_timer(.32).timeout
+				await click(person(1))
+				while stage.busy and stage.travel_phase<.46 and stage.impacts.is_empty(): await process_frame
+				assert(stage.travel_phase>0.)
+				await snap("flight")
+				while stage.busy and stage.impacts.is_empty(): await process_frame
+				assert(stage.impacts.size()==4)
+				await snap("sweep_hit")
+				for k: int in stage.impacts.size():
+					assert(stage.impacts[k].unit==stage.foes[k])
+				assert(stage.floor_mat.get_shader_parameter("contact_count")==4)
+				await settled()
+				assert(stage.floor_mat.get_shader_parameter("flash")==0.)
+				assert(stage.health==[12,15,13,9])
+				await cast_at(0,0)
+			"spartan":
+				await read_card(7,"wall")
+				await control(7)
+				await create_timer(.32).timeout
+				await snap("wall_gain")
+				assert(stage.support.size()==3)
+				await settled()
+				await cast_at(0,1)
+				await control(3)
+				await settled()
+			"martial":
+				await cast_at(2,1)
+				await control(3)
+				await settled()
+				await cast_at(0,1)
+				await control(7)
+				await create_timer(.32).timeout
+				await snap("burst")
+				await settled()
+		await control(Stage.FINISH)
+		await settled()
+	assert(stage.game.round_number==2)
+	for id: int in 3:
+		assert(stage.game.active==id and 5 in stage.game.hand)
+		if id==2: await cast_at(1,1)
+		await read_card(5,"support%d"%id)
+		await control(5)
+		await create_timer(.83 if id==0 else .36).timeout
+		await snap("gain%d"%id)
+		assert(stage.support.size()==[2,3,1][id])
+		await settled()
+		assert(stage.support.is_empty() and stage.travel_phase==0.)
+		assert(stage.remaining[id]==stage.game.clones)
+		if id<2:
+			await control(Stage.FINISH)
+			await settled()
+	assert(stage.game.energy==4)
+	if movie: finish_movie()
+	print("MOVES_COMPLETE")
+	quit()
+
 func run() -> void:
 	dest = OS.get_cmdline_user_args()[0]
 	movie = OS.get_cmdline_user_args().has("movie")
@@ -430,6 +499,9 @@ func run() -> void:
 	root.add_child(stage)
 	stage.resolved.connect(func(_win:bool,_hp:Array[int])->void: results+=1)
 	await create_timer(.8).timeout
+	if OS.get_cmdline_user_args().has("moves"):
+		await inspect_moves()
+		return
 	if OS.get_cmdline_user_args().has("hud"):
 		await inspect_hud()
 		return

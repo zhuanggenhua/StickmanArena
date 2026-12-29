@@ -38,19 +38,6 @@ void fragment() {
 	air += (vec3(.13,.09,.04))*exp(-.011*p.x*p.x);
 	c = mix(c,air,haze);
 	float eclipse = length(p - vec3(0.,2.37,-9.46));
-	if (COLOR.r < .005 && COLOR.b > .92) {
-		float v = clamp(eclipse / 1.166,0.,1.);
-		c = mix(vec3(.31,.38,.49),vec3(1.,.78,.51),pow(v,12.));
-		vec2 delta = p.xy-vec2(0.,2.37);
-		float angle = atan(delta.y,delta.x);
-		float tick = smoothstep(.92,1.,cos(angle*48.+TIME*.32));
-		float dial = exp(-130.*abs(v-.84)) + .36*exp(-160.*abs(v-.79)) + tick*step(.82,v)*step(v,.93);
-		float iris = exp(-2.1*v);
-		float glint = pow(max(cos(4.*angle),0.),22.)*pow(1.-v,6.);
-		vec3 tint = vec3(1.,.86,.51);
-		c += tint*(.27*dial+.18*iris+glint*.82+.13*smoothstep(.43,.97,v)*sin(angle*3.+v*17.+TIME*.6));
-		c += tint*exp(-30.*v);
-	}
 	c += vec3(.76,.62,.34)*smoothstep(1.1,1.19,eclipse)*exp(-max(eclipse-1.2,0.)*1.9)*.63;
 	c += vec3(.35,.36,.41) * smoothstep(1.2,3.,p.y)*smoothstep(4.,7.,-p.z)*.24;
 	float distance_from_gate = length(vec2(p.x,p.z+9.21));
@@ -58,6 +45,18 @@ void fragment() {
 	c += vec3(.31,.235,.16)*along_steps*exp(-.22*distance_from_gate);
 	c *= 1.-.47*smoothstep(2.65,6.3,p.z);
 	c *= 1.-.36*smoothstep(7.2,11.,abs(p.x))*smoothstep(-3.1,.8,p.z);
+	if (!aiming) {
+		// Reflected light on recessed stone, fading out on the sunlit stairs.
+		c += vec3(.16,.17,.17) * (1.-focus) * (1.-smoothstep(.45,1.,c.g));
+	}
+	// The cyan inset from export_shrine.py occludes the light behind the arch.
+	// Keep its centre clear of the haze and reflected light on the stone.
+	if (COLOR.r < .005 && COLOR.b > .92) {
+		float radius = clamp(eclipse / 1.166,0.,1.);
+		vec3 umbra = vec3(.19,.23,.31) + vec3(.048,.055,.07) * radius * radius;
+		vec3 corona = vec3(1.,.88,.65);
+		c = umbra + corona * (.54 * pow(radius,8.) + .70 * smoothstep(.89,.99,radius));
+	}
 	ALBEDO = mix(c,min(c,vec3(1.))*.94,.84)*(1.-.55*focus);
 	if (aiming) ALBEDO *= vec3(.59,.58,.58);
 }

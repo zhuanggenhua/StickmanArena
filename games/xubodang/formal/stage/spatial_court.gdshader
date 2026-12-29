@@ -4,7 +4,10 @@ uniform sampler2D tiles : source_color, filter_linear_mipmap_anisotropic, repeat
 uniform float focus;
 uniform bool aiming;
 uniform int act;
-uniform vec4 flash;
+uniform vec2 contacts[4];
+uniform int contact_count;
+uniform vec3 flash_color : source_color;
+uniform float flash;
 
 void fragment() {
 	vec2 p = (UV - 0.5) * vec2(22.56,10.2);
@@ -60,8 +63,22 @@ void fragment() {
 		stone = mix(stone,limestone,.79) * mix(vec3(.88,.93,1.),vec3(1.03,1.,.96),beam);
 		stone *= 1.-.22*walls;
 		stone += .05*vec3(1.,.85,.58)*gild;
+		// Diffuse daylight reaches both formations, outside the direct sun shaft.
+		if (!aiming) {
+			vec3 daylight = limestone * vec3(1.,1.04,1.06) * (1.-.13*walls);
+			// The centre already receives direct and reflected sunlight.
+			daylight *= mix(vec3(1.),vec3(.94,.96,.98),beam);
+			stone = mix(stone,daylight,.64*(1.-focus));
+			stone += vec3(.036,.023,.009)*gild*(1.-focus);
+		}
 	}
-	stone += mix(vec3(1.,.61,.21),vec3(.14,.62,1.),flash.w)*flash.z*.34*exp(-length(p-flash.xy)*1.5);
+	if (flash > 0.) {
+		float glow = 0.;
+		for (int i=0; i<contact_count; i++) {
+			glow = max(glow,exp(-length(p-contacts[i])*1.5));
+		}
+		stone += flash_color * flash * .34 * glow;
+	}
 	if (act!=0 && act!=4) {
 		EMISSION = stone * (1.-focus*.43)*(aiming ? .36 : 1.);
 		stone = vec3(0.);
@@ -71,5 +88,7 @@ void fragment() {
 }
 
 void light() {
-	DIFFUSE_LIGHT += ALBEDO * mix(vec3(.59,.68,.8),vec3(1.09,1.05,1.),ATTENUATION);
+	vec3 fill = vec3(.59,.68,.8);
+	if (!aiming) fill = mix(fill,vec3(.83,.89,.95),1.-focus);
+	DIFFUSE_LIGHT += ALBEDO * mix(fill,vec3(1.09,1.05,1.),ATTENUATION);
 }

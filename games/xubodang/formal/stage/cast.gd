@@ -14,6 +14,8 @@ const SHADOW_HEIGHT: float = 0.012 # Above the raised court inlay (0.009).
 const SPARTAN_SOLE: float = -4.0 # Ground row in 28_02_PF, before scaling.
 const Score := preload("res://games/xubodang/classic/battle/skill_score.gd")
 const Spear := preload("res://games/xubodang/classic/battle/spartan_flash.gd")
+const Charge := preload("res://games/xubodang/shared/skills/charge.gd")
+const TUNING := preload("res://games/xubodang/classic/battle/skill_feedback.json")
 var strike: Dictionary
 const ATTACKS: Dictionary[StringName, StringName] = {
 	&"ninja": &"NinjaPunch",
@@ -104,6 +106,25 @@ func set_impact_light(at: Vector3, tint: Color, strength: float) -> void:
 	if strength > 0.0:
 		_light.set_shader_parameter(&"impact_tint", tint)
 	_light.set_shader_parameter(&"impact", Vector4(at.x, at.y, at.z, strength))
+
+# Replay the original 003 track on the existing costume. The figure faces the
+# camera around Y, so the rim must follow that same plane rather than the pitch.
+func gather(camera: Camera3D) -> void:
+	var field := Charge.create_field(stand,outfit)
+	var tuning: Dictionary = TUNING.data["003."+str(outfit)]
+	field.tune(tuning.light,tuning.rim)
+	var duration := Charge.length(outfit)
+	var track := Charge.clip(outfit)
+	var sample := func(t: float) -> void:
+		var at := minf(t,duration-.0001)
+		body.sample_charge(at)
+		var plane := Basis(Vector3.UP,camera.global_rotation.y)
+		var anchor := body.charge_anchor(track,int(at*Charge.RATE))*stand.figure.pixel_size
+		field.sample(at/duration,plane,anchor)
+	await create_tween().tween_method(sample,0.,duration,duration).finished
+	field.hide()
+	field.queue_free()
+	play(&"Idle")
 
 func _prepare_materials() -> void:
 	_light = ShaderMaterial.new()

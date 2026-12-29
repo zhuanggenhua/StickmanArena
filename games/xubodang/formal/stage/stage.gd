@@ -59,6 +59,12 @@ var current: int
 var chain: Array[Dictionary] = []
 var forecast: Array[Dictionary] = []
 var impacts: Array[Dictionary] = []
+var support: Dictionary[Actor,String] = {}
+var impact_color: Color
+var impact_weight := 0.
+var step_time := 0.
+var travel_phase := 0.
+var release := Vector3.ZERO
 var toast: String
 var hint_time: float = 0.0
 var outcome_reported: bool = false
@@ -215,12 +221,14 @@ func _restore() -> void:
 	reading_offset = 0.
 	shot = 0
 	zoom = 0
+	travel_phase = 0.
 	hit = 0
 	selection = -1
 	hover = -1
 	chain.clear()
 	forecast.clear()
 	impacts.clear()
+	support.clear()
 	lead = null
 	opponent = null
 	_arrange()
@@ -255,11 +263,12 @@ func _process(dt: float) -> void:
 	hint_time = maxf(0,hint_time-dt)
 	hit = maxf(0,hit-dt*2.7)
 	if busy:
+		step_time += dt
 		shot = lerpf(shot,zoom,1.0-exp(-dt*10.0))
 		_camera(shot)
 		if not impacts.is_empty(): _flash(hit)
 		for unit: Actor in homes:
-			var background: bool = unit != lead and unit != opponent
+			var background: bool = unit != lead and unit != opponent and not support.has(unit)
 			if background:
 				# Keep the back rank in the shot while clearing foreground silhouettes.
 				var depth: float = smoothstep(.55,1.60,focus.z-unit.position.z)
@@ -274,9 +283,15 @@ func _camera(t: float) -> void:
 	var aim: Vector3 = Vector3(0,centre,0).lerp(focus + Vector3.UP*.69,t)
 	var pitch: float = deg_to_rad(lerpf(32.5 if holy else (22.0 if encounter.duel else 30.0),10.0,t))
 	var length: float = lerpf(28.25 if holy else distance,6.5,t)
-	aim.x += .031*sin(174*elapsed)*hit*hit
+	aim.x += .035*sin(48.*(1.-hit))*hit*hit*impact_weight
 	var angle: float = -22.0 if holy else (-9.0 if encounter.duel else 8.5)
 	var yaw: float = deg_to_rad(lerpf(angle,-5.5 if focus.x>0 else 5.5,smoothstep(.12,.94,t)))
+	if busy and not support.is_empty() and not opponent:
+		# Keep the sightline above the front parapet, particularly in the left lane.
+		var inset := smoothstep(.09,.53,t)
+		aim = aim.lerp(focus+Vector3.UP*.88,inset)
+		pitch = lerpf(pitch,deg_to_rad(32.),inset)
+		yaw = lerpf(yaw,deg_to_rad(8.),inset)
 	cam.position = aim + Vector3(0,sin(pitch),cos(pitch)).rotated(Vector3.UP,yaw)*length
 	cam.look_at(aim)
 	horizon.set_shader_parameter("focus",t)
@@ -293,7 +308,6 @@ func screen(p: Vector3) -> Vector2:
 
 # Reserve a common reading area across the fan. Switching cards never moves the camera again.
 func _reading(open: bool) -> void:
-	material.set_shader_parameter("reading",open)
 	if not open:
 		reading_offset = 0.
 		return
@@ -470,19 +484,32 @@ func _travel(unit: Actor, to: Vector3, time: float) -> void:
 	unit.set_facing(unit.outfit == &"lost")
 
 func _flash(life: float) -> void:
-	var blue: bool = action_id==1 and lead.outfit==&"ninja"
-	var tint := Color("67d4ff" if blue else "ffcf7d")
-	var origin: Vector3 = impacts[0].at
-	lead.set_impact_light(origin,tint,life)
-	if opponent: opponent.set_impact_light(origin,tint,life)
-	floor_mat.set_shader_parameter("flash",Vector4(origin.x,origin.z,life,float(blue)))
+	lead.set_impact_light(impacts[0].at,impact_color,life)
+	for impact: Dictionary in impacts:
+		impact.unit.set_impact_light(impact.at,impact_color,life)
+	floor_mat.set_shader_parameter("flash",life)
+
+func _contact_batch() -> void:
+	# A sweep has one camera response but every victim has its own contact.
+	var points := PackedVector2Array()
+	var strongest := 0
+	for impact: Dictionary in impacts:
+		points.append(Vector2(impact.at.x,impact.at.z))
+		strongest = maxi(strongest,impact.amount)
+	impact_weight = clampf(.25+.14*strongest,0.,1.25) if strongest else 0.
+	var cool := not strongest or (lead.outfit==&"ninja" and action_id in [1,2,8]) or (lead.outfit==&"martial" and action_id in [2,8])
+	impact_color = Color("69dcff" if cool else "ffcf7d")
+	floor_mat.set_shader_parameter("contact_count",mini(points.size(),4))
+	points.resize(4)
+	floor_mat.set_shader_parameter("contacts",points)
+	floor_mat.set_shader_parameter("flash_color",impact_color)
+	hit = 1.
+	_flash(hit)
 
 func _impact(unit: Actor, amount: int, dir: float, melee: bool = false) -> void:
 	var at: Vector3 = lead.contact_position() if melee else unit.position + Vector3.UP*.86 - Vector3.RIGHT*dir*.22
-	impacts.append({"at":at, "amount":amount,"dir":dir})
-	_flash(1.)
-	if amount > 0: unit.play(&"Hurt")
-	hit = 1.0
+	impacts.append({"at":at,"unit":unit,"amount":amount,"dir":dir})
+	unit.play(&"Hurt" if amount>0 else &"Guard")
 
 func _strike(e: Dictionary) -> void:
 	var enemy: bool = e.enemy
@@ -503,15 +530,21 @@ func _strike(e: Dictionary) -> void:
 		zoom = .94
 	lead.play(&"Attack")
 	await _wait(lead.contact_delay())
+	if ranged:
+		release = lead.contact_position()
+		await create_tween().tween_method(func(t: float) -> void: travel_phase = t,0.,1.,.25).finished
+		travel_phase = 0.
 	for k: int in e.victims:
 		var values: Array[int] = lives if enemy else health
 		var actual: int = mini(e.damage,values[k])
 		values[k] -= actual
 		_impact(victims[k],actual,toward,not enemy and not ranged)
 	if e.counter > 0:
-		health[e.actor] = maxi(0,health[e.actor]-e.counter)
-		_impact(lead,e.counter,-toward)
-	await _wait(.37)
+		var returned := mini(health[e.actor],e.counter)
+		health[e.actor] -= returned
+		_impact(lead,returned,-toward)
+	_contact_batch()
+	await _wait(.42 if impact_weight>=.9 else .37)
 	for k: int in e.victims:
 		victims[k].visible = (lives[k] if enemy else health[k]) > 0
 		victims[k].play(&"Idle")
@@ -526,6 +559,45 @@ func _strike(e: Dictionary) -> void:
 	elif enemy:
 		await _wait(.22)
 
+func _support(e: Dictionary) -> void:
+	var card: Game.Card = game.cards(e.actor)[action_id]
+	focus = lead.position
+	if card.summon:
+		zoom = .38
+		lead.play(&"clone")
+		await _wait(.73)
+		zoom = 0
+		await _wait(.26)
+		shot = 0
+		_arrange()
+		remaining[e.actor] = game.clones.duplicate()
+		await _wait(.32)
+		return
+	# Support is a group shot whenever the affected units are off the caster.
+	var team := card.target=="全队"
+	var echoes := card.target=="分身"
+	zoom = .09 if team or echoes else .56
+	if echoes:
+		for j: int in shadows[e.actor].size():
+			support[shadows[e.actor][j]] = "%d → %d 气"%[remaining[e.actor][j],game.clones[j]]
+		remaining[e.actor] = game.clones.duplicate()
+	elif team:
+		for unit: Actor in friends:
+			if unit.visible: support[unit] = "+%d 防护"%card.block
+	elif card.restore:
+		support[lead] = "%d → %d 气"%[e.energy_before,e.energy_after]
+		if card.block: support[lead] += "   +%d 防护"%card.block
+	elif card.immune: support[lead] = "本轮免伤"
+	else:
+		support[lead] = "+%d 防护"%card.block
+		if card.counter: support[lead] += "   反击 %d"%card.counter
+	if card.restore:
+		await lead.gather(cam)
+	else:
+		lead.play(&"Guard")
+		await _wait(.73)
+	zoom = 0.
+
 func _execute(events: Array[Dictionary]) -> void:
 	if events.is_empty() or busy: return
 	busy = true
@@ -537,6 +609,9 @@ func _execute(events: Array[Dictionary]) -> void:
 		current = step
 		var e: Dictionary = chain[step]
 		impacts.clear()
+		support.clear()
+		step_time = 0.
+		hit = 0.
 		action_id = e.card
 		lead = foes[e.actor] if e.enemy else friends[e.actor]
 		opponent = null
@@ -547,19 +622,10 @@ func _execute(events: Array[Dictionary]) -> void:
 			who = "分身 %d" % (e.clone+1)
 		title = who+"   ·   "+("直拳" if e.enemy else game.cards(e.actor)[action_id].title)
 		if e.victims.is_empty():
-			var summon: bool = game.cards(e.actor)[action_id].summon > 0
-			focus = lead.position
-			zoom = .38 if summon else .52
-			lead.play(&"clone" if summon else &"Guard")
-			await _wait(.73 if summon else .50)
-			if summon:
-				zoom = 0
-				await _wait(.26)
-				shot = 0
-				_arrange()
-				remaining[e.actor] = game.clones.duplicate()
-				await _wait(.32)
+			await _support(e)
 		else:
+			if not e.enemy and game.cards(e.actor)[action_id].block:
+				support[lead] = "+%d 防护"%game.cards(e.actor)[action_id].block
 			await _strike(e)
 		if not impacts.is_empty(): _flash(0.)
 		impacts.clear()

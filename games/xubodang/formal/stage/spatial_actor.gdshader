@@ -88,6 +88,14 @@ void fragment() {
 		vec3 ceramic = c * (.93 + .09 * crown) + key * (.24 + .09 * beam) * crown;
 		c = mix(c, ceramic, exposed);
 		c = mix(c, sky * vec3(.52,.69,.78), .21 * air);
+		if (!aiming) {
+			// Light reflected from the paving restores the costume colours.
+			// Preserve dark ink, the head rim and the tint of transparent clones.
+			float pigment = max(max(paint.r,paint.g),paint.b);
+			vec3 daylight = paint.rgb * (1. + .08 * (1. - exposed));
+			c = mix(c,daylight,.66*smoothstep(.08,.48,pigment));
+			c += paint.rgb * exposed * (.066 + .035*crown);
+		}
 	} else {
 		c += key * (rim * (.34 + .22 * beam) + soft * .09) * (.62 + .38 * high);
 	}
@@ -100,7 +108,7 @@ void fragment() {
 	}
 	c *= (.63 + .37 * heel) * (aiming && abs(aim_side)<.5 ? .74 : 1.);
 	ALBEDO = courtyard ? c*.48 : vec3(0.);
-	EMISSION = courtyard ? c*.61 + sky*.04 : c;
+	EMISSION = courtyard ? c*(aiming ? .61 : .68) + sky*.04 : c;
 	ALPHA = paint.a;
 }
 
