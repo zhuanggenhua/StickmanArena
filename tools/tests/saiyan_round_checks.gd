@@ -151,6 +151,19 @@ func _capture_flow() -> void:
 			for step in 3: await RenderingServer.frame_post_draw
 			var path := dest.path_join("empty.png" if name=="empty" else "%s-%03d.png"%[name,tick])
 			_check(root.get_texture().get_image().save_png(path)==OK,"emission capture")
+	# Follow the actual hip emission that opens beside the arm at F722.
+	# The time window selects a single quad on the production mesh.
+	var launch := -1.
+	for key: Vector2 in fx.FORWARD_FOLDS:
+		if key.x >= 717. and key.x < 718.:
+			launch = key.x - fx.SHOT_OFFSET
+	_check(launch > 0., "missing forward fold before F722")
+	ink.set_shader_parameter(&"emission_window", Vector2(launch-.05,launch+.05))
+	for tick in 12:
+		ink.set_shader_parameter(&"seconds",(floorf(launch)+tick)/30.)
+		for step in 3: await RenderingServer.frame_post_draw
+		var path := dest.path_join("hip-%03d.png"%tick)
+		_check(root.get_texture().get_image().save_png(path)==OK,"hip release")
 	ink.set_shader_parameter(&"emission_window",null)
 	clock.seek_display(0.)
 

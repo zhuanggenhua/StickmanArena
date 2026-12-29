@@ -206,9 +206,9 @@ const LEFT_MID := [Vector2(670.5,1.), Vector2(675.,.55), Vector2(681.,.73),
 	Vector2(719.,.86), Vector2(723.7,.91), Vector2(728.2,.89), Vector2(733.15,.68),
 	Vector2(736.5,.77), Vector2(741.3,.49)]
 const RIGHT_MID := [Vector2(670.5,.9), Vector2(674.,.72), Vector2(679.,1.),
-	Vector2(682.,.63), Vector2(686.75,.74), Vector2(691.55,.64), Vector2(694.72,.96),
+	Vector2(682.,.63), Vector2(686.75,.74), Vector2(691.55,.64), Vector2(694.72,.76),
 	Vector2(702.8,.7), Vector2(707.38,.65), Vector2(711.15,.68), Vector2(714.98,.66),
-	Vector2(719.27,.58), Vector2(722.5,1.), Vector2(727.75,1.), Vector2(732.62,.67),
+	Vector2(719.27,.58), Vector2(722.5,.85), Vector2(727.75,.91), Vector2(732.62,.67),
 	Vector2(738.4,.74), Vector2(742.35,.53)]
 const LEFT_HIGH := [670.5,675.65,681.5,686.7,690.,695.18,699.2,705.5,709.55,716.25,720.25,726.95,731.35,735.45,741.35]
 const RIGHT_HIGH := [670.5,677.25,682.5,686.15,691.1,699.15,705.25,712.,716.2,723.85,729.,734.7,740.9]
@@ -224,7 +224,17 @@ const MID := [
 # Diffuse spray between accents. Its lower path keeps the shoulder clear.
 const REAR_LOW_FOLLOW := [Vector2(696.,.68), Vector2(706.86,.68),
 	Vector2(725.32,.62), Vector2(731.22,.58)]
-const FORWARD_LOW_FOLLOW := [Vector2(699.45,.47), Vector2(711.83,.38), Vector2(718.56,.74)]
+const FORWARD_LOW_FOLLOW := [Vector2(699.45,.47), Vector2(711.83,.38), Vector2(718.56,.74),
+	Vector2(724.1,.46), Vector2(729.31,.45), Vector2(734.85,.53)]
+# Outward folds between the low kick and the shoulder. x is the launch
+# frame, y is strength. They still fly and break up if emission stops.
+const FORWARD_FOLDS := [
+	Vector2(675.,.52), Vector2(679.8,.63), Vector2(684.6,.54), Vector2(690.1,.65),
+	Vector2(698.24,.89), Vector2(705.45,.67), Vector2(708.24,.75), Vector2(711.08,.66),
+	Vector2(717.04,.84), Vector2(724.24,.67), Vector2(730.42,.73), Vector2(735.12,.73),
+	Vector2(739.63,.58)
+]
+const FOLD := [Vector3(.144,.063,.041)]
 const SPRAY := [Vector3(.193,.066,.030),Vector3(.239,.066,.040)]
 const HIGH_PHASE := [0.,.34,.66]
 const HIGH := [
@@ -238,7 +248,7 @@ const SHOT_OFFSET := 635.
 static var _spray: ArrayMesh
 
 
-# COLOR.r distinguishes the softer spray from the bright shoots.
+# COLOR.r marks diffuse spray, COLOR.g a spreading hip fold.
 # UV2 stores the emission key and signed strength (negative for shoulder).
 # The vertex shader reconstructs flight directly from the battle clock,
 # so a seek cannot respawn expired particles or cut the preceding wave.
@@ -256,7 +266,12 @@ func _plumes() -> ArrayMesh:
 		# Short low releases in the pauses beneath the shoulder.
 		for key: Vector2 in REAR_LOW_FOLLOW if side < 0 else FORWARD_LOW_FOLLOW:
 			_emit(surface,side,key.x,key.y,LOW.slice(1))
-		var spray_strength := .41 if side < 0 else .23
+		if side > 0:
+			# One low tip travels below the first fork while it rolls up.
+			_emit(surface,side,717.17,.54,[Vector3(.044,.052,.007)])
+			for key: Vector2 in FORWARD_FOLDS:
+				_emit(surface,side,key.x,key.y,FOLD,Color.GREEN)
+		var spray_strength := .41 if side < 0 else .14
 		var mid := LEFT_MID if side < 0 else RIGHT_MID
 		for i in mid.size():
 			var key: Vector2 = mid[i]
@@ -265,7 +280,7 @@ func _plumes() -> ArrayMesh:
 			# Softer jets leave in the interval before the next accent.
 			var count := ceili(gap/2.05)
 			for j in range(1,count):
-				_emit(surface,side,key.x+gap*j/count,spray_strength,SPRAY,true)
+				_emit(surface,side,key.x+gap*j/count,spray_strength,SPRAY,Color.RED)
 		var high := LEFT_HIGH if side < 0 else RIGHT_HIGH
 		for i in high.size():
 			var gap: float = high[i+1]-high[i] if i+1 < high.size() else 5.5
@@ -280,8 +295,8 @@ func _plumes() -> ArrayMesh:
 	return _spray
 
 
-func _emit(surface: SurfaceTool, side: float, start: float, strength: float, fan: Array, soft := false) -> void:
-	surface.set_color(Color.WHITE if soft else Color.BLACK)
+func _emit(surface: SurfaceTool, side: float, start: float, strength: float, fan: Array, channel := Color.BLACK) -> void:
+	surface.set_color(channel)
 	for p: Vector3 in fan:
 		for uv: Vector2 in [Vector2.ZERO,Vector2.RIGHT,Vector2.ONE,Vector2.ZERO,Vector2.ONE,Vector2.DOWN]:
 			surface.set_uv(uv)

@@ -80,7 +80,8 @@ void vertex() {
 		// Send the fastest tongue through the preceding wake. A vertical
 		// stack of tips must not reach its brightest point at the same radius.
 		float soft = COLOR.r;
-		float life = 7.83+.98*soft+1.41*seed+2.38*smoothstep(.045,.068,VERTEX.y);
+		float fold = COLOR.g;
+		float life = 7.83+.98*soft+.47*fold+1.41*seed+2.38*smoothstep(.045,.068,VERTEX.y);
 		if (launch<emission_window.x || launch>emission_window.y || age<=0. || age>=life) {
 			VERTEX = vec3(0.);
 		} else {
@@ -104,9 +105,16 @@ void vertex() {
 			size.x *= 1.+.12*smoothstep(.56,.72,y);
 			size.y *= mix(.65,.875,smoothstep(1.,4.,age))*(1.+.19*high);
 			size *= 1.+.38*(1.-smoothstep(.035,.079,VERTEX.z));
+			// Spread from the hip only after the crest has passed the arm.
+			float birth = fold*(1.-smoothstep(.85,1.4,age));
+			float fan = fold*smoothstep(2.42,4.7,age);
+			x += fold*(.053*pulse(age,1.26,2.94,5.52)-.017*(1.-smoothstep(.7,2.35,age)))+.013*birth;
+			y += .013*birth;
+			size *= vec2(1.-.35*fold+.29*fan+.59*birth,1.-.11*fold+.52*fan+.46*birth);
 			vec2 p = particle_uv(UV);
 			float roll = smoothstep(.56,.806,y);
-			float angle = (.585-.47*high+.29*(key-.41))*spread-.81*roll;
+			float angle = (.585-.47*high+.29*(key-.41))*spread-.81*roll-.43*fan;
+			angle += fold*.43*pulse(age,0.,2.52,4.9);
 			vec2 delta = mat2(vec2(cos(angle),-sin(angle)),vec2(sin(angle),cos(angle)))*(p*size);
 			x += delta.x;
 			y += delta.y;
@@ -117,8 +125,8 @@ void vertex() {
 			// Soft follow-through behind a fast accent. The upper plume
 			// opens as it rises, leaving room for the short hand curl.
 			float open = smoothstep(1.45,3.3,age);
-			fade *= mix(1.,.35+.65*open,max(high,soft));
-			fade *= smoothstep(0.,.65,age)*(1.-smoothstep(.535,.985,age/life));
+			fade *= mix(1.,.35+.65*open,max(high,soft)*(1.-fold));
+			fade *= smoothstep(0.,.65-.32*birth,age)*(1.-smoothstep(.535,.985-.10*fold,age/life));
 		}
 	} else if (pass_id==3) {
 		float u = fract(VERTEX.y+seconds*(1.37+UV2.x*1.55));
@@ -139,7 +147,7 @@ void vertex() {
 
 // Work in the moving particle's frame. A broad translucent trailing
 // fold feeds a yellow-white head. Break up the tail first as it flies.
-vec4 flame(vec2 uv,vec4 jet) {
+vec4 flame(vec2 uv,vec4 jet,float fold) {
 	vec2 p = particle_uv(uv);
 	float seed = jet.x;
 	float age = jet.y;
@@ -150,14 +158,23 @@ vec4 flame(vec2 uv,vec4 jet) {
 	float curl = texture(field,vec2(.17,seed)+p*vec2(.38,.36)-vec2(.038,.061)*age).r;
 	float comb = texture(wisps,vec2(.52*flow.x+seed,.31*p.y-.113*age)).r;
 	float rough = .211*(curl-.5)+.16*(grain-.5)+.093*(comb-.5);
-	float split = smoothstep(.445,.86,progress);
+	float split = smoothstep(.445+.135*fold,.86+.08*fold,progress);
 	// Unequal forks on the leading side, swept along the moving front.
 	float spike = pow(smoothstep(.29,.84,comb),2.)*smoothstep(.12,.55,progress);
 	float u = p.x-(.33+.07*seed)*spike-.064*sin(5.33*p.y+5.*seed-.42*age)-rough;
 	float v = p.y-.16*(grain-.5)-.28*(comb-.5)-.12*spike;
+	// As the lip rises its base trails the leading tip. Cut a notch into
+	// the upper half so the two streams peel away at different speeds.
+	float opening = fold*smoothstep(.40,.74,progress);
+	u += opening*(.48*v*v-.18*v);
 	float tip = .48*max(0.,v)+.22*max(0.,-v);
 	float head = 1.-length(vec2((u+.03)*mix(1.86,3.13,smoothstep(-.46,.31,u)),v*1.24));
 	head -= tip+split*(.68-.72*grain+.55*max(-u,0.));
+	// Roll the leading edge outward while the softer inner lip peels off.
+	float spread = fold*smoothstep(.3,.58,progress);
+	head += spread*(.084+.16*grain-.19*abs(v));
+	float notch = 1.-smoothstep(.01,.19,abs(u+.14*v+.05*grain));
+	head -= opening*notch*smoothstep(-.12,.38,v);
 	float density = smoothstep(-.59,.85,head);
 	float burn = smoothstep(-.226,.61,head+.093*comb)*(.38+.62*smoothstep(1.12,4.65,age));
 	float haze = max(0.,1.-length(vec2(p.x+.13,p.y)))*(.84+.24*grain);
@@ -165,12 +182,16 @@ vec4 flame(vec2 uv,vec4 jet) {
 	// A single rising crest, lit already on its outward flight. Do
 	// not go dark in the middle and relight against the far side.
 	float flare = .41+.532*smoothstep(1.57+.66*seed,3.94+.56*seed,age);
+	flare = mix(flare,.982,fold);
 	float cover = (density*.738+.417*haze)*bounds*flare;
 	// The soft wake is drawn behind this moving head and shares its
 	// lifetime. It cannot stay behind when the particle breaks up.
 	float trail = 1.-smoothstep(.0,1.,length(vec2((p.x+1.32)/2.32,p.y)));
-	float warmth = .258*trail*(.78+.42*grain)*smoothstep(.95,3.32,age)*(1.-smoothstep(.53,.924,progress));
+	float warmth = (.258-.232*fold)*trail*(.78+.42*grain)*smoothstep(.95,3.32,age)*(1.-smoothstep(.53,.924,progress));
+	// The broad outer lip cools to gold first, then breaks apart.
+	float lip = smoothstep(.31,.46,progress)*(1.-smoothstep(.54,.68,progress));
 	vec3 color = mix(vec3(1.27,.666,.116),vec3(1.167,1.026,.573),burn);
+	color = mix(color,vec3(1.265,.815,.092),fold*(1.-.82*lip));
 	return vec4(color*cover+vec3(1.054,.471,.051)*warmth,cover*.953+warmth*.91);
 }
 
@@ -289,7 +310,7 @@ void fragment() {
 		rgb = hot*edge*(.96+.065*blast);
 		alpha = edge*.82;
 	} else if(pass_id==4) {
-		vec4 volume = (plume.w < -2.5 ? folded_jet(UV,plume) : flame(UV,plume))*fade*(1.+.18*blast)*smoothstep(-.012,.063,t)*smoothstep(.0,.035,local.y);
+		vec4 volume = (plume.w < -2.5 ? folded_jet(UV,plume) : flame(UV,plume,COLOR.g))*fade*(1.+.18*blast)*smoothstep(-.012,.063,t)*smoothstep(.0,.035,local.y);
 		rgb = volume.rgb;
 		// A passing spray carries gold without a second white crest.
 		if (COLOR.r>.5) rgb *= vec3(.968,.69,.43);

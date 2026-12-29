@@ -69,7 +69,7 @@
     <button data-start="707" data-end="709"><b>F707–709</b>　从身侧外喷<span>先看右手和小腿，再追到腰外</span></button>
     <button data-start="710" data-end="714"><b>F710–714</b>　脚焰与火星<span>看小腿前的焰尖和上冲的亮线</span></button>
     <button data-start="713" data-end="716"><b>F713–716</b>　右臂起焰<span>拳后起焰，弯折后向发侧散开</span></button>
-    <button data-start="719" data-end="725"><b>F719–725</b>　左右错峰<span>看右拳外的亮焰散开时，下一股怎样接上</span></button>
+    <button data-start="717" data-end="728"><b>F717–728</b>　右侧接力<span>从髋侧追到肘外，看下一股如何接上</span></button>
     <button data-start="724" data-end="727"><b>F724–727</b>　头顶翻卷<span>看顶部亮边如何分开、卷起</span></button>
     <button data-start="726" data-end="732"><b>F726–732</b>　密集喷发<span>看右侧旧焰散开，下一股从腿侧升起</span></button>
     <button data-start="729" data-end="733"><b>F729–733</b>　左肩起焰<span>从肩后空隙开始，看亮焰分叉散开</span></button>
@@ -78,8 +78,12 @@
   </nav>
   <details id="outflow" hidden>
     <summary>单股与停发实验 · 只看从身体喷出的气焰</summary>
+    <div class="row">
+      <button id="showCut" aria-pressed="true">单发与停发</button>
+      <button id="showHip" aria-pressed="false">单股与完整实机</button>
+    </div>
     <div class="row"><small id="pulseHint">固定实机人物、镜头和场景光照，只显示喷出的气焰。两边最后一股同时发出，随后停止发射。默认四分之一速循环。</small></div>
-    <div class="labels"><div>只发一股</div><div>连发后停发</div></div>
+    <div class="labels"><div id="pulseLeft">只发一股</div><div id="pulseRight">连发后停发</div></div>
     <video id="pulse" muted loop controls playsinline preload="none" aria-label="左边单发，右边连发后停发"></video>
   </details>
   <details id="tongue" hidden>
@@ -204,14 +208,32 @@
     }
   }
   const outflow = byId('outflow'), pulse = byId('pulse');
+  const pulseHint = byId('pulseHint'), originalHint = pulseHint.textContent;
+  function showPulse(hip) {
+    byId('showHip').setAttribute('aria-pressed', hip);
+    byId('showCut').setAttribute('aria-pressed', !hip);
+    byId('pulseLeft').textContent = hip ? '右髋单股' : '只发一股';
+    byId('pulseRight').textContent = hip ? '同一时刻的完整实机' : '连发后停发';
+    pulseHint.textContent = hip
+      ? '原片 F717–728 对应的实机时段。左边固定人物，只保留从髋侧喷出的一股。右边看它在肘外展开，接上前一股。'
+      : originalHint;
+    pulse.setAttribute('aria-label', hip ? '左边单股，右边完整实机' : '左边单发，右边连发后停发');
+    pulse.src = hip ? '141-hip.mp4' : '141-flow.mp4';
+    playPulse();
+  }
+  function playPulse() {
+    video.pause();
+    pulse.defaultPlaybackRate = pulse.playbackRate = .25;
+    pulse.play().catch(error => {
+      if (outflow.open && error.name !== 'AbortError') pulseHint.textContent = '请用下方播放器手动播放。';
+    });
+  }
+  byId('showHip').onclick = () => showPulse(true);
+  byId('showCut').onclick = () => showPulse(false);
   outflow.ontoggle = () => {
     if (!outflow.open) return pulse.pause();
-    video.pause();
-    if (!pulse.src) pulse.src = '141-flow.mp4';
-    pulse.defaultPlaybackRate = pulse.playbackRate = .25;
-    pulse.play().catch(() => {
-      if (outflow.open) byId('pulseHint').textContent = '请用下方播放器手动播放单股与停发实验。';
-    });
+    if (pulse.src) playPulse();
+    else showPulse(false);
   };
   video.addEventListener('play', () => pulse.pause());
   pulse.addEventListener('play', () => video.pause());

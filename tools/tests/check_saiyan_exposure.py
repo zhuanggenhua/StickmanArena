@@ -190,6 +190,20 @@ def check_flanks(samples, errors, label):
     if variation > .11 or step.max() > .10:
         errors.append(f"{label} whole aura pulses or a flank collapses between bursts")
     lit = np.stack([s.bright for s in samples])
+    # Follow the thick part of each passing fold. Counting all yellow
+    # pixels would let separate needles or brighter boots hide a gap.
+    # 0.38 to 0.90 body heights, with 200 samples per body height.
+    elbow = lit[:, 30:, :]
+    streak = np.zeros(elbow.shape[:2], dtype=int)
+    longest_row = np.zeros_like(streak)
+    for column in np.moveaxis(elbow, 2, 0):
+        streak = (streak + 1) * column
+        longest_row = np.maximum(longest_row, streak)
+    width = np.median(longest_row, axis=1) / 200
+    thin, average = np.percentile(width, 10), width.mean()
+    print(f"{label} moving right core P10 {thin:.3f} H, average {average:.3f} H")
+    if thin < .075 or width.min() < .045 or not .115 <= average <= .185:
+        errors.append(f"{label} missing or oversized flame between the right hip and shoulder")
     run = np.zeros_like(lit[0], dtype=int)
     longest = np.zeros_like(run)
     for active in lit:
@@ -329,6 +343,16 @@ def compare_shot(directory, reference, flow=None):
             "-framerate", "30", "-i", str(flow / "cut-%03d.png"),
             "-filter_complex", "hstack=2:shortest=1", "-frames:v", "15", "-an",
             "-c:v", "libx264", "-crf", "14", "-pix_fmt", "yuv420p", "-movflags", "+faststart", str(video)
+        ], check=True)
+        hip = directory / "141-hip.mp4"
+        if hip.is_symlink() or hip.resolve() == reference.resolve():
+            raise ValueError("Expected a separate hip comparison")
+        subprocess.run([
+            "ffmpeg", "-v", "error", "-y",
+            "-framerate", "30", "-i", str(flow / "hip-%03d.png"),
+            "-framerate", "30", "-start_number", "82", "-i", str(directory / "141-003-%03d.png"),
+            "-filter_complex", "hstack=2:shortest=1", "-frames:v", "12", "-an",
+            "-c:v", "libx264", "-crf", "14", "-pix_fmt", "yuv420p", "-movflags", "+faststart", str(hip)
         ], check=True)
         template = template.replace('id="outflow" hidden', 'id="outflow"')
     player.write_text(template, encoding="utf-8")
@@ -508,6 +532,27 @@ def check_outflow(directory):
             bands.append([sides[:, :, a:b].sum((1, 2))
                           for a, b in ((35, 98), (98, 155), (155, 280))])
         return np.asarray(bands)
+
+    # Isolated right hip fold. A new bright area at the destination cannot
+    # substitute for the same jet passing between the fighter and the edge.
+    travel = []
+    for i in range(12):
+        frame = read(f"hip-{i:03d}")
+        r, g, b = frame - ref
+        mask = (gold(*frame) & ((r+g > 53) | (r-b > 58)))[50:, 280:]
+        yy, xx = np.nonzero(mask)
+        if len(xx) < 40:
+            travel.append((0, 0., 0., 0.))
+        else:
+            travel.append((len(xx), np.median(xx), 395-np.median(yy),
+                           np.ptp(np.percentile(xx, (10, 90)))))
+    area, reach, height, width = np.asarray(travel).T
+    print(f"141 hip travel {reach[1:7].round()} px, width {width[1:7].round()} px")
+    if not (0 < reach[1] < 85 and reach[6] > 180 and
+            np.all(np.diff(reach[1:7]) > 2) and np.all(np.diff(height[1:7]) > 4)):
+        raise ValueError("141 hip fold failed to move up and out from the body")
+    if not (width[5] > max(32, 2.5*width[1]) and area[5] > 2*area[3] and not area[9:].any()):
+        raise ValueError("141 hip fold failed to spread and clear")
 
     pulse, cut = trace("impulse"), trace("cut")
     for side, label in enumerate(("left", "right")):
