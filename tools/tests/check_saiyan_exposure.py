@@ -20,6 +20,8 @@ class Burst(NamedTuple):
     bright: np.ndarray
     area: np.ndarray
     extent: np.ndarray
+    span: np.ndarray
+    radius: np.ndarray
 
 
 def motion(rgb, center, floor, height):
@@ -92,10 +94,27 @@ def motion(rgb, center, floor, height):
     reach_weight = (np.clip((warm-.12)*2, 0, 1)*np.arange(warm.shape[2])).max(axis=2)
     extent = (reach_weight > 24).mean(axis=1)
 
+    # Sample the same projected silhouette on both cameras. The maximum
+    # horizontal run alone cannot distinguish a pillar from a bowed front.
+    hot = (r > 240) & (g > 208) & (b > 82) & (r-b > 32)
+    rows = floor - np.rint(np.arange(40, 240)*height/200).astype(int)
+    xx = np.arange(52, 170)/200
+    cols = center + np.array([[-1], [1]]) * np.rint(xx*height).astype(int)
+    shape = hot[rows[None, :, None], cols[:, None, :]]
+    # Ignore single sparks. Retain the gap between the leg and the flank.
+    filled = (shape[:, 2:198, 28:108].sum(2) >= 5).reshape(2, 14, 14).mean(2) > .55
+    run = np.zeros(2, dtype=int)
+    span = np.zeros_like(run)
+    for row in filled.T:
+        run = (run + 1)*row
+        span = np.maximum(span, run)
+    profile = shape.reshape(2, 10, 20, -1).sum(2)
+    radius = (profile*xx).sum(2)/np.maximum(1, profile.sum(2))
+
     return Burst(reach, patch(gold, -.40, -.26, .32, .59).mean(),
                  patch(gold, .26, .40, .32, .59).mean(),
                  patch(gold, -.095, .095, .08, .14).mean(), flanks, belt, edge,
-                 details, bright, area, extent)
+                 details, bright, area, extent, span, radius)
 
 
 def check_body_release(samples, errors, label):
@@ -178,6 +197,7 @@ def check_flow(samples, errors, label):
 def check_flanks(samples, errors, label):
     check_flow(samples, errors, label)
     check_body_release(samples, errors, label)
+    check_composition(samples, errors, label)
     # On the selected 50 frames the moving tips produce 6.5% variation
     # in combined warm area. Losing a whole flank doubles this, or
     # causes a jump in the vertical reach even if the other side fills in.
@@ -355,16 +375,17 @@ def compare_shot(directory, reference, flow=None):
             "-filter_complex", "hstack=2:shortest=1", "-frames:v", "15", "-an",
             "-c:v", "libx264", "-crf", "14", "-pix_fmt", "yuv420p", "-movflags", "+faststart", str(video)
         ], check=True)
-        hip = directory / "141-hip.mp4"
-        if hip.is_symlink() or hip.resolve() == reference.resolve():
-            raise ValueError("Expected a separate hip comparison")
-        subprocess.run([
-            "ffmpeg", "-v", "error", "-y",
-            "-framerate", "30", "-i", str(flow / "hip-%03d.png"),
-            "-framerate", "30", "-start_number", "82", "-i", str(directory / "141-003-%03d.png"),
-            "-filter_complex", "hstack=2:shortest=1", "-frames:v", "12", "-an",
-            "-c:v", "libx264", "-crf", "14", "-pix_fmt", "yuv420p", "-movflags", "+faststart", str(hip)
-        ], check=True)
+        for name, start in (("hip", 82), ("front", 76)):
+            target = directory / f"141-{name}.mp4"
+            if target.is_symlink() or target.resolve() == reference.resolve():
+                raise ValueError(f"Expected a separate {name} comparison")
+            subprocess.run([
+                "ffmpeg", "-v", "error", "-y",
+                "-framerate", "30", "-i", str(flow / f"{name}-%03d.png"),
+                "-framerate", "30", "-start_number", str(start), "-i", str(directory / "141-003-%03d.png"),
+                "-filter_complex", "hstack=2:shortest=1", "-frames:v", "12", "-an",
+                "-c:v", "libx264", "-crf", "14", "-pix_fmt", "yuv420p", "-movflags", "+faststart", str(target)
+            ], check=True)
         template = template.replace('id="outflow" hidden', 'id="outflow"')
     player.write_text(template, encoding="utf-8")
 
@@ -381,7 +402,6 @@ class Exposure(NamedTuple):
     sides: np.ndarray
     feet: np.ndarray
     boots: np.ndarray
-    span: np.ndarray
     burst: Burst
 
 
@@ -417,16 +437,6 @@ def exposure(directory, tick):
     # These patches are on the two dark boot shafts once the camera
     # returns home. Fire solely behind the legs cannot light them in turn.
     boots = np.stack((r[517:534, 280:290], r[517:534, 381:391]))
-    # At battle scale the eye joins bright pieces even when they have no
-    # pixels in common. Check the finished composite in 14 bands from shin
-    # to above the hair, beyond the approved short hooks. Ignore lone sparks.
-    hot = bands((r > 240) & (g > 208) & (b > 82) & (r-b > 32), .4, .8, .2, 1.2)
-    filled = (hot.sum(2) >= 9).reshape(2, 14, 25).mean(2) > .55
-    run = np.zeros(2, dtype=int)
-    span = np.zeros_like(run)
-    for row in filled.T:
-        run = (run+1)*row
-        span = np.maximum(span, run)
     return Exposure(
         rgb[:, 150:530, 150:490].mean(),
         ((r > 239) & (g > 239) & (b > 220))[100:540, 100:550].mean(),
@@ -439,21 +449,27 @@ def exposure(directory, tick):
         sides,
         bands(gold, .22, .37, .13, .32),
         (boots > 225).mean(axis=(1, 2)),
-        span, motion(rgb, center, floor, height),
+        motion(rgb, center, floor, height),
     )
 
 
-def check_composition(shots, errors):
-    # Individual shots and even a moving outside edge can pass the pulse
-    # test while successive groups still refill the same visible arc.
-    span = np.stack([shots[n].span for n in range(60, 110)])
-    joined = (span >= 10).all(1)
-    wall = span >= 12
-    print(f"141 both sides joined {joined.sum()}/50, full side spans {wall.sum(0)}")
-    if joined.sum() > 5 or (joined[1:] & joined[:-1]).any():
-        errors.append("Overlapping jets surround the fighter in a bright arc")
-    if any(wall[i:i+4].all(axis=0).any() for i in range(len(wall)-3)):
-        errors.append("Successive jets relight a complete flank for four frames")
+def check_composition(samples, errors, label):
+    # In the selected clip both sides carry a near-continuous crest in
+    # 37/50 frames. Reject two broken columns, then check their curvature.
+    # Stationary light is tested independently by check_flanks and cutoff.
+    span = np.stack([s.span for s in samples])
+    joined = (span >= 10).all(1).sum()
+    radius = np.median([s.radius for s in samples], axis=0)
+    shin = radius[:, :2].mean(1)
+    flank = radius[:, 3:6].mean(1)
+    crown = radius[:, 8:].mean(1)
+    print(f"{label} extended flanks {joined}/50, shin/waist/crown radius "
+          f"{np.stack((shin, flank, crown)).round(2)} H")
+    if joined < 21 or np.any((span >= 10).sum(0) < 25):
+        errors.append(f"{label} broken silhouette between successive fronts")
+    if (np.any(flank < .54) or np.any(flank > .71) or
+            np.any(flank-shin < .04) or np.any(flank-crown < .046)):
+        errors.append(f"{label} missing spread above boots or inward turn above shoulder")
 
 
 def check_tongue(folder):
@@ -565,6 +581,23 @@ def check_outflow(directory):
     if not (width[5] > max(32, 2.5*width[1]) and area[5] > 2*area[3] and not area[9:].any()):
         raise ValueError("141 hip fold failed to spread and clear")
 
+    # F711: isolate one of the broad travelling fronts. A stationary
+    # edge with unrelated sparks by the hand must not pass this check.
+    front = []
+    for i in range(12):
+        rgb = read(f"front-{i:03d}")
+        dr, dg, _ = rgb - ref
+        mask = (gold(*rgb) & (dr + dg > 45))[:, 280:]
+        yy, xx = np.nonzero(mask)
+        front.append((len(xx), np.median(xx) if len(xx) else 0,
+                      445-np.median(yy) if len(yy) else 0))
+    area, reach, lift = np.asarray(front).T
+    print(f"141 front travel {reach[2:7].round()} px, height {lift[2:7].round()} px")
+    if not (area[2:7].min() > 300 and reach[2] < 95 and reach[6] > 175
+            and np.all(np.diff(reach[2:6]) > 10) and lift[6] > lift[2]+60
+            and area[6] > area[2] and area[9:].max() < 80):
+        raise ValueError("141 curved front did not travel, open and disperse")
+
     pulse, cut = trace("impulse"), trace("cut")
     for side, label in enumerate(("left", "right")):
         energy = pulse[:, :, side]
@@ -631,7 +664,6 @@ def check(directory, pose=False, reference=None):
     if (cover.mean(axis=0) > .80).any():
         errors.append("Sustained glare hides the boot shafts")
     if not pose:
-        check_composition(shots, errors)
         check_bursts([shots[i].burst for i in range(60, 110)], errors, reference, directory)
     feet = [s.feet for s in hold]
     moving = np.mean(np.diff(feet, axis=0))

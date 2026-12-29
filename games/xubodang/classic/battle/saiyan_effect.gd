@@ -271,6 +271,15 @@ func _plumes() -> ArrayMesh:
 			_emit(surface,side,717.17,.54,[Vector3(.044,.052,.007)])
 			for key: Vector2 in FORWARD_FOLDS:
 				_emit(surface,side,key.x,key.y,FOLD,Color.GREEN)
+		# Stagger the ankle, rib and shoulder fronts. Each is born at the
+		# figure, opens in flight and leaves the mesh after a single pass.
+		for cycle in 21:
+			var tick := 670.5 + cycle * 3.55
+			for lane in 3:
+				var delay := fposmod(lane * 1.24 + side * .79, 3.55)
+				var birth := tick + delay + .37*sin(cycle*1.84 + lane*2.7 + side)
+				if birth <= 742.4:
+					_emit(surface,side,birth,1.,[Vector3(.04+lane*.12,.06,.019+lane*.023)],Color.BLUE)
 		var spray_strength := .41 if side < 0 else .14
 		var mid := LEFT_MID if side < 0 else RIGHT_MID
 		for i in mid.size():

@@ -164,6 +164,25 @@ func _capture_flow() -> void:
 		for step in 3: await RenderingServer.frame_post_draw
 		var path := dest.path_join("hip-%03d.png"%tick)
 		_check(root.get_texture().get_image().save_png(path)==OK,"hip release")
+	# Trace the mid-height front on the live mesh, from F711 until it
+	# disappears. Derive its launch from the production particle data.
+	var arrays: Array = fx._nodes[4].mesh.surface_get_arrays(0)
+	var starts: PackedVector2Array = arrays[Mesh.ARRAY_TEX_UV2]
+	var colors: PackedColorArray = arrays[Mesh.ARRAY_COLOR]
+	var points: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+	var front := -1.
+	for i in range(0,starts.size(),6):
+		if colors[i].b < .5 or points[i].x <= 0. or not is_equal_approx(points[i].z,.16): continue
+		if floori(starts[i].x) == 76:
+			front = starts[i].x
+			break
+	_check(front > 0., "missing F711 front")
+	ink.set_shader_parameter(&"emission_window",Vector2(front-.001,front+.001))
+	for tick in 12:
+		ink.set_shader_parameter(&"seconds",(76.+tick)/30.)
+		for step in 3: await RenderingServer.frame_post_draw
+		var path := dest.path_join("front-%03d.png"%tick)
+		_check(root.get_texture().get_image().save_png(path)==OK,"single curved front")
 	ink.set_shader_parameter(&"emission_window",null)
 	clock.seek_display(0.)
 

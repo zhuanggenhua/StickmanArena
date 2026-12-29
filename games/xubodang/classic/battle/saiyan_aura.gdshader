@@ -45,7 +45,26 @@ void vertex() {
 	fade = 1.;
 	local = VERTEX;
 	plume = vec4(0.);
-	if (pass_id==4 && UV2.y<0.) {
+	if (pass_id==4 && COLOR.b>.5) {
+		float launch = UV2.x;
+		float age = seconds*30.-launch;
+		if (launch<emission_window.x || launch>emission_window.y || age<=0. || age>=10.6) {
+			VERTEX = vec3(0.);
+		} else {
+			float side = sign(VERTEX.x);
+			float seed = fract(.382*launch+.29*side);
+			float lane = (VERTEX.z-.04)/.24;
+			float bloom = smoothstep(1.75,4.85,age);
+			float height = VERTEX.z+age*VERTEX.y*(.91+.16*seed)+.072*lane*(1.-smoothstep(2.,5.,age));
+			float half_span = mix(.062,.187+.083*lane,bloom);
+			float y = height+(2.*UV.y-1.)*half_span;
+			float x = .62*UV.x;
+			VERTEX = vec3(facing*side*x,y,-.075-.055*seed);
+			local = VERTEX;
+			plume = vec4(seed,age,lane,-5.);
+			fade = smoothstep(.2,1.8,age)*(1.-smoothstep(6.15,10.6,age));
+		}
+	} else if (pass_id==4 && UV2.y<0.) {
 		float launch = UV2.x;
 		float age = seconds*30.-launch;
 		float side = sign(VERTEX.x);
@@ -296,6 +315,59 @@ vec4 folded_jet(vec2 uv,vec4 jet) {
 	return vec4(gold*density,.91*density);
 }
 
+// Curved wave packets travel out of the body and shear upward.
+// Coordinates below are in actor heights, not fixed screen pixels.
+vec4 pressure_front(vec2 uv,vec4 jet) {
+	float seed = jet.x;
+	float age = jet.y;
+	float upper = jet.z;
+	float h = local.y/.555;
+	float x = abs(local.x)/.565;
+	float u = uv.y*2.-1.;
+	float front = (1.-exp(-.46*age))*mix(.44,1.,smoothstep(.9,4.65,age));
+	float turn = h-.665;
+	float rear = 1.-step(0.,local.x*facing);
+	float radius = .645+rear*(.12-.15*smoothstep(.68,1.17,h))-.555*turn*turn-.033*max(0.,h-1.08);
+	float phase = age-.93*u;
+	float advance = (.13+(radius-.13)*front)+.017*(age-5.3)+.16*(seed-.5);
+	float off = x-advance;
+	vec2 stream = vec2(off-.46*(h-.066*age),h-.055*age);
+	float curl = texture(field,vec2(.83*seed,seed)+stream*vec2(.82,.63)).r;
+	float wisp = texture(wisps,vec2(1.16*stream.x+seed,.46*stream.y-.062*age)).r;
+	float ridge = smoothstep(.23,.78,.42*curl+.58*wisp);
+	// The leading face sheds short outward fans. Advect their bases
+	// with the moving front and sweep their tips up as it rolls over.
+	float jacket = h-off*(.51+.54*upper+1.38*off)-.052*age+.066*(wisp-.5)+.069*(curl-.5);
+	float torn = texture(field,vec2(.92*seed-.037*age+.98*off,3.39*jacket)).r;
+	float tuft = smoothstep(.43,.89,.8*torn+.2*wisp);
+	// Sweep a tapered tail back towards the launch point. The bend
+	// unwinds as the small diagonal tongue opens into a broad front.
+	float ribs = 1.-abs(upper*2.-1.);
+	float bud = ribs*(1.-smoothstep(1.9,3.8,age));
+	float delta = off+.021*u-.059*(curl-.46)-.033*(ridge-.52)*front;
+	delta += bud*(.046*u*u-.092*u+.023*(wisp-.5));
+	float width = mix(.029+.069*rear,.164-.081*rear,smoothstep(.90,1.26,h))*(.91+.18*seed);
+	width = mix(.052,width,smoothstep(1.85,4.,age))*(1.-.76*bud*abs(u));
+	float tip = tuft*smoothstep(3.2,6.7,age)*smoothstep(.19,.42,h);
+	float d = delta/(width+.053*tip*smoothstep(-.014,.043,delta)*(1.-smoothstep(.10,.197,delta)));
+	float fringe = 1.-smoothstep(.31+.17*rear,1.,abs(u)+.13*(curl-.5));
+	float density = exp(-1.5*d*d);
+	float core = smoothstep(.23,.97,density+.13*(curl-.5));
+	float halo = exp(-.42*d*d);
+	float heat = smoothstep(2.84,5.05,phase)*(1.-smoothstep(6.,8.75,phase));
+	// A visible launch leads the expanding sheet. As it fans out,
+	// its brighter leading edge takes over from the compact origin.
+	float start = (.22+.62*ribs)*(1.-smoothstep(1.5,4.86,age));
+	// The rear jet emerges from behind the elbow. Keep its base
+	// translucent until it has cleared the trailing shoulder fold.
+	start *= 1.-.57*rear*ribs*(1.-smoothstep(1.45,2.48,age));
+	float power = (.07+.93*max(heat,start)+.19*ribs*pulse(age,2.3,3.72,4.9))*fringe*smoothstep(.058,.189,h);
+	float cover = (.766*density+.19*halo)*power;
+	vec3 color = mix(vec3(1.26,.59,.058),vec3(1.24,1.083,.608),core);
+	float glow = .048*power*exp(-8.*abs(delta+.123));
+	return vec4(color*cover+vec3(1.25,.56,.03)*glow,cover*.93+glow);
+}
+
 void fragment() {
 	float t = seconds-gain_time;
 	float drive = smoothstep(-.62,-.42,t)*(1.-.72*smoothstep(-.30,-.024,t));
@@ -322,7 +394,15 @@ void fragment() {
 		rgb = hot*edge*(.96+.065*blast);
 		alpha = edge*.82;
 	} else if(pass_id==4) {
-		vec4 volume = (plume.w < -2.5 ? folded_jet(UV,plume) : flame(UV,plume,COLOR.g))*fade*(1.+.18*blast)*smoothstep(-.012,.063,t)*smoothstep(.0,.035,local.y);
+		vec4 gas;
+		if (plume.w < -4.) gas = pressure_front(UV,plume);
+		else if (plume.w < -2.5) gas = folded_jet(UV,plume);
+		else {
+			// Let the fast ankle spray clear the figure before it recedes.
+			float disperse = smoothstep(.063,.206,local.y)*smoothstep(2.9,4.45,plume.y);
+			gas = flame(UV,plume,COLOR.g)*(1.-.735*disperse*(1.-COLOR.g)*(1.-blast));
+		}
+		vec4 volume = gas*fade*(1.+.18*blast)*smoothstep(-.012,.063,t)*smoothstep(.0,.035,local.y);
 		rgb = volume.rgb;
 		// A passing spray carries gold without a second white crest.
 		if (COLOR.r>.5) rgb *= vec3(.998,.735,.448);
