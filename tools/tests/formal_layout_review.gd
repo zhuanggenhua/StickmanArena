@@ -9,6 +9,10 @@ func run() -> void:
 	stage = load("res://games/xubodang/formal/stage/stage.tscn").instantiate()
 	root.add_child(stage)
 	await create_timer(.8).timeout
+	if OS.get_cmdline_user_args().has("lanes"):
+		await _lane_review()
+		quit()
+		return
 	lettering = OS.get_cmdline_user_args().has("badges")
 	if lettering or OS.get_cmdline_user_args().has("frames"):
 		await _frame_review()
@@ -301,6 +305,56 @@ func _fixed_scene(count: int, adjustment: int) -> void:
 	assert(stage.game.fixed and stage.game.field_limit==12 and stage.modifier==adjustment and stage.shadow_count==count)
 	check_intent_positions()
 
+func _lane_review() -> void:
+	review_limit = 180.
+	await control(7)
+	await settled()
+	assert(stage.game.hp==15 and stage.game.clones==[3] and stage.shadows[0].size()==1)
+	assert(stage.game.intent(0)==0 and stage.game.members[0].clones[0].cell==Vector2i(2,1))
+	await _fixed_scene(2,0)
+	await control(7)
+	await settled()
+	var front: Stage.Actor = stage.shadows[0][0]
+	var rear: Stage.Actor = stage.shadows[0][1]
+	var rear_home := rear.position
+	assert(stage.game.intents()==[3,1,2,0] and stage.defenders[3]==front)
+	await move(stage.hud.intent_anchor(0))
+	assert(stage.hover==Stage.ENEMY_BASE)
+	await snap("lane-intercept")
+	await move(stage.hud.intent_anchor(3))
+	assert(stage.hover==Stage.ENEMY_BASE+3)
+	await snap("lane-next")
+	await control(Stage.FINISH)
+	await move(stage.hud.slot(Stage.FINISH).get_center())
+	await snap("lane-end")
+	await control(Stage.FINISH)
+	while stage.busy and stage.hit<=0.: await process_frame
+	assert(stage.opponent==front and stage.lives[0]==15)
+	await snap("lane-hit")
+	await settled()
+	assert(stage.lives==[13,15,12] and stage.shadows[0]==[rear])
+	assert(stage.defenders[4]==rear and not stage.defenders.has(3) and rear.position==rear_home)
+	await control(2)
+	await move(person(2))
+	assert(stage.forecast.size()==2 and stage.forecast[1].victims==[0,1,2,3])
+	await snap("lane-sweep")
+	await click(person(2))
+	await settled()
+	assert(stage.health==[14,17,15,11] and stage.game.clones==[1])
+	await _fixed_scene(2,0)
+	await control(7)
+	await settled()
+	await control(7) # Spartan shield wall
+	await settled()
+	assert(stage.game.intents()==[3,1,2,3])
+	await move(stage.hud.intent_anchor(3))
+	await snap("lane-shield")
+	await next_ninja_round()
+	assert(stage.lives==[15,17,14] and stage.game.clones==[3,3])
+	await cast_at(2,0)
+	assert(stage.health==[12,15,13,9])
+	print("LANES_OK")
+
 func _twelve_review() -> void:
 	assert(stage.game.fixed and stage.game.free_slots()==11 and stage.foes.size()==1)
 	await move(Vector2(1080,65))
@@ -327,6 +381,8 @@ func _twelve_review() -> void:
 		var seat: Vector3 = stage.shadows[0][j].position
 		assert(Vector2(seat.x,seat.z).is_equal_approx(planned[j]))
 	await snap("twelve-pair")
+	await control(7) # Shield wall preserves both copies for the three-strike check.
+	await settled()
 	await next_ninja_round()
 	await control(0)
 	await move(person(1))
@@ -369,7 +425,7 @@ func _twelve_review() -> void:
 	assert(stage.game.guard==1 and stage.health[0]==16)
 	var dense: Stage.Encounter = Stage.Encounter.sample(4)
 	dense.enemies.resize(12)
-	dense.enemies.fill(18)
+	dense.enemies.fill(12)
 	stage.modifier = 0
 	stage.shadow_count = 8
 	assert(stage.deploy(dense))
@@ -382,10 +438,15 @@ func _twelve_review() -> void:
 		assert(stage._pick(person(i))==Stage.ENEMY_BASE+i)
 		assert(stage.game.exposed(i,stage.health)==(i<3))
 	await snap("twelve-dense")
+	await control(Stage.ASSIST)
+	await control(7)
+	await settled()
 	await next_ninja_round()
+	# Four strikes per lane break through six guard on the three front shadows.
+	assert(stage.shadows[0].size()==5)
 	await control(2)
 	await move(person(0))
-	assert(stage.forecast.size()==9 and stage.forecast.back().victims.size()==12)
+	assert(stage.forecast.size()==6 and stage.forecast.back().victims.size()==12)
 	await click(person(0))
 	await settled()
 	assert(stage.health.count(0)==12)
@@ -457,7 +518,7 @@ func _traits_review() -> void:
 	await control(7)
 	assert(stage.busy and not stage.game.legal(0))
 	await settled()
-	assert(stage.game.round_number==2 and stage.game.hp==13 and stage.game.clones==[3,3])
+	assert(stage.game.round_number==2 and stage.game.hp==15 and stage.game.clones==[3])
 	await snap("trait-solo")
 	await _fixed_scene(2,0)
 	await _read_current(2,"shuriken","trait")
@@ -468,12 +529,12 @@ func _traits_review() -> void:
 	await control(7)
 	assert(stage.busy and stage.game.active==0)
 	await settled()
-	assert(stage.game.active==1 and stage.game.members[0].clones==[4,4])
+	assert(stage.game.active==1 and stage.game.reserves(0)==[4,4])
 	assert(stage.game.members[0].energy==3 and stage.game.energy==5)
 	await move(Vector2(1080,65))
 	await snap("trait-handoff")
 	await next_ninja_round()
-	assert(stage.game.preview(1,0).size()==3)
+	assert(stage.game.preview(1,0).size()==2)
 	await _fixed_scene(2,0)
 	await control(3)
 	await settled()
@@ -494,12 +555,12 @@ func _traits_review() -> void:
 	assert(deck[6].scope_label()=="敌方全体" and deck[6].timing==Stage.Game.Card.Timing.REACTION)
 	await _read_current(6,"reaction-all","trait")
 	deck[6] = reaction
-	var hp: int = stage.health[2]
+	var hp: int = stage.health[0]
 	await control(6)
 	await settled()
 	assert(stage.game.guard==2 and stage.game.members[0].counter==2 and not stage.game.legal(7))
 	await next_ninja_round()
-	assert(stage.game.members[0].counter==0 and stage.health[2]==hp-2)
+	assert(stage.game.members[0].counter==0 and stage.health[0]==hp-2)
 	print("TRAITS_REVIEW_OK")
 
 func _titles_review() -> void:
@@ -533,7 +594,9 @@ func _titles_review() -> void:
 			assert(face.position.x>=257 and face.end.x<=931)
 	await control(7)
 	await settled()
-	assert(same.active==1 and same.members[0].clones==[4,4] and same.members[0].energy==3)
+	assert(same.active==1 and same.reserves(0)==[4,4] and same.members[0].energy==3)
+	await control(7)
+	await settled()
 	await next_ninja_round()
 	await control(2)
 	await move(person(1))

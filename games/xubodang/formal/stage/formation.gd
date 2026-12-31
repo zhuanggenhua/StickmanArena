@@ -82,6 +82,12 @@ const OPPOSITION := [Vector2i(0,1),Vector2i(0,0),Vector2i(0,2),Vector2i(2,1),
 static func enemy_cell(index: int, total: int) -> Vector2i:
 	return LEAD if total==1 else OPPOSITION[index]
 
+static func member_cell(index: int) -> Vector2i:
+	return LEAD if index==0 else WINGS[index-1]
+
+func ally_position(cell: Vector2i) -> Vector3:
+	return _seat(cell,-1)
+
 func _seat(cell: Vector2i, side: int) -> Vector3:
 	return Vector3(side*(1.42+cell.x*1.95),0.,(cell.y-1)*lane-.16)
 
@@ -97,8 +103,7 @@ func _board(size: int, enemies: int, banner: bool, sacred: bool) -> void:
 	yaw = -8. if sacred else 6.
 	distance = 28.6
 	centre = -.72
-	allies.append(_seat(LEAD,-1))
-	for i: int in size-1: allies.append(_seat(WINGS[i],-1))
+	for i: int in size: allies.append(ally_position(member_cell(i)))
 	if banner: allies.append(_seat(SUPPORT,-1))
 	for i: int in enemies: foes.append(_seat(enemy_cell(i,enemies),1))
 	for row: int in BOARD.y:

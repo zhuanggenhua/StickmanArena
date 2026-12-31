@@ -44,7 +44,7 @@ func _test_route() -> bool:
 
 # Start the damage/forecast cases with known reserves, independent of summon timing.
 func _follow_up_fixture(game: Game) -> void:
-	game.clones.assign([Game.CLONE_ENERGY,Game.CLONE_ENERGY])
+	game._summon(2)
 	game.aces.erase(7)
 	game.members[game.active].energy = 3
 
@@ -101,7 +101,7 @@ func _test_hand_forecast() -> bool:
 	var group: Game = Game.new([&"ninja"],[0,4,9])
 	_follow_up_fixture(group)
 	assert(Hand.follow_up_note(group,8) == "分身追击 2 次")
-	group.clones[1] = 0
+	group.members[0].clones[1].energy = 0
 	assert(Hand.follow_up_note(group,8) == "追击 2 次，含直拳")
 	group.enemies[1] = 0
 	assert(Hand.follow_up_note(group,8) == "追击 2 次，含直拳")
@@ -109,7 +109,7 @@ func _test_hand_forecast() -> bool:
 	assert(Hand.follow_up_note(group,8) == "首击击倒，无追击")
 	var mixed: Game = Game.new([&"ninja"],[7,10])
 	_follow_up_fixture(mixed)
-	mixed.clones.fill(0)
+	for shadow: Dictionary in mixed.members[0].clones: shadow.energy = 0
 	assert(Hand.follow_up_note(mixed,1) == "追击 1～2 次，含直拳")
 	var short_chain := mixed.preview(1,0)
 	assert(Playbill.aim_follow_up(short_chain,2) == "分身追击 1 次，缺气改直拳，击倒即停")
@@ -133,7 +133,117 @@ func _test_fixed() -> bool:
 	assert(g.cards()[1].block==2 and g.cards()[1].damage==2)
 	return true
 
+func _test_interception() -> bool:
+	var mode := Game.Layout.Mode.GRID_12
+	var solo := Game.new([&"ninja"],[9],false,false,2,mode)
+	var plan := solo.incoming(solo.preview(7,-1))
+	assert(solo.clones.is_empty() and solo.intents()==[0])
+	solo.play(7,-1)
+	var copies: Array = solo.members[0].clones
+	var rear: Dictionary = copies[1]
+	assert(copies[0].cell==Vector2i(0,1) and rear.cell==Vector2i(2,1))
+	assert(plan==solo.incoming() and solo.intent(0)==copies[0].id)
+	assert(plan==solo.enemy_phase() and plan[0].damage==1 and solo.hp==15)
+	assert(solo.free_slots()==10 and copies.size()==1 and copies[0].id==rear.id)
+	solo.upkeep()
+	assert(solo.clones==[3] and solo.intent(0)==0)
+	assert(solo.play(2,0).size()==2 and solo.enemies==[5])
+	var team: Game = Encounter.sample(4).start(2,mode)
+	team.play(7,-1)
+	assert(team.next_actor() and team.intents()==[3,1,2,0])
+	var handoff := team.incoming()
+	assert(handoff[0].damage==1 and handoff[3].damage==2)
+	assert(team.next_actor() and team.enemy_phase()==handoff)
+	assert(team.members[0].hp==13 and team.reserves(0)==[4])
+	team.upkeep()
+	var sweep := team.preview(2,0)
+	assert(sweep.size()==2 and sweep[1].victims==[0,1,2,3])
+	assert(team.play(2,0)==sweep and team.enemies==[14,17,15,11])
+	var guarded: Game = Encounter.sample(4).start(2,mode)
+	guarded.play(7,-1)
+	assert(guarded.next_actor())
+	var shield := guarded.preview(7,-1)
+	var protected := guarded.incoming(shield)
+	assert(guarded.targets_of(protected)==[3,1,2,3] and protected[3].damage==0)
+	assert(guarded.play(7,-1)==shield and guarded.next_actor())
+	assert(guarded.enemy_phase()==protected)
+	guarded.upkeep()
+	assert(guarded.clones==[3,3] and guarded.members[0].clones[0].guard==0)
+	assert(guarded.play(2,1).size()==3 and guarded.enemies==[12,15,13,9])
+	var weak: Game = Encounter.sample(4).start(2,mode)
+	weak.play(7,-1)
+	assert(weak.next_actor() and weak.assist() and weak.intents()==[3,1,2,3])
+	assert(weak.next_actor())
+	var hits := weak.enemy_phase()
+	assert(hits[0].damage==0 and hits[3].damage==1 and weak.members[0].hp==15)
+	var empty := Game.new([&"ninja",&"spartan"],[9,9,9,9],false,false,2,mode)
+	empty.members[0].hp = 1
+	assert(empty.attack_lanes==[1,0,1,1] and empty.intents()==[0,1,-1,-1])
+	assert(empty.next_actor() and empty.enemy_phase().size()==2)
+	empty.upkeep()
+	assert(empty.intents()==[1,1,1,1])
+	# Retain nine complete sweeps when all eight copies survive the first wave.
+	var encounter: Encounter = Encounter.sample(4)
+	encounter.enemies.resize(12)
+	encounter.enemies.fill(18)
+	var dense: Game = encounter.start(8,mode)
+	dense.play(7,-1)
+	assert(dense.next_actor() and dense.assist())
+	dense.guard_delta = 1
+	dense.play(7,-1)
+	# Rearranged test hand: two more points from team defence brings guard to 9.
+	dense.pile[dense.pile.find(5)] = dense.hand[3]
+	dense.hand[3] = 5
+	dense.play(5,-1)
+	assert(dense.next_actor() and dense.enemy_phase().size()==12)
+	dense.upkeep()
+	var waves := dense.preview(2,0)
+	assert(waves.size()==9 and dense.play(2,0)==waves and dense.won())
+	for wave: Dictionary in waves: assert(wave.victims.size()==12)
+	var full: Game = Encounter.sample(4).start(8,mode)
+	full.play(7,-1)
+	assert(full.free_slots()==0 and full.next_actor() and full.next_actor())
+	var crowded := full.incoming()
+	assert(crowded==full.enemy_phase() and full.free_slots()==3)
+	full.upkeep()
+	assert(full.clones.size()==5)
+	# Aiming a sweep at a different enemy must not redirect an exhausted copy.
+	var short := Game.new([&"ninja"],[3,10,10,10],false,false,2,mode)
+	short.play(7,-1)
+	short.enemy_phase()
+	short.upkeep()
+	short.members[0].clones[0].energy = 1
+	var fallback := short.preview(8,2)
+	assert(fallback==short.preview(8,0) and fallback[1].fallback and fallback[1].victims==[3])
+	short.enemies[3] = 4
+	assert(short.preview(8,2)[1].victims==[1])
+	# When the owner falls, surviving shadows disappear. The next attacker
+	# in that lane misses, even if another lane still has a living ally.
+	var fallen := Game.new([&"ninja",&"spartan"],[9,9,9,9],false,false,2,mode)
+	fallen.members[0].hp = 1
+	fallen.play(7,-1)
+	assert(fallen.next_actor() and fallen.intents()==[2,1,0,-1])
+	assert(fallen.enemy_phase().size()==3 and fallen.reserves(0).is_empty())
+	fallen.upkeep()
+	assert(fallen.active==1 and fallen.free_slots()==11 and fallen.intents()==[1,1,1,1])
+	# A reaction belongs to the defender, never to a copy who intercepts.
+	var counter: Game = Encounter.sample(4).start(2,mode)
+	counter.play(7,-1)
+	counter.members[0].counter = 2
+	assert(counter.next_actor() and counter.next_actor())
+	var strikes := counter.enemy_phase()
+	assert(strikes[0].counter==0 and strikes[3].counter==2 and counter.enemies==[18,21,19,13])
+	var multi := Game.new([&"ninja",&"ninja"],[10,10,10],false,false,2,mode)
+	multi.play(7,-1)
+	assert(multi.next_actor())
+	multi.play(7,-1)
+	assert(multi.intents()==[2,4,0] and multi.enemy_phase().size()==3)
+	multi.upkeep()
+	assert(multi.reserves(0)==[3] and multi.reserves(1)==[3])
+	return true
+
 func _initialize() -> void:
+	assert(_test_interception())
 	assert(_test_timing())
 	assert(_test_fixed())
 	assert(_test_hand_forecast())
@@ -209,7 +319,7 @@ func _initialize() -> void:
 	assert(game.play(1,3).is_empty() and game.energy==5)
 	_follow_up_fixture(game)
 	assert(game.clones==[4,4] and game.play(7,0).is_empty())
-	game.clones[1] = 0
+	game.members[game.active].clones[1].energy = 0
 	var hits: Array[Dictionary] = game.play(1,1)
 	assert(hits.size()==2 and game.enemies[1]==0 and game.clones==[1,0])
 	assert(game.play(0,0).is_empty() and game.energy==0)
@@ -295,7 +405,7 @@ func _test_copies() -> bool:
 	var game: Game = Game.new([&"spartan",&"ninja"],[3,8,9],false)
 	assert(game.next_actor() and not game.assist())
 	_follow_up_fixture(game)
-	game.clones[1] = 0
+	game.members[game.active].clones[1].energy = 0
 	var before: Array[Dictionary] = game.members.duplicate(true)
 	var early: Array[Dictionary] = game.preview(2,0)
 	var late: Array[Dictionary] = game.preview(2,1)
@@ -310,8 +420,8 @@ func _test_copies() -> bool:
 	assert(game.play(0,0).is_empty() and game.preview(0,-1).is_empty() and game.energy == 1)
 	game.enemy_phase()
 	game.upkeep()
-	assert(game.active == 0 and game.clones.is_empty() and game.members[1].clones == [1])
-	assert(game.play(0,1).size() == 1 and game.members[1].clones == [1])
+	assert(game.active == 0 and game.clones.is_empty() and game.reserves(1) == [1])
+	assert(game.play(0,1).size() == 1 and game.reserves(1) == [1])
 	return true
 
 func _test_defences() -> bool:

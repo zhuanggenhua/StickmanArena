@@ -125,7 +125,7 @@ func _round(count: int) -> bool:
 	assert(stage.deploy(Stage.Encounter.sample(4)))
 	var opening := stage.homes.duplicate()
 	var eye := stage.cam.global_transform
-	var intents := stage.game.intents()
+	var intents := stage.game.intents(stage.game.preview(7,-1))
 	stage.choose(7)
 	var transition := false
 	var started := false
@@ -167,6 +167,9 @@ func _round(count: int) -> bool:
 		if i==2: stage.choose(Stage.FINISH)
 		while stage.busy: await process_frame
 		assert(stage.game.active==i)
+		if i==1 and stage.game.fixed:
+			stage.choose(7) # Protect the formation for the home-position checks.
+			while stage.busy: await process_frame
 		var card := 0 if i==1 else 1
 		var hp := stage.game.enemies[i]
 		stage.choose(card)

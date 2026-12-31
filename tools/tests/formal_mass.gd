@@ -99,10 +99,10 @@ func _play(index: int,count: int) -> void:
 		if actor.visible: assert(actor.position.is_equal_approx(roster[actor]))
 	if not stage.game.ended():
 		for i: int in range(0,count,2):
-			stage.game.clones[i] = 0
+			stage.game.members[0].clones[i].energy = 0
 			stage.remaining[0][i] = 0
 			if i+1<count:
-				stage.game.clones[i+1] = 1
+				stage.game.members[0].clones[i+1].energy = 1
 				stage.remaining[0][i+1] = 1
 		for i: int in stage.friends.size():
 			stage.choose(Stage.FINISH)

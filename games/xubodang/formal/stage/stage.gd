@@ -44,6 +44,8 @@ var game: Game
 var friends: Array[Actor] = []
 var foes: Array[Actor] = []
 var shadows: Array[Array] = []
+# Keep playback bindings until the corresponding strike has finished.
+var defenders: Dictionary[int,Actor] = {}
 var shadow_action: ShadowCast
 var partner: Actor
 var marks: Dictionary[Actor, MeshInstance3D] = {}
@@ -186,6 +188,7 @@ func restart() -> void:
 	friends.clear()
 	foes.clear()
 	shadows.clear()
+	defenders.clear()
 	flag = null
 	rally = null
 	lead = null
@@ -200,6 +203,7 @@ func restart() -> void:
 	target = 0
 	for member: Dictionary in game.members:
 		friends.append(_spawn(member.outfit))
+		defenders[member.id] = friends.back()
 		shadows.append([])
 	for i: int in game.enemies.size(): foes.append(_spawn(&"lost"))
 	if game.banner: flag = _spawn(&"banner")
@@ -243,23 +247,20 @@ func _arrange() -> void:
 			formation.copies.append(formation.allies[i])
 		else:
 			occupied.append(formation.allies[i])
-	if game.fixed:
-		for i: int in shadows.size():
-			if game.members[i].hp>0:
-				for actor: Actor in shadows[i]: occupied.append(homes[actor])
 	for i: int in friends.size():
 		if game.members[i].hp<=0: continue
 		var group: Array = shadows[i]
 		var needed: int = game.members[i].clones.size()
 		if needed<=0: continue
-		if game.fixed and group.size()==needed: continue
-		var seats := formation.allocate(homes[friends[i]],occupied,needed-group.size() if game.fixed else needed)
-		if game.fixed:
-			for j: int in group.size(): seats.insert(j,homes[group[j]])
+		var seats: Array[Vector3] = []
 		var origins: Array[Vector3] = []
 		if game.fixed:
+			for unit: Dictionary in game.members[i].clones:
+				seats.append(formation.ally_position(unit.cell))
 			for actor: Actor in group: origins.append(homes[actor])
-		elif not group.is_empty():
+		else:
+			seats = formation.allocate(homes[friends[i]],occupied,needed)
+		if not game.fixed and not group.is_empty():
 			for actor: Actor in group: origins.append(actor.position)
 			# A surviving flank copy stays on its own side of the caster.
 			if count==1 and origins.size()==1 and origins[0] in formation.copies:
@@ -275,6 +276,7 @@ func _arrange() -> void:
 			copy.position = seats[j]
 			homes[copy] = seats[j]
 			group.append(copy)
+			defenders[game.members[i].clones[j].id] = copy
 	for i: int in foes.size():
 		homes[foes[i]] = formation.foes[i]
 	for unit: Actor in homes:
@@ -338,7 +340,7 @@ func _restore() -> void:
 	health = game.enemies.duplicate()
 	for i: int in friends.size():
 		lives.append(game.members[i].hp)
-		remaining.append(game.members[i].clones.duplicate())
+		remaining.append(game.reserves(i))
 		friends[i].visible = lives[i] > 0
 		for echo: Actor in shadows[i]: echo.visible = lives[i] > 0
 	for i: int in foes.size(): foes[i].visible = health[i] > 0
@@ -455,7 +457,8 @@ func _preview_seats(open: bool) -> void:
 		if unit.visible and unit not in foes: occupied.append(homes[unit])
 	var count: int = game.cards()[hover].summon if game.legal(hover) else 0
 	var selected: Array[Vector3] = []
-	if count: selected = formation.allocate(homes[friends[game.active]],occupied,count)
+	if count:
+		for cell: Vector2i in game.summon_cells(count): selected.append(formation.ally_position(cell))
 	for seat: Vector3 in selected: free.append(Vector2(seat.x,seat.z))
 	for seat: Vector3 in plan:
 		if seat not in occupied and seat not in selected: free.append(Vector2(seat.x,seat.z))
@@ -730,9 +733,9 @@ func echo_contact(at: Vector3) -> void:
 
 func _strike(e: Dictionary) -> void:
 	var enemy: bool = e.enemy
-	var victims: Array[Actor] = friends if enemy else foes
 	var victim: int = e.victims[0]
-	opponent = victims[victim]
+	var intercepted := enemy and victim>=friends.size()
+	opponent = defenders[victim] if enemy else foes[victim]
 	var toward: float = -1.0 if enemy else 1.0
 	var ranged: bool = not enemy and game.cards(e.actor)[e.card].target == "全体"
 	var spiral: bool = not enemy and lead.outfit==&"ninja" and e.card==1
@@ -770,10 +773,13 @@ func _strike(e: Dictionary) -> void:
 		await create_tween().tween_method(func(t: float) -> void: travel_phase = t,0.,1.,.25).finished
 		travel_phase = 0.
 	for k: int in e.victims:
-		var values: Array[int] = lives if enemy else health
-		var actual: int = mini(e.damage,values[k])
-		values[k] -= actual
-		_impact(victims[k],actual,toward,not enemy and not ranged and not spiral)
+		var actual: int = e.damage
+		if enemy:
+			if not intercepted: lives[k] = e.hp_after
+		else:
+			actual = mini(actual,health[k])
+			health[k] -= actual
+		_impact(opponent if enemy else foes[k],actual,toward,not enemy and not ranged and not spiral)
 		if spiral:
 			impacts.back().at = opponent.position + Vector3.UP*.7
 	if e.counter > 0:
@@ -788,8 +794,9 @@ func _strike(e: Dictionary) -> void:
 	else:
 		await _wait(.42 if impact_weight>=.9 else .37)
 	for k: int in e.victims:
-		victims[k].visible = (lives[k] if enemy else health[k]) > 0
-		victims[k].play(&"Idle")
+		var unit: Actor = opponent if enemy else foes[k]
+		unit.visible = (intercepted or e.hp_after>0) if enemy else health[k]>0
+		unit.play(&"Idle")
 	if enemy:
 		if health[e.actor] <= 0: lead.hide()
 	var follow: bool = not enemy and current+1 < chain.size()
@@ -801,11 +808,12 @@ func _strike(e: Dictionary) -> void:
 	elif enemy:
 		await _wait(.22)
 
-	if enemy:
-		for k: int in e.victims:
-			if lives[k]<=0 and not shadows[k].is_empty():
-				await _shadows(k,shadows[k].duplicate(),false)
-				title = "影分身   ·   消散"
+	if enemy and e.hp_after==0:
+		if intercepted:
+			await _shadows(e.owner,[opponent],false)
+		elif not shadows[victim].is_empty():
+			await _shadows(victim,shadows[victim].duplicate(),false)
+		opponent = null
 
 func _shadows(index: int, actors: Array, entering: bool) -> void:
 	impacts.clear()
@@ -816,6 +824,7 @@ func _shadows(index: int, actors: Array, entering: bool) -> void:
 	shadow_action = null
 	if not entering:
 		for actor: Actor in actors:
+			defenders.erase(defenders.find_key(actor))
 			shadows[index].erase(actor)
 			homes.erase(actor)
 			actor.queue_free()
@@ -837,8 +846,8 @@ func _support(e: Dictionary) -> void:
 			support[shadows[e.actor][j]] = "%d → %d 气"%[remaining[e.actor][j],game.clones[j]]
 		remaining[e.actor] = game.clones.duplicate()
 	elif team:
-		for unit: Actor in friends:
-			if unit.visible: support[unit] = "+%d 防护"%game.guard_of(card)
+		for unit: Actor in defenders.values():
+			if unit.visible and (game.fixed or unit in friends): support[unit] = "+%d 防护"%game.guard_of(card)
 	elif card.restore:
 		support[lead] = "%d → %d 气"%[e.energy_before,e.energy_after]
 		if card.block: support[lead] += "   +%d 防护"%game.guard_of(card)
@@ -854,7 +863,7 @@ func _support(e: Dictionary) -> void:
 	zoom = 0.
 
 func _execute(events: Array[Dictionary]) -> void:
-	if events.is_empty() or busy: return
+	if busy or (events.is_empty() and not game.enemies_turn): return
 	busy = true
 	_mark_targets()
 	selection = -1
@@ -862,7 +871,7 @@ func _execute(events: Array[Dictionary]) -> void:
 	chain = events
 	# A broke copy punches separately. If it splits a pair, play the
 	# punch first, preserving the resolver's last (possibly lethal) hit.
-	if not events[0].enemy and events[0].card==1 and friends[events[0].actor].outfit==&"ninja":
+	if not events.is_empty() and not events[0].enemy and events[0].card==1 and friends[events[0].actor].outfit==&"ninja":
 		var funded := events.filter(func(e: Dictionary) -> bool: return not e.fallback)
 		if funded.size()>1 and events.size()>funded.size() and events[funded.size()-1].fallback:
 			chain = events.filter(func(e: Dictionary) -> bool: return e.fallback)

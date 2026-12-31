@@ -13,6 +13,8 @@ func _run() -> void:
 	stage = load("res://games/xubodang/formal/stage/stage.tscn").instantiate()
 	root.add_child(stage)
 	await process_frame
+	# Isolate upkeep expiry from grid interception, which is tested in lanes.
+	stage.formation_mode = Stage.Layout.Mode.RANKS
 	for first: int in [0,1,-1]:
 		stage.deploy(Stage.Encounter.sample(0))
 		var base_count := stage.homes.size()
@@ -29,7 +31,7 @@ func _run() -> void:
 			stage.game.members[0].hp = 1
 			stage.lives[0] = 1
 		else:
-			stage.game.clones[first] = 0
+			stage.game.members[0].clones[first].energy = 0
 			stage.remaining[0][first] = 0
 		stage.choose(Stage.FINISH)
 		var seen := false

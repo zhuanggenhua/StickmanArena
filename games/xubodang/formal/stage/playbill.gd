@@ -65,19 +65,23 @@ func _clone_energy(values: Array) -> String:
 	for value: int in counts: parts.append("%d气 × %d" % [value,counts[value]])
 	return "影分身   "+"   ".join(parts)
 
-func _allies(g: Game, targets: Array[int]) -> void:
+func _allies(g: Game, targets: Array[int], strikes: Array[Dictionary]) -> void:
+	var losses := {}
+	for hit: Dictionary in strikes:
+		var victim: int = hit.victims[0]
+		losses[victim] = losses.get(victim,0)+hit.damage
 	if stage.formation.ranked:
 		var energy: Array[int] = []
-		for member: Dictionary in g.members: energy.append_array(member.clones)
+		for i: int in g.members.size(): energy.append_array(g.reserves(i))
 		if not energy.is_empty(): _badge(394,47,_clone_energy(energy),ICE)
 	for i: int in g.members.size():
 		var member: Dictionary = g.members[i]
 		if member.hp<=0: continue
-		var incoming: int = targets.count(i)*Game.ENEMY_DAMAGE
+		var incoming := targets.count(i)
 		var armor: int = member.guard
 		var current := i==g.active
 		if not stage.forecast.is_empty() and current: armor += g.guard_of(g.cards()[stage.selection])
-		var loss: int = clampi(incoming-armor,0,member.hp)
+		var loss: int = losses.get(i,0)
 		var unit: Actor = stage.friends[i]
 		var p: Vector2 = stage.screen(unit.position)
 		var threatened: bool = stage.selection<0 and stage.hover>=stage.ENEMY_BASE and targets[stage.target]==i
@@ -85,12 +89,21 @@ func _allies(g: Game, targets: Array[int]) -> void:
 		if incoming and (stage.hover==stage.FINISH or (threatened and targets.count(i)>1)):
 			var outcome := "合计 −%d"%loss if loss else "全挡"
 			if loss==member.hp: outcome = "致命 −%d"%loss
-			_badge(p.x,minf(p.y+44,552.),outcome,RED if loss else ICE)
+			var at := p+Vector2(0,44)
+			if g.fixed and member.cell.y<Game.Layout.BOARD.y-1: at += Vector2(62,-8)
+			_badge(at.x,minf(at.y,552.),outcome,RED if loss else ICE)
+		if g.fixed and stage.hover==stage.FINISH:
+			for shadow: Dictionary in member.clones:
+				var count := targets.count(shadow.id)
+				if not count: continue
+				var foot: Vector2 = stage.screen(stage.defenders[shadow.id].position)
+				var lost: bool = losses.get(shadow.id,0)>0
+				_badge(foot.x,foot.y+26,"消散" if lost else "全挡",RED if lost else ICE)
 		if stage.formation.ranked: continue
 		if not current or not stage.previewing_attack(): continue
 		for j: int in member.clones.size():
 			var echo: Actor = stage.shadows[i][j]
-			var left: int = member.clones[j]
+			var left: int = member.clones[j].energy
 			var q: Vector2 = stage.screen(echo.position+Vector3.UP*1.73*echo.scale.y)
 			var fuel: String = "保留 %d 气"%left if left else "不追击"
 			if stage.forecast.size()>j+1:
@@ -264,7 +277,7 @@ func _origin(p: Vector2) -> void:
 	flare(p,19,GOLD)
 	flare(p,9,PAPER)
 
-func _plan(g: Game) -> void:
+func _plan(g: Game, incoming: Array[Dictionary]) -> void:
 	if stage.previewing_attack():
 		var a := _anchor(stage.friends[g.active])
 		if not stage.group_selected() and not stage.blocked_target():
@@ -272,18 +285,24 @@ func _plan(g: Game) -> void:
 			_path(a,b-Vector2(0,16),false)
 		_origin(a)
 	elif stage.hover>=stage.ENEMY_BASE:
-		var i: int = g.intent(stage.target)
-		if i<0: return
-		var start := intent_anchor(stage.target)
-		var end := _anchor(stage.friends[i])
-		_path(start-Vector2(0,12),end-Vector2(0,16),true)
-		var earlier := g.intents().slice(0,stage.target).count(i)
-		var member: Dictionary = g.members[i]
-		var guard := maxi(0,member.guard-earlier*Game.ENEMY_DAMAGE)
-		var hp := maxi(0,member.hp-maxi(0,earlier*Game.ENEMY_DAMAGE-member.guard))
-		var hit := clampi(Game.ENEMY_DAMAGE-guard,0,hp)
-		var name_tag: String = Encounter.LABELS[stage.friends[i].outfit]
-		_badge(end.x,end.y+5,name_tag+(" −%d"%hit if hit else " 格挡"),RED if hit else ICE)
+		for event: Dictionary in incoming:
+			if event.actor!=stage.target: continue
+			var id: int = event.victims[0]
+			var unit: Actor = stage.defenders[id]
+			var start := intent_anchor(stage.target)
+			var end := _anchor(unit)
+			if g.fixed:
+				# In a column the next ally's health bar can sit above this head.
+				for ally: Actor in stage.friends:
+					if ally==unit or not ally.visible: continue
+					var foot: Vector2 = stage.screen(ally.position)
+					if absf(foot.x-end.x)<80 and absf(foot.y-end.y)<32:
+						end += Vector2(62,38)
+						break
+			_path(start-Vector2(0,12),end-Vector2(0,16),true)
+			var name_tag: String = "影分身" if id>=g.members.size() else Encounter.LABELS[unit.outfit]
+			_badge(end.x,end.y+5,name_tag+(" −%d"%event.damage if event.damage else " 格挡"),RED if event.damage else ICE)
+			break
 
 func badge_bounds(x: float, y: float, s: String) -> Rect2:
 	var width: float = title_face.get_string_size(s,HORIZONTAL_ALIGNMENT_LEFT,-1,16).x+22
@@ -344,7 +363,7 @@ func _cut(g: Game) -> void:
 			if unit.visible and (stage.shot<=.28 or unit==stage.lead or unit==stage.opponent):
 				_health(unit,stage.lives[i],g.members[i].max_hp,ICE)
 	if stage.support.size()>2 and not e.enemy and stage.remaining[e.actor].size()>2:
-		text(_clone_energy(g.members[e.actor].clones),640,686,17,ICE,false,3)
+		text(_clone_energy(g.reserves(e.actor)),640,686,17,ICE,false,3)
 	for actor: Actor in stage.support:
 		if stage.support.size()>2 and actor not in stage.friends: continue
 		var spot: Vector2 = stage.screen(actor.position)
@@ -478,9 +497,10 @@ func _draw_battle() -> void:
 	else:
 		wash(Rect2(0,548,1280,172),Color(INK,0),Color("030c19ce"))
 		_assist(g)
-		var targets: Array[int] = g.intents(stage.forecast)
-		_plan(g)
-		_allies(g,targets)
+		var incoming := g.incoming(stage.forecast)
+		var targets := g.targets_of(incoming)
+		_plan(g,incoming)
+		_allies(g,targets,incoming)
 		_hostile(g,targets)
 		deck(g)
 	if stage.menu: _menu()

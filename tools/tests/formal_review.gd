@@ -81,6 +81,9 @@ func next_ninja_round() -> void:
 func summon_for_follow_up() -> void:
 	await control(7)
 	await settled()
+	if stage.game.fixed and stage.game.active==1 and stage.friends[1].outfit==&"spartan":
+		await control(7) # Preserve both attackers for the following round.
+		await settled()
 	if stage.game.active!=0: await next_ninja_round()
 	assert(stage.game.round_number==2 and stage.game.active==0 and not stage.game.clones.is_empty())
 
@@ -109,6 +112,7 @@ func journey(invite: bool) -> void:
 			await cast_at(1,0)
 		else:
 			await cast_at(8,1)
+			if i==5 and not stage.game.won(): await cast_at(2,1)
 			if not stage.game.won():
 				await control(Stage.FINISH)
 				if i==1:
@@ -200,8 +204,8 @@ func arena_movie() -> void:
 	await control(Stage.FINISH)
 	await create_timer(.76).timeout
 	await snap("spartan")
-	await cast_at(0,3)
-	assert(stage.game.enemies[3]==13)
+	await cast_at(0,0)
+	assert(stage.game.enemies[0]==1)
 	await snap("regroup")
 	await create_timer(.70).timeout
 	finish_movie()
@@ -255,7 +259,7 @@ func inspect_field() -> void:
 	await settled()
 	await control(8)
 	await move(person(0))
-	assert(stage.target==0 and stage.forecast.size()==3 and stage.group_selected())
+	assert(stage.target==0 and stage.forecast.size()==2 and stage.group_selected())
 	await snap("storm0")
 	await click(person(0),MOUSE_BUTTON_RIGHT)
 	assert(stage.selection==-1 and stage.forecast.is_empty())
@@ -546,7 +550,7 @@ func inspect_hud() -> void:
 		await move(stage.hud.intent_anchor(i))
 		assert(stage.target==i and stage.hover==Stage.ENEMY_BASE+i)
 	await move(person(0))
-	assert(stage.game.intent(0)==1 and stage.hover==Stage.ENEMY_BASE)
+	assert(stage.game.intent(0)==stage.game.members[0].clones[0].id and stage.hover==Stage.ENEMY_BASE)
 	await snap("intent")
 	await read_card(1,"read")
 	check_intent_positions()
@@ -592,6 +596,8 @@ func inspect_hud() -> void:
 	quit()
 
 func inspect_moves() -> void:
+	# Legacy move capture needs both unfunded copies and an unused shield wall.
+	stage.formation_mode = Stage.Layout.Mode.RANKS
 	await scene(4)
 	# Prepare three exposed targets for the next round's fallback previews.
 	await control(7)
@@ -742,23 +748,23 @@ func run() -> void:
 	assert(stage.selection==-1)
 	await control(7)
 	await settled()
-	assert(stage.game.clones==[3,3])
+	assert(stage.game.clones==[3])
 	await snap("clones")
 	if solo: await create_timer(.65).timeout
 	await control(0)
 	await move(person(0))
-	assert(stage.forecast.size()==3)
+	assert(stage.forecast.size()==2)
 	await snap("target")
 	if solo: await create_timer(.8).timeout
 	await click(person(0))
 	if solo:
-		for i: int in 3:
+		for i: int in 2:
 			while stage.busy and (stage.current<i or stage.hit<.5): await process_frame
 			assert(stage.busy and stage.current==i)
 			await snap("hit%d"%i)
 	await settled()
-	assert(stage.game.enemies==[3] and stage.game.energy==4)
-	assert(stage.game.clones==[2,2])
+	assert(stage.game.enemies==[5] and stage.game.energy==4)
+	assert(stage.game.clones==[2])
 	await snap("return")
 	if solo: await create_timer(.75).timeout
 	await control(8)
@@ -767,7 +773,7 @@ func run() -> void:
 	assert(stage.selection==-1 and not stage.busy)
 	await control(Stage.FINISH)
 	await settled()
-	assert(stage.game.hp==11 and stage.game.round_number==3 and stage.game.clones==[1,1])
+	assert(stage.game.hp==13 and stage.game.round_number==3 and stage.game.clones==[1])
 	await snap("next")
 	if solo:
 		await create_timer(.68).timeout
@@ -830,7 +836,7 @@ func run() -> void:
 	await control(Stage.FINISH)
 	await settled()
 	assert(stage.game.active==0 and stage.game.round_number==3 and stage.game.banner_cd==1)
-	assert(stage.lives==[13,15,12] and stage.game.clones.is_empty())
+	assert(stage.lives==[15,17,14] and stage.game.clones.is_empty())
 	await snap("round2")
 	await create_timer(.7).timeout
 	if movie: finish_movie()

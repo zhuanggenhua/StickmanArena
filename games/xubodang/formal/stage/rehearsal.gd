@@ -101,6 +101,21 @@ func first_target(health: Array[int]) -> int:
 		if exposed(i,health): return i
 	return -1
 
+# An unfunded copy replaces a sweep with a single punch from its own lane.
+func _punch_target(lane: int, health: Array[int]) -> int:
+	var best := -1
+	var distance := Layout.BOARD.y
+	var row := Layout.BOARD.y
+	for i: int in health.size():
+		if not exposed(i,health): continue
+		var y := Layout.enemy_cell(i,health.size()).y
+		var gap := absi(y-lane)
+		if gap<distance or (gap==distance and y<row):
+			best = i
+			row = y
+			distance = gap
+	return best
+
 var ninja_cards: Array
 
 static var DECKS: Dictionary = {
@@ -155,7 +170,7 @@ var pile: Array[int]:
 var aces: Array[int]:
 	get: return members[active].aces
 var clones: Array[int]:
-	get: return members[active].clones
+	get: return reserves(active)
 var hp: int:
 	get: return members[active].hp
 var energy: int:
@@ -179,8 +194,10 @@ func _init(team: Array[StringName] = [&"ninja"], foes: Array[int] = TRAINING_FOE
 		var regular: Array[int] = [0,1,2,3]
 		var draw: Array[int] = [4,5,6]
 		var special: Array[int] = [7,8,9]
-		var shadows: Array[int] = []
+		var shadows: Array[Dictionary] = []
+		var index := members.size()
 		members.append({
+			"id":index, "owner":index, "cell":Layout.member_cell(index) if fixed else Vector2i(-1,-1),
 			"outfit":outfit, "hp":LIFE[outfit], "max_hp":LIFE[outfit],
 			"guard":0, "counter":0, "energy":MAX_ENERGY,
 			"hand":regular, "pile":draw, "aces":special, "clones":shadows
@@ -188,6 +205,8 @@ func _init(team: Array[StringName] = [&"ninja"], foes: Array[int] = TRAINING_FOE
 		if duel: break
 	enemies.assign(foes.slice(0,1) if duel else foes)
 	max_enemies = enemies.duplicate()
+	_next_id = members.size()
+	_plan_lanes()
 
 func cards(who: int = -1) -> Array:
 	var outfit: StringName = members[active if who < 0 else who].outfit
@@ -235,8 +254,7 @@ func energy_after(id: int) -> int:
 	return mini(MAX_ENERGY,energy-card.cost+restored)
 
 func _protect_team(amount: int) -> void:
-	for member: Dictionary in members:
-		if member.hp > 0: member.guard += amount
+	for unit: Dictionary in _units(): unit.guard += amount
 
 func assist() -> bool:
 	if not banner or banner_cd > 0 or enemies_turn or action==Action.FINISHED or ended(): return false
@@ -264,12 +282,14 @@ func _sequence(id: int, target: int, health: Array[int]) -> Array[Dictionary]:
 		return events
 	var sweep: bool = deck[id].target=="全体"
 	if not sweep and not exposed(target,health): return events
-	for source: int in range(-1, clones.size()):
+	var copies: Array[Dictionary] = members[active].clones
+	for source: int in range(-1, copies.size()):
 		if sweep:
 			if health.max()<=0: break
 			if not exposed(target,health): target = first_target(health)
 		elif health[target]<=0: break
-		var fallback: bool = source >= 0 and clones[source] < price
+		var fallback: bool = source >= 0 and copies[source].energy < price
+		if fallback and sweep and fixed: target = _punch_target(copies[source].cell.y,health)
 		var move: int = 0 if fallback else id
 		var hit: Dictionary = _event(active, move, 0 if fallback else price)
 		hit.clone = source
@@ -294,7 +314,7 @@ func play(id: int, target: int) -> Array[Dictionary]:
 	action = Action.FINISHED if cards()[id].concentrated else Action.PLAYED
 	user.energy = remaining
 	for hit: Dictionary in events:
-		if hit.clone >= 0: clones[hit.clone] -= hit.cost
+		if hit.clone >= 0: user.clones[hit.clone].energy -= hit.cost
 	if id in aces:
 		aces.erase(id)
 	else:
@@ -306,57 +326,168 @@ func play(id: int, target: int) -> Array[Dictionary]:
 	if card.immune: user.guard += 99
 	user.counter += card.counter
 	if card.summon:
-		clones.resize(card.summon)
-		clones.fill(CLONE_ENERGY)
+		_summon(card.summon)
 	if card.target=="分身":
-		for i: int in clones.size(): clones[i] += card.restore
+		for unit: Dictionary in user.clones: unit.energy += card.restore
 	return events
 
-# Forecast consecutive hits so a later enemy never advertises an already fallen target.
-func intents(after: Array[Dictionary] = []) -> Array[int]:
-	var alive: Array[int] = enemies.duplicate()
-	for hit: Dictionary in after:
-		for victim: int in hit.victims:
-			alive[victim] -= hit.damage
-	var targets: Array[int] = []
-	var remaining: Array[int] = []
-	for member: Dictionary in members: remaining.append(member.hp + member.guard if member.hp > 0 else 0)
-	if not after.is_empty() and not after[0].enemy:
-		remaining[active] += guard_of(cards()[after[0].card])
+# Only combatants enter the target list. The flag reserves space but never intercepts.
+var attack_lanes: Array[int] = []
+var _next_id := 0
+
+func reserves(owner: int) -> Array[int]:
+	var result: Array[int] = []
+	for unit: Dictionary in members[owner].clones: result.append(unit.energy)
+	return result
+
+func _units() -> Array[Dictionary]:
+	var units: Array[Dictionary] = []
+	for member: Dictionary in members:
+		if member.hp<=0: continue
+		units.append(member)
+		if fixed: units.append_array(member.clones)
+	return units
+
+func summon_cells(count: int) -> Array[Vector2i]:
+	var cells: Array[Vector2i] = []
+	if not fixed: return cells
+	var taken := {}
+	for unit: Dictionary in _units(): taken[unit.cell] = true
+	if banner: taken[Layout.SUPPORT] = true
+	var origin: Vector2i = members[active].cell
+	# Place the first pair in front of and behind their owner. Break ties
+	# toward the front, then the upper lane. Never shift a surviving unit.
+	for lane_distance: int in Layout.BOARD.y:
+		for depth: int in Layout.BOARD.x:
+			for x: int in Layout.BOARD.x:
+				if absi(x-origin.x)!=depth: continue
+				for y: int in Layout.BOARD.y:
+					var cell := Vector2i(x,y)
+					if absi(y-origin.y)!=lane_distance or taken.has(cell): continue
+					cells.append(cell)
+					if cells.size()==count: return cells
+	return cells
+
+func _summon(count: int) -> void:
+	members[active].clones.append_array(_planned_copies(count))
+	_next_id += count
+
+func _planned_copies(count: int) -> Array[Dictionary]:
+	var result: Array[Dictionary] = []
+	var cells := summon_cells(count)
+	assert(not fixed or cells.size()==count)
+	for i: int in count:
+		result.append({"id":_next_id+i, "owner":active,
+			"cell":cells[i] if fixed else Vector2i(-1,-1),
+			"hp":1, "guard":0, "energy":CLONE_ENERGY, "counter":0})
+	return result
+
+# Pick a lane once when planning opens. A vacated lane misses until the next round.
+func _plan_lanes() -> void:
+	if not fixed: return
+	attack_lanes.clear()
+	var occupied := {}
+	for unit: Dictionary in _units(): occupied[unit.cell.y] = true
 	for i: int in enemies.size():
-		targets.append(-1)
-		if alive[i] <= 0: continue
+		var origin := Layout.enemy_cell(i,enemies.size()).y
+		var lane := -1
+		for y: int in Layout.BOARD.y:
+			if occupied.has(y) and (lane<0 or absi(y-origin)<absi(lane-origin)): lane = y
+		attack_lanes.append(lane)
+
+func _front(units: Array[Dictionary], enemy: int) -> int:
+	if not fixed:
 		for offset: int in members.size():
-			var who: int = (i + round_number - 1 + offset) % members.size()
-			if remaining[who] <= 0: continue
-			targets[i] = who
-			remaining[who] -= ENEMY_DAMAGE
-			break
+			var index := (enemy+round_number-1+offset)%members.size()
+			for unit: Dictionary in units:
+				if unit.id==index and unit.hp>0: return index
+		return -1
+	var front := -1
+	var depth := Layout.BOARD.x
+	for unit: Dictionary in units:
+		if unit.hp<=0 or unit.cell.y!=attack_lanes[enemy] or unit.cell.x>=depth: continue
+		front = unit.id
+		depth = unit.cell.x
+	return front
+
+# Forecast on a lightweight snapshot, then commit exactly those same strikes.
+# Shadow IDs survive other shadows disappearing and never alias a party index.
+func incoming(after: Array[Dictionary] = []) -> Array[Dictionary]:
+	var alive: Array[int] = enemies.duplicate()
+	var units: Array[Dictionary] = []
+	var by_id := {}
+	for actor: Dictionary in _units():
+		var unit := {"id":actor.id, "cell":actor.cell, "owner":actor.owner,
+			"hp":actor.hp, "guard":actor.guard, "counter":actor.counter}
+		units.append(unit)
+		by_id[unit.id] = unit
+	for event: Dictionary in after:
+		for victim: int in event.victims: alive[victim] -= event.damage
+	if not after.is_empty():
+		var card: Card = cards()[after[0].card]
+		for unit: Dictionary in units:
+			if unit.id==active or card.target=="全队": unit.guard += guard_of(card)
+		if card.immune: by_id[active].guard += 99
+		by_id[active].counter += card.counter
+		if card.summon and fixed:
+			for unit: Dictionary in _planned_copies(card.summon):
+				units.append(unit)
+				by_id[unit.id] = unit
+	var events: Array[Dictionary] = []
+	for i: int in enemies.size():
+		if alive[i]<=0: continue
+		var target := _front(units,i)
+		if target<0: continue
+		var victim: Dictionary = by_id[target]
+		var hit := _event(i,-1,0)
+		hit.enemy = true
+		hit.owner = victim.owner
+		hit.victims.append(target)
+		hit.damage = mini(victim.hp,maxi(0,ENEMY_DAMAGE-victim.guard))
+		hit.counter = victim.counter
+		victim.guard = maxi(0,victim.guard-ENEMY_DAMAGE)
+		victim.counter = 0
+		victim.hp -= hit.damage
+		hit.hp_after = victim.hp
+		hit.guard_after = victim.guard
+		events.append(hit)
+		if victim.hp==0 and target<members.size():
+			for unit: Dictionary in units:
+				if unit.owner==target: unit.hp = 0
+	return events
+
+func targets_of(events: Array[Dictionary]) -> Array[int]:
+	var targets: Array[int] = []
+	targets.resize(enemies.size())
+	targets.fill(-1)
+	for hit: Dictionary in events: targets[hit.actor] = hit.victims[0]
 	return targets
+
+func intents(after: Array[Dictionary] = []) -> Array[int]:
+	return targets_of(incoming(after))
 
 func intent(enemy: int) -> int:
 	if enemy < 0 or enemy >= enemies.size(): return -1
 	return intents()[enemy]
 
 func enemy_phase() -> Array[Dictionary]:
-	var events: Array[Dictionary] = []
-	if ended() or enemies_turn or _next_living(active+1) >= 0: return events
+	if ended() or enemies_turn or _next_living(active+1) >= 0: return []
 	enemies_turn = true
-	var targets: Array[int] = intents()
-	for i: int in enemies.size():
-		var who: int = targets[i]
-		if who < 0: continue
-		var victim: Dictionary = members[who]
-		var hit: Dictionary = _event(i, -1, 0)
-		hit.enemy = true
-		hit.victims.append(who)
-		hit.damage = maxi(0, ENEMY_DAMAGE - victim.guard)
-		hit.counter = victim.counter
-		victim.guard = maxi(0, victim.guard - ENEMY_DAMAGE)
-		victim.hp = maxi(0, victim.hp - hit.damage)
-		enemies[i] = maxi(0, enemies[i] - hit.counter)
+	var events := incoming()
+	var by_id := {}
+	for unit: Dictionary in _units(): by_id[unit.id] = unit
+	for hit: Dictionary in events:
+		var victim: Dictionary = by_id[hit.victims[0]]
+		victim.hp = hit.hp_after
+		victim.guard = hit.guard_after
 		victim.counter = 0
-		events.append(hit)
+		enemies[hit.actor] = maxi(0,enemies[hit.actor]-hit.counter)
+	for member: Dictionary in members:
+		if member.hp<=0:
+			member.clones.clear()
+		else:
+			for i: int in range(member.clones.size()-1,-1,-1):
+				if member.clones[i].hp<=0: member.clones.remove_at(i)
 	return events
 
 # Original (member, copy) indices, descending per member to preserve survivors.
@@ -376,11 +507,13 @@ func upkeep() -> Array[Vector2i]:
 			member.clones.clear()
 			continue
 		member.energy = MAX_ENERGY
-		var shadows: Array[int] = member.clones
+		var shadows: Array[Dictionary] = member.clones
 		for i: int in range(shadows.size()-1, -1, -1):
-			if shadows[i] < 1:
+			shadows[i].guard = 0
+			if shadows[i].energy < 1:
 				expired.append(Vector2i(who,i))
 				shadows.remove_at(i)
-			else: shadows[i] -= 1
+			else: shadows[i].energy -= 1
 		while member.hand.size() < 4: member.hand.append(member.pile.pop_front())
+	_plan_lanes()
 	return expired

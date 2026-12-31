@@ -41,6 +41,8 @@ func _exercise(index: int, target: int, balances: Array = [4,4], hp := 0) -> voi
 		stage.game.enemies[front] = 0
 		stage.foes[front].hide()
 	stage.choose(7)
+	# This fixture exercises two attacking copies, independent of interception.
+	for shadow: Dictionary in stage.game.members[0].clones: shadow.guard = 8
 	while stage.busy: await process_frame
 	while stage.game.active!=0:
 		stage.choose(Stage.FINISH)
@@ -49,7 +51,7 @@ func _exercise(index: int, target: int, balances: Array = [4,4], hp := 0) -> voi
 		stage.health[target] = hp
 		stage.game.enemies[target] = hp
 	for i: int in balances.size():
-		stage.game.clones[i] = balances[i]
+		stage.game.members[0].clones[i].energy = balances[i]
 		stage.remaining[0][i] = balances[i]
 	var plan := stage.game.preview(1,target)
 	var expected := stage.health[target]

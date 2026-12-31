@@ -215,7 +215,7 @@ func run() -> void:
 	await control(7)
 	await settled()
 	await cast_at(1,0)
-	assert(stage.game.won() and stage.health==[0] and stage.game.clones==[0,3])
+	assert(stage.game.won() and stage.health==[0] and stage.game.clones==[0])
 	print("CUES_OK ",frame," ",times[-1])
 	quit()
 

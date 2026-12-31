@@ -29,12 +29,25 @@ func run() -> void:
 	_landmark("formation")
 	await create_timer(1.05).timeout
 	recording = false
-	assert(stage.shadows[0].size()==2 and stage.game.members[0].clones==[4,4])
+	assert(stage.shadows[0].size()==2 and stage.game.reserves(0)==[4,4])
+	await control(7) # Shield wall keeps both copies for the expiry recording.
+	await settled()
 	await next_ninja_round()
 	await cast_at(2,0)
 	assert(stage.game.clones==[1,1])
+	# Clear the middle lane before the enemy phase. The two copies punch
+	# instead of copying storm, so they can expire together on upkeep.
+	await cast_at(8,0)
+	await control(Stage.FINISH)
+	await settled()
+	await cast_at(8,0)
+	await cast_at(2,0)
+	await control(Stage.FINISH)
+	await settled()
+	await cast_at(2,1)
+	assert(stage.health==[0,4,2,0])
 	for turn: int in 2:
-		for i: int in 3:
+		for i: int in range(stage.game.active,3):
 			await control(Stage.FINISH)
 			if turn==1 and i==2:
 				while stage.busy and not stage.shadow_action: await process_frame
