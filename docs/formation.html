@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>奇怪的蓄波挡 · 固定阵位推演</title>
+<style>
+@font-face{font-family:Gu;src:url('../assets/font/gudian.ttf');font-display:swap}
+*{box-sizing:border-box}
+body{background:#0b1721;color:#fff3dc;margin:0;font:15px/1.6 "Microsoft YaHei",sans-serif}
+main{max-width:1130px;margin:auto;padding:26px 26px 64px}
+h1,h2,p{margin:0}h1,h2{font:normal 32px/1.5 Gu,serif}h2{font-size:24px}
+header,.line,nav,.split,.row{display:flex;align-items:center;gap:12px}
+header,.line{justify-content:space-between;flex-wrap:wrap}
+header{padding-bottom:18px;border-bottom:1px solid #987d55}
+small,p,aside{color:#b7c7cf;font-size:14px}
+small{letter-spacing:2px;color:#f2c484}a{color:#8adcd9}
+button{font:inherit;cursor:pointer;color:#bdd1db;background:#142838;border:1px solid #3c515c;padding:5px 14px;border-radius:3px}
+button[aria-pressed=true]{background:#f9e6c7;color:#14212f;border-color:#f9e6c7}
+button:hover,button:focus-visible{outline:2px solid #6cd9d9;outline-offset:2px}
+section{margin:22px 0 28px}
+nav{gap:6px;flex-wrap:wrap}
+.split{align-items:stretch;gap:30px;margin-top:18px}
+.split>div:first-child{flex:1;min-width:0}
+.split>div+div{width:39%;padding:12px 0 0 24px;border-left:1px solid #314454}
+#fan{position:relative;height:157px;overflow:hidden;background:linear-gradient(transparent,#071017);margin:12px 0 10px}
+.pick{position:absolute;top:22px;border:0;background:none;padding:0;transform-origin:50% 100%;border-radius:9px}
+.pick[aria-pressed=true]{background:transparent;filter:drop-shadow(0 0 5px #89f4ee)}
+.pick:hover,.pick:focus-visible{outline:0;top:14px;filter:drop-shadow(0 0 6px #fff3d5)}
+.card{position:relative;display:block;width:228px;height:314px;overflow:hidden;background:#f5d296;clip-path:polygon(4% 0,96% 0,100% 3%,100% 97%,96% 100%,4% 100%,0 97%,0 3%);font-family:Gu,serif;color:#0c1b29}
+.pick .card{zoom:.64}
+.card svg{position:absolute;left:18%;top:1%;width:81%;height:72%;background:#162937}
+.rail,.cost,.words,.tag,.title{position:absolute;display:flex;justify-content:center;align-items:center}
+.rail{left:1%;top:1%;width:17%;height:72%;background:#fff1d7}
+.cost{left:1%;top:1%;height:15%;width:17%;font:bold 36px/1 Georgia,serif;padding-bottom:6px;clip-path:polygon(0 0,100% 0,100% 75%,0 100%);background:#0c2030;color:#fff1d7}
+.title{justify-content:flex-start;top:17%;left:1%;width:17%;height:50%;font-size:29px;writing-mode:vertical-rl;letter-spacing:4px;font-weight:bold}
+.words{inset:73.5% 1% 1%;font-size:20px;font-weight:bold;line-height:1.2;flex-direction:column;background:linear-gradient(#102b3d,#081928);color:#fff2d6;clip-path:polygon(0 0,100% 0,100% 90%,96% 100%,4% 100%,0 90%)}
+.words b{font:bold 25px/1 Georgia,serif}
+.words em{font:15px/1.25 'Microsoft YaHei';margin-top:5px;color:inherit}
+.tag{top:69%;left:53%;transform:translateX(-50%) skew(-20deg);background:#a83320;color:#fff5dc;border:1px solid #f3d296;padding:0 12px;line-height:24px}
+.tag span{transform:skew(20deg)}
+.paper{background:#101925}
+.paper .rail{clip-path:polygon(0 0,100% 0,100% 71%,0 82%)}
+.paper svg{width:98%;left:1%;height:73%}
+.paper .title{top:17%;height:36%}
+.paper .words{background:#fff0d2;color:#0b1c24;top:69%;clip-path:polygon(0 0,25% 8%,100% 0,100% 95%,96% 100%,4% 100%,0 90%)}
+.paper .tag{left:auto;right:3px;transform:none;top:68%;padding:0 10px}
+.paper .tag span{transform:none}
+.pick .title{top:17%;height:44%;font-size:31px}
+.pick .rail{height:78%}
+#focus{display:flex;justify-content:center;align-items:center}
+#focus .card{flex-shrink:0}
+.note{padding:13px 16px;background:#102432;border-left:2px solid #d7b57e}
+.line+.line{margin-top:13px}
+.board{display:grid;grid-template-columns:1fr 40px 1fr;gap:6px;align-items:center;margin:13px 0 12px}
+.side{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
+.lane{display:grid;text-align:center;gap:5px;color:#94abb9;font-size:13px}
+.cell,.lane>div{height:59px;display:grid;align-content:center;text-align:center;line-height:1.4}
+.cell{background:#102330;border:1px solid #233845;border-radius:4px;color:#a0e6e2}
+.cell.foe{color:#ffad8f;background:#30232a;border-color:#603933}
+.cell.filled{background:#153449;border-color:#396375}
+.cell.hit{border-color:#ff976f;box-shadow:inset 0 -3px #ff976f}
+.cell.target{border:2px solid #f4d08a}
+.cell span{font-size:12px;color:#ede0c9}
+button.cell{padding:0}
+.numbers{font:bold 24px/1.4 Georgia,serif;color:#fbd590}
+#outcome h2{margin:10px 0}
+#outcome p{margin-bottom:12px}
+strong{color:#f9d397}
+footer{padding-top:16px;border-top:1px solid #304457}
+@media(max-width:850px){.split{flex-direction:column;gap:12px}.split>div+div{width:100%;border:0;padding:0}main{padding:16px}.cell{font-size:13px}.line{gap:6px}}
+@media(max-width:540px){.pick .card{zoom:.49}.pick{top:13px}#fan{height:118px}.board{grid-template-columns:1fr 18px 1fr;gap:2px}.side{gap:2px}.cell span{font-size:10px}button{padding:4px 8px}}
+@media(max-width:540px){.cell{font-size:11px}.cell span{font-size:10px}.lane{gap:2px}.cell{overflow-wrap:anywhere}.cell span{white-space:nowrap;letter-spacing:-.4px}}
+</style>
+<main>
+<header><div><small>奇怪的蓄波挡　／　战斗设计推演</small><h1>挡下这一击，还是留下分身？</h1></div><a href="固定阵位与英雄之旅.md">规则与参考 ↗</a></header>
+<section>
+<div class="line"><h2>一　同一手牌，两种版式</h2><nav id="skin"><button>甲 · 浅底斜签</button><button>乙 · 深底直栏</button></nav></div>
+<div class="split"><div>
+<p>点选半露的牌，查看完整牌面。<a href="card-study.html#values">切换伤害和防护增减 ↗</a>两版共用现有卡图和文案，单独比较排版。</p>
+<div id="fan"></div>
+<p class="note" id="caption"></p>
+</div><div id="focus"></div></div>
+</section>
+<section>
+<div id="duel"></div>
+<div class="line"><h2>二　雾隐山道 · 4×3 阵位推演</h2><nav id="threat"><button>中路来袭</button><button>全体来袭</button></nav></div>
+<div class="split"><div>
+<p><a href="card-study.html#formation">查看单人、同伴与满阵排布 ↗</a>　每方四列三路，靠近中央的一列在前。</p>
+<p>忍者刚花 2 气召出两名分身，余 3 气。本轮只有中路敌人出手，伤害为 2。分身各有 4 气和 1 点生命。</p>
+<div class="line" style="margin-top:12px"><nav id="pose"><button>分身挡在前面</button><button>本体护住分身</button></nav><small>我方 →　← 敌方</small></div>
+<div id="board" class="board"></div>
+<div id="moves"><nav></nav></div>
+<p id="hint" style="margin-top:9px"></p>
+</div><div id="outcome" aria-live="polite"></div></div>
+</section>
+<footer><p>纸面推演，非 Godot 实机。敌方生命为残局样例。分身承伤、全体无主目标和敌方群攻均为提案。切换选项始终从同一时刻重算，不会改变游戏存档。</p></footer>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const cards=[
+ ['直拳',1,'造成 <b>2</b> 点伤害','NinjaMoves','7 7 404 404',2],
+ ['螺旋丸',3,'造成 <b>5</b> 点伤害','SpiralCast','207 42 829 956',5],
+ ['手里剑',2,'各受 <b>2</b> 点伤害','ShurikenCast','0 0 1254 1254',2],
+ ['格挡',1,'本轮获得 <b>3</b> 防护','NinjaMoves','425 7 404 404',0]
+];
+const state={skin:1,pose:0,threat:0,card:2,target:1};
+function face(i){
+ const [name,cost,text,file,box]=cards[i];
+ return `<span class="card ${state.skin?'':'paper'}"><svg viewBox="${box}" preserveAspectRatio="xMidYMid slice" overflow="hidden"><image href="../assets/court/forgotten/cards/${file}.png" width="${file==='SpiralCast'?1070:1254}" height="${file==='SpiralCast'?1470:1254}"/></svg><span class="rail"></span><span class="cost">${cost}</span><span class="title">${name}</span><span class="words"><span>${text}</span></span>${i===2?'<span class="tag"><span>敌方全体</span></span>':''}</span>`;
+}
+function choose(node,key){
+ Array.from(node.children).forEach((b,i)=>{
+   b.setAttribute('aria-pressed',state[key]===i);
+   b.onclick=()=>{state[key]=i;render()};
+ });
+}
+function simulate({pose,threat,card,target}){
+ const hp=[2,11,10],each=card===2,damage=cards[card][5];
+ let casts=0;
+ for(let i=0;i<3 && damage && (each?hp.some(Boolean):hp[target]>0);i++){
+   hp.forEach((n,j)=>{if(each||target===j)hp[j]=Math.max(0,n-damage)});
+   casts++;
+ }
+ const incoming=hp[1]>0;
+ const hitHero=incoming&&(threat||pose);
+ const lost=incoming?(threat?2:pose?0:1):0;
+ const qi=[1,2].map(i=>3-(casts>i?cards[card][1]:0)).slice(lost);
+ return {hp,casts,lost,hero:hitHero&&card!==3?13:15,incoming,qi};
+}
+function render(){
+ const {skin,pose,threat,card,target}=state;
+ for(const key of ['skin','pose','threat'])choose($(key),key);
+ const names=cards.map(c=>'<button>'+c[0]+'</button>').join('');
+ const step=Math.min(94,($('fan').clientWidth-(innerWidth<=540?125:176))/3);
+ $('fan').innerHTML=cards.map((c,i)=>`<button class="pick" aria-label="${c[0]}" style="left:calc(50% + ${(i-1.5)*step}px);transform:translateX(-50%) rotate(${(i-1.5)*6}deg)">${face(i)}</button>`).join('');
+ $('moves').firstElementChild.innerHTML=names;
+ for(const node of [$('fan'),$('moves').firstElementChild])choose(node,'card');
+ $('focus').innerHTML=face(card);
+ $('caption').innerHTML=skin?'深底把效果与画面分开，整条浅色竖栏给长牌名留空间。展开时只有群攻加红签，普通攻击直接读伤害。':'浅底把视觉重心留给画面。斜切短栏给插画让位，长牌名的余量较小。两版半露时都看不到范围签。';
+ const sim=simulate(state),alt=simulate({...state,pose:1-pose});
+ const unit=(n,s,cls='')=>`<div class="cell ${cls}">${n}<span>${s}</span></div>`;
+ const cols=4,slots=cols*3,centre=cols+2;
+ const left=Array(slots).fill(unit('',''));
+ const positions=pose?[centre+1,centre,centre-1]:[centre,centre+1,centre-1];
+ ['忍者','分身甲','分身乙'].forEach((n,i)=>{
+   const hit=sim.incoming&&(threat||i===(pose?0:1));
+   left[positions[i]]=unit(n,i?(hit?'消散':'保留'):'15 → '+sim.hero,'filled'+(hit?' hit':''));
+ });
+ const right=Array(slots).fill(unit('',''));
+ [2,11,10].forEach((n,i)=>{
+   const cls='cell foe'+(card===2||(card<2&&i===target)?' target':'');
+   const body=`${i===1?(threat?'群攻':'来袭'):'蓄力'}<span>${n} → ${sim.hp[i]}</span>`;
+   right[i*cols]=card<2?`<button class="${cls}" data-target="${i}">${body}</button>`:`<div class="${cls}">${body}</div>`;
+ });
+ $('board').innerHTML='<div class="side">'+left.join('')+'</div><div class="lane"><div>上</div><div>中</div><div>下</div></div><div class="side">'+right.join('')+'</div>';
+ document.querySelectorAll('[data-target]').forEach(b=>b.onclick=()=>{state.target=+b.dataset.target;render()});
+ $('hint').textContent=card<2?'点对面的敌人换目标。目标倒下后，未出手的分身保留气。':card===2?'全体同时亮起。上路先倒下，余下两路仍会受到分身追击。':'防护只保护忍者。若分身在前，格挡不会转给分身。';
+ const verdict=!sim.incoming?'抢先击倒，保住两影':threat?'群攻穿过整支队伍':pose?'本体接招，保住两影':'前影接招，后影保留';
+ const attack=card===3?'忍者获得 3 防护。':card===2?'本体与两影各出手一次，仍在场的敌人每次各受 2 点伤害。':'共出手 '+sim.casts+' 次。'+(sim.casts<3?'目标先倒下，余下分身停止追击。':'');
+ const next=sim.qi.map((q,i)=>'分身'+['甲','乙'][i+sim.lost]+'余 '+q+' 气').join('，');
+ $('outcome').innerHTML=`<small>预计收招后</small><h2>${verdict}</h2><p>${attack}</p><p>忍者生命　<span class="numbers">${sim.hero}</span> / 15　　留场分身　<span class="numbers">${2-sim.lost}</span></p><p>${next?'下轮维持后，'+next+'。':'没有分身可在下轮跟招。'}${sim.qi.includes(0)?' 零气时改跟直拳。':''}</p><p class="note"><strong>只换站法</strong>　${alt.hero===sim.hero&&alt.lost===sim.lost?'这次结果相同。':`忍者剩 ${alt.hero} 生命，留场 ${2-alt.lost} 个分身。`}</p>`;
+}
+window.addEventListener('resize',render);render();
+</script>
+</html>

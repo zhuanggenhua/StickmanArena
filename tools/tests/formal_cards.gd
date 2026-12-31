@@ -30,6 +30,8 @@ func _test_route() -> bool:
 		var solo: Game = arena.start()
 		assert(solo.members.size()==1 and not solo.banner)
 		solo.play(7,0)
+		solo.enemy_phase()
+		solo.upkeep()
 		solo.play(1,0)
 		assert(solo.won())
 		var finals: Encounter = arena.onward(0)
@@ -40,35 +42,73 @@ func _test_route() -> bool:
 	assert(second.party.size()==2 and not second.banner)
 	return true
 
+# Start the damage/forecast cases with known reserves, independent of summon timing.
+func _follow_up_fixture(game: Game) -> void:
+	game.clones.assign([Game.CLONE_ENERGY,Game.CLONE_ENERGY])
+	game.aces.erase(7)
+	game.members[game.active].energy = 3
+
+func _test_timing() -> bool:
+	for id: int in [0,3,9]:
+		var blocked := Game.new()
+		assert(not blocked.play(id,0).is_empty() and blocked.missed_opening(7))
+		var before := blocked.members.duplicate(true)
+		assert(blocked.preview(7,-1).is_empty() and blocked.play(7,-1).is_empty())
+		assert(blocked.members==before and blocked.energy_after(7)==blocked.energy)
+		blocked.enemy_phase()
+		blocked.upkeep()
+		assert(blocked.legal(7))
+	var game := Game.new([&"ninja",&"ninja"],[30],true)
+	assert(game.assist() and game.play(0,-1).is_empty())
+	assert(not game.preview(0,0).is_empty() and game.legal(7))
+	for i: int in 2:
+		assert(game.active==i and game.legal(7))
+		var plan := game.preview(7,-1)
+		assert(plan.size()==1 and game.play(7,-1)==plan)
+		assert(game.clones==[4,4] and game.energy==3 and 7 not in game.aces)
+		assert(not game.legal(0) and game.play(0,0).is_empty() and game.preview(1,0).is_empty())
+		assert(game.next_actor()==(i==0))
+	game.enemy_phase()
+	game.upkeep()
+	assert(game.active==0 and game.clones==[3,3] and game.energy==5)
+	assert(game.play(1,0).size()==3 and game.enemies==[15] and game.clones==[0,0])
+	var guarded := Game.new([&"ninja"],[9,9])
+	guarded.hand.append(6)
+	guarded.pile.erase(6)
+	assert(guarded.play(6,-1).size()==1 and guarded.legal(0) and not guarded.legal(7))
+	var strikes := guarded.enemy_phase()
+	assert(strikes[0].counter==2 and strikes[1].counter==0 and guarded.enemies==[7,9])
+	return true
+
 func _test_forecast() -> bool:
 	var game: Game = Game.new([&"ninja"],[9,10,8])
-	game.play(7,0)
+	_follow_up_fixture(game)
 	var short_chain: Array[Dictionary] = game.preview(8,2)
 	var full_chain: Array[Dictionary] = game.preview(8,1)
-	assert(short_chain.size()==2 and game.intents(short_chain)==[0,0,-1])
+	assert(short_chain==full_chain and short_chain[2].victims==[0,1])
 	assert(full_chain.size()==3 and game.intents(full_chain)==[-1,-1,-1])
 	assert(game.enemies==[9,10,8] and game.clones==[4,4] and game.energy==3)
 	game.play(8,2)
-	assert(game.enemies==[1,2,0] and game.intents()==[0,0,-1] and game.clones==[1,4])
+	assert(game.enemies==[0,0,0] and game.intents()==[-1,-1,-1] and game.clones==[1,1])
 	return true
 
 func _test_hand_forecast() -> bool:
 	var start: Game = Game.new()
-	start.play(7,0)
+	_follow_up_fixture(start)
 	assert(Hand.follow_up_note(start,1) == "分身追击 1 次")
 	assert(Hand.follow_up_note(start,2) == "分身追击 2 次")
 	assert(start.enemies == [9] and start.energy == 3 and start.clones == [4,4])
 	var group: Game = Game.new([&"ninja"],[0,4,9])
-	group.play(7,0)
-	assert(Hand.follow_up_note(group,8) == "分身追击 0或2 次")
+	_follow_up_fixture(group)
+	assert(Hand.follow_up_note(group,8) == "分身追击 2 次")
 	group.clones[1] = 0
-	assert(Hand.follow_up_note(group,8) == "追击 0或2 次，或含直拳")
+	assert(Hand.follow_up_note(group,8) == "追击 2 次，含直拳")
 	group.enemies[1] = 0
 	assert(Hand.follow_up_note(group,8) == "追击 2 次，含直拳")
 	group.enemies[2] = 4
 	assert(Hand.follow_up_note(group,8) == "首击击倒，无追击")
 	var mixed: Game = Game.new([&"ninja"],[7,10])
-	mixed.play(7,0)
+	_follow_up_fixture(mixed)
 	mixed.clones.fill(0)
 	assert(Hand.follow_up_note(mixed,1) == "追击 1～2 次，含直拳")
 	var short_chain := mixed.preview(1,0)
@@ -77,7 +117,25 @@ func _test_hand_forecast() -> bool:
 	assert(mixed.play(1,0)==short_chain and mixed.enemies==[0,10])
 	return true
 
+func _test_fixed() -> bool:
+	var g: Game = Encounter.sample(4).start(8,Game.Layout.Mode.GRID_12)
+	assert(g.cards()[7].concentrated and g.cards()[7].summon==8)
+	assert(g.free_slots()==8 and not g.exposed(3,g.enemies))
+	assert(g.play(0,3).is_empty() and g.energy==5)
+	g.damage_delta = 2
+	assert(g.preview(2,-1)[0].damage==4 and g.preview(2,3)[0].victims==[0,1,2,3])
+	g.enemies[0]=3
+	assert(g.play(0,0)[0].damage==4 and g.exposed(3,g.enemies))
+	assert(g.next_actor())
+	g.guard_delta = -1
+	var hits := g.preview(1,3)
+	assert(hits==g.play(1,3) and g.guard==1 and hits[0].damage==4)
+	assert(g.cards()[1].block==2 and g.cards()[1].damage==2)
+	return true
+
 func _initialize() -> void:
+	assert(_test_timing())
+	assert(_test_fixed())
 	assert(_test_hand_forecast())
 	assert(_test_forecast())
 	var reserve: Array[AtlasTexture] = [
@@ -94,6 +152,8 @@ func _initialize() -> void:
 		for id: int in 10:
 			var sample := Game.new([outfit],[20,20])
 			var card: Game.Card = sample.cards()[id]
+			assert((card.timing==Game.Card.Timing.REACTION)==(id==6))
+			assert(card.concentrated==(outfit==&"ninja" and id==7))
 			var art := Hand.artwork(outfit,card.title)
 			var sheet: Texture2D = art[0]
 			var window: Rect2 = art[1]
@@ -102,12 +162,23 @@ func _initialize() -> void:
 			assert(not windows.has(key), "Duplicate illustration: "+card.title)
 			windows[key] = true
 			assert(not card.effect().is_empty() and not card.kind().is_empty())
+			assert(not card.effect().contains("{") and not card.effect().contains("}"))
+			assert(card.rules().count("\n")<=1)
+			for line: String in card.rules().split("\n"): assert(line.count("{")<=1)
+			if card.target=="全体":
+				assert(card.effect()=="敌方全体\n各受 %d 点伤害"%card.damage)
+			elif card.target=="全队":
+				assert(card.effect()=="我方全队\n本轮各获 %d 防护"%card.block)
+			else:
+				assert(card.scope_label().is_empty())
 			if id in sample.pile:
 				sample.pile.erase(id)
 				sample.hand.append(id)
 			if card.target=="分身":
 				assert(not sample.legal(id))
 				sample.play(7,0)
+				sample.enemy_phase()
+				sample.upkeep()
 			var plan := sample.preview(id,0)
 			assert(plan.size()==1 and plan[0].cost==card.cost and plan[0].damage==card.damage)
 			var predicted := sample.energy_after(id)
@@ -136,7 +207,7 @@ func _initialize() -> void:
 	assert(final_hit.won() and final_hit.energy==4)
 	assert(game.pile.size()+game.hand.size()==7 and game.aces.size()==3)
 	assert(game.play(1,3).is_empty() and game.energy==5)
-	game.play(7,0)
+	_follow_up_fixture(game)
 	assert(game.clones==[4,4] and game.play(7,0).is_empty())
 	game.clones[1] = 0
 	var hits: Array[Dictionary] = game.play(1,1)
@@ -161,7 +232,7 @@ func _initialize() -> void:
 		game.upkeep()
 	assert(game.ended() and game.hp==0 and game.play(0,0).is_empty())
 	game = Game.new([&"ninja"],[9,10,8])
-	game.play(7,0)
+	_follow_up_fixture(game)
 	game.play(2,0)
 	game.enemy_phase()
 	game.upkeep()
@@ -185,7 +256,7 @@ func _test_team() -> bool:
 	assert(game.assist() and not game.assist() and game.banner_cd == 2)
 	for member: Dictionary in game.members: assert(member.guard == 2)
 	assert(game.enemy_phase().is_empty())
-	game.play(7,0)
+	_follow_up_fixture(game)
 	var hits: Array[Dictionary] = game.play(1,1)
 	assert(hits.size() == 3 and game.clones == [1,1])
 	assert(game.energy == 0 and not 7 in game.aces)
@@ -223,13 +294,13 @@ func _test_team() -> bool:
 func _test_copies() -> bool:
 	var game: Game = Game.new([&"spartan",&"ninja"],[3,8,9],false)
 	assert(game.next_actor() and not game.assist())
-	assert(game.preview(7,-1) == game.play(7,-1))
+	_follow_up_fixture(game)
 	game.clones[1] = 0
 	var before: Array[Dictionary] = game.members.duplicate(true)
 	var early: Array[Dictionary] = game.preview(2,0)
 	var late: Array[Dictionary] = game.preview(2,1)
 	assert(game.members == before and game.enemies == [3,8,9])
-	assert(early.size() == 2 and late.size() == 3)
+	assert(early == late and late.size() == 3)
 	assert(late[0].actor == 1 and late[0].clone == -1 and not late[0].enemy)
 	assert(late[1].clone == 0 and late[1].cost == 2 and not late[1].fallback)
 	assert(late[2].clone == 1 and late[2].cost == 0 and late[2].fallback)
@@ -254,7 +325,7 @@ func _test_defences() -> bool:
 	game.enemy_phase()
 	game.upkeep()
 	assert(game.enemies == [0,3,2] and game.round_number == 2 and not game.legal(5))
-	game.play(7,-1)
+	_follow_up_fixture(game)
 	game.play(5,-1)
 	assert(game.clones == [6,6] and game.energy == 2)
 	game.play(6,-1)

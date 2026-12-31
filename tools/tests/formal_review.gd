@@ -10,6 +10,7 @@ var frame: int = 0
 var results: int = 0
 var elapsed: float = 0
 var movie: bool
+var review_limit := 116. if OS.get_cmdline_user_args().has("formations") else 68.
 
 func _initialize() -> void:
 	run.call_deferred()
@@ -24,7 +25,7 @@ func snap(key: String) -> void:
 
 func _process(dt: float) -> bool:
 	elapsed += dt
-	if elapsed > (116. if OS.get_cmdline_user_args().has("formations") else 68.):
+	if elapsed > review_limit:
 		push_error("Timed out before the final input")
 		quit(1)
 		return true
@@ -66,6 +67,23 @@ func settled() -> void:
 	while stage.busy: await process_frame
 	await create_timer(.35).timeout
 
+# Advance through the remaining teammates and enemy phase via normal inputs.
+func next_ninja_round() -> void:
+	var current := stage.game.round_number
+	# A focus card now adds one real enemy phase before the follow-up.
+	review_limit += stage.foes.size()*2.5+1.
+	for i: int in stage.game.members.size():
+		await control(Stage.FINISH)
+		await settled()
+		if stage.game.round_number!=current: break
+	assert(stage.game.round_number==current+1 and stage.game.active==0)
+
+func summon_for_follow_up() -> void:
+	await control(7)
+	await settled()
+	if stage.game.active!=0: await next_ninja_round()
+	assert(stage.game.round_number==2 and stage.game.active==0 and not stage.game.clones.is_empty())
+
 func scene(i: int) -> void:
 	await control(Stage.TRAVEL)
 	assert(stage.menu)
@@ -85,8 +103,7 @@ func journey(invite: bool) -> void:
 	for i: int in [0,5,1,2,3,4]:
 		assert(stage.encounter_index==i and stage.game.clones.is_empty())
 		await snap("enter%d" % i)
-		await control(7)
-		await settled()
+		await summon_for_follow_up()
 		if i in [0,3]:
 			assert(not stage.game.banner and stage.game.members.size()==1)
 			await cast_at(1,0)
@@ -103,7 +120,7 @@ func journey(invite: bool) -> void:
 						await control(Stage.FINISH)
 						await cast_at(2,1)
 						await cast_at(8,1)
-		assert(stage.game.won() and stage.game.round_number==1)
+		assert(stage.game.won() and stage.game.round_number==2)
 		await snap("result%d" % i)
 		if i==4: break
 		var alternative: bool = i==2 or (i==1 and not invite)
@@ -157,8 +174,7 @@ func arena_movie() -> void:
 	assert(stage.encounter_index==4 and stage.game.banner and stage.game.members.size()==3)
 	await snap("reunited")
 	await create_timer(.63).timeout
-	await control(7)
-	await settled()
+	await summon_for_follow_up()
 	assert(stage.homes.size()==10)
 	await snap("finals")
 	await create_timer(.87).timeout
@@ -179,7 +195,7 @@ func arena_movie() -> void:
 		assert(stage.busy and stage.current==i)
 		await snap("hit%d"%i)
 	await settled()
-	assert(stage.game.enemies==[3,21,19,15] and stage.game.clones==[1,1])
+	assert(stage.game.enemies==[3,21,19,15] and stage.game.clones==[0,0])
 	await snap("return")
 	await control(Stage.FINISH)
 	await create_timer(.76).timeout
@@ -244,8 +260,7 @@ func inspect_field() -> void:
 	await click(person(0),MOUSE_BUTTON_RIGHT)
 	assert(stage.selection==-1 and stage.forecast.is_empty())
 	await scene(4)
-	await control(7)
-	await settled()
+	await summon_for_follow_up()
 	await snap("finals")
 	# Keep the same mesh and formation, orbit only the diagnostic camera.
 	var home := stage.cam.global_transform
@@ -306,14 +321,16 @@ func inspect_field() -> void:
 		await snap("target%d"%index if index!=2 else "sweep")
 	await click(person(2))
 	await settled()
-	assert(stage.health==[12,15,13,9] and stage.game.clones==[2,2])
+	assert(stage.health==[12,15,13,9] and stage.game.clones==[1,1])
+	await control(3)
+	await settled()
 	await snap("spent")
 	await move(stage.hud.slot(1).get_center())
 	assert(stage.hover==1 and not stage.game.legal(1))
 	await create_timer(.38).timeout
 	await snap("insufficient")
 	await click(stage.hud.slot(1).get_center())
-	assert(stage.selection<0 and stage.game.energy==1)
+	assert(stage.selection<0 and stage.game.energy==2)
 	await move(stage.hud.slot(Stage.ASSIST).get_center())
 	await snap("aid")
 	await control(Stage.ASSIST)
@@ -346,9 +363,8 @@ func inspect_cards() -> void:
 	assert(not stage.hud.ACE_READ.intersects(stage.hud.slot(Stage.ASSIST)))
 	for unit in stage.friends+stage.foes:
 		assert(stage.screen(unit.position).y+16<stage.hud.ACE_READ.position.y)
-	await control(7)
-	await settled()
-	assert(stage.homes.size()==10 and stage.game.energy==3)
+	await summon_for_follow_up()
+	assert(stage.homes.size()==10 and stage.game.energy==5)
 	await move(Vector2(640,159))
 	await create_timer(.25).timeout
 	await snap("rest")
@@ -410,6 +426,7 @@ func inspect_formations() -> void:
 		assert(stage.game.intents()==intents and stage.shadows[0].size()==2)
 		check_intent_positions()
 		await snap("party%d"%index)
+		if stage.game.active!=0: await next_ninja_round()
 		await control(1)
 		for i: int in stage.foes.size():
 			await move(person(i))
@@ -435,12 +452,14 @@ func inspect_formations() -> void:
 		await move(Vector2(650,121))
 		await settled()
 		assert(stage.game.intents()==intents and stage.shadows[0].size()==amount)
-		for unit: Stage.Actor in prior: assert(prior[unit]==stage.homes[unit])
+		for unit: Stage.Actor in stage.foes: assert(prior[unit]==stage.homes[unit])
+		assert(stage.friends[0].position!=prior[stage.friends[0]] and stage.formation.ranked)
 		for actor: Stage.Actor in stage.homes:
 			assert(actor.visible and actor.position==stage.homes[actor])
 			assert(Rect2(24,110,1232,460).has_point(stage.screen(actor.position)),str(stage.screen(actor.position)))
 		check_intent_positions()
 		await snap("party%d_%d"%[sample.x,amount])
+		if stage.game.active!=0: await next_ninja_round()
 		await control(1)
 		for i: int in stage.foes.size():
 			await move(person(i))
@@ -488,7 +507,7 @@ func full_party() -> void:
 	await control(Stage.FINISH)
 	await settled()
 	await move(Vector2(650,121))
-	assert(stage.game.round_number==2 and stage.shadows[0].size()==36)
+	assert(stage.game.round_number==3 and stage.shadows[0].size()==36)
 	for actor: Stage.Actor in homes: assert(actor.position.is_equal_approx(homes[actor]))
 	await snap("return")
 	print("CREW_OK")
@@ -502,7 +521,7 @@ func shared_capacity() -> void:
 		assert(stage.deploy(battle))
 		await settled()
 		for i: int in 3:
-			if i>0: await control(Stage.FINISH)
+			assert(stage.game.active==i)
 			var before := stage.game.members.duplicate(true)
 			await control(7)
 			await move(Vector2(650,121))
@@ -518,25 +537,24 @@ func inspect_hud() -> void:
 	await move(stage.hud.slot(Stage.FINISH).get_center())
 	await snap("solo")
 	await scene(4)
-	await control(7)
-	await settled()
+	await summon_for_follow_up()
 	await move(Vector2(650,121))
-	assert(stage.homes.size()==10 and stage.game.energy==3)
+	assert(stage.homes.size()==10 and stage.game.energy==5)
 	await snap("party")
 	check_intent_positions()
 	for i: int in stage.foes.size():
 		await move(stage.hud.intent_anchor(i))
 		assert(stage.target==i and stage.hover==Stage.ENEMY_BASE+i)
 	await move(person(0))
-	assert(stage.game.intent(0)==0 and stage.hover==Stage.ENEMY_BASE)
+	assert(stage.game.intent(0)==1 and stage.hover==Stage.ENEMY_BASE)
 	await snap("intent")
 	await read_card(1,"read")
 	check_intent_positions()
 	await control(1)
 	await move(person(3))
 	await create_timer(.40).timeout
-	assert(stage.target==3 and stage.forecast.size()==3)
-	await snap("lethal")
+	assert(stage.blocked_target() and stage.forecast.is_empty())
+	await snap("protected")
 	await move(person(1))
 	assert(stage.target==1 and stage.forecast.size()==3)
 	await snap("single")
@@ -575,6 +593,12 @@ func inspect_hud() -> void:
 
 func inspect_moves() -> void:
 	await scene(4)
+	# Prepare three exposed targets for the next round's fallback previews.
+	await control(7)
+	await settled()
+	await cast_at(8,0)
+	await cast_at(1,0)
+	await next_ninja_round()
 	if movie: begin_movie()
 	for outfit: String in ["ninja","spartan","martial"]:
 		await move(Vector2(640,159))
@@ -582,8 +606,6 @@ func inspect_moves() -> void:
 		await snap(outfit)
 		match outfit:
 			"ninja":
-				await control(7)
-				await settled()
 				await control(2)
 				await move(person(1))
 				await create_timer(.32).timeout
@@ -599,8 +621,9 @@ func inspect_moves() -> void:
 				assert(stage.floor_mat.get_shader_parameter("contact_count")==4)
 				await settled()
 				assert(stage.floor_mat.get_shader_parameter("flash")==0.)
-				assert(stage.health==[12,15,13,9])
-				await cast_at(0,0)
+				assert(stage.health==[7,12,10,6])
+				await control(3)
+				await settled()
 			"spartan":
 				await read_card(7,"wall")
 				await control(7)
@@ -622,12 +645,12 @@ func inspect_moves() -> void:
 				await settled()
 		await control(Stage.FINISH)
 		await settled()
-	assert(stage.game.round_number==2)
+	assert(stage.game.round_number==3)
 	# Both clones spent their last qi. Compare an immediate kill, one punch and two.
 	assert(stage.game.clones==[0,0])
 	await read_card(1,"follow_up")
 	await control(1)
-	var victims: Array[int] = [0,3,2]
+	var victims: Array[int] = [0,1,2]
 	for copies: int in victims.size():
 		var victim: int = victims[copies]
 		await move(person(victim))
@@ -675,6 +698,7 @@ func run() -> void:
 		await inspect_moves()
 		return
 	if OS.get_cmdline_user_args().has("formations"):
+		stage.formation_mode = Stage.Layout.Mode.RANKS # Includes 36-copy and shared capacity trials.
 		await inspect_formations()
 		return
 	if OS.get_cmdline_user_args().has("hud"):
@@ -718,7 +742,7 @@ func run() -> void:
 	assert(stage.selection==-1)
 	await control(7)
 	await settled()
-	assert(stage.game.clones==[4,4])
+	assert(stage.game.clones==[3,3])
 	await snap("clones")
 	if solo: await create_timer(.65).timeout
 	await control(0)
@@ -733,15 +757,17 @@ func run() -> void:
 			assert(stage.busy and stage.current==i)
 			await snap("hit%d"%i)
 	await settled()
-	assert(stage.game.enemies==[3] and stage.game.energy==2)
-	assert(stage.game.clones==[3,3])
+	assert(stage.game.enemies==[3] and stage.game.energy==4)
+	assert(stage.game.clones==[2,2])
 	await snap("return")
 	if solo: await create_timer(.75).timeout
 	await control(8)
+	assert(stage.selection==8)
+	await click(person(0),MOUSE_BUTTON_RIGHT)
 	assert(stage.selection==-1 and not stage.busy)
 	await control(Stage.FINISH)
 	await settled()
-	assert(stage.game.hp==13 and stage.game.round_number==2 and stage.game.clones==[2,2])
+	assert(stage.game.hp==11 and stage.game.round_number==3 and stage.game.clones==[1,1])
 	await snap("next")
 	if solo:
 		await create_timer(.68).timeout
@@ -757,8 +783,7 @@ func run() -> void:
 	if movie: begin_movie()
 	await create_timer(.85).timeout
 	await snap("party")
-	await control(7)
-	await settled()
+	await summon_for_follow_up()
 	assert(stage.homes.size()==9)
 	await snap("formation")
 	# The flagpole is roughly 1.65 world units above the companion's feet.
@@ -780,7 +805,7 @@ func run() -> void:
 		await create_timer(.085).timeout
 		await snap("hit%d"%i)
 	await settled()
-	assert(stage.game.enemies==[0,17,13] and stage.game.clones==[1,1])
+	assert(stage.game.enemies==[0,17,13] and stage.game.clones==[0,0])
 	await snap("after")
 	await control(Stage.ASSIST)
 	assert(stage.game.banner_cd==2 and stage.game.guard==2)
@@ -804,8 +829,8 @@ func run() -> void:
 	assert(stage.game.enemies[2]==7)
 	await control(Stage.FINISH)
 	await settled()
-	assert(stage.game.active==0 and stage.game.round_number==2 and stage.game.banner_cd==1)
-	assert(stage.lives==[15,17,14] and stage.game.clones==[0,0])
+	assert(stage.game.active==0 and stage.game.round_number==3 and stage.game.banner_cd==1)
+	assert(stage.lives==[13,15,12] and stage.game.clones.is_empty())
 	await snap("round2")
 	await create_timer(.7).timeout
 	if movie: finish_movie()

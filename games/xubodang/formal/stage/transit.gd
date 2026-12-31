@@ -4,6 +4,32 @@ const Layout := preload("formation.gd")
 const GAP := 0.72
 const SIDES := 8
 
+# All members in a regroup share one clock. In relative coordinates two
+# moving segments become one segment measured against the origin.
+static func _apart(a: Vector3, b: Vector3) -> bool:
+	return Geometry3D.get_closest_point_to_segment(Vector3.ZERO,a,b).length()>=GAP
+
+static func regroup(starts: Array[Vector3], ends: Array[Vector3], duel: bool) -> Array[Vector3]:
+	var bends: Array[Vector3] = []
+	for i: int in starts.size():
+		var mid := starts[i].lerp(ends[i],.5)
+		# Try the straight line first. Only the crossing runner takes a detour.
+		for attempt: int in 129:
+			var radius := ceilf(attempt/16.)*.44
+			var via := mid + Vector3.RIGHT.rotated(Vector3.UP,attempt*TAU/16.)*radius
+			if via.x>-.55 or Layout.margin(via,duel)<Layout.CLEARANCE: continue
+			var clear := true
+			for j: int in i:
+				var offset := via-bends[j]
+				if not _apart(starts[i]-starts[j],offset) or not _apart(offset,ends[i]-ends[j]):
+					clear = false
+					break
+			if clear:
+				mid = via
+				break
+		bends.append(mid)
+	return bends
+
 static func _clear(a: Vector3, b: Vector3, others: PackedVector3Array, gap := GAP) -> bool:
 	for p: Vector3 in others:
 		var near := Geometry3D.get_closest_point_to_segment(p, a, b)

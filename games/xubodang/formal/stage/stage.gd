@@ -18,6 +18,10 @@ const SCENE_BASE := 20
 const SIZE_BASE := 30
 const SIZES := [Game.DEFAULT_COPIES,5,6,8,12,21,24,Layout.COURT_SEATS-Layout.PARTY_LIMIT-1]
 const MODE_BASE := 40
+const MODIFIER_BASE := 50
+const TITLE_BASE := 60
+const TITLE_STYLES := ["竖排","横排"]
+const MODIFIERS := [Vector2i.ZERO,Vector2i(2,0),Vector2i(-1,0),Vector2i(0,1),Vector2i(0,-1)]
 const ENEMY_BASE := 100
 signal resolved(victory: bool, survivors: Array[int])
 
@@ -29,9 +33,12 @@ signal resolved(victory: bool, survivors: Array[int])
 @onready var floor_mat: ShaderMaterial = $World/Arena/Court5.mesh.material
 var encounter: Encounter
 @export_range(1,Game.MAX_COPIES) var shadow_count := Game.DEFAULT_COPIES
-@export var formation_mode := Layout.Mode.RANKS
-var pending_mode := Layout.Mode.RANKS
+@export var centered_titles := false
+@export var formation_mode := Layout.Mode.GRID_12
+var pending_mode := Layout.Mode.GRID_12
 var pending_count: int
+var pending_modifier := 0
+var modifier := 0
 var formation: Layout
 var game: Game
 var friends: Array[Actor] = []
@@ -148,7 +155,7 @@ func _spawn(outfit: StringName, echo: bool = false) -> Actor:
 	if not echo and outfit != &"banner":
 		var mark := MeshInstance3D.new()
 		var disc := PlaneMesh.new()
-		disc.size = Vector2.ONE * (1.63 if outfit == &"lost" else 2.08) / unit.scale.x
+		disc.size = Vector2.ONE * 2. / unit.scale.x
 		var material := ShaderMaterial.new()
 		material.shader = preload("spatial_mark.gdshader")
 		material.render_priority = -3
@@ -162,7 +169,7 @@ func _spawn(outfit: StringName, echo: bool = false) -> Actor:
 
 func deploy(battle: Encounter) -> bool:
 	if busy: return false
-	if not Layout.fits(battle.party.size(),battle.enemies.size(),battle.duel):
+	if not Layout.fits(battle.party.size(),battle.enemies.size(),battle.duel,formation_mode):
 		if game: _hint("阵容超出场地容量，当前战斗已保留")
 		return false
 	encounter = battle
@@ -184,7 +191,9 @@ func restart() -> void:
 	lead = null
 	opponent = null
 	game = encounter.start(shadow_count,formation_mode)
-	formation = Layout.new(encounter.party,game.enemies.size(),game.banner,encounter.duel,encounter.in_shrine(),shadow_count,formation_mode)
+	game.damage_delta = MODIFIERS[modifier].x
+	game.guard_delta = MODIFIERS[modifier].y
+	formation = null
 	outcome_reported = false
 	menu = false
 	hint_time = 0
@@ -208,28 +217,105 @@ func restart() -> void:
 	for shade: ShaderMaterial in wings.values(): shade.set_shader_parameter("act",encounter.palette)
 	$World/Arena/Court5.visible = not encounter.duel
 	horizon.set_shader_parameter("duel",encounter.duel)
+	_arrange()
 	_restore()
 
+# Plan from deployed, living actors. The selected card quantity only belongs
+# to the rules. Four-column boards retain the original seats on every turn.
 func _arrange() -> void:
-	_camera(0.0)
-	var side: Array[Actor] = friends.duplicate()
+	var party: Array[StringName] = []
+	var side: Array[Actor] = []
+	var count := 0
+	for i: int in friends.size():
+		if game.members[i].hp<=0 and not game.fixed: continue
+		party.append(friends[i].outfit)
+		side.append(friends[i])
+		count += game.members[i].clones.size()
+	if side.is_empty(): return
+	var previous := formation
+	formation = Layout.new(party,foes.size(),game.banner,encounter.duel,encounter.in_shrine(),
+		count,formation_mode)
 	if flag: side.append(flag)
+	var occupied: Array[Vector3] = []
 	for i: int in side.size():
 		homes[side[i]] = formation.allies[i]
+		if game.fixed and i<friends.size() and game.members[i].hp<=0:
+			formation.copies.append(formation.allies[i])
+		else:
+			occupied.append(formation.allies[i])
+	if game.fixed:
+		for i: int in shadows.size():
+			if game.members[i].hp>0:
+				for actor: Actor in shadows[i]: occupied.append(homes[actor])
 	for i: int in friends.size():
-		if game.members[i].hp <= 0: continue
+		if game.members[i].hp<=0: continue
 		var group: Array = shadows[i]
-		var needed: int = game.members[i].clones.size()-group.size()
+		var needed: int = game.members[i].clones.size()
 		if needed<=0: continue
-		for seat: Vector3 in formation.allocate(homes[friends[i]],homes.values(),needed):
+		if game.fixed and group.size()==needed: continue
+		var seats := formation.allocate(homes[friends[i]],occupied,needed-group.size() if game.fixed else needed)
+		if game.fixed:
+			for j: int in group.size(): seats.insert(j,homes[group[j]])
+		var origins: Array[Vector3] = []
+		if game.fixed:
+			for actor: Actor in group: origins.append(homes[actor])
+		elif not group.is_empty():
+			for actor: Actor in group: origins.append(actor.position)
+			# A surviving flank copy stays on its own side of the caster.
+			if count==1 and origins.size()==1 and origins[0] in formation.copies:
+				seats[0] = origins[0]
+			Layout.match_survivors(origins,seats)
+		occupied.append_array(seats)
+		for j: int in seats.size():
+			if j<origins.size():
+				homes[group[j]] = seats[j]
+				continue
 			var copy := _spawn(friends[i].outfit,true)
-			homes[copy] = seat
+			copy.hide()
+			copy.position = seats[j]
+			homes[copy] = seats[j]
 			group.append(copy)
 	for i: int in foes.size():
 		homes[foes[i]] = formation.foes[i]
 	for unit: Actor in homes:
-		unit.position = homes[unit]
-		assert(Layout.margin(unit.position, encounter.duel) >= Layout.CLEARANCE)
+		assert(Layout.margin(homes[unit], encounter.duel) >= Layout.CLEARANCE)
+	if previous:
+		await _regroup(previous)
+
+func _regroup(previous: Layout) -> void:
+	var moving: Array[Actor] = []
+	var starts: Array[Vector3] = []
+	var ends: Array[Vector3] = []
+	var longest := 0.
+	for unit: Actor in homes:
+		if not unit.visible or unit in foes: continue
+		moving.append(unit)
+		starts.append(unit.position)
+		ends.append(homes[unit])
+		longest = maxf(longest,unit.position.distance_to(homes[unit]))
+	if is_zero_approx(longest): return
+	var bends := preload("transit.gd").regroup(starts,ends,encounter.duel)
+	var duration := clampf(longest/10.,.24,.60)
+	var tween := create_tween().set_parallel().set_trans(Tween.TRANS_SINE)
+	for i: int in moving.size():
+		var unit := moving[i]
+		if starts[i]==ends[i] and starts[i]==bends[i]: continue
+		if unit.outfit!=&"banner":
+			unit.play(&"Run")
+			unit.set_facing(unit.position.x>homes[unit].x)
+	var move := func(t: float) -> void:
+		for i: int in moving.size():
+			moving[i].position = starts[i].lerp(bends[i],t) if t<1. else bends[i].lerp(ends[i],t-1.)
+	tween.tween_method(move,0.,2.,duration)
+	# The battle camera still samples the plan every frame during playback.
+	for key: String in ["pan","centre","pitch","yaw","distance"]:
+		var end: float = formation.get(key)
+		formation.set(key,previous.get(key))
+		tween.tween_property(formation,key,end,duration)
+	await tween.finished
+	for unit: Actor in moving:
+		unit.set_facing(false)
+		unit.play(&"Idle")
 
 func _restore() -> void:
 	cam.v_offset = 0.
@@ -246,7 +332,7 @@ func _restore() -> void:
 	support.clear()
 	lead = null
 	opponent = null
-	_arrange()
+	_camera(0.)
 	lives.clear()
 	remaining.clear()
 	health = game.enemies.duplicate()
@@ -257,9 +343,10 @@ func _restore() -> void:
 		for echo: Actor in shadows[i]: echo.visible = lives[i] > 0
 	for i: int in foes.size(): foes[i].visible = health[i] > 0
 	for unit: Actor in homes:
+		unit.position = homes[unit]
 		unit.play(&"Idle")
 		unit.set_opacity(1.0)
-	if health[target] <= 0: target = health.find(health.max())
+	if not game.ended() and not game.exposed(target,health): target = game.first_target(health)
 	busy = false
 	_mark_targets()
 	hud.queue_redraw()
@@ -329,11 +416,13 @@ func screen(p: Vector3) -> Vector2:
 
 # Reserve a common reading area across the fan. Switching cards never moves the camera again.
 func _reading(open: bool) -> void:
+	_preview_seats(open)
 	if not open:
 		reading_offset = 0.
 		return
 	if reading_offset != 0.: return
 	var gap := 0.
+	var ceiling := INF
 	var view := cam.global_transform.affine_inverse()
 	for unit: Actor in homes:
 		if not unit.visible: continue
@@ -341,8 +430,39 @@ func _reading(open: bool) -> void:
 		# Perspective projection at this unit's depth, converted to design pixels.
 		var depth := -(view*unit.position).z
 		var units_per_pixel := 2.*depth*tan(deg_to_rad(cam.fov*.5))/Layout.DESIGN.y
+		if formation.fixed:
+			var head := screen(unit.position+Vector3.UP*1.6*unit.scale.y)
+			var top_margin := 52. if unit in foes else 16.
+			ceiling = minf(ceiling,(head.y-top_margin)*units_per_pixel-cam.v_offset)
+			# Only seats over the card fan can be hidden while reading.
+			if p.x<205. or p.x>945.: continue
 		gap = maxf(gap,(p.y+32.-Board.READ_TOP)*units_per_pixel-cam.v_offset)
-	reading_offset = -gap
+	reading_offset = -clampf(gap,0.,maxf(0.,ceiling))
+
+var showing_seats := false
+
+func _preview_seats(open: bool) -> void:
+	var show: bool = open and game.fixed and hover in game.aces and game.cards()[hover].summon>0 and not game.missed_opening(hover)
+	if show==showing_seats: return
+	showing_seats = show
+	if not show:
+		floor_mat.set_shader_parameter("vacancy_count",0)
+		return
+	var occupied: Array[Vector3] = []
+	var free := PackedVector2Array()
+	var plan := formation.copies
+	for unit: Actor in homes:
+		if unit.visible and unit not in foes: occupied.append(homes[unit])
+	var count: int = game.cards()[hover].summon if game.legal(hover) else 0
+	var selected: Array[Vector3] = []
+	if count: selected = formation.allocate(homes[friends[game.active]],occupied,count)
+	for seat: Vector3 in selected: free.append(Vector2(seat.x,seat.z))
+	for seat: Vector3 in plan:
+		if seat not in occupied and seat not in selected: free.append(Vector2(seat.x,seat.z))
+	floor_mat.set_shader_parameter("vacancy_count",free.size())
+	floor_mat.set_shader_parameter("summon_count",count)
+	free.resize(Layout.BOARD.x*Layout.BOARD.y)
+	floor_mat.set_shader_parameter("vacancies",free)
 
 func _pick(at: Vector2) -> int:
 	var control: int = hud.at(at)
@@ -375,13 +495,14 @@ func _input(event: InputEvent) -> void:
 	var point: Vector2 = make_input_local(event).position / hud.scale
 	var picked := _pick(point)
 	hud.inspect_at(picked,point)
+	var was_blocked := blocked_target()
 	var was_finishing := hover==FINISH
 	hover = picked
 	_reading(hud.reading_card() and not menu)
-	if hover >= ENEMY_BASE and target != hover-ENEMY_BASE:
+	if hover >= ENEMY_BASE and target != hover-ENEMY_BASE and (selection<0 or group_selected() or game.exposed(hover-ENEMY_BASE,health)):
 		target = hover-ENEMY_BASE
 		_forecast()
-	elif selection>=0 and was_finishing!=(hover==FINISH):
+	elif selection>=0 and (was_finishing!=(hover==FINISH) or was_blocked!=blocked_target()):
 		_forecast()
 	if event is InputEventMouseButton and event.pressed:
 		if event.button_index == MOUSE_BUTTON_RIGHT: choose(BACK)
@@ -390,11 +511,14 @@ func _input(event: InputEvent) -> void:
 func group_selected() -> bool:
 	return selection>=0 and game.cards()[selection].target=="全体"
 
+func blocked_target() -> bool:
+	return game.fixed and selection>=0 and hover>=ENEMY_BASE and not group_selected() and not game.exposed(hover-ENEMY_BASE,health)
+
 func previewing_attack() -> bool:
 	return selection>=0 and hover!=FINISH and not busy and not menu
 
 func _forecast() -> void:
-	if previewing_attack(): forecast = game.preview(selection,target)
+	if previewing_attack() and not blocked_target(): forecast = game.preview(selection,target)
 	else: forecast.clear()
 	_mark_targets()
 
@@ -407,14 +531,18 @@ func _mark_targets() -> void:
 		var emphasis := 0.
 		if aiming:
 			if unit == friends[game.active]: emphasis = 1.
-			if unit == foes[target] or (group and unit in foes): emphasis = -1.
+			if (unit == foes[target] and not blocked_target()) or (group and unit in foes): emphasis = -1.
 		unit.emphasize(emphasis)
-	for mark: MeshInstance3D in marks.values(): mark.hide()
+	for mark: MeshInstance3D in marks.values():
+		mark.material_override.set_shader_parameter(&"tint",Color(0,0,0,0))
 	if busy or menu or game.ended(): return
 	if not aiming:
 		_light(friends[game.active],Board.ICE)
 		return
 	_light(friends[game.active],Board.GOLD)
+	if game.fixed and not group:
+		for i: int in foes.size():
+			if (i!=target or blocked_target()) and game.exposed(i,health): _light(foes[i],Color(Board.GOLD,.5))
 	for step: Dictionary in forecast:
 		for i: int in step.victims:
 			_light(foes[i],Board.RED if group or i==target else Color(Board.GOLD,.62))
@@ -422,7 +550,6 @@ func _mark_targets() -> void:
 func _light(unit: Actor, tint: Color) -> void:
 	var mark: MeshInstance3D = marks[unit]
 	mark.material_override.set_shader_parameter("tint",tint)
-	mark.show()
 
 func _hint(s: String) -> void:
 	toast = s
@@ -431,12 +558,17 @@ func _hint(s: String) -> void:
 func choose(id: int) -> void:
 	if busy: return
 	if menu:
-		if id >= MODE_BASE and id < MODE_BASE + Layout.MODES.size():
+		if id>=TITLE_BASE and id<TITLE_BASE+TITLE_STYLES.size():
+			centered_titles = id==TITLE_BASE+1
+		elif id>=MODIFIER_BASE and id<MODIFIER_BASE+MODIFIERS.size():
+			pending_modifier = id-MODIFIER_BASE
+		elif id >= MODE_BASE and id < MODE_BASE + Layout.MODES.size():
 			pending_mode = (id-MODE_BASE) as Layout.Mode
 		elif id >= SIZE_BASE and id < SIZE_BASE + SIZES.size():
 			pending_count = SIZES[id-SIZE_BASE]
 		elif id >= SCENE_BASE and id < SCENE_BASE + Encounter.SCENES.size():
 			formation_mode = pending_mode
+			modifier = pending_modifier
 			shadow_count = pending_count
 			encounter_index = id - SCENE_BASE
 			deploy(Encounter.sample(encounter_index))
@@ -447,6 +579,7 @@ func choose(id: int) -> void:
 		return
 	if id == TRAVEL and encounter_index >= 0:
 		pending_mode = formation_mode
+		pending_modifier = modifier
 		pending_count = shadow_count
 		menu = true
 		selection = -1
@@ -466,18 +599,24 @@ func choose(id: int) -> void:
 			rally = Effects.signal_flag(flag,friends,cam)
 		else: _hint("旗手还需休整 %d 回合" % game.banner_cd)
 	elif id >= ENEMY_BASE and id-ENEMY_BASE < foes.size() and selection >= 0:
+		if not group_selected() and not game.exposed(id-ENEMY_BASE,health):
+			_hint("前方有人保护，先击破前排")
+			return
 		target = id-ENEMY_BASE
 		_play_card(selection)
 	elif id >= 0 and id < 10:
 		if not game.legal(id):
 			if id >= 7 and not id in game.aces: _hint("这张王牌已使用")
+			elif game.missed_opening(id): _hint("已经出牌，集中须在行动开始时使用")
 			elif game.cards()[id].summon>game.free_slots(): _hint("需要 %d 个空位，场上剩余 %d 个" % [game.cards()[id].summon,game.free_slots()])
 			elif game.energy < game.cards()[id].cost: _hint("气不足   ·   还需 %d 气" % (game.cards()[id].cost-game.energy))
 			else: _hint("召唤分身后才能调息")
 			return
 		hint_time = 0
 		if game.cards()[id].damage == 0: _play_card(id)
-		else: selection = -1 if selection == id else id
+		else:
+			selection = -1 if selection == id else id
+			if selection>=0 and not game.exposed(target,health): target = game.first_target(health)
 	else:
 		selection = -1
 	_forecast()
@@ -564,8 +703,8 @@ func _contact_batch() -> void:
 	impact_weight = clampf(.25+.14*strongest,0.,1.25) if strongest else 0.
 	var cool := not strongest or (lead.outfit==&"ninja" and action_id in [1,2,8]) or (lead.outfit==&"martial" and action_id in [2,8])
 	impact_color = Color("69dcff" if cool else "ffcf7d")
-	floor_mat.set_shader_parameter("contact_count",mini(points.size(),4))
-	points.resize(4)
+	floor_mat.set_shader_parameter("contact_count",points.size())
+	points.resize(Layout.BOARD.x*Layout.BOARD.y)
 	floor_mat.set_shader_parameter("contacts",points)
 	floor_mat.set_shader_parameter("flash_color",impact_color)
 	hit = 1.
@@ -592,7 +731,7 @@ func echo_contact(at: Vector3) -> void:
 func _strike(e: Dictionary) -> void:
 	var enemy: bool = e.enemy
 	var victims: Array[Actor] = friends if enemy else foes
-	var victim: int = e.victims[0] if enemy else target
+	var victim: int = e.victims[0]
 	opponent = victims[victim]
 	var toward: float = -1.0 if enemy else 1.0
 	var ranged: bool = not enemy and game.cards(e.actor)[e.card].target == "全体"
@@ -613,7 +752,7 @@ func _strike(e: Dictionary) -> void:
 	if spiral:
 		# A pair leaves the packed ranks to form the core in the centre aisle.
 		if partner and formation.ranked:
-			await _travel(lead,Vector3(.94,0.,0.),.32)
+			await _travel(lead,formation.assembly(),.32)
 		drive = SoloSpiral.new(self) if solo else TeamSpiral.new(self)
 		await drive.rush(_route(lead,point))
 	else:
@@ -685,7 +824,7 @@ func _support(e: Dictionary) -> void:
 	var card: Game.Card = game.cards(e.actor)[action_id]
 	focus = lead.position
 	if card.summon:
-		_arrange()
+		await _arrange()
 		remaining[e.actor] = game.clones.duplicate()
 		await _shadows(e.actor,shadows[e.actor],true)
 		return
@@ -699,13 +838,13 @@ func _support(e: Dictionary) -> void:
 		remaining[e.actor] = game.clones.duplicate()
 	elif team:
 		for unit: Actor in friends:
-			if unit.visible: support[unit] = "+%d 防护"%card.block
+			if unit.visible: support[unit] = "+%d 防护"%game.guard_of(card)
 	elif card.restore:
 		support[lead] = "%d → %d 气"%[e.energy_before,e.energy_after]
-		if card.block: support[lead] += "   +%d 防护"%card.block
+		if card.block: support[lead] += "   +%d 防护"%game.guard_of(card)
 	elif card.immune: support[lead] = "本轮免伤"
 	else:
-		support[lead] = "+%d 防护"%card.block
+		support[lead] = "+%d 防护"%game.guard_of(card)
 		if card.counter: support[lead] += "   反击 %d"%card.counter
 	if card.restore:
 		await lead.gather(cam)
@@ -750,7 +889,7 @@ func _execute(events: Array[Dictionary]) -> void:
 			await _support(e)
 		else:
 			if not e.enemy and game.cards(e.actor)[action_id].block:
-				support[lead] = "+%d 防护"%game.cards(e.actor)[action_id].block
+				support[lead] = "+%d 防护"%game.guard_of(game.cards(e.actor)[action_id])
 			await _strike(e)
 		if not impacts.is_empty(): _flash(0.)
 		impacts.clear()
@@ -764,4 +903,10 @@ func _execute(events: Array[Dictionary]) -> void:
 			if slot.x==i: departing.append(shadows[i][slot.y])
 		if not departing.is_empty(): await _shadows(i,departing,false)
 	if expired.is_empty(): await _wait(.32)
+	var fallen := formation.allies.size()>lives.size()-lives.count(0)+int(game.banner)
+	if not expired.is_empty() or fallen:
+		await _arrange()
 	_restore()
+	# Reuse the end-action path once, after the last summon/impact frame.
+	if game.action==Game.Action.FINISHED and not game.ended():
+		advance()

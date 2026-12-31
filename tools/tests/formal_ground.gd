@@ -19,6 +19,9 @@ func _initialize() -> void:
 	# Each encounter plays one full solo cut plus return, summons and group attack.
 	var solo_seconds := (Actor.SOLO.data.phases.size()-1)/60.
 	var limit := (7.68+solo_seconds)*Stage.Encounter.ORDER.size() + solo_seconds + 1.
+	# Focus adds an enemy phase before each follow-up, including solo and duel.
+	for index: int in Stage.Encounter.ORDER:
+		limit += 2.5*Stage.Encounter.sample(index).enemies.size()+1.
 	create_timer(limit).timeout.connect(func() -> void:
 		push_error("Ground test timed out at %s after %.2fs" % [stage.encounter.chapter,limit])
 		quit(1))
@@ -95,11 +98,13 @@ func _formation(homes: Dictionary) -> bool:
 		assert(actor.visible and actor.global_position.is_equal_approx(homes[actor]))
 		assert(_grounded(actor.global_position))
 		var foot_screen := stage.screen(actor.position)
-		assert(foot_screen.x>710. if actor in stage.foes else foot_screen.x<570.,str(foot_screen))
+		var min_offset := 40. if stage.formation.fixed else 70.
+		assert(foot_screen.x>640.+min_offset if actor in stage.foes else foot_screen.x<640.-min_offset,str(foot_screen))
 		for other: Actor in homes:
 			if actor==other: continue
 			var gap := (foot_screen-stage.screen(other.position)).abs()
-			assert(gap.x>=83. or gap.y>=124.,str([actor.outfit,other.outfit,foot_screen,gap]))
+			var headroom := 90. if stage.formation.fixed else 124.
+			assert(gap.x>=83. or gap.y>=headroom,str([actor.outfit,other.outfit,foot_screen,gap]))
 		# Cel foot rows measured at alpha > 0.5. Rigs use their authored floor origin.
 		var sprite: Sprite3D = actor.stand.figure
 		if stage.encounter.in_shrine():
@@ -162,11 +167,13 @@ func _run() -> void:
 		stage.deploy(Stage.Encounter.sample(index))
 		minimum = INF
 		assert(_surface(stage.encounter.duel))
+		var last := stage.foes.size()-1
+		while not stage.game.exposed(last,stage.health): last -= 1
 		stage.choose(1)
-		stage.choose(Stage.ENEMY_BASE + stage.foes.size() - 1)
+		stage.choose(Stage.ENEMY_BASE + last)
 		var touched := false
 		var projected := false
-		var defender := stage.foes.back() as Actor
+		var defender := stage.foes[last] as Actor
 		var home: Vector3 = stage.homes[defender]
 		while stage.busy:
 			assert(_grounded(stage.lead.position))
@@ -184,7 +191,7 @@ func _run() -> void:
 					projected = true
 			if not touched and not stage.impacts.is_empty():
 				var point: Vector3 = stage.impacts[0].at
-				assert(stage.opponent==stage.foes.back() and absf(point.x-stage.opponent.position.x)<.13)
+				assert(stage.opponent==stage.foes[last] and absf(point.x-stage.opponent.position.x)<.13)
 				touched = true
 			await process_frame
 		assert(touched and projected and stage.friends[0].position.is_equal_approx(stage.homes[stage.friends[0]]))
@@ -205,6 +212,9 @@ func _run() -> void:
 						assert(echo.position.distance_to(unit.position)>=MIN_SPACING-EPS)
 			await process_frame
 		assert(appeared.size()==2)
+		while stage.game.active!=0:
+			stage.choose(Stage.FINISH)
+			while stage.busy: await process_frame
 		assert(stage.shadows[0].size() == 2 and is_instance_valid(stage.flag) == stage.game.banner)
 		var caster := stage.friends[0]
 		for j: int in 2:
@@ -214,18 +224,24 @@ func _run() -> void:
 			assert(copy.stand.figure.material_override.shader==caster.stand.figure.material_override.shader)
 			var offset := stage.screen(copy.position)-stage.screen(caster.position)
 			assert(offset.length()>98. and offset.length()<220.,str(offset))
-			assert(absf(offset.y)<25. and (offset.x< -98. if j==0 else offset.x>98.),str(offset))
+			if stage.formation.fixed:
+				assert(absf(offset.y)<25. and absf(offset.x)>98. and copy.position.z==caster.position.z,str(offset))
+				assert((stage.shadows[0][0].position+stage.shadows[0][1].position).is_equal_approx(caster.position*2.))
+			else:
+				assert(absf(offset.y)<25. and (offset.x< -98. if j==0 else offset.x>98.),str(offset))
 			assert(copy.position.x<0. and not copy.stand.figure.flip_h)
 		var homes: Dictionary = stage.homes.duplicate()
 		assert(homes.size() == stage.friends.size() + stage.foes.size() + 2 + int(stage.game.banner))
-		for actor: Actor in initial: assert(homes[actor] == initial[actor])
+		for actor: Actor in initial:
+			if actor in stage.foes: assert(homes[actor]==initial[actor])
+			assert(actor.position.is_equal_approx(homes[actor]))
 		assert(_routes())
 		for size: Vector2i in [Vector2i(1024, 576), Vector2i(1552, 720), Vector2i(Layout.DESIGN)]:
 			host.size = size
 			await process_frame
 			assert(stage.world.size == size and _formation(homes))
 		stage.choose(0)
-		stage.choose(Stage.ENEMY_BASE + stage.foes.size() - 1)
+		stage.choose(Stage.ENEMY_BASE + last)
 		var moved: Dictionary = {}
 		while stage.busy:
 			assert(_grounded(stage.lead.global_position))

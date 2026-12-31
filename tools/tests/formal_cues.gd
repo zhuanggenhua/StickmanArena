@@ -145,7 +145,7 @@ func _process(dt: float) -> bool:
 		_queue_image(picture,file)
 		frame += 1
 	elapsed += dt
-	if elapsed>52.: quit(1)
+	if elapsed>review_limit: quit(1)
 	return false
 
 func run() -> void:
@@ -177,8 +177,7 @@ func run() -> void:
 	if "solo" in OS.get_cmdline_user_args(): recording = false
 	assert(stage.health==[4] and stage.game.energy==2)
 	await scene(4)
-	await control(7)
-	await settled()
+	await summon_for_follow_up()
 	_landmark("assist")
 	await control(Stage.ASSIST)
 	assert(stage.flag.cue==&"Rally")
@@ -196,8 +195,8 @@ func run() -> void:
 	await click(person(0))
 	for i: int in 3: await _hit("copy%d"%i,i)
 	await settled()
-	assert(stage.health==[3,21,19,15] and stage.game.clones==[1,1])
-	assert(stage.game.guard==2 and stage.game.banner_cd==2 and stage.game.energy==0)
+	assert(stage.health==[3,21,19,15] and stage.game.clones==[0,0])
+	assert(stage.game.guard==2 and stage.game.banner_cd==2 and stage.game.energy==2)
 	write_capture()
 	# Cast while the flag is still moving, then try to spend the aid twice.
 	await scene(1)
@@ -216,7 +215,7 @@ func run() -> void:
 	await control(7)
 	await settled()
 	await cast_at(1,0)
-	assert(stage.game.won() and stage.health==[0] and stage.game.clones==[1,4])
+	assert(stage.game.won() and stage.health==[0] and stage.game.clones==[0,3])
 	print("CUES_OK ",frame," ",times[-1])
 	quit()
 

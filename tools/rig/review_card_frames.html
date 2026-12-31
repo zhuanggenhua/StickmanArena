@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>蓄波挡 · 卡面比选</title>
+<style>
+:root{color-scheme:dark;--ink:#0e171e;--gold:#f5d39f;--line:#32414c;--muted:#a8b6bf;--white:#fff2d8}
+*{box-sizing:border-box}
+body{margin:0;background:linear-gradient(145deg,#192630,transparent 670px),var(--ink);color:var(--white);font:15px/1.5 "Microsoft YaHei UI",system-ui,sans-serif}
+main{max-width:1380px;padding:28px 32px 68px;margin:auto}
+header,.row,nav,.tools{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header,.row{justify-content:space-between}
+h1,h2,p{margin:0}h1,h2{font-family:STSong,"Songti SC",serif;letter-spacing:.05em}
+h1{font-size:30px}h2{font-size:23px}
+small,.copy,p{color:var(--muted);font-size:14px}
+small{letter-spacing:.1em}strong{color:var(--gold)}
+button,a{font:inherit;cursor:pointer;color:inherit;text-decoration:none;touch-action:manipulation}
+button{background:transparent;border:none;padding:0}
+button:focus-visible,a:focus-visible{outline:2px solid #99fcfa;outline-offset:4px}
+button:hover,a:hover{color:white}
+nav{gap:6px;margin:24px 0 12px;border-bottom:1px solid var(--line)}
+nav button{padding:9px 16px 11px;color:var(--muted);border-bottom:3px solid transparent}
+nav button[aria-pressed=true]{color:var(--gold);border-color:var(--gold)}
+#info{min-height:26px}#grid{display:grid;gap:14px;grid-template-columns:repeat(5,minmax(0,252px));justify-content:space-between;margin:17px 0 28px}
+.choice{text-align:left;padding:7px;border:1px solid transparent;min-width:0}
+.choice:hover{background:#23313b}.choice[aria-pressed=true]{border-color:var(--gold);background:#28353c}
+.choice b{font-size:17px;font-weight:550;display:block;margin:9px 4px 4px}
+.choice em{font:600 15px Georgia;color:var(--gold);margin-right:10px}
+.copy{display:block;margin:0 4px;line-height:1.65}
+.window{display:block;position:relative;overflow:hidden;aspect-ratio:236/322;isolation:isolate}
+.window img{position:absolute;width:542.37288%;max-width:none;left:var(--left);top:-121.42857%;pointer-events:none}
+.row{border-top:1px solid var(--line);padding:20px 0 12px}
+.tools button,.tools a,header a,header button,.ref{display:inline-flex;align-items:center;justify-content:center;padding:6px 13px;color:var(--gold);border:1px solid #495563;border-radius:5px;font-size:14px}
+.tools button:hover,.tools a:hover,header a:hover,.ref:hover{background:#28353c}
+#original[aria-pressed=true]{background:var(--gold);color:#10202b}
+#full{display:block;width:100%;height:auto;aspect-ratio:16/9}
+footer{display:flex;flex-wrap:wrap;gap:12px;margin-top:13px;align-items:center;justify-content:space-between}
+dialog{background:var(--ink);padding:14px;max-width:96vw;color:var(--white);border:1px solid var(--line);border-radius:8px}
+dialog::backdrop{background:#03090ee6}
+dialog img{display:block;max-width:90vw;max-height:78vh;margin:12px auto}
+#close{padding:5px 12px}
+@media(max-width:1030px){#grid{grid-template-columns:repeat(3,minmax(0,252px));justify-content:center}}
+@media(max-width:680px){main{padding:16px 12px 38px}h1{font-size:24px}#grid{gap:7px;grid-template-columns:repeat(2,minmax(0,252px))}nav{gap:2px;margin-top:12px}nav button{font-size:14px;padding:6px 7px}.choice{padding:3px}.choice b{font-size:15px}.copy{font-size:12px}.tools{gap:5px}.tools button,.tools a{padding:6px 9px}header small{display:none}}
+[hidden],#ref[hidden],#original[hidden],#cards[hidden],#mode[hidden]{display:none}
+</style></head><body><main>
+<header><div><small>蓄波挡　 /　 遗忘之地</small><h1>卡面比选</h1></div>
+<div class="tools"><a id="mode" hidden></a><button id="ref" class="ref">查看《乱舞》参考</button><a href="#stage">看完整战场 ↓</a></div></header>
+<nav id="cards" aria-label="切换手牌与状态"></nav>
+<p id="info"></p><div id="grid" aria-label="选择卡框版本"></div>
+<section id="stage">
+<div class="row"><h2 id="current"></h2><div class="tools">
+<button id="prev" aria-label="上一个版本">←</button><button id="next" aria-label="下一个版本">→</button>
+<button id="original" aria-pressed="false">对照原版</button><a id="raw" target="_blank" rel="noopener">打开原图 ↗</a></div></div>
+<a id="source" target="_blank" rel="noopener"><img id="full" width="1280" height="720" alt="实机全幅"></a>
+<footer><p>Godot 实机采集　·　1280 × 720　·　点击卡面切换战场</p><p>← → 切换版本　　按住空格对照首版</p></footer>
+</section>
+<dialog id="dialog"><header><strong>《乱舞》　卡框参考</strong><button id="close">关闭 ×</button></header><a href="reference.webp" target="_blank" rel="noopener"><img data-reference="reference.webp" alt="用户提供的卡面原图"></a><p>对照竖栏、菱形与图文分界的连接。点击可打开原图。</p></dialog>
+</main><script>
+let variants=[
+ ['00','原版','米色菱形与范围签各自描边'],
+ ['A','折角','用竖栏的纸色直接折出特性'],
+ ['B','竖印','把特性收进牌名下方的小印'],
+ ['C','弧线','沿插画收边，范围写在墨底上'],
+ ['D','嵌色','保留菱形，用底色区分特性']
+];
+let states=[
+ ['all','反应＋全体','排版测试牌。仅临时增加全体范围，用来检查两项信息能否同时读清。'],
+ ['focus','影分身','集中牌。看竖栏、特性和限次说明之间的留白。'],
+ ['reaction','反击','正式反击牌。只显示特性，首次受击后反击攻击者。'],
+ ['locked','已出牌','先打出格挡，再查看影分身。此时无法使用集中牌。'],
+ ['shuriken','手里剑','普通全体牌。五版共用原卡框，用来核对范围签和正文的位置。']
+];
+const positions=/*POSITIONS*/null;
+const $=id=>document.getElementById(id);
+const params=new URLSearchParams(location.search);
+const available=/*LETTERING*/false;
+const centered=/*CENTERED*/null;
+const currentView=Boolean(centered);
+const lettering=!currentView && available && params.get('view')!=='frames';
+if(!currentView)$('dialog').querySelector('img').src='reference.webp';
+if(available && !currentView){
+ $('mode').hidden=false;
+ $('mode').href=lettering?'?view=frames':'?view=letters';
+ $('mode').textContent=lettering?'之前的卡框对比':'反应排字对比';
+}
+if(currentView){
+
+ document.title='蓄波挡 · 居中特性签';
+ document.querySelector('h1').textContent='居中特性签';
+ $('grid').setAttribute('aria-label','选择实机卡面');
+ $('cards').hidden=true;
+ $('ref').hidden=true;
+ $('original').hidden=true;
+ document.querySelector('footer p:last-child').textContent='← → 切换卡面';
+ variants=[
+  ['01','反击','反应'],
+  ['02','影分身','集中'],
+  ['03','反应＋敌方全体','双标签排版测试，未加入牌组'],
+  ['04','影分身 · 已出牌','本轮无法再打出集中牌'],
+  ['05','手里剑','敌方全体']
+ ];
+ states=[];
+}
+if(lettering){
+ document.title='蓄波挡 · 反应排字';
+ document.querySelector('h1').textContent='「反应」带框排字';
+ $('grid').setAttribute('aria-label','选择反应排字');
+ variants=[
+  ['00','横排','菱形框内水平居中'],
+  ['A','轻斜 12°','两个字一起向右上倾斜'],
+  ['B','顺边 23°','字底与折角右边平行'],
+  ['C','错落','字形保持正立，右字抬高'],
+  ['D','竖排','沿牌名中线从上往下读']
+ ];
+ states=[states[2],states[0]];
+}
+const faces=['reaction','focus','reaction-all','locked','shuriken'];
+let state=Math.max(0,states.findIndex(s=>s[0]===params.get('card')));
+let pick=variants[Number(params.get('v')??1)] ? Number(params.get('v')??1):1,compare=false,held=false;
+if(currentView)pick=Math.max(0,faces.indexOf(params.get('card')));
+function file(i){if(currentView)return 'trait-'+faces[i]+'.png';return (lettering?'badge-':'frame-')+states[state][0]+'-'+i+'.png'}
+states.forEach(([key,name],i)=>{
+ const b=document.createElement('button');b.textContent=name;b.onclick=()=>{state=i;compare=false;render()};$('cards').append(b)
+});
+variants.forEach(([id,name,desc],i)=>{
+ const b=document.createElement('button');b.className='choice';b.innerHTML='<span class="window"><img alt=""></span><b><em>'+id+'</em>'+name+'</b><span class="copy">'+desc+'</span>';
+ b.onclick=()=>{pick=i;compare=false;render()};$('grid').append(b)
+});
+function render(){
+ const current=!currentView&&(compare||held)?0:pick;
+ const [key,title,info]=currentView?[faces[current],'','点击卡面查看完整战场。第三张只测试特性和范围同时出现的排版。']:states[state];
+ $('info').textContent=info;
+ [...$('cards').children].forEach((b,i)=>b.setAttribute('aria-pressed',i===state));
+ [...$('grid').children].forEach((b,i)=>{
+  b.setAttribute('aria-pressed',i===current);
+  b.style.setProperty('--left',-((currentView?centered[faces[i]]:positions[key])-4)*100/236+'%');
+  const img=b.querySelector('img');if(img.getAttribute('src')!==file(i))img.src=file(i)
+ });
+ $('current').textContent=variants[current][1]+(title?'　·　'+title:'');
+ $('original').disabled=pick===0;
+ $('original').setAttribute('aria-pressed',compare||held);
+ $('original').textContent=compare?'返回所选':lettering?'对照横排':'对照原版';
+ $('full').alt=$('current').textContent+' 实机全幅';
+ if($('full').getAttribute('src')!==file(current))$('full').src=$('raw').href=$('source').href=file(current);
+}
+function step(d){pick=(pick+d+variants.length)%variants.length;compare=false;render()}
+$('prev').onclick=()=>step(-1);$('next').onclick=()=>step(1);
+$('original').onclick=()=>{compare=!compare;render()};
+$('ref').onclick=()=>$('dialog').showModal();$('close').onclick=()=>$('dialog').close();
+addEventListener('keydown',e=>{
+ if($('dialog').open||e.altKey||e.ctrlKey||e.metaKey)return;
+ if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();step(e.key==='ArrowLeft'?-1:1)}
+ if(!currentView&&e.code==='Space'&&(e.target===document.body||e.target.matches('.choice,nav button'))){
+  e.preventDefault();if(!held){held=true;render()}
+ }
+});
+function release(){if(held){held=false;render()}}
+addEventListener('keyup',e=>{if(e.code==='Space')release()});addEventListener('blur',release);
+render();
+</script></body></html>

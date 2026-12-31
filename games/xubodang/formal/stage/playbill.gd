@@ -4,6 +4,7 @@ const Actor := preload("cast.gd")
 
 const PAUSE := preload("res://assets/court/forgotten/terrace/Pause.png")
 const AIM_LABEL := Vector2(640,518)
+var _displayed: Array[MeshInstance3D] = []
 
 func _assist(g: Game) -> void:
 	if not g.banner: return
@@ -51,7 +52,9 @@ static func aim_follow_up(plan: Array[Dictionary], clone_count: int) -> String:
 
 func _aim_note(g: Game) -> void:
 	var note := aim_follow_up(stage.forecast,g.clones.size())
-	if stage.hover<stage.ENEMY_BASE:
+	if stage.blocked_target():
+		note = "前方有人保护"
+	elif stage.hover<stage.ENEMY_BASE:
 		note = "点选敌人确认群攻" if stage.group_selected() else "点选目标确认"
 	if note: _badge(862 if stage.formation.ranked else AIM_LABEL.x,47 if stage.formation.ranked else AIM_LABEL.y,note,PAPER)
 
@@ -60,28 +63,25 @@ func _clone_energy(values: Array) -> String:
 	for value: int in values: counts[value] = counts.get(value,0)+1
 	var parts: PackedStringArray = []
 	for value: int in counts: parts.append("%d气 × %d" % [value,counts[value]])
-	return "影分身 %d   ·   "%values.size()+"   ".join(parts)
+	return "影分身   "+"   ".join(parts)
 
 func _allies(g: Game, targets: Array[int]) -> void:
 	if stage.formation.ranked:
 		var energy: Array[int] = []
 		for member: Dictionary in g.members: energy.append_array(member.clones)
-		var used := g.field_limit-g.free_slots()
-		var occupancy := "我方 %d/%d"%[used,g.field_limit]
-		if energy.size()>0: occupancy += "   ·   "+_clone_energy(energy)
-		_badge(394,47,occupancy,ICE)
+		if not energy.is_empty(): _badge(394,47,_clone_energy(energy),ICE)
 	for i: int in g.members.size():
 		var member: Dictionary = g.members[i]
 		if member.hp<=0: continue
 		var incoming: int = targets.count(i)*Game.ENEMY_DAMAGE
 		var armor: int = member.guard
 		var current := i==g.active
-		if stage.previewing_attack() and current: armor += g.cards()[stage.selection].block
+		if not stage.forecast.is_empty() and current: armor += g.guard_of(g.cards()[stage.selection])
 		var loss: int = clampi(incoming-armor,0,member.hp)
 		var unit: Actor = stage.friends[i]
 		var p: Vector2 = stage.screen(unit.position)
 		var threatened: bool = stage.selection<0 and stage.hover>=stage.ENEMY_BASE and targets[stage.target]==i
-		_health(p,member.hp,member.max_hp,ICE,member.hp-loss,current,armor)
+		_health(unit,member.hp,member.max_hp,ICE,member.hp-loss,current,armor)
 		if incoming and (stage.hover==stage.FINISH or (threatened and targets.count(i)>1)):
 			var outcome := "合计 −%d"%loss if loss else "全挡"
 			if loss==member.hp: outcome = "致命 −%d"%loss
@@ -98,40 +98,34 @@ func _allies(g: Game, targets: Array[int]) -> void:
 				fuel = "直拳" if copy.fallback else "%d→%d 气" % [left,left-copy.cost]
 			text(fuel,q.x,q.y-6,15,ICE if stage.forecast.size()>j+1 else DIM,true,3,true)
 
-# A single front arc under the soles. Empty, predicted and current sectors
-# all follow the same ellipse, including fractional health at the tips.
-func _lip(from: float, to: float, depth: float, color: Color, offset := 0.) -> void:
-	if to<=from: return
-	var arc := PackedVector2Array()
-	for i: int in 19:
-		var a := lerpf(-1.20,1.20,lerpf(from,to,i/18.))
-		arc.append(Vector2((39.+offset)*sin(a),(14.5+offset)*cos(a)))
-	draw_polyline(arc,color,2.*depth,true)
-
-func _health(p: Vector2, hp: int, total: int, tint: Color, predicted: int = -1, marked: bool = false, armor := 0) -> void:
+# Project the floor arc's ends separately so its numbers stay upright.
+func _health(unit: Actor, hp: int, total: int, tint: Color, predicted: int = -1, marked: bool = false, armor := 0) -> void:
 	var enemy := tint==RED
-	var center := p.round()+Vector2(0,stage.shot*11.)
+	var mark: MeshInstance3D = stage.marks[unit]
+	var right: Vector3 = stage.cam.global_basis.x
+	var forward := right.cross(Vector3.UP)
+	var base := mark.global_position
 	var scale_ui: float = (1.+.37*stage.shot)*(1.055 if marked else 1.)
-	# During a moving close-up the feet can leave the view. Keep the entire
-	# health badge with its owner instead of leaving a clipped number at the edge.
+	var pixels: float = stage.screen(base+right).distance_to(stage.screen(base))
+	var radius := minf(1.055 if marked else 1.,74.*scale_ui/maxf(pixels,.001))
+	var edge_world := base+forward*.2*radius
+	var center: Vector2 = stage.screen(edge_world)
 	if stage.busy:
-		var extent := Vector2(53,21)*scale_ui
+		var extent := Vector2(56,30)*scale_ui
 		if not Rect2(Vector2.ZERO,stage.Layout.DESIGN).encloses(Rect2(center-extent,extent*2.)): return
-	draw_set_transform(center,0,Vector2.ONE*scale_ui)
 	var life := clampf(float(hp)/total,0,1)
 	var safe := clampf(float(predicted)/total,0,life) if predicted>=0 else life
-	var blood := Color("ed6039") if enemy else Color("27b9b8")
-	_lip(0,1,5.2,INK)
-	if marked: _lip(0,1,4.2,GOLD)
-	_lip(0,1,3.4,Color("23303d"))
-	_lip(0,safe,2.9,blood)
-	_lip(0,safe,.7,Color("ffaf77") if enemy else Color("9ff6df"),-1.9)
-	if safe<life:
-		_lip(safe,life,3.,GOLD if enemy else Color("db5836"))
-		_lip(safe,minf(life,safe+.018),3.6,PAPER)
+	mark.rotation.y = stage.cam.rotation.y
+	mark.scale = Vector3.ONE*radius
+	mark.material_override.set_shader_parameter(&"gauge",Vector4(life,safe,float(enemy),float(marked)))
+	_displayed.append(mark)
+	var left_end: Vector2 = stage.screen(edge_world-right*.66*radius)
+	var right_end: Vector2 = stage.screen(edge_world+right*.66*radius)
+	draw_set_transform(left_end.round()+Vector2(36.,0.)*scale_ui,0,Vector2.ONE*scale_ui)
 	var edge := PackedVector2Array([Vector2(-51,-2),Vector2(-45,-9),Vector2(-20,-9),Vector2(-25,9),Vector2(-33,13),Vector2(-51,9)])
 	_cut_shape(edge,PRINT,GOLD if marked else tint,1.2)
 	_number(hp,-36,7,19,PAPER)
+	draw_set_transform(right_end.round()-Vector2(36.,0.)*scale_ui,0,Vector2.ONE*scale_ui)
 	if armor:
 		var seal := PackedVector2Array([Vector2(25,-8),Vector2(36,-12),Vector2(48,-8),Vector2(46,6),Vector2(36,14),Vector2(27,6)])
 		_cut_shape(seal,Color("124856"),ICE,1.5)
@@ -154,6 +148,10 @@ func _anchor(unit: Actor) -> Vector2:
 # projected foot area and use the same point for its incoming/outgoing line.
 func intent_anchor(index: int) -> Vector2:
 	var point := _anchor(stage.foes[index])
+	if stage.formation.fixed and stage.foes.size()>4:
+		# When every lane is occupied there is no free strip above the head.
+		var foot: Vector2 = stage.screen(stage.foes[index].position)
+		return foot.lerp(point,.64)+Vector2(46.,0.)
 	for i: int in stage.foes.size():
 		if i==index or stage.health[i]<=0: continue
 		var foot: Vector2 = stage.screen(stage.foes[i].position)
@@ -192,7 +190,6 @@ func _hostile(g: Game, targets: Array[int]) -> void:
 		var life: int = stage.health[i]
 		if life<=0: continue
 		var unit: Actor = stage.foes[i]
-		var p: Vector2 = stage.screen(unit.position)
 		var top := intent_anchor(i)
 		var selected: bool = stage.previewing_attack()
 		var hot: bool = stage.hover==stage.ENEMY_BASE+i
@@ -204,7 +201,7 @@ func _hostile(g: Game, targets: Array[int]) -> void:
 			_result_mark(top,life-hp,hp==0)
 		elif not selected and targets[i]>=0:
 			_intent(top,Game.ENEMY_DAMAGE,hot)
-		_health(p,life,g.max_enemies[i],RED,hp if affected else -1,hot or (affected and not stage.group_selected()))
+		_health(unit,life,g.max_enemies[i],RED,hp if affected else -1,hot or (affected and not stage.group_selected()))
 
 func _path(a: Vector2, b: Vector2, hostile: bool) -> void:
 	var height: float = clampf(absf(b.x-a.x)*.29,60.,146.)
@@ -270,7 +267,7 @@ func _origin(p: Vector2) -> void:
 func _plan(g: Game) -> void:
 	if stage.previewing_attack():
 		var a := _anchor(stage.friends[g.active])
-		if not stage.group_selected():
+		if not stage.group_selected() and not stage.blocked_target():
 			var b := intent_anchor(stage.target)
 			_path(a,b-Vector2(0,16),false)
 		_origin(a)
@@ -341,11 +338,11 @@ func _cut(g: Game) -> void:
 		for i: int in stage.foes.size():
 			var unit: Actor = stage.foes[i]
 			if unit.visible and (stage.shot<=.28 or unit==stage.lead or unit==stage.opponent):
-				_health(stage.screen(unit.position),stage.health[i],g.max_enemies[i],RED)
+				_health(unit,stage.health[i],g.max_enemies[i],RED)
 		for i: int in stage.friends.size():
 			var unit: Actor = stage.friends[i]
 			if unit.visible and (stage.shot<=.28 or unit==stage.lead or unit==stage.opponent):
-				_health(stage.screen(unit.position),stage.lives[i],g.members[i].max_hp,ICE)
+				_health(unit,stage.lives[i],g.members[i].max_hp,ICE)
 	if stage.support.size()>2 and not e.enemy and stage.remaining[e.actor].size()>2:
 		text(_clone_energy(g.members[e.actor].clones),640,686,17,ICE,false,3)
 	for actor: Actor in stage.support:
@@ -393,8 +390,15 @@ func _folio(r: Rect2) -> void:
 			flare(at-Vector2(11*side,11*top),6,GOLD)
 
 func _menu() -> void:
-	_folio(Rect2(377,76,526,607))
+	_folio(Rect2(377,76,526,634))
 	text("英雄之旅",640,128,34,GOLD,true)
+	text("牌名",421,121,16,IVORY,true)
+	for i: int in stage.TITLE_STYLES.size():
+		var option: int = stage.TITLE_BASE+i
+		var r := slot(option)
+		var current: bool = int(stage.centered_titles)==i
+		bevel(r,GOLD if current else PRINT,ICE if stage.hover==option else LINE,5)
+		text(stage.TITLE_STYLES[i],r.get_center().x,121,16,INK if current else PAPER)
 	text("选择分身数量和石台站位，再点场景开局。角斗场沿用圆阵。",640,156,15,DIM)
 	text("×",866,122,28,GOLD)
 	for i: int in Encounter.SCENES.size():
@@ -422,7 +426,15 @@ func _menu() -> void:
 		var current: bool = stage.pending_mode==i
 		bevel(r,GOLD if current else PRINT,ICE if stage.hover==id else LINE,6)
 		text(stage.Layout.MODES[i],r.get_center().x,608,17,INK if current else PAPER,true)
-	text("返回当前战斗",640,656,18,GOLD,true)
+	text("演练修正",454,648,17,IVORY,true)
+	var labels := ["原值","伤害+2","伤害−1","防护+1","防护−1"]
+	for i: int in stage.MODIFIERS.size():
+		var option: int = stage.MODIFIER_BASE+i
+		var r := slot(option)
+		var current: bool = stage.pending_modifier==i
+		bevel(r,ICE if current else PRINT,GOLD if stage.hover==option else LINE,6)
+		text(labels[i],r.get_center().x,648,15,INK if current else PAPER)
+	text("返回当前战斗",640,689,18,GOLD,true)
 
 func _result(g: Game) -> void:
 	draw_rect(Rect2(0,80,1280,640),Color("070e1aab"))
@@ -450,6 +462,12 @@ func _result(g: Game) -> void:
 
 func _draw() -> void:
 	if not stage or not stage.game: return
+	_displayed.clear()
+	_draw_battle()
+	for mark: MeshInstance3D in stage.marks.values():
+		mark.visible = mark in _displayed
+
+func _draw_battle() -> void:
 	var g: Game = stage.game
 	if stage.busy and not stage.chain.is_empty():
 		_cut(g)

@@ -1,0 +1,446 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>蓄波挡 · 一张牌该写什么？</title>
+<style>
+@font-face{font-family:Gu;src:url('../assets/font/gudian.ttf');font-display:swap}
+:root{--paper:#f6f3ea;--ink:#142431;--red:#af3920;--line:#d5d3c8;--dim:#54616a;--gold:#f7d497;--title:Gu,'STKaiti','Songti SC','SimSun',serif}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.7 'Microsoft YaHei','PingFang SC',sans-serif}a{color:inherit;text-decoration-thickness:1px;text-underline-offset:4px}button,select{font:inherit;color:inherit;background:none;cursor:pointer;border:0}button{padding:0}button:focus-visible,a:focus-visible,select:focus-visible{outline:3px solid #d98b33;outline-offset:3px}
+h1,h2,h3,h4,p,figure{margin:0}h1,h2,h3,h4,.brand{font:normal 34px/1.23 var(--title)}h1{font-size:clamp(39px,4.8vw,72px);letter-spacing:-.035em}h2{font-size:clamp(31px,3vw,44px)}h3{font-size:29px}h4{font-size:23px}
+.wrap{max-width:1260px;width:91%;margin:auto}header{background:#101d29;color:var(--paper)}nav,nav div,.between,.filters,.links,.steps,.headtools{display:flex;align-items:center;gap:22px}nav,.between{justify-content:space-between}nav{height:68px;border-bottom:1px solid #ffffff2b}nav a{text-decoration:none;font-size:14px;color:#dfdfd7}nav a:hover,.links a:hover{color:#e97248}.brand{font-size:24px;color:var(--gold)}.brand i{font:600 12px Georgia;letter-spacing:2px;color:#f5784d;margin-left:13px}
+.lead{display:grid;grid-template-columns:1fr 46%;gap:3%;align-items:center;padding:46px 0 56px}header p{max-width:33em;color:#ccd3d6;font-size:17px;margin:22px 0 28px}.eyebrow{display:block;font-size:13px;font-weight:700;letter-spacing:.13em;color:var(--red);margin-bottom:10px}header .eyebrow{color:#f4895b}.btn{padding:9px 18px;border:1px solid #ffffff66;text-decoration:none;display:inline-block;font-size:15px}.primary{background:var(--gold);border-color:var(--gold);color:var(--ink);margin-right:12px}.btn:hover{background:#fff;color:var(--ink)}
+#spread{display:flex;justify-content:center;align-items:center;padding:30px 0 20px;background:radial-gradient(ellipse,#35516688 0%,transparent 70%)}#spread>div{width:42%;filter:drop-shadow(-6px 12px 9px #0007);transform:rotate(-13deg) translateY(5%)}#spread>div+div{margin-left:-16%;transform:rotate(12deg) translateY(4%)}#spread>div:last-child{order:1;position:absolute;transform:none;width:43%}#spread{position:relative}
+.card{width:100%;aspect-ratio:228/314;position:relative;display:block;clip-path:polygon(4% 0,96% 0,100% 3%,100% 97%,96% 100%,4% 100%,0 97%,0 3%);background:#ffd691;container-type:inline-size;overflow:hidden;text-align:center;line-height:1.15;color:#fff3d8;font-family:var(--title)}
+.face{position:absolute;inset:1.7px;background:linear-gradient(#263440,#0b1825);clip-path:inherit}.art{position:absolute;top:0;left:18%;width:82%;height:73%;overflow:hidden}.art img{position:absolute;max-width:none}.rail,.cost{position:absolute;top:0;left:0;width:18.3%}.rail{background:#fff1d7;height:73%;color:#111f30;font-size:11.8cqw;writing-mode:vertical-rl;display:flex;align-items:center;justify-content:flex-start;text-align:start;white-space:nowrap;letter-spacing:.9cqw;padding-top:24cqw;font-weight:600}.cost{height:16%;background:#101d29;font:bold 14.5cqw/1.3 Georgia;clip-path:polygon(0 0,100% 0,100% 82%,0 100%)}.copy{position:absolute;bottom:0;width:100%;height:27%;border-top:1.5px solid #f4cb85;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:8.4cqw;gap:1cqw}.copy b{font:bold 12.5cqw/1 Georgia;color:inherit;vertical-align:-.04em}.copy.multi{font-size:7.5cqw}.multi b{font-size:9.4cqw}.pale .copy{background:#fff0d1;color:#112230;border-color:#162b39}.pale.card{background:#102131}
+main>section{padding:52px 0;border-bottom:1px solid var(--line);scroll-margin-top:0}.intro{color:var(--dim);max-width:860px;margin:13px 0 24px}.filters,.headtools,.links{flex-wrap:wrap;gap:8px}.filters button,.headtools button,select,.steps button{padding:6px 14px;border:1px solid #c2c4bd;border-radius:3px;font-size:14px}button[aria-pressed=true],.filters button:hover,.steps button:hover,.headtools button:hover{color:white;background:var(--ink);border-color:var(--ink)}
+.study{display:grid;grid-template-columns:62% 1fr;align-items:start;gap:3%;margin-top:25px}#shot{display:block;width:100%;background:#142431;color:white;position:relative}#shot img,.thumb img{display:block;width:100%;aspect-ratio:16/9;object-fit:contain;background:#101d29}#shot span{position:absolute;right:10px;bottom:10px;background:#101d29dc;color:#fff;font-size:13px;padding:4px 10px}.links{font-size:13px;gap:16px;color:var(--dim);margin-top:12px}.notes{margin-top:16px}.cap{font-size:14px;color:var(--dim);margin-top:10px}.notes b,.column b{display:block;font-size:14px;color:var(--red);margin-bottom:3px}.column p{font-size:15px;margin-top:15px}.column p:last-child{border-top:1px solid var(--line);padding-top:13px}.column h3{margin-bottom:8px}.steps{gap:8px}.steps span{font:16px Georgia;white-space:nowrap}.studyBar{margin-top:16px;gap:14px}.studyBar select{font-size:16px;max-width:60%;font-weight:bold;background:#fffdf6}.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:22px 16px;margin-top:24px}.thumb{text-align:left;display:block;overflow:hidden}.thumb strong{display:block;margin-top:7px;font-size:16px}.thumb small{display:block;color:var(--dim);line-height:1.5}.thumb img{outline-offset:-4px}.thumb:hover img,.thumb.picked img{outline:4px solid #e37345}
+dialog{max-width:97vw;width:1500px;border:none;padding:12px;color:white;background:#111c28}dialog::backdrop{background:#000c}dialog img{width:100%;display:block;max-height:80vh;object-fit:contain}dialog .between{padding:6px 8px 0;gap:10px;font-size:14px}dialog button{font-size:16px}
+#lab .between{flex-wrap:wrap;gap:12px}.sample{display:grid;grid-template-columns:repeat(4,minmax(0,228px));justify-content:space-between;gap:30px 15px;margin:30px 0}.sample small{color:var(--red);display:block;font-size:13px;margin:12px 0 4px}.sample p{font-size:14px;color:var(--dim)}.compare{display:grid;grid-template-columns:1fr 1fr;background:#172838;color:#fbf0d6;align-items:center;padding:24px 4% 0;gap:28px;overflow:hidden}.compare p{color:#cfd9de;font-size:14px;max-width:35em;margin:10px 0 20px}.fan{position:relative;height:150px;align-self:end;width:min(100%,480px);margin:auto;container-type:inline-size}.fan button{position:absolute;top:16%;width:30.42%;transform-origin:bottom center;transform:rotate(var(--r));transition:top .15s;filter:drop-shadow(0 1px 4px #0008)}.fan button:is(:focus-visible,:hover){top:4%;z-index:3}
+.rows{display:grid;grid-template-columns:repeat(3,1fr);gap:30px;margin-top:26px}.rows article{border-top:2px solid;padding:16px 0}.rows p{font-size:15px;margin:12px 0;color:var(--dim)}.rows a{color:var(--red);font-size:14px}.foot{font-size:14px;color:var(--dim);padding:25px 0 48px}.foot p{margin:8px 0}.foot a{white-space:nowrap}
+@media(max-width:950px){.study{grid-template-columns:1fr}.study{gap:24px}.grid{grid-template-columns:repeat(3,1fr)}.compare{grid-template-columns:1fr;gap:2px}.sample{gap:22px 12px}.lead{padding:32px 0}.rows{gap:16px}.fan{height:min(140px,25vw)}}
+@media(max-width:720px){.wrap{width:92%}.brand i{display:none}nav div{gap:13px}nav a{font-size:13px}nav .brand{font-size:21px}.lead{grid-template-columns:1fr;gap:20px;padding:32px 0 40px}#spread{max-width:400px;width:94%;margin:auto}header p{font-size:15px;margin:16px 0 20px}.grid,.sample{grid-template-columns:1fr 1fr}.sample article{max-width:228px;margin:auto}.rows{grid-template-columns:1fr;gap:10px}.steps button{padding:6px 10px}.studyBar select{max-width:56%;padding:6px 4px}.filters button{padding:6px 9px}.fan{height:25vw}main>section{padding:34px 0}.column p{font-size:16px}.lead .btn{font-size:14px;padding:9px 14px}#gallery .between{flex-wrap:wrap;gap:10px}}
+.compare{overflow:clip}
+.fan{height:auto;aspect-ratio:480/144}
+.fan button{top:15%}
+.fan button:focus-visible{outline-offset:0}
+@media(max-width:720px){nav div{gap:9px}nav a{font-size:12px}nav .brand{font-size:19px}.studyBar{gap:6px}.steps{gap:5px}}
+.field{display:grid;grid-template-columns:1fr 1fr;gap:4%;background:#102130;color:#f8ead4;padding:24px;margin:20px 0 12px}.camp{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.seat{display:grid;place-items:center;min-height:62px;border:1px solid #344856;font-size:15px}.seat.friend{background:#225062}.seat.clone{background:#173746;color:#9ed9de}.seat.main{background:#f3d29d;color:#102130;font-weight:bold}.seat.enemy{background:#472f31;color:#f9cdc0}.seat.lit{border:2px solid #ff8754;background:#813727;color:white}.army small{display:flex;justify-content:space-between;margin-bottom:10px}.army small span{color:#b7c9ca}#deploy{flex-wrap:wrap;gap:8px}#positionNote{min-height:3.4em}#formation .links{font-size:15px;color:var(--red)}
+@media(max-width:700px){.field{padding:10px;gap:3%}.camp{gap:2px}.seat{font-size:11px;min-height:44px}.army small{font-size:11px}.army small span{font-size:10px}.army{min-width:0}nav div{gap:8px}nav a{font-size:11px}}
+.copy b{display:inline-block;min-width:.68em;font-variant-numeric:tabular-nums;font-size:10.6cqw}.copy.multi b{font-size:9.3cqw}
+.copy b.up{color:#83ec99}.copy b.down{color:#ff8376}.pale .copy b.up{color:#076337}.pale .copy b.down{color:#ab281f}
+#values{margin-top:22px;border-bottom:1px solid var(--line);padding-bottom:12px;scroll-margin-top:18px}#changes{font-size:14px;line-height:1.6;color:var(--dim)}
+#lab .intro{margin:10px 0 15px}.sample{margin:18px 0}.fan{aspect-ratio:480/130}.fan button{top:11%}
+@media(max-width:720px){.fan{aspect-ratio:480/136}#values button{font-size:13px;padding:6px 9px}}
+</style>
+<header id="home"><nav class="wrap"><a class="brand" href="#home">蓄波挡<i>DESIGN NOTES</i></a><div><a href="#read">机制拆解</a><a href="#lab">卡面试排</a><a href="#formation">阵位</a><a href="#spec">元素取舍</a><a href="#gallery">原图索引</a></div></nav>
+<div class="wrap lead"><div><span class="eyebrow">奇怪的蓄波挡　 /　战斗设计研究</span><h1>一张牌该写什么？</h1><p>扫一眼手牌，知道还有哪招付得起。展开看清招式做什么。指向战场，再看这一招究竟能救谁、打谁。</p>
+<a class="btn primary" href="#read">看 19 款游戏 ↓</a><a class="btn" href="#lab">看卡面提案 ↓</a></div><div id="spread" aria-label="项目卡牌设计提案"></div></div></header>
+<main class="wrap">
+<section id="read"><span class="eyebrow">01　/　参考研究</span><h2>从玩家要做的决定，往回看牌面</h2><p class="intro">每例配一张可放大的全幅原图。先看画面，再对照规则和设计推论。选一类问题，或在下方直接切换游戏。</p>
+<div class="filters" id="filters"></div>
+<div class="between studyBar"><select id="pick" aria-label="选择参考游戏"></select><div class="steps"><button id="prev" aria-label="上一个游戏">←</button><span id="count"></span><button id="next" aria-label="下一个游戏">→</button></div></div>
+<div class="study"><figure><button id="shot" aria-label="放大实机原图"><img id="photo" alt=""><span>放大 ↗</span></button><figcaption><div class="links" id="sources"></div><div class="notes" id="seen"></div></figcaption></figure><div class="column" aria-live="polite" id="explain"></div></div>
+</section>
+<section id="lab"><span class="eyebrow">02　/　项目卡面试排</span><div class="between"><h2>收起读招式，展开看变化</h2><div id="skin" class="headtools"><button aria-pressed="true">深墨底</button><button aria-pressed="false">米纸底</button></div></div>
+<p class="intro">参照<a href="#saku">散樱乱武</a>把竖名顶端对齐，参考<a href="#sts">杀戮尖塔</a>让数值在原句里更新。原值随正文，提升变绿，降低变红。保留项目的动作插画和两套底色。</p>
+<div class="compare"><div><h4>只露上半截，还认得出哪一招？</h4><p>忍者开局四张。桌面按牌宽 146、间隔步长 94 试排，窄屏等比缩放。点击任意牌定位到下方展开稿。</p></div><div class="fan" id="fan"></div></div>
+<div id="values" class="between"><div class="filters" aria-label="演示单项数值变化"><button>原值</button><button>伤害 +2</button><button>伤害 −1</button><button>防护 +1</button><button>防护 −1</button></div><span id="changes" aria-live="polite"></span></div>
+<div id="samples" class="sample"></div>
+<p class="cap">这组加减只演示读数，未加入新技能。数字表示本次效果，原值与变化量可在数字上悬停查看。比较盾击的两行，增强伤害不会改变防护。分身次数和各目标最终扣血在场上预告。</p>
+<p class="links"><a href="https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/646570/ss_01aa3e7759e457bfbf2422f31c325d7b3ba8a6eb.1920x1080.jpg?t=1774015376" target="_blank" rel="noopener">尖塔实机 · 半露和升级牌名 ↗</a><a href="https://www.reddit.com/r/slaythespire/comments/1yaiz8y/im_colorblind_ive_been_playing_sts1_for_close_to/" target="_blank" rel="noopener">战斗数值变色说明 ↗</a><a href="#formation">看 4×3 阵位 ↓</a></p>
+</section>
+<section id="formation">
+<span class="eyebrow">阵位推演　/　固定格</span><h2>每方 4 × 3，四列三路</h2>
+<p class="intro">双方朝中间交战。四列中间有两个位置，先让本体站在中路内侧偏前的一格，前后各留一格给分身。切换队伍规模，再比较直拳和手里剑。</p>
+<div class="between" id="deploy"><div class="filters" id="party"><button>初战</button><button>双影</button><button>同伴入队</button><button>八影满阵</button></div><div class="filters" id="aim"><button>直拳</button><button>手里剑</button></div></div>
+<div class="field"><div class="army"><small>我方 <span id="space"></span></small><div class="camp" id="friends"></div></div><div class="army"><small>敌方 <span id="victims"></span></small><div class="camp" id="foes"></div></div></div>
+<p id="positionNote" aria-live="polite"></p>
+<p class="cap">石台实机已接入双方 4×3、自动落位和我方选敌时的前排保护。满阵仅用于检查容量，影分身牌仍召两个。高殿战记供阵位关系参考，格数按本项目选择。</p>
+<div class="links"><a href="formation.html#duel">试算分身挡刀和追击 ↗</a><a href="#gq">回看高殿战记</a></div></section>
+<section id="spec"><span class="eyebrow">03　/　第一版建议</span><h2>固定四项，例外写进效果</h2><div class="rows">
+<article><h4>半露时找招</h4><p><strong>费用数字、竖排牌名、动作插画。</strong>左上只放一个数，免费也显示 0。竖名在费用正下方统一起笔，两字和三字牌露出相同的第一字高度。掌心旋涡与飞刃用不同轮廓，辨认不只靠颜色。</p><p>如果同一招分成单攻和群攻两个版本，要改可见牌名或轮廓。底部加签在收牌时看不见。</p><a href="#saku">看散樱乱武</a>　<a href="#west">看西游</a></article>
+<article><h4>展开时读效果</h4><p><strong>第四项是效果短句。</strong>先写动作和核心数值。普通攻击默认选一敌，获得防护默认给自己。全体、同伴、分身、持续时间、额外触发只在会改变操作时写。</p><p>拿走「单体」仍能通过选人理解直拳。拿走「分身」会把调息误认成给本体回气。保留后者。</p><a href="#sts">看尖塔</a>　<a href="#ato">看方尖碑的反例</a></article>
+<article><h4>瞄准时算结果</h4><p><strong>可选与命中分开。</strong>同样面对四个敌人，直拳可有多个候选，只实亮指向的一个。手里剑同时亮四人，空格不会截短群攻。</p><p>建议分身足气时完整复制群攻。每个敌人脚下分别预告结果。若某个影气不足，在该影旁提示变招。</p><a href="#gq">看高殿战记</a>　<a href="#breach">看陷阵之志</a></article>
+<article><h4>卡牌自身有几段</h4><p>只在逐段结算会改变护盾、反击或触发时写次数。现有「连拳」只有一个伤害字段。按动作名字拆出多个判定会改变玩法。</p><p>两个影能跟打，不会让手里剑从「每人 2」永久变成「每人 6」。召唤数量、目标存活和各自储气都在变。</p><a href="#eden">看伊甸之路</a>　<a href="#ru">看图书馆</a></article>
+<article><h4>哪些信息等需要再加</h4><p>只在出现起手限制、越位或特殊落点时描述阵位。不统一加射程、阵位缩略图、攻击次数、卡种章、稀有度和成长星级。混合多人手牌后再评估归属提示。</p><p>王牌区统一说明每场一次，已用就显示已用。空位不足在尝试召唤时说明缺几个，别让玩家试点猜原因。</p><a href="#dd">看暗黑地牢</a>　<a href="#chrono">看超时空方舟</a></article>
+<article><h4>哪些仍要保存在规则中</h4><p>牌面省了「单体」，规则仍要知道由谁出、扣谁的气、选谁、影响谁、按什么次序生效。选人、群攻和召唤落位不能共用一个含糊的目标说明。</p><p>双方各 4×3 已选定。敌方按路进攻、换位消耗及追击中断条件留给战斗试玩，不把暂定方案印死在牌上。</p><a href="#wild">看雪居之地</a>　<a href="#arc">看 Arcanium</a></article>
+</div></section>
+<section id="gallery"><div class="between"><div><span class="eyebrow">04　/　参考截图</span><h2>19 张全幅原图</h2></div><a href="#home">回页首 ↑</a></div><p class="intro">点击缩略图回到对应案例，可放大或打开原图。全部为自行查找的 Steam 商店公开截图，仅作目视分析。部分画面来自早期版本。每张图只用于图注所述阶段，机制另据商店说明与链接资料整理。</p><div class="grid" id="index"></div></section>
+<footer class="foot"><p>项目依据　<a href="固定阵位与英雄之旅.md">固定阵位与英雄之旅</a>　<a href="../games/xubodang/formal/stage/rehearsal.gd">演练牌组</a>　<a href="../games/xubodang/formal/stage/hand.gd">手牌图窗</a>　<a href="formation.html">4×3 残局推演</a></p>
+<p>用户提供的两张竖牌稿用于比较布局。试排使用仓库卡图与字体，未使用生成工具。网页是独立推演。Godot 石台演练已使用 4×3、上对齐竖名与动态数值，分身复制群攻时逐次覆盖存活敌人。独立承伤和手动换位仍属设计提案。</p>
+<p>在项目 docs 目录直接打开即可。外部原图需要联网，版权归各自权利人。</p></footer></main>
+<dialog id="zoom"><img alt="参考截图"><div class="between"><span></span><a target="_blank" rel="noopener">查看原图 ↗</a><button>关闭 ×</button></div></dialog>
+<script>
+const studies=[
+ {
+  "id": "gq",
+  "group": 0,
+  "name": "高殿战记",
+  "q": "能选三个人，和一次打三个人",
+  "m": "每名英雄轮到自己时花行动点出牌。阵位决定遮挡、移动和招式覆盖。能打到后方的牌，价值取决于此刻谁站在前面。",
+  "see": "看下方的「冲刺」和场上的红蓝圆环。收牌能读名称、费用与移动／防御分类。截图是招式发动时，亮圈显示了空间关系，不能据此认定每个圈都可点。",
+  "why": "开发者专门解释过横排与纵路的混淆。牌写改变常规选敌的规则，格位负责把规则翻译成具体的人。",
+  "doit": "直拳先描边可选敌人，指向后只填亮一个。手里剑直接亮全敌，后排也亮。两种反馈不要共用一种光圈。",
+  "rule": "https://steamcommunity.com/app/981430/discussions/0/3079873089709632564/",
+  "shot": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/981430/ss_2c817fd746a595ebdc1066f89711209242df97fa.1920x1080.jpg?t=1791972920",
+  "steam": "https://store.steampowered.com/app/981430/"
+ },
+ {
+  "id": "dd",
+  "group": 0,
+  "name": "暗黑地牢",
+  "q": "站在哪能用，和能打到哪",
+  "m": "己方和敌方各有四个顺位。技能分别限制施放者和目标。队友倒下或被推拉后，原先的主力技能可能暂时失效。",
+  "see": "看盗墓贼脚下的黄色框与对面三组红色标记。下方选中的是技能。红色候选有三个，并不代表这一击同时打三个。",
+  "why": "技能详情用两组位置点区分起手位和目标位，连接的目标点还能标示同时命中。战斗中再把结果标回脚下。",
+  "doit": "只有招式真受起手位限制，才写「仅前排可用」。四张小手牌若共用严格起手限制，一次推位可能让整手失效。",
+  "rule": "https://gl.ali213.net/html/2021-3/576797.html",
+  "shot": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/262060/ss_04572edc979601b038756f87861c6f8c6c337806.1920x1080.jpg?t=1789168187",
+  "steam": "https://store.steampowered.com/app/262060/"
+ },
+ {
+  "id": "br",
+  "group": 0,
+  "name": "废墟战旗",
+  "q": "谁能出这张牌，谁来付代价",
+  "m": "多人共用一手牌，通用牌和角色专属能力并存。阵位与人物资源共同限制行动。把敌人推去另一排还要考虑有没有空位。",
+  "see": "Concealed Blade 左上有两格资源，正文交代伤害、状态与打出后的移除。人物轮廓和地面格负责当前选择，牌上没有大块「单体」横幅。",
+  "why": "一张牌需要核算多种个人资源，就要分别呈现。目标已经由选择过程说明时，省出的空间能解释牌打完会去哪。",
+  "doit": "蓄波挡通常只扣当前舞装的气，左上只排一个数字。若将来让队友代打，先明确谁出气，别直接加第二个资源框。",
+  "rule": "https://steamcommunity.com/sharedfiles/filedetails/?id=2186696058",
+  "shot": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/1075740/ss_2d887a2094f9e8d612a0d4f52f0430aa3b77d030.1920x1080.jpg?t=1727786787",
+  "steam": "https://store.steampowered.com/app/1075740/"
+ },
+ {
+  "id": "ato",
+  "group": 0,
+  "name": "横跨方尖碑",
+  "q": "什么时候值得专门留一行目标",
+  "m": "四人各用自己的牌组。一个治疗者既可能治疗盟友、强化自己，也能给敌人施加状态。选错阵营会改变整条连招。",
+  "see": "比较同屏的 Sanctification、Desperate Prayer、Pendulum 和右侧手牌。牌名下面有 Monster、Hero、Self、All Heroes。关键词解释随展开出现。",
+  "why": "目标种类频繁交替，固定位置让玩家快速扫读。另一个牌库例子 Exploit Openings 限最前敌人，换成「单体」就会误导选人。",
+  "doit": "调息保留「分身」，结阵保留「全队」。若以后同一套牌同时有指定队友、自己和全队三种治疗，再考虑固定目标行。",
+  "rule": "https://ato-deckbuilder.com/library/exploitopenings",
+  "shot": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/1385380/32f3bd9d23e4bdfe81494bef4cdbb9ba672c0b83/ss_32f3bd9d23e4bdfe81494bef4cdbb9ba672c0b83.1920x1080.jpg?t=1796216487",
+  "steam": "https://store.steampowered.com/app/1385380/"
+ },
+ {
+  "id": "sts",
+  "group": 0,
+  "name": "杀戮尖塔",
+  "q": "默认对象能从短句中省掉吗",
+  "m": "每回合拿有限能量组合手牌。攻击一般选一敌，格挡通常给自己。玩家先比能量和收益，再决定先杀谁。",
+  "see": "这是牌库对照。比较 Bludgeon 和 Bash，费用都在左上，区别在一次重击与伤害附加易伤。卡种在独立的小栏。",
+  "why": "普通攻击省略「一个敌人」。横扫牌 Cleave 则在句子里明示所有敌人。卡种参与遗物或能力触发，才有反复辨认它的理由。",
+  "doit": "直拳写「造成 2 点伤害」。手里剑写「对所有敌人各造成 2 点伤害」。一次说清，不再叠加范围签。",
+  "rule": "https://slaythespire.wiki.gg/wiki/Cleave",
+  "shot": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/646570/ss_8af73365121b1b1e2d8004fca2cbffb9b9f6d7a5.1920x1080.jpg?t=1774015376",
+  "steam": "https://store.steampowered.com/app/646570/"
+ },
+ {
+  "id": "wild",
+  "group": 1,
+  "name": "雪居之地",
+  "q": "召唤动作和留下的单位",
+  "m": "打牌推进倒计时，场上伙伴会自行行动。普通攻击通常打该排最前面的敌人。调换前后顺序可以保护需要时间发动的伙伴。",
+  "see": "看「莓壮壮」。左上生命 10，右上攻击 5，下方计时 4，正文是击杀时给自己和同排友军回血。再看旁边的铁剑，没有这一整套驻场数值。",
+  "why": "同一张伙伴牌下场后仍是作战单位，三个角上的数值会一直被查阅。物品牌只要说明这一次发生的事。",
+  "doit": "影分身写召几个、初始几气。独立挡刀和复制规则可在展开旁解释。上场后要看每个影的剩余气与生死，别把这些数全塞回召唤牌。",
+  "rule": "https://wildfrostwiki.com/Attack",
+  "shot": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/1811990/ss_35ebe3592317fd84bc2961dc2af0feaad62a75b6.1920x1080.jpg?t=1778084209",
+  "steam": "https://store.steampowered.com/app/1811990/"
+ },
+ {
+  "id": "chrono",
+  "group": 1,
+  "name": "超时空方舟",
+  "q": "同一个人接着出牌会更贵",
+  "m": "队员共用法力。普通技能会让使用者过载，后续同角色的普通技能费用上涨。迅速技能可以避开这套加价，交替出手有价值。",
+  "see": "看左侧多条技能的头像、名称与费用，再看展开的 Fire Ground。目标、一次性使用等信息和旁边的说明分开。这是早期公开界面。",
+  "why": "玩家要同时比出手者和此刻的价格。收起时反复露出头像有实际用途，展开后才需要解释例外词。",
+  "doit": "轮到忍者时手里全是忍者牌，省去重复头像。若混入同伴牌且由同伴扣气，来源就要进入半露区。",
+  "rule": "https://gameplay.tips/guides/chrono-ark-game-mechanics.html",
+  "shot": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/1188930/ss_103e3c2e9155ab62664e53a505c68408b63affd9.1920x1080.jpg?t=1751505204",
+  "steam": "https://store.steampowered.com/app/1188930/"
+ },
+ {
+  "id": "rogue",
+  "group": 1,
+  "name": "Roguebook",
+  "q": "换到前面既能省费也会挨打",
+  "m": "双英雄共用手牌。前方英雄承担主要攻击，冲锋与后撤会改变先后。近战与远程类的部分招式在合适站位能减费。",
+  "see": "看 Strike 与 Absorb Soul 的边框色、画面中的双人前后关系。卡框给出归属线索，人物站位仍需从场上判断。",
+  "why": "本来想吃前排减费，却可能让残血角色站上去。卡牌要提前说明移动方向，实际承伤则取决于随后谁站在前方。",
+  "doit": "若盾击将来确实附带换位，就把位移写进效果，并预告换位后的承伤者。现有盾击只有伤害与防护，不按插画补击退。",
+  "rule": "https://note.com/popo_haru/n/n70a1b825d66f?hl=en",
+  "shot": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/1076200/ss_eb323e8d1548c97550ef1d75e5cf74b177f01956.1920x1080.jpg?t=1778174412",
+  "steam": "https://store.steampowered.com/app/1076200/"
+ },
+ {
+  "id": "arc",
+  "group": 1,
+  "name": "Arcanium",
+  "q": "分开的手牌天然标明归属",
+  "m": "三位英雄分守三路。近战通常瞄准对位，远程可支援邻路，换位会消耗行动资源。花点换人会影响当回合还能打什么。",
+  "see": "看 Pommel Strike 放大时左右两簇剩余手牌，以及三名英雄各自下方的资源。连线把威胁指到具体人物。",
+  "why": "手牌靠近所属角色，省掉反复确认归属的步骤。相同的攻击数字在不同路上可能对应完全不同的救援机会。",
+  "doit": "沿用当前舞装一手四牌。把分身响应放到它自己的脚下，避免每多一个分身就再铺一组手牌。",
+  "rule": "https://godisageek.com/reviews/arcanium-rise-of-akhan-review/",
+  "shot": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/1056840/ss_7dc1615a85ee9cc4fe39ff3b916f33634e5c4628.1920x1080.jpg?t=1728315751",
+  "steam": "https://store.steampowered.com/app/1056840/"
+ },
+ {
+  "id": "west",
+  "group": 1,
+  "name": "西游 · Journey to the West",
+  "q": "伙伴、临时召唤与出牌者",
+  "m": "旅途可招募伙伴，战斗中也有召唤。不同角色能借用伙伴能力或改变两边人数，因此看见一个角色，不一定意味着多了一套手牌。",
+  "see": "看上方队伍、场中各自的血条和底部展开的扇形。七张牌大多只露出数字、短名与画面上部，正文让给了战场。",
+  "why": "先通过轮廓和费用找招，再展开核对效果。截图证明多人同屏下的布局，不能据此推断召唤物的行动顺序。",
+  "doit": "同伴有自己的牌组，影跟随忍者复制。两个身份在战场区分。复制一次群攻仍作用于全体，不能把影画成固定增伤层。",
+  "rule": "",
+  "shot": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/1449070/ss_a4f70a071faf56412182f63db38f5936b1382361.1920x1080.jpg?t=1785901359",
+  "steam": "https://store.steampowered.com/app/1449070/"
+ },
+ {
+  "id": "saku",
+  "group": 2,
+  "name": "散樱乱武",
+  "q": "距离本身就是双方争夺的资源",
+  "m": "两位女神组合，构筑七张通常牌与三张切札。间距影响攻击能否成立。受击方通常在以缠抵挡和损失命之间选择，切札另有资源费用。",
+  "see": "画面中央的石阶与 9 表示当前间距。下方半露竖名，右侧展开的是付与牌「模组化」。它的数字不能当攻击牌的伤害或通用费用来读。",
+  "why": "攻击牌需要适正距离和两种受击代价，付与牌关注维持效果。牌种处理不同问题，信息也跟着变。",
+  "doit": "借半露竖名和王牌独立入口。固定阵位若只判断谁在前面，就不必给所有牌再造一套距离值。",
+  "rule": "https://bakafire.main.jp/furuyoni/na/dl/furuyoni_comprehensive_rule.pdf",
+  "shot": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/3446770/7dac55dc17759553aa7bcadfb8bd935637076538/ss_7dac55dc17759553aa7bcadfb8bd935637076538.1920x1080.jpg?t=1796884271",
+  "steam": "https://store.steampowered.com/app/3446770/"
+ },
+ {
+  "id": "ru",
+  "group": 2,
+  "name": "废墟图书馆",
+  "q": "同样的总伤害，先挡还是先攻",
+  "m": "把战斗书页分给速度骰，支付光芒并指定对手。发生拼点时双方按顺序比较各颗骰子，进攻、格挡和闪避会产生不同结果。",
+  "see": "对照上方两张 2 费书页。左边是 3–6、3–7，右边是 7–13、2–6。下方缩小的牌只留简化信息，战场箭头说明两人关系。",
+  "why": "一行一个骰子，才能预判第一段大概率谁赢。压成总伤害会把最重要的先后和区间丢掉。",
+  "doit": "盾击有两个效果，分两行。直拳只结算一次就写一行。分身会不会跟上由场上状态决定，不写成直拳固定三连击。",
+  "rule": "https://libraryofruina.wiki.gg/wiki/Combat_Pages",
+  "shot": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/1256670/ss_31224734740c90faf7e9d9986962c1133e0dd2c3.1920x1080.jpg?t=1670980516",
+  "steam": "https://store.steampowered.com/app/1256670/"
+ },
+ {
+  "id": "lim",
+  "group": 2,
+  "name": "边狱巴士",
+  "q": "哪些信息要在整排扫过去时可见",
+  "m": "玩家沿行动槽选择技能。技能属性的组合影响共鸣与资源，基础威力和硬币影响拼点。集中战斗中还要确认指向和拦截。",
+  "see": "看最下面每列的头像、数字、彩色图标，再看场上人物附近的数字。此图展示选择前的槽位，没有展开硬币详情，也没有传统手牌。",
+  "why": "同色能在相邻槽中形成连续组合，所以色彩本身能指导操作。具体敌我对抗要看选中后的关系。",
+  "doit": "保留出牌者与受击者之间的联系。卡图的蓝、橙、绿目前表达招式气质，不把它们解释成不存在的属性克制。",
+  "rule": "https://www.prydwen.gg/limbus-company/guides/combat-mechanics",
+  "shot": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/1973530/609232637733e0fe1a875a2583decfb438c03ddf/ss_609232637733e0fe1a875a2583decfb438c03ddf.1920x1080.jpg?t=1797596506",
+  "steam": "https://store.steampowered.com/app/1973530/"
+ },
+ {
+  "id": "eden",
+  "group": 2,
+  "name": "伊甸之路",
+  "q": "段数什么时候比总伤害重要",
+  "m": "实时在格子上走位，两个法术槽轮换。招式可能只打前方特定格，连续攻击时敌人还会移动，打满与只擦到一次完全不同。",
+  "see": "这是战后选牌。右侧「迅雷不及」在左上标 2，正文写前方格与击退，右下分开写 20 和 ×10。中间「回音」直接说明复用上一法术。",
+  "why": "费用回答现在能不能放，空间条件回答怎样命中，次数提示要留住目标多久。三者不会被一个总伤害替代。",
+  "doit": "连击、连拳目前各只有一个伤害值。等每段可以分别触发格挡或反击时再写「每次 2 点，攻击 3 次」。示例不改现有数值。",
+  "rule": "https://gigazine.net/gsc_news/en/20200404-nintendo-switch-one-step-from-eden",
+  "shot": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/960690/ss_cc709af8a3a19734d51acecc3e09b995ae4478f8.1920x1080.jpg?t=1781020092",
+  "steam": "https://store.steampowered.com/app/960690/"
+ },
+ {
+  "id": "mah",
+  "group": 2,
+  "name": "Mahokenshi",
+  "q": "移动、地形和出牌共用预算",
+  "m": "走格与出牌都要消耗能量，不同地形带来不同移动成本。先用移动法术，可能省下足够能量再出攻击。",
+  "see": "看战后选择的「御风而行」，0 费，疾行 2 格并获得飞行。左侧「天狗咆哮」把飞行时的距离变化写在本牌，旁边的防御牌没有距离栏。",
+  "why": "两张牌组合时玩家要先看能不能拿到飞行，再看它怎样改变攻击。牌面写自身带来的例外，路径才知道这次走哪条路更省。",
+  "doit": "没有自由寻路就不照搬移动成本。若突刺以后能越过挡路的人，只写「可越过前排」，并让战场同步放开目标。",
+  "rule": "https://www.gameffine.com/mahokenshi-review-pc-put-fate-in-the-cards/",
+  "shot": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/1717640/ss_6764fd9c17cfd613b79911165987c10230df95d8.1920x1080.jpg?t=1772806719",
+  "steam": "https://store.steampowered.com/app/1717640/"
+ },
+ {
+  "id": "breach",
+  "group": 2,
+  "name": "陷阵之志",
+  "q": "动作没变，后果随局面变化",
+  "m": "敌方先预告行动。把敌人推开一格，能让它原本瞄准的建筑免伤，也可能把攻击引到另一支友军上。结算顺序同样会改变结果。",
+  "see": "看黄色顺序号、攻击方向与地表条纹。左下是机甲武器选择区。这里没有抽牌，图示用于判断本回合的威胁。",
+  "why": "武器只定义稳定的伤害与位移。到底是哪一栋建筑得救，要在地图上读，不能印在武器图标里。",
+  "doit": "分身挡刀后可能少一次追击。选牌时标出会消散的影和仍能行动的影，取消时恢复。无需在每张攻击牌常驻追击计数。",
+  "rule": "https://gamefaqs.gamespot.com/pc/205477-into-the-breach/faqs/76363/prime-class-weapons",
+  "shot": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/590380/ss_7c76e0b49eba7bcead39c67a76d476b2dc590035.1920x1080.jpg?t=1755610784",
+  "steam": "https://store.steampowered.com/app/590380/"
+ },
+ {
+  "id": "knock",
+  "group": 3,
+  "name": "Knock on the Coffin Lid",
+  "q": "本次打出还会改变下一次抽牌",
+  "m": "路线选择会带来装备和牌组变化。眼下的一击即使免费，如果会复制进弃牌堆，玩家也要考虑下一次循环想不想抽到它。",
+  "see": "看「威胁渐生」。左上 0，正文先给这次伤害，再说向弃牌堆添加复制。装备留在人物旁的独立一排。",
+  "why": "第二行改变了出牌的长期代价，值得保留。装备从哪来、怎么拿到，打出这张牌时用不到。",
+  "doit": "若某张王牌用后整场不可再用，王牌区统一说明消耗规则。会生成新牌的招式必须自己写出生成物和去向。",
+  "rule": "https://nerdbot.com/2022/11/16/knock-on-the-coffin-lid-mini-guide/",
+  "shot": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/1232580/ss_b595302d85d7cc07f9452b6e984204b77effcaf3.1920x1080.jpg?t=1793344552",
+  "steam": "https://store.steampowered.com/app/1232580/"
+ },
+ {
+  "id": "hand",
+  "group": 3,
+  "name": "命运之手 2",
+  "q": "旅途中挑装备时，玩家有时间比较",
+  "m": "桌面遭遇决定资源与装备，进入战斗后实际操控人物，伙伴也能提供帮助。挑装备与战斗按键属于两个阶段。",
+  "see": "「收获之斧」左边保留名与轮廓。右边列出连击前提、终结技、收益和底部数值。此时可以停下来比较。",
+  "why": "装备是长期选择。要知道它怎样影响食物和之后的战斗，可以借旁边一整栏说明。这里没有回合制出招手牌的空间压力。",
+  "doit": "旅途中选择舞装时解释它能带来的牌、同行关系和代价。进战斗后，直拳不需要再告诉玩家从哪一幕获得。",
+  "rule": "",
+  "shot": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/456670/ss_8e758bd0d349508137fe8c9a95ce8943e2473737.1920x1080.jpg?t=1768889222",
+  "steam": "https://store.steampowered.com/app/456670/"
+ },
+ {
+  "id": "pyre",
+  "group": 3,
+  "name": "Pyre",
+  "q": "同伴的去留何时值得占用界面",
+  "m": "玩家带放逐者参与仪式。解放仪式的结果会改变谁能离队重获自由，放走最强队员也意味着之后要换打法。",
+  "see": "这是 Edwyn 的人物书页。左侧摆角色、装备与能力值，右侧是两条专精路线。它不是战斗出牌界面。",
+  "why": "队友的成长和长期选择需要整页空间，才能比较两条路线并理解放弃了什么。操作比赛时只需要看现在能做的动作。",
+  "doit": "把选择同伴会带来的牌组变化放到英雄之旅的选幕页。成长只在改变费用或效果时回写到现用牌面。",
+  "rule": "https://www.gamerevolution.com/guides/342341-pyre-guide-choosing-exiles-liberation-rite",
+  "shot": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/462770/ss_135d50dc1f4ce620a92eb960a0649980a9c33990.1920x1080.jpg?t=1729114062",
+  "steam": "https://store.steampowered.com/app/462770/"
+ }
+];
+const groups=['阵位与目标','同伴与召唤','距离、段数与预判','旅途与成长'];
+const $=s=>document.querySelector(s),num=i=>String(i).padStart(2,'0');
+let group=-1,active=studies[0],items=studies;
+function show(which){
+  active=which;let i=items.indexOf(which);
+  $('#pick').value=which.id;
+  $('#photo').alt=which.name+' · Steam 全幅原图';
+  $('#shot span').textContent='放大 ↗';
+  $('#photo').src=which.shot;
+  $('#count').textContent=num(i+1)+' / '+num(items.length);
+  let link=(url,title)=>'<a href="'+url+'" rel="noopener" target="_blank">'+title+' ↗</a>';
+  $('#sources').innerHTML=link(which.shot,'全幅原图')+link(which.steam,'Steam 商店与截图来源')+(which.rule?link(which.rule,'机制资料'):'')+(which.id==='pyre'?link('https://www.supergiantgames.com/blog/pyre-faq/','官方问答'):'');
+  $('#seen').innerHTML='<b>看图位置</b>'+which.see;
+  $('#explain').innerHTML='<span class="eyebrow">'+groups[which.group]+'　/　'+which.name+'</span><h3>'+which.q+'</h3><p><b>玩法机制</b>'+which.m+'</p><p><b>这些信息为什么出现在这里</b>'+which.why+'</p><p><b>给蓄波挡的建议</b>'+which.doit+'</p>';
+  document.querySelectorAll('.thumb').forEach(el=>el.classList.toggle('picked',el.dataset.id===which.id));
+}
+function filter(g,id){
+  group=g;items=studies.filter(s=>g<0||s.group===g);
+  $('#pick').innerHTML=items.map(s=>'<option value="'+s.id+'">'+s.name+'</option>').join('');
+  document.querySelectorAll('#filters button').forEach((el,k)=>el.setAttribute('aria-pressed',k===g+1));
+  show(items.find(s=>s.id===id)||items[0]);
+}
+document.addEventListener('click',event=>{
+  const a=event.target.closest('a[href^="#"]');
+  if(a&&a.hash===location.hash&&studies.some(s=>'#'+s.id===a.hash))openHash();
+});
+function openHash(){
+  let s=studies.find(s=>'#'+s.id===location.hash);
+  if(s){filter(-1,s.id);$('#read').scrollIntoView()}
+}
+$('#photo').onerror=()=>$('#shot span').textContent='原图未载入，请查看下方来源';
+$('#index').innerHTML=studies.map((s,i)=>'<a class="thumb" data-id="'+s.id+'" href="#'+s.id+'" style="text-decoration:none"><img src="'+s.shot+'" alt="'+s.name+'实机截图"><strong>'+num(i+1)+'　'+s.name+'</strong><small>'+s.q+'</small></a>').join('');
+['全部',...groups].forEach((label,i)=>{
+  let btn=document.createElement('button');btn.textContent=label;
+  btn.onclick=()=>{filter(i-1);history.replaceState(null,'','#read')};$('#filters').append(btn);
+});
+function changeGame(s){show(s);history.replaceState(null,'','#'+s.id)}
+$('#pick').onchange=e=>changeGame(items.find(s=>s.id===e.target.value));
+for(let [id,d] of [['#prev',-1],['#next',1]])$(id).onclick=()=>changeGame(items[(items.indexOf(active)+d+items.length)%items.length]);
+const zoom=$('#zoom');
+$('#shot').onclick=()=>{$('#zoom img').src=active.shot;$('#zoom span').textContent=active.name+'　/　Steam';$('#zoom a').href=active.shot;zoom.showModal()};
+$('#zoom button').onclick=()=>zoom.close();
+zoom.onclick=e=>{if(e.target===zoom)zoom.close()};
+const cards=[
+ ['直拳',1,'造成 <b>2</b> 点伤害','NinjaMoves',0,'忍者 · 普通攻击','默认选一敌，省掉「单体」。出手方向和碰撞点要露在手牌上半部。'],
+ ['螺旋丸',3,'造成 <b>5</b> 点伤害','SpiralCast',[207,42,829,956,1070,1470],'忍者 · 重击','和直拳用同一语序。费用不动，只替换当前伤害，方便比较两者的收益。'],
+ ['手里剑',2,'对所有敌人<br>各造成 <b>2</b> 点伤害','ShurikenCast',[0,0,1254,1254,1254,1254],'忍者 · 全体攻击','「所有」说明覆盖，「各」说明每人承受的数值。完整覆盖敌方，省去重复的红色目标签。'],
+ ['格挡',1,'本轮获得 <b>3</b> 防护','NinjaMoves',1,'忍者 · 防护','「获得」已明确给自己。「本轮」不能删，否则容易以为防护会保留。'],
+ ['调息',1,'分身各回复 <b>2</b> 气','NinjaMoves',3,'忍者 · 指定群体','写出「分身」，才能和给自己回气的聚气区分。当前有哪些影、是否已满，放在场上判断。'],
+ ['结阵',1,'本轮全队<br>各获得 <b>1</b> 防护','SpartanMoves',4,'斯巴达 · 全队防护','和格挡对照，「全队」会改变选牌。分身是否计入全队要在预览中明确。'],
+ ['聚气',1,'回复 <b>3</b> 气','GatherQi',[189,36,842,939,1070,1470],'武道服 · 自身回气','左上是支付 1，正文是回复 3。若当前 4 气，支付后回到上限 5，操作区预览 4 → 5。'],
+ ['盾击',2,'造成 <b>2</b> 点伤害<br>本轮获得 <b>2</b> 防护','ShieldBash',[198,67,837,921,1069,1471],'斯巴达 · 复合动作','两行各说一个结果，同一张牌同时伤敌和护己。只写「单体」反而难以表达。'],
+ ['影分身',2,'召唤 <b>2</b> 个分身<br>各有 <b>4</b> 气','ShadowClone',[210,45,812,933,1070,1470],'忍者 · 王牌','展开旁解释分身能独立挡刀、消耗各自的气复制攻击。落位和能否出手随当前战场变化。']
+];
+function card(i){
+ let [name,cost,effect,file,tile]=cards[i];
+ let [x,y,w,h,W,H]=Array.isArray(tile)?tile:[7+418*(tile%3),7+418*Math.floor(tile/3),404,404,1254,1254];
+ let aspect=228*.82/(314*.73);
+ if(w/h>aspect){x+=(w-h*aspect)*.5;w=h*aspect}else{y+=(h-w/aspect)*.5;h=w/aspect}
+ const css='width:'+100*W/w+'%;height:'+100*H/h+'%;left:'+(-100*x/w)+'%;top:'+(-100*y/h)+'%';
+ return '<span class="card" data-card="'+i+'"><span class="face"><span class="art"><img src="../assets/court/forgotten/cards/'+file+'.png" alt="" style="'+css+'"></span><span class="rail">'+name+'</span><span class="cost">'+cost+'</span><span class="copy '+(effect.includes('<br>')?'multi':'')+'">'+effect.split('<br>').map(t=>'<span>'+t+'</span>').join('')+'</span></span></span>';
+}
+$('#spread').innerHTML=[0,1,2].map(i=>'<div>'+card(i)+'</div>').join('');
+$('#samples').innerHTML=cards.map((d,i)=>'<article id="c'+i+'">'+card(i)+'<small>'+d[5]+'</small><p>'+d[6]+'</p></article>').join('');
+$('#fan').innerHTML=cards.slice(0,4).map((d,i)=>'<button aria-label="查看'+d[0]+'" style="left:'+(5+i*19.58)+'%;--r:'+(-10.5+7*i)+'deg">'+card(i)+'</button>').join('');
+document.querySelectorAll('#fan button').forEach((b,i)=>b.onclick=()=>{const a=$('#c'+i);a.scrollIntoView({block:'center'});a.animate([{outline:'3px solid #e37345',outlineOffset:'5px'},{outline:'3px solid transparent',outlineOffset:'8px'}],1400)});
+document.querySelectorAll('#skin button').forEach((b,i)=>b.onclick=()=>{
+  document.querySelectorAll('#skin button').forEach(t=>t.setAttribute('aria-pressed',t===b));
+  document.querySelectorAll('#lab .card').forEach(c=>c.classList.toggle('pale',i===1));
+});
+const demoValues = [['',0],['伤害',2],['伤害',-1],['防护',1],['防护',-1]];
+const valueTypes = [['伤害'],['伤害'],['伤害'],['防护'],[],['防护'],[],['伤害','防护'],[]];
+const valueButtons = document.querySelectorAll('#values button');
+function setModifier(idx){
+ const [type,delta]=demoValues[idx];
+ valueButtons.forEach((b,i)=>b.setAttribute('aria-pressed',i===idx));
+ document.querySelectorAll('#lab .card').forEach(c=>{
+   c.querySelectorAll('.copy b').forEach((el,n)=>{
+     const field=valueTypes[Number(c.dataset.card)][n];
+     if(!field)return;
+     el.dataset.base ??= el.textContent;
+     const base=+el.dataset.base,d=field===type?delta:0;
+     el.textContent=String(Math.max(0,base+d));
+     el.className=d>0?'up':d<0?'down':'';
+     el.title=field+'原值 '+base+(d?'，本次 '+(d>0?'+':'')+d:'');
+   });
+ });
+ $('#changes').textContent=delta?(type==='伤害'?'直拳 '+2+' → '+(2+delta)+'　螺旋丸 5 → '+(5+delta):'格挡 3 → '+(3+delta)+'　盾击防护 2 → '+(2+delta)):'当前显示演练原值';
+}
+valueButtons.forEach((b,i)=>b.onclick=()=>setModifier(i));
+setModifier(0);
+let partySize=2,allHit=false;
+function drawField(){
+ const friends=Array(12).fill(''),foes=Array(12).fill('');
+ friends[6]='忍者';foes[4]='敌甲';
+ if(partySize>0){
+   friends[7]='影一';friends[5]='影二';
+   foes[0]='敌乙';foes[8]='敌丙';foes[6]='敌丁';
+ }
+ if(partySize>=2){friends[2]='斯巴达';friends[10]='武道服';friends[8]='旗手'}
+ if(partySize===3)[1,3,9,11,4,0].forEach((seat,i)=>friends[seat]='影'+'三四五六七八'[i]);
+ const seat=(name,cls)=>'<div class="seat '+cls+'">'+name+'</div>';
+ $('#friends').innerHTML=friends.map(n=>seat(n,!n?'':n==='忍者'?'main':n.startsWith('影')?'clone':'friend')).join('');
+ $('#foes').innerHTML=foes.map((n,i)=>seat(n,!n?'':allHit||i===4?'enemy lit':'enemy')).join('');
+ const free=friends.filter(n=>!n).length;
+ $('#space').textContent='余 '+free+' 格 →';
+ $('#victims').textContent='← 命中 '+(allHit?foes.filter(Boolean).length:1)+' 人';
+ $('#positionNote').textContent=[
+  '教学只有忍者与一名无舞装敌人。无需为了用满棋盘而拉开距离。',
+  '影一可以挡下中路来袭，影二仍能跟招。',
+  '三名舞装、旗手和两个分身共占 6 格。本体和双影保持原位。',
+  '三名舞装、旗手和八个影正好占满。此时再召双影会缺 2 格，应保留气和王牌。'
+ ][partySize]+' '+(partySize===0?'初战两张攻击牌都只命中一人。':allHit?'手里剑覆盖全部四敌，包括被挡住的敌丁。足气分身复制相同范围。':'直拳示例选中敌甲。另两路可以改选，敌丁在甲身后，暂受保护。');
+ for(const id of ['party','aim'])document.querySelectorAll('#'+id+' button').forEach((b,i)=>{
+   b.setAttribute('aria-pressed',i===(id==='party'?partySize:Number(allHit)));
+   b.onclick=()=>{if(id==='party')partySize=i;else allHit=Boolean(i);drawField()};
+ });
+}
+drawField();
+filter(-1);window.addEventListener('hashchange',openHash);openHash();
+</script>
+</html>

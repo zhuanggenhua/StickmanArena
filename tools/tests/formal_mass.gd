@@ -8,7 +8,11 @@ var completed := 0
 
 func _initialize() -> void:
 	_run.call_deferred()
-	create_timer(120.).timeout.connect(func() -> void: quit(1))
+	# Five full battles and six multi-caster sequences include live regrouping.
+	# Five focus rounds plus two last-caster handoffs, up to four attacks each.
+	create_timer(150.+7.*(4.*2.5+1.)).timeout.connect(func() -> void:
+		push_error("Mass rehearsal timed out after %d battles"%completed)
+		quit(1))
 
 func _plans() -> bool:
 	var accepted := 0
@@ -43,8 +47,11 @@ func _play(index: int,count: int) -> void:
 	var prior := stage.homes.duplicate()
 	stage.choose(7)
 	while stage.busy: await process_frame
-	assert(stage.shadows[0].size()==count and stage.game.clones.size()==count)
-	for actor: Actor in prior: assert(actor.position==prior[actor])
+	assert(stage.shadows[0].size()==count and stage.game.members[0].clones.size()==count)
+	for actor: Actor in prior:
+		assert(actor.position==stage.homes[actor])
+		if actor in stage.foes: assert(actor.position==prior[actor])
+	if count>2: assert(stage.friends[0].position!=prior[stage.friends[0]])
 	var roster := stage.homes.duplicate()
 	var survivors := stage.shadows[0].duplicate()
 	for copy: Actor in survivors:
@@ -69,8 +76,14 @@ func _play(index: int,count: int) -> void:
 			for unit: Actor in stage.homes:
 				if unit==copy: continue
 				var near := Geometry3D.get_closest_point_to_segment(unit.position,a,b)
-				assert(near.distance_to(unit.position)>=(.56 if stage.encounter.duel else .719))
+				var clearance := .56 if stage.encounter.duel else .719
+				if stage.formation.lane>0.:
+					clearance = minf(clearance,stage.formation.lane*.49-.001)
+				assert(near.distance_to(unit.position)>=clearance)
 	assert(stage.screen(stage.friends[0].position).y+22.<536.)
+	while stage.game.active!=0:
+		stage.choose(Stage.FINISH)
+		while stage.busy: await process_frame
 	var expected := stage.game.preview(1,0)
 	stage.choose(1)
 	stage.choose(Stage.ENEMY_BASE)
@@ -88,13 +101,22 @@ func _play(index: int,count: int) -> void:
 		for i: int in range(0,count,2):
 			stage.game.clones[i] = 0
 			stage.remaining[0][i] = 0
+			if i+1<count:
+				stage.game.clones[i+1] = 1
+				stage.remaining[0][i+1] = 1
 		for i: int in stage.friends.size():
 			stage.choose(Stage.FINISH)
 			while stage.busy: await process_frame
 		assert(stage.shadows[0].size()==count/2)
 		for j: int in stage.shadows[0].size():
 			var survivor: Actor = survivors[2*j+1]
-			assert(stage.shadows[0][j]==survivor and survivor.position==roster[survivor])
+			assert(stage.shadows[0][j]==survivor and survivor.position==stage.homes[survivor])
+		assert(stage.formation.copies.size()>=count/2)
+		if stage.formation_mode==Layout.Mode.CLOUD: assert(stage.formation.copies.size()==count/2)
+		for unit: Actor in stage.homes:
+			assert(unit.position==stage.homes[unit])
+			var foe := stage.foes.find(unit)
+			assert(unit.visible==(foe<0 or stage.health[foe]>0))
 	completed += 1
 	print("MASS_OK stage=",index," copies=",count," pairs=",pairs)
 
@@ -109,12 +131,13 @@ func _multiple(count: int, actors: int) -> bool:
 		stage.choose(7)
 		while stage.busy: await process_frame
 		assert(stage.shadows[i].size()==count)
-		for unit: Actor in reserved: assert(unit.position==reserved[unit])
+		for unit: Actor in reserved:
+			assert(unit.position==stage.homes[unit])
+			if unit in stage.foes: assert(unit.position==reserved[unit])
 		reserved = stage.homes.duplicate()
 		for unit: Actor in reserved:
 			for other: Actor in reserved:
 				if unit!=other: assert(unit.position.distance_to(other.position)>=.9)
-		if i<2: stage.choose(Stage.FINISH)
 	assert(stage.game.free_slots()==36-actors*count)
 	if actors<3:
 		var before := stage.game.members.duplicate(true)
@@ -136,6 +159,7 @@ func _run() -> void:
 		quit(1)
 		return
 	stage = load("res://games/xubodang/formal/stage/stage.tscn").instantiate()
+	stage.formation_mode = Layout.Mode.RANKS # Legacy 36-copy capacity, followed by CLOUD.
 	root.add_child(stage)
 	await process_frame
 	await _play(2,3)
@@ -146,7 +170,9 @@ func _run() -> void:
 		if not await _multiple(case.x,case.y):
 			quit(1)
 			return
-	if completed!=4:
+	stage.formation_mode = Layout.Mode.CLOUD
+	await _play(4,24)
+	if not await _multiple(12,3) or not await _multiple(13,2) or completed!=5:
 		quit(1)
 		return
 	print("MASS_COMPLETE")

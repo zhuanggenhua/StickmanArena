@@ -48,13 +48,11 @@ func run() -> void:
 	await create_timer(.85).timeout
 	await scene(4)
 	# Prime the same geometry, materials and playback before timing the take.
-	await control(7)
-	await settled()
+	await summon_for_follow_up()
 	await cast_at(1,0)
 	stage.restart()
 	await settled()
-	await control(7)
-	await settled()
+	await summon_for_follow_up()
 	assert(stage.shadows[0].size()==2)
 	await control(Stage.ASSIST)
 	await settled()
@@ -117,7 +115,7 @@ func run() -> void:
 		assert(actor.position.is_equal_approx(stage.homes[actor]) and not actor.has_node("SpiralOrb") and actor.cue==&"Idle")
 	assert(stage.orbit.is_zero_approx() and is_equal_approx(normal_fov,stage.cam.fov))
 
-	assert(stage.health==[3,21,19,15] and stage.game.clones==[1,1])
+	assert(stage.health==[3,21,19,15] and stage.game.clones==[0,0])
 	_landmark("home")
 	await create_timer(.10).timeout
 	write_capture()

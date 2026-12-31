@@ -2,8 +2,16 @@ shader_type spatial;
 render_mode ambient_light_disabled, specular_disabled;
 uniform sampler2D tiles : source_color, filter_linear_mipmap_anisotropic, repeat_disable;
 uniform int act;
-uniform vec2 contacts[4];
+uniform vec2 contacts[12];
 uniform int contact_count;
+uniform int vacancy_count;
+uniform int summon_count;
+uniform vec2 vacancies[12];
+varying vec2 court_xz;
+
+void vertex() {
+	court_xz = (MODEL_MATRIX * vec4(VERTEX,1.)).xz;
+}
 uniform vec3 flash_color : source_color;
 uniform float flash;
 #include "moss.gdshaderinc"
@@ -65,6 +73,22 @@ void fragment() {
 			stone = mix(stone,weathered(stone,vec3(p.x,0.,p.y),damp),edge_wet);
 		}
 		stone *= 1.-.20*smoothstep(2.8,5.1,p.y);
+	}
+	// Preview only free seats. Paired brackets mark the actual destinations.
+	for (int i=0; i<vacancy_count; i++) {
+		vec2 delta = abs(court_xz-vacancies[i]);
+		vec2 edge = delta-vec2(.81,1.02);
+		float border = max(edge.x,edge.y);
+		float corner = smoothstep(-.38,-.33,min(edge.x,edge.y));
+		float trace = corner*(1.-smoothstep(.012,.029,abs(border)));
+		if (i<summon_count) {
+			float plate = 1.-smoothstep(-.6,.02,border);
+			stone = mix(stone,stone*vec3(.34,1.1,1.25)+vec3(.02,.16,.22),.58*plate);
+			stone = mix(stone,vec3(.025,.23,.28),corner*(1.-smoothstep(.036,.062,abs(border))));
+			stone = mix(stone,vec3(.54,1.,.98),trace);
+		} else {
+			stone = mix(stone,vec3(.18,.26,.27),.42*trace);
+		}
 	}
 	if (flash > 0.) {
 		float glow = 0.;

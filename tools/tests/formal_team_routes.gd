@@ -33,8 +33,18 @@ func _run() -> void:
 
 func _exercise(index: int, target: int, balances: Array = [4,4], hp := 0) -> void:
 	stage.deploy(Stage.Encounter.sample(index))
+	# A rear seat becomes a legal target after its front guard falls.
+	while not stage.game.exposed(target,stage.health):
+		var front := stage.game.first_target(stage.health)
+		assert(front>=0 and front!=target)
+		stage.health[front] = 0
+		stage.game.enemies[front] = 0
+		stage.foes[front].hide()
 	stage.choose(7)
 	while stage.busy: await process_frame
+	while stage.game.active!=0:
+		stage.choose(Stage.FINISH)
+		while stage.busy: await process_frame
 	if hp:
 		stage.health[target] = hp
 		stage.game.enemies[target] = hp

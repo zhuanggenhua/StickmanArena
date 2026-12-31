@@ -29,8 +29,9 @@ func run() -> void:
 	_landmark("formation")
 	await create_timer(1.05).timeout
 	recording = false
-	assert(stage.shadows[0].size()==2 and stage.game.clones==[4,4])
-	await cast_at(8,0)
+	assert(stage.shadows[0].size()==2 and stage.game.members[0].clones==[4,4])
+	await next_ninja_round()
+	await cast_at(2,0)
 	assert(stage.game.clones==[1,1])
 	for turn: int in 2:
 		for i: int in 3:

@@ -32,8 +32,8 @@ const CROP := {
 # Measured on the supplied 1914 x 1080 frames. Resting cards continue below
 # the screen. Only inspection opens the rules panel, targeting folds it away.
 const CARD_SIZE := Vector2(146,202)
-const CARD_STEP := 109.
-const HAND_X := 610.
+const CARD_STEP := 94.
+const HAND_X := 640.
 const END_ACTION := Rect2(1053,630,198,62)
 const READ_TOP := 395.
 const READ := Vector2(228,314)
@@ -41,6 +41,11 @@ const ACE_READ := Rect2(Vector2(260,READ_TOP),READ)
 const PAPER := Color("fff2d8")
 const PRINT := Color("0a1823")
 const GLOW := Color("72eaff")
+enum Frame { ORIGINAL, FOLD, SEAL, CURRENT, INLAY, CENTER }
+# Older layouts are exercised only by the comparison harness.
+var frame_style: Frame = Frame.CENTER
+enum ReactionPrint { LEVEL, SLIGHT, EDGE, STEP, COLUMN }
+var reaction_print: ReactionPrint = ReactionPrint.LEVEL
 var stage: SubViewportContainer
 var read_shift := 0.
 var numerals := SystemFont.new()
@@ -58,13 +63,17 @@ func inspect_at(id: int, point: Vector2) -> void:
 	# Keep the exposed edge the pointer entered inside the raised card.
 	var center: float = _rest(stage.game.hand.find(id)).get_center().x
 	var reach := READ.x*.5-6.
-	read_shift = clampf(clampf(HAND_X-center,-20.,20.),point.x-center-reach,point.x-center+reach)
+	var shift := -22. if stage.centered_titles else -10.
+	read_shift = clampf(shift,point.x-center-reach,point.x-center+reach)
 
 func _rest(index: int) -> Rect2:
 	var spread: float = index - (stage.game.hand.size()-1)*.5
+	if stage.centered_titles:
+		if reading_ace(): return Rect2(Vector2(650.+99.*spread,583.+4.*spread*spread),Vector2(128,177))
+		return Rect2(Vector2(HAND_X+118.*spread-CARD_SIZE.x*.5,583.+6.*spread*spread),CARD_SIZE)
 	if reading_ace():
 		return Rect2(Vector2(643.+88.*spread,575.+4.*spread*spread),CARD_SIZE)
-	return Rect2(Vector2(HAND_X+CARD_STEP*spread-CARD_SIZE.x*.5,563.+4.*spread*spread),CARD_SIZE)
+	return Rect2(Vector2(HAND_X+CARD_STEP*spread-CARD_SIZE.x*.5,586.+5.*spread*spread),CARD_SIZE)
 
 func _face(id: int) -> Rect2:
 	var hand: Array[int] = stage.game.hand
@@ -77,7 +86,27 @@ func _face(id: int) -> Rect2:
 		if reading: return Rect2(Vector2(r.get_center().x+read_shift-READ.x*.5,READ_TOP),READ)
 		return Rect2(Vector2(r.position.x,539),CARD_SIZE)
 	var side: float = signf(float(index-hand.find(focus)))
-	r.position += Vector2(side*(48. if reading else 20.),18. if reading else 0.)
+	if stage.centered_titles:
+		# Expose the whole adjacent title. Distribute the remaining cards
+		# between the raised card and the reserve/energy controls.
+		var step := absi(index-hand.find(focus))
+		var center := _rest(hand.find(focus)).get_center().x
+		if reading: center += read_shift
+		var offset := 181. if side>0 else 172.
+		var first := center + side*(offset if reading else 139.)
+		var limit := 343. if side<0 else 847.
+		first = minf(first,limit) if side>0 else maxf(first,limit)
+		var neighbors := hand.find(focus) if side<0 else hand.size()-hand.find(focus)-1
+		var spacing := minf(116.,absf(limit-first)/maxi(1,neighbors-1))
+		r.position.x = first+side*(step-1)*spacing-CARD_SIZE.x*.5
+		return r
+	var gap := 52.
+	if reading:
+		# Fold the far edge of the fan inward, clear of the energy dial.
+		var steps := absi(index-hand.find(focus))
+		gap = (82. if side>0 else 53.)-10.*(steps-1)
+	r.position += Vector2(side*gap,4. if reading else 0.)
+	if reading: r.position.x = minf(r.position.x,786.)
 	return r
 
 func slot(id: int) -> Rect2:
@@ -87,13 +116,22 @@ func slot(id: int) -> Rect2:
 		return _face(id).intersection(Rect2(0,0,1280,720))
 	if id >= 7 and id <= 9:
 		return Rect2(14,568+(id-7)*49,233,44)
+	if id>=stage.TITLE_BASE and id<stage.TITLE_BASE+stage.TITLE_STYLES.size():
+		return Rect2(444+51*(id-stage.TITLE_BASE),99,47,32)
+	if id>=stage.MODIFIER_BASE and id<stage.MODIFIER_BASE+stage.MODIFIERS.size():
+		return Rect2(503+76*(id-stage.MODIFIER_BASE),626,72,32)
 	if id>=stage.SIZE_BASE and id<stage.SIZE_BASE+stage.SIZES.size():
 		return Rect2(503+47*(id-stage.SIZE_BASE),541,43,35)
 	if id>=stage.MODE_BASE and id<stage.MODE_BASE+stage.Layout.MODES.size():
 		return Rect2(503+63*(id-stage.MODE_BASE),584,59,36)
 	match id:
 		13: return Rect2(529,487,222,44) if g.ended() else END_ACTION
-		14: return Rect2((stage.screen(stage.flag.position) if stage.flag else Vector2.ZERO)+Vector2(-66,3),Vector2(60,28))
+		14:
+			var foot: Vector2 = stage.screen(stage.flag.position) if stage.flag else Vector2.ZERO
+			var offset := Vector2(-66,3)
+			if stage.flag and stage.formation.ranked and not stage.Layout.GRIDS.has(stage.formation_mode):
+				offset = Vector2(-113,-17)
+			return Rect2(foot+offset,Vector2(60,28))
 		15: return Rect2(1208,12,59,41)
 		16: return Rect2(842,90,48,46)
 		17,18:
@@ -102,6 +140,9 @@ func slot(id: int) -> Rect2:
 	return Rect2()
 
 func _tilt(r: Rect2) -> float:
+	if stage.centered_titles:
+		if reading_ace(): return (r.get_center().x-714.)*.00048
+		return clampf((r.get_center().x-HAND_X)*.00069,-.14,.14)
 	var center := 716. if reading_ace() else HAND_X
 	return clampf((r.get_center().x-center)*.00107,-.206,.206)
 
@@ -117,6 +158,10 @@ func _on_face(id: int, pos: Vector2) -> bool:
 func at(pos: Vector2) -> int:
 	var g: Game = stage.game
 	if stage.menu:
+		for i: int in stage.TITLE_STYLES.size():
+			if slot(stage.TITLE_BASE+i).has_point(pos): return stage.TITLE_BASE+i
+		for i: int in stage.MODIFIERS.size():
+			if slot(stage.MODIFIER_BASE+i).has_point(pos): return stage.MODIFIER_BASE+i
 		for i: int in stage.Layout.MODES.size():
 			if slot(stage.MODE_BASE+i).has_point(pos): return stage.MODE_BASE+i
 		for i: int in stage.SIZES.size():
@@ -154,9 +199,9 @@ func _fit_art(tex: Texture2D, source: Rect2, bias: Vector2, where: Rect2, tint: 
 	var size := where.size*minf(source.size.x/where.size.x,source.size.y/where.size.y)
 	draw_texture_rect_region(tex,where,Rect2(source.position+(source.size-size)*bias,size),tint)
 
-static func artwork(outfit: StringName, title: String, strip := false) -> Array:
-	# The narrow reserve button needs all three heads side by side.
-	if strip and outfit==&"ninja" and title=="影分身":
+static func artwork(outfit: StringName, title: String, landscape := false) -> Array:
+	# The reserve button and horizontal title layout need all three heads side by side.
+	if landscape and outfit==&"ninja" and title=="影分身":
 		return [SHEETS[outfit],Rect2(425,843,404,404),Vector2(.5,.36)]
 	if PRINTS[outfit].has(title): return PRINTS[outfit][title]
 	var tile: int = TILES[outfit][title]
@@ -166,7 +211,7 @@ static func artwork(outfit: StringName, title: String, strip := false) -> Array:
 	return [sheet,region,CROP.get(title,Vector2(.5,.5))]
 
 func _illustration(outfit: StringName, id: int, where: Rect2, tint: Color) -> void:
-	var art := artwork(outfit,Game.DECKS[outfit][id].title,where.size.x>where.size.y*2.)
+	var art := artwork(outfit,Game.DECKS[outfit][id].title,stage.centered_titles or where.size.x>where.size.y*2.)
 	_fit_art(art[0],art[1],art[2],where,tint)
 
 func _glow(r: Rect2, strength: float) -> void:
@@ -218,17 +263,34 @@ static func follow_up_note(g: Game, id: int) -> String:
 func _note(g: Game, id: int) -> String:
 	var data: Game.Card = g.cards()[id]
 	if id>=7 and id not in g.aces: return "本场已使用"
+	if g.missed_opening(id): return "仅限首张打出"
+	if data.summon>g.free_slots(): return "需要 %d 个空位，剩余 %d 个"%[data.summon,g.free_slots()]
 	if not g.legal(id):
 		return "还差 %d 气"%(data.cost-g.energy) if data.cost>g.energy else "需要先召唤分身"
-	if data.summon: return "每个分身 %d 气"%Game.CLONE_ENERGY
-	if data.damage and not g.clones.is_empty():
-		return follow_up_note(g,id)
-	if data.counter: return "本轮首次受击时反击"
-	if data.block: return "防护持续至本轮结束"
+	if data.summon: return ""
+	if data.damage and not g.clones.is_empty(): return follow_up_note(g,id)
 	if data.restore and data.target=="自身":
 		var gain := g.energy_after(id)-g.energy
 		return "气已满，本次无收益" if gain==0 else "本次净回 %d 气"%gain
 	return ""
+
+func _heading(card: Game.Card, read: bool, can: bool, w: float, bottom: float) -> void:
+	var right := w-5.
+	var tab := 46. if read else 32.
+	var cut := 10. if read else 7.
+	var cap := bottom+cut
+	wash(Rect2(5,5,w-10,bottom-5),PAPER,Color("f6dfb6"))
+	draw_line(Vector2(5,bottom),Vector2(right,bottom),PRINT,2.,true)
+	draw_line(Vector2(5,bottom+1),Vector2(right,bottom+1),GOLD,1.,true)
+	_cut_shape(PackedVector2Array([Vector2(4,5),Vector2(tab+cut,5),Vector2(tab,bottom),
+		Vector2(4,cap)]),Color("0b2131") if can else Color("493d42"))
+	draw_polyline(PackedVector2Array([Vector2(tab+cut,5),Vector2(tab,bottom),Vector2(4,cap)]),GOLD,1.3,true)
+	var x := (4.+tab)*.5
+	_number(card.cost,x+1,bottom-6,37 if read else 25,IVORY if can else RED)
+	var n := 29 if read else (18 if w<CARD_SIZE.x else 20)
+	var step := (33. if read else n+1.) if card.title.length()>2 else (39. if read else 25.)
+	for i: int in card.title.length():
+		text(card.title[i],w*.5+step*(i-(card.title.length()-1)*.5),bottom-(8 if read else 5),n,PRINT,true,0,true)
 
 func _spine(card: Game.Card, read: bool, can: bool, wide: float, bottom: float) -> void:
 	var x := (wide+4.)*.5
@@ -238,61 +300,283 @@ func _spine(card: Game.Card, read: bool, can: bool, wide: float, bottom: float) 
 	draw_colored_polygon(PackedVector2Array([Vector2(4,5),Vector2(wide,5),Vector2(wide,cap-8),Vector2(4,cap+4)]),
 		Color("0b2131") if can else Color("493d42"))
 	_number(card.cost,x,cap-11 if read else cap-8,37 if read else 26,IVORY if can else RED)
-	var n := 32 if read else 21
-	var step := 36 if read else 22
-	var y := (cap+bottom+float(n)*.72-step*(card.title.length()-1))*.5
+	var n := 28 if read else 20
+	var step := 31 if read else 21
+	var y := cap + (30 if read else 21)
 	for i: int in card.title.length():
 		text(card.title[i],x,y+i*step,n,PRINT,true,0,true)
 
-func _summary(data: Game.Card) -> String:
-	if data.damage and data.block: return "单体%d伤 %d防"%[data.damage,data.block]
-	if data.counter: return "%d防 %d反"%[data.block,data.counter]
-	if data.damage: return ("全体各%d伤" if data.target=="全体" else "单体 %d伤")%data.damage
-	if data.block: return ("全队 %d防" if data.target=="全队" else "防护 %d")%data.block
-	return ("分身各+%d气" if data.target=="分身" else "回复 %d气")%data.restore
+# Keep the oblique title rail, the art and the rules on one continuous print.
+func _print_edge(w: float, seam: float, card: Game.Card) -> void:
+	var right := w-5.
+	var scope := card.scope_label()
+	var accent := Color("116662") if card.target=="全队" else Color("aa321d")
+	if card.timing!=Game.Card.Timing.NORMAL and frame_style!=Frame.CENTER:
+		if frame_style!=Frame.ORIGINAL:
+			_trait_join(card,right,seam)
+			return
+		_timing_edge(card.timing,right,seam)
+		if not scope.is_empty(): _scope_ribbon(scope,accent,seam,0.)
+		return
+	elif stage.centered_titles:
+		var edge := PackedVector2Array([Vector2(4,seam-16),Vector2(w*.5,seam-5),Vector2(right,seam-16)])
+		_cut_shape(PackedVector2Array([edge[0],edge[1],edge[2],Vector2(right,seam+8),Vector2(4,seam+8)]),PRINT)
+		draw_polyline(edge,GOLD,1.6,true)
+		draw_polyline(PackedVector2Array([Vector2(4,seam-13),Vector2(w*.5,seam),Vector2(right,seam-13)]),Color(GOLD,.55),.85,true)
+	else:
+		var edge := PackedVector2Array([Vector2(4,seam+6),Vector2(44,seam-12),
+			Vector2(68,seam-4),Vector2(right,seam-16)])
+		_cut_shape(PackedVector2Array([edge[0],edge[1],edge[2],edge[3],
+			Vector2(right,seam+8),Vector2(4,seam+8)]),PRINT)
+		_cut_shape(PackedVector2Array([Vector2(4,seam-10),Vector2(44,seam-23),
+			Vector2(44,seam-12),Vector2(4,seam+6)]),Color("f9e7c6"))
+		_cut_shape(PackedVector2Array([Vector2(4,seam-4),Vector2(44,seam-19),
+			Vector2(44,seam-14)]),Color("cda869"))
+		_cut_shape(PackedVector2Array([Vector2(44,seam-18),Vector2(68,seam-8),
+			Vector2(right,seam-17),Vector2(68,seam-4),Vector2(44,seam-12)]),PRINT)
+		draw_polyline(edge,GOLD,1.65,true)
+		draw_line(Vector2(70,seam),Vector2(right,seam-14),Color(GOLD,.5),.8,true)
+	if card.timing==Game.Card.Timing.NORMAL:
+		if not scope.is_empty(): _scope_ribbon(scope,accent,seam,0.)
+		return
+	var focus := card.timing==Game.Card.Timing.FOCUS
+	var trait_name := "集中" if focus else "反应"
+	var trait_color := Color("936009") if focus else Color("344e9b")
+	if scope.is_empty():
+		_scope_ribbon(trait_name,trait_color,seam,0.)
+	else:
+		# One centered plate. The diagonal split gives the longer scope more space.
+		var center := w*.5
+		var top := seam-24.
+		var bottom := seam+4.
+		var split := center-20.
+		var plate := PackedVector2Array([Vector2(center-88,bottom),Vector2(center-72,top),
+			Vector2(center+88,top),Vector2(center+72,bottom)])
+		var low := Vector2(split-8,bottom)
+		var high := Vector2(split+8,top)
+		_cut_shape(plate,accent)
+		_cut_shape(PackedVector2Array([plate[0],plate[1],high,low]),trait_color)
+		plate.append(plate[0])
+		draw_polyline(plate,GOLD,1.45,true)
+		draw_line(low,high,GOLD,1.45,true)
+		text(trait_name,center-50,seam-4,19,IVORY,true,0,true)
+		text(scope,center+30,seam-4,19,IVORY,true,0,true)
 
-func _effect_line(data: Game.Card, center: float, base: float) -> void:
-	var words := data.effect().trim_prefix("全队").trim_prefix("分身").replace("，","， ").split(" ",false)
-	var size := 18 if words.size()>3 else 21
-	var widths := PackedFloat32Array()
+func _scope_ribbon(scope: String, accent: Color, seam: float, shift: float) -> void:
+	var plate := PackedVector2Array([Vector2(53+shift,seam+4),Vector2(69+shift,seam-24),
+		Vector2(176+shift,seam-24),Vector2(160+shift,seam+4)])
+	_cut_shape(plate,accent,GOLD,1.45)
+	text(scope,115+shift,seam-4,19,IVORY,true,0,true)
+
+# All treatments use the same card, drawing order and rule text. Coordinates
+# below are relative to the original 228 px face and the art baseline.
+func _trait_join(card: Game.Card, right: float, seam: float) -> void:
+	var focus := card.timing==Game.Card.Timing.FOCUS
+	var ink := Color("a6341b") if focus else Color("164773")
+	var word := "集中" if focus else "反应"
+	var paper := Color("f8e5c3")
+	var scope := card.scope_label()
+	var accent := Color("116662") if card.target=="全队" else Color("aa321d")
+	var path := PackedVector2Array()
+	match frame_style:
+		Frame.FOLD:
+			# The reaction lozenge shares the fold’s lower edge.
+			path = PackedVector2Array([Vector2(4,seam-8),Vector2(28,seam+3),
+				Vector2(65,seam-13),Vector2(93,seam-6),Vector2(right,seam-16)])
+			_rules_panel(path,seam)
+			_title_fold(PackedVector2Array([Vector2(4,seam-39),Vector2(44,seam-39),
+				Vector2(44,seam-27),Vector2(65,seam-13),path[1],path[0]]),paper)
+			draw_polyline(PackedVector2Array([Vector2(44,seam-39),Vector2(44,seam-27),
+				path[2],path[1],path[0]]),PRINT,1.5,true)
+			draw_polyline(path,GOLD,1.2,true)
+			if focus:
+				text(word,27,seam-10,19,ink,true,0,true)
+			else:
+				_reaction_border(path, paper)
+		Frame.SEAL:
+			# The trait sits in the title column like an artist's seal.
+			path = PackedVector2Array([Vector2(4,seam-9),Vector2(24,seam+2),
+				Vector2(44,seam-9),Vector2(right,seam-18)])
+			_rules_panel(path,seam)
+			draw_polyline(path,GOLD,1.4,true)
+			var stamp := Rect2(12,seam-54,24,42)
+			bevel(stamp,ink,Color.TRANSPARENT,3.)
+			bevel(stamp.grow(-2),Color.TRANSPARENT,Color(PAPER,.86),2.,.85)
+			for i: int in 2: text(word[i],24,seam-36+i*17,17,PAPER,true,0,true)
+		Frame.CURRENT:
+			# A single arc carries the title paper into the action of the illustration.
+			var curve := Vector2(4,seam-8)
+			var join := Vector2(62,seam-12)
+			_arc_path(path,curve,Vector2(23,seam+8),Vector2(36,seam+4),join)
+			_arc_path(path,join,Vector2(104,seam-38),Vector2(175,seam-9),Vector2(right,seam-15))
+			_rules_panel(path,seam)
+			var sweep := PackedVector2Array([Vector2(4,seam-37),Vector2(44,seam-37)])
+			_arc_path(sweep,sweep[-1],Vector2(44,seam-18),Vector2(70,seam-24),Vector2(93,seam-34))
+			_arc_path(sweep,sweep[-1],Vector2(77,seam-22),Vector2(70,seam-16),join)
+			for i: int in range(15,-1,-1): sweep.append(path[i])
+			_title_fold(sweep,paper)
+			draw_polyline(path,PAPER,1.6,true)
+			text(word,27,seam-9,19,ink,true,0,true)
+		Frame.INLAY:
+			# A cropped diamond shares its lower bevel with the rules panel.
+			path = PackedVector2Array([Vector2(4,seam+10),Vector2(64,seam-22),Vector2(90,seam-9),Vector2(right,seam-14)])
+			_rules_panel(path,seam)
+			_cut_shape(PackedVector2Array([Vector2(4,seam-24),Vector2(28,seam-37),
+				Vector2(64,seam-22),path[0]]),PRINT)
+			draw_polyline(path,GOLD,1.4,true)
+			var diamond := PackedVector2Array([Vector2(4,seam-29),Vector2(26,seam-41),
+				Vector2(62,seam-22),Vector2(26,seam-3),Vector2(4,seam-15)])
+			_cut_shape(diamond,ink)
+			draw_polyline(diamond,PAPER,1.6,true)
+			text(word,28,seam-16,18,IVORY,true,0,true)
+	if scope.is_empty(): return
+	if frame_style in [Frame.CURRENT,Frame.INLAY]:
+		# Scope is typeset directly on the ink, with no second badge.
+		var x := (right+5.)*.5
+		draw_line(Vector2(50,seam+1),Vector2(x-44,seam+1),GOLD,1.,true)
+		draw_line(Vector2(x+44,seam+1),Vector2(right-45,seam+1),GOLD,1.,true)
+		text(scope,x,seam+7,19,GOLD,true,0,true)
+	else:
+		_scope_ribbon(scope,accent,seam,9. if frame_style==Frame.FOLD else 0.)
+
+func _title_fold(points: PackedVector2Array, paper: Color) -> void:
+	var tones := PackedColorArray()
+	for point: Vector2 in points:
+		tones.append(PAPER.lerp(paper,clampf((point.x-4.)/40.,0.,1.)))
+	draw_polygon(points,tones)
+
+func _rules_panel(path: PackedVector2Array, seam: float) -> void:
+	var panel := path.duplicate()
+	panel.append(Vector2(path[-1].x,seam+11))
+	panel.append(Vector2(4,seam+11))
+	_cut_shape(panel,PRINT)
+
+func _arc_path(path: PackedVector2Array, start: Vector2, a: Vector2, b: Vector2, end: Vector2) -> void:
+	if path.is_empty(): path.append(start)
+	for i: int in range(1,17):
+		path.append(start.bezier_interpolate(a,b,end,i/16.))
+
+# The lower edge of the paper seal and the fold above the rules share a slope.
+# Crop its left corner at the card rail, leaving the central scope ribbon free.
+func _timing_edge(timing: Game.Card.Timing, right: float, seam: float) -> void:
+	var peak := Vector2(66,seam-22)
+	var fold := PackedVector2Array([Vector2(4,seam+14),peak,Vector2(94,seam-8),Vector2(right,seam-16)])
+	_cut_shape(PackedVector2Array([fold[0],peak,fold[2],fold[3],Vector2(right,seam+16),Vector2(4,seam+16)]),PRINT)
+	draw_polyline(fold,GOLD,1.5,true)
+	draw_line(Vector2(4,seam+18),peak+Vector2(0,4),Color(GOLD,.52),1.,true)
+	draw_line(Vector2(95,seam-4),Vector2(right,seam-13),Color(GOLD,.5),.8,true)
+
+	var y := seam-19.
+	# The vertical title paper folds into a broad clipped diamond.
+	var tip := Vector2(61,y)
+	var bottom := Vector2(27,y+20)
+	var top := Vector2(27,y-20)
+	var left := Vector2(4,y-6.5)
+	var base := Vector2(4,y+6.5)
+	_cut_shape(PackedVector2Array([base,bottom,fold[0],Vector2(4,seam)]),PRINT)
+	var edge := PackedVector2Array([left,top,tip,bottom,base])
+	_cut_shape(edge,PAPER)
+	_cut_shape(PackedVector2Array([base,Vector2(4,y+2),Vector2(27,y+15),tip,bottom]),Color("eed5a6"))
+	draw_polyline(edge,PRINT,3.6,true)
+	draw_polyline(edge,GOLD,1.15,true)
+	var focus := timing==Game.Card.Timing.FOCUS
+	text("集中" if focus else "反应",28,y+6,19,Color("982919") if focus else Color("193c61"),true,0,true)
+
+# A second, low-contrast impression of the same plate runs into the corners.
+# Keep the action and the black of its keyline out of the text.
+func _underprint(outfit: StringName, title: String, w: float, h: float, seam: float) -> void:
+	var art := artwork(outfit,title,stage.centered_titles)
+	var source: Rect2 = art[1]
+	var rect := Rect2(4,seam+6,w-9,h-seam-11)
+	var crop_height := source.size.x*rect.size.y/rect.size.x
+	source.position.y += (source.size.y-crop_height)*.7
+	source.size.y = crop_height
+	draw_texture_rect_region(art[0],rect,source,Color(.47,.66,.76,.27))
+	wash(rect,PRINT,Color(PRINT,.15))
+	var center := rect.get_center()
+	wash(Rect2(rect.position,Vector2(rect.size.x*.5,rect.size.y)),Color(PRINT,0.),Color(PRINT,.86),true)
+	wash(Rect2(center.x,rect.position.y,rect.size.x*.5,rect.size.y),Color(PRINT,.86),Color(PRINT,0.),true)
+
+func _effect_line(g: Game, data: Game.Card, line: String, center: float, base: float, size: int, digits: int) -> void:
+	var words := line.split(" ",false)
 	var total := 0.
-	for word: String in words:
-		var numeric := word.is_valid_int()
-		var face: Font = numerals if numeric else title_face
-		var width := face.get_string_size(word,HORIZONTAL_ALIGNMENT_LEFT,-1,size+12 if numeric else size).x
+	var field := -1
+	var amount := 0
+	var hue := PAPER
+	var widths := PackedFloat32Array()
+	for i: int in words.size():
+		var word := words[i]
+		var width: float
+		if word.begins_with("{"):
+			field = i
+			var printed := data.printed_value(word)
+			amount = printed
+			if word=="{damage}": amount = g.damage_of(data)
+			if word=="{block}": amount = g.guard_of(data)
+			if amount!=printed: hue = Color("83ec99") if amount>printed else Color("ff8376")
+			width = numerals.get_string_size(str(amount),HORIZONTAL_ALIGNMENT_LEFT,-1,digits).x
+		else:
+			width = title_face.get_string_size(word,HORIZONTAL_ALIGNMENT_LEFT,-1,size).x
 		widths.append(width)
 		total += width
 	var left := center-(total+5.*(words.size()-1))*.5
 	for i: int in words.size():
 		var mid := left+widths[i]*.5
-		if words[i].is_valid_int():
-			var attack := (data.damage>0 and i<=1) or (data.counter>0 and i>0)
-			_number(int(words[i]),mid,base+2,size+12,Color("ffac7c") if attack else ICE)
-		else:
-			text(words[i],mid,base,size,PAPER,true,0,true)
+		if i==field: _number(amount,mid,base+roundf((digits-size)*.29),digits,hue)
+		else: text(words[i],mid,base,size,PAPER,true,0,true)
 		left += widths[i]+5.
 
-func _rules(g: Game, id: int, bounds: Rect2, tint: Color) -> void:
+func _rules(g: Game, id: int, w: float, h: float, seam: float) -> void:
 	var data: Game.Card = g.cards()[id]
-	var x := bounds.get_center().x
-	var y := bounds.position.y
-	var right := bounds.end.x
 	var note := _note(g,id)
-	# Print the recipient once, on the seam. Reserve the bottom line for live conditions.
-	wash(bounds,Color("112b3b"),Color("081725"))
-	draw_line(Vector2(4,y),Vector2(right,y),GOLD,1.4,true)
-	var target := "敌方全体" if data.target=="全体" else ("单个敌人" if data.target=="单体" else data.target)
-	var half := 20.+target.length()*8.5
-	var tab := PackedVector2Array([Vector2(x-half-5,y+11),Vector2(x-half+5,y-12),
-		Vector2(x+half+5,y-12),Vector2(x+half-5,y+11),Vector2(x-half-5,y+11)])
-	draw_colored_polygon(tab,tint)
-	draw_polyline(tab,GOLD,1.2,true)
-	text(target,x,y+6,17,IVORY,true,0,true)
-	if id>=7 and id in g.aces:
-		note = "本场限一次" if note.is_empty() else "限一次 · "+note
-	_effect_line(data,x,y+(45 if note else 58))
-	if not note.is_empty():
-		text(note,x,y+73,14,Color("d3dce0") if g.legal(id) else RED)
+	var x := w*.5
+	var legal := g.legal(id)
+	_underprint(g.members[g.active].outfit,data.title,w,h,seam)
+	_print_edge(w,seam,data)
+	var lines := data.rules().split("\n")
+	var multi := lines.size()==2
+	if id>=7 and legal: note = "本场限一次" if note.is_empty() else "限一次 · "+note
+	var secondary := not note.is_empty()
+	var y := seam+(38. if secondary else 51.)
+	if multi: y = seam+(22. if secondary else 33.)
+	for i: int in lines.size():
+		_effect_line(g,data,lines[i],x,y+i*28.,21 if multi else 25,30 if multi else 41)
+	if secondary:
+		var bar := h-31.
+		wash(Rect2(5,bar,w-10,25),Color(PRINT,.15),Color(PRINT,.94))
+		draw_line(Vector2(25,bar),Vector2(w-25,bar),Color(GOLD,.48),1.,true)
+		var n := 15
+		while n>12 and font.get_string_size(note,HORIZONTAL_ALIGNMENT_LEFT,-1,n).x>w-22.: n -= 1
+		text(note,x,h-12,n,Color("dee6df") if legal else RED)
+
+# Continue the existing fold up the title rail, closing the border around
+# the trait without a second plate or any movement of the scope ribbon.
+func _reaction_border(fold: PackedVector2Array, paper: Color) -> void:
+	var top := fold[1].y - (59. if reaction_print==ReactionPrint.COLUMN else 50.)
+	var edge := PackedVector2Array([Vector2(5,top+12),Vector2(27,top),
+		Vector2(44,top+9),fold[2],fold[1],Vector2(5,fold[0].y)])
+	_title_fold(edge,paper)
+	edge.append(edge[0])
+	draw_polyline(edge,PRINT,3.,true)
+	draw_polyline(edge,GOLD,1.,true)
+
+# Draw the glyphs last so the tilted baseline
+# cannot affect the scope ribbon or any rules beneath it.
+func _fold_reaction(origin: Vector2, seam: float) -> void:
+	var ink := Color("164773")
+	match reaction_print:
+		ReactionPrint.LEVEL:
+			text("反应",27,seam-14,19,ink,true,0,true)
+		ReactionPrint.SLIGHT, ReactionPrint.EDGE:
+			var angle := deg_to_rad(12.) if reaction_print==ReactionPrint.SLIGHT else atan2(16.,37.)
+			draw_set_transform(origin+Vector2(26,seam-22),-angle)
+			text("反应",0,6,19,ink,true,0,true)
+		ReactionPrint.STEP:
+			text("反",18,seam-12,19,ink,true,0,true)
+			text("应",36,seam-19,19,ink,true,0,true)
+		ReactionPrint.COLUMN:
+			text("反",25,seam-30,19,ink,true,0,true)
+			text("应",25,seam-10,19,ink,true,0,true)
 
 func _card(g: Game, id: int) -> void:
 	var r := ACE_READ if id>=7 else _face(id)
@@ -303,27 +587,26 @@ func _card(g: Game, id: int) -> void:
 	var angle: float = 0. if lit else _tilt(r)
 	var w := r.size.x
 	var h := r.size.y
-	var tint := Color("a43022") if data.damage else Color("126963")
 	var rect := Rect2(Vector2.ZERO,r.size)
 	draw_set_transform(r.get_center()-(r.size*.5).rotated(angle),angle)
 	bevel(rect.grow(3),Color("070b13df"),Color.TRANSPARENT,8.)
 	if lit: _glow(rect,.92 if can else .3)
 	bevel(rect,PRINT,GOLD if can else DIM,8.,1.65 if read else 1.2)
 	var spine := 44. if read else 31.
-	var seam := 223. if read else (139. if lit else 108.)
-	var inspecting_other: bool = reading_card() and not read
-	if inspecting_other: seam = 142.
-	var window := Rect2(spine,5,w-spine-5,seam-5)
-	_illustration(g.members[g.active].outfit,id,window,Color.WHITE)
-	_spine(data,read,can,spine,seam)
+	# Fold the printed rules below the viewport. Aiming already projects
+	# the actual result on every affected enemy.
+	var seam := 220. if read else (h-5. if lit else 150.)
+	if stage.centered_titles:
+		var band := 44. if read else 31.
+		_illustration(g.members[g.active].outfit,id,Rect2(5,band,w-10,seam-band),Color.WHITE)
+		_heading(data,read,can,w,band)
+	else:
+		_illustration(g.members[g.active].outfit,id,Rect2(spine,5,w-spine-5,seam-5),Color.WHITE)
+		_spine(data,read,can,spine,seam)
 	if read:
-		_rules(g,id,Rect2(5,seam,w-10,h-seam-5),tint)
-	elif not inspecting_other:
-		draw_rect(Rect2(5,seam,w-10,h-seam-5),Color("0a1d2a"))
-		draw_line(Vector2(5,seam),Vector2(w-5,seam),BRASS,1.)
-		var summary := _summary(data)
-		var cx := w*.5 if lit or id==g.hand.back() else 53.
-		text(summary,cx,seam+(24 if lit else 20),19 if lit else 15,PAPER if data.damage else ICE,lit,0,true)
+		_rules(g,id,w,h,seam)
+		if frame_style==Frame.FOLD and data.timing==Game.Card.Timing.REACTION:
+			_fold_reaction(r.position,seam)
 	if not read and not can:
 		bevel(rect,Color(INK,.60 if not can else .42),Color.TRANSPARENT)
 	draw_set_transform(Vector2.ZERO)
