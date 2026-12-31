@@ -1,0 +1,385 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>螺旋丸 · 实机与原片</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0 auto;max-width:1860px;background:#141719;color:#edf1f1;font:14px/1.5 system-ui,"Microsoft YaHei",sans-serif}
+main{padding:10px 1.2% 14px}
+header,nav,figcaption,footer,.row{display:flex;gap:8px 14px;align-items:center;flex-wrap:wrap}
+header,figcaption,footer{justify-content:space-between}
+h1{font-size:18px;margin:0}b{color:#7bdeff}a{color:#ffbc8d}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:10px 0}
+figure{min-width:0;margin:0;background:#1a2024;border:1px solid #364049;border-radius:7px;overflow:hidden}
+figcaption,footer{padding:7px 12px}figcaption{font-size:15px}footer{font-size:13px;color:#bdc7cf;min-height:36px}
+.screen{position:relative;aspect-ratio:16/9;background:#080b0e}
+.screen canvas{display:block;width:100%;height:100%;object-fit:contain;position:absolute;inset:0}
+.screen small{position:absolute;inset:0;display:grid;place-items:center;color:#c3cdd2;font-size:14px;background:#0b1015}
+[hidden]{display:none!important}
+time,output{font-variant-numeric:tabular-nums;color:#bdd1da}
+button,select{background:#202a31;color:inherit;border:1px solid #44525a;border-radius:5px;padding:6px 9px;font:inherit;cursor:pointer}
+button:hover,button.on{color:#bceeff;background:#1e4050;border-color:#60c7f4}
+button:disabled{opacity:.5}input{accent-color:#73d3fc}input[type=range]{flex:1;min-width:140px}
+.row{gap:6px}nav{margin:12px 0}#marks button{font-size:13px}
+p{margin:8px 0;color:#afbec5}#phase{font-weight:600;color:#92e1ff}
+#rig{display:block;width:100%;height:220px;object-fit:contain;background:#10151b}
+details summary{cursor:pointer;color:#b4c5cf;padding:5px 0}
+@media(max-width:820px){.pair{gap:4px}footer,figcaption{font-size:12px;gap:2px;padding:5px}main{padding:4px}.row{gap:4px}button,select{font-size:12px}figcaption time{width:100%}}
+
+#shots{gap:7px;margin:7px 0}
+#shots .screen{height:clamp(153px,37vh,27vw);aspect-ratio:auto}
+#shots figure:nth-child(n+3) .screen{height:clamp(115px,28vh,23vw)}
+#shots figcaption{padding:5px 9px;font-size:14px;gap:4px}
+#shots footer{padding:3px 9px;min-height:29px;gap:5px}
+#shots button{font-size:12px;padding:2px 6px}
+#shots .still{inset:auto auto 6px 7px;padding:2px 7px;background:#141719eb;font-size:12px;border-radius:4px}
+#shots .inactive canvas{opacity:.67}
+#shots .master{border-color:#56bad2}
+#shots a{font-size:12px}
+#shots .tools{display:flex;gap:5px;align-items:center}
+#shots strong{font-size:14px}
+#marks{gap:4px}
+#marks button{padding:3px 6px}
+/* The hub sizes its iframe to its contents. Use the outer viewport as the
+   height budget, keeping both secondary films above the transport bar. */
+@media(min-width:821px){
+ .embedded #shots .screen{height:clamp(160px,calc(var(--outer)*.57 - 212px),27vw)}
+ .embedded #shots figure:nth-child(n+3){
+  display:grid;grid-template-columns:minmax(0,1fr) 158px;grid-template-rows:auto 1fr;
+  align-items:center;background:#10171c
+ }
+ .embedded #shots figure:nth-child(n+3) .screen{
+  grid-column:1;grid-row:1/3;height:clamp(126px,calc(var(--outer)*.37 - 144px),22vw)
+ }
+ .embedded #shots figure:nth-child(n+3) figcaption,.embedded #shots figure:nth-child(n+3) footer{
+  grid-column:2;align-content:center;padding:4px 8px;font-size:12px
+ }
+ .embedded #shots figure:nth-child(n+3) .tools{flex-wrap:wrap}
+}
+@media(max-width:820px){
+ #shots .screen,#shots figure:nth-child(n+3) .screen{height:auto;aspect-ratio:16/9}
+ #shots figcaption,#shots footer{font-size:11px;padding:3px 5px}
+ #shots .still{font-size:10px;padding:1px 3px;left:2px;bottom:2px}
+ #shots .tools{flex-wrap:wrap}
+ #shots strong{font-size:12px}
+}
+</style></head><body>
+<main>
+<header><h1>忍者　<b>螺旋丸</b>　·　<span id="variant"></span></h1>
+<div class="row"><span id="status">正在载入全幅画面…</span>
+<label>同步基准　<select id="clock" disabled><option value="live">实机原速</option><option value="original">手游原速</option></select></label>
+</div></header>
+<div class="pair" id="shots">
+<figure><figcaption><b>实机　·　遗忘之地</b><time id="gameTime"></time></figcaption>
+<div class="screen"><canvas id="game" width="1280" height="720"></canvas></div>
+<footer><span id="action"></span><a href="spiral.mp4" target="_blank">全幅实录 ↗</a></footer></figure>
+</div>
+<template id="film">
+<figure><figcaption><strong></strong><time></time></figcaption>
+<div class="screen"><canvas></canvas><small class="still" hidden></small></div>
+<footer><span></span><div class="tools"><button class="pin">放到右侧</button><button class="native">原速播放</button><a target="_blank" rel="noreferrer">出处 ↗</a></div></footer></figure>
+</template>
+<nav class="transport">
+<button id="play" disabled>播放</button><button id="previous">上一帧</button><button id="next">下一帧</button>
+<input id="timeline" type="range" min="0" step="1" value="0" aria-label="同步进度" disabled>
+<output id="position"></output><select id="rate" aria-label="速度"><option value=".25">0.25×</option><option value=".5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option></select>
+<label><input type="checkbox" id="loop" checked>循环</label>
+</nav>
+<div class="row" id="marks"></div>
+<p><span id="phase"></span>　<span id="note"></span></p>
+<p id="basis"></p>
+<details id="study"><summary>展开项目骨架与旧版实机</summary>
+<div class="pair">
+<figure><figcaption>项目骨架　<span id="pose"></span></figcaption><canvas id="rig" width="406" height="300"></canvas></figure>
+<figure id="baseline"><figcaption>旧版实机　<time id="oldTime"></time></figcaption><div class="screen"><canvas id="old" width="1280" height="720"></canvas></div></figure>
+</div></details>
+<footer><span>原片全幅　<a id="primary" target="_blank"></a></span>
+<span>帧号从 0 开始　·　静音　·　方向键逐帧，空格播放</span></footer>
+</main>
+<script>
+'use strict'
+const data=/*DATA*/, get=id=>document.getElementById(id)
+const clock=get('clock'), bar=get('timeline'), play=get('play'), study=get('study')
+const seconds=t=>(t/1000).toFixed(3)+' s'
+const stamp=(i,t)=>'F'+i+'　'+seconds(t)
+let frames, duration, index=0, running=false, cursor=0, then=0, serial=0, tickId=0
+let liveFrame, oldFrame
+const sources={}, films=new Map()
+if(window.frameElement){
+ document.body.classList.add('embedded')
+ const fit=()=>document.body.style.setProperty('--outer',parent.innerHeight+'px')
+ fit()
+ parent.addEventListener('resize',fit)
+ window.addEventListener('pagehide',()=>parent.removeEventListener('resize',fit),{once:true})
+}
+const mainFilm=Object.keys(data.refs).find(name=>!data.refs[name].native)
+if(data.shadow){
+ document.title='影分身 · 实机与原片'
+ document.querySelector('h1 b').textContent='影分身'
+ document.querySelector('a[href="spiral.mp4"]').href='shadow.mp4'
+ if(data.formations){
+  const board=document.createElement('a')
+  board.href='formations.html'
+  board.textContent='六场站位 ↗'
+  board.target='_blank'
+  get('action').after(board)
+ }
+ study.hidden=true
+}
+get('variant').textContent=data.shadow?'召唤与消散':data.team?'双人协作＋单人跟招':'无分身'
+get('primary').href=mainFilm+'.gif'
+get('primary').textContent=(data.team?'双人协作＋单人跟招':'单人螺旋丸')+' · '+data.original.length+' 帧'
+function pin(name){
+ const card=films.get(name)
+ get('shots').children[0].after(card)
+ for(const [id,el] of films)el.querySelector('.pin').hidden=id===name
+}
+function addFilm(name){
+ const ref=data.refs[name], el=get('film').content.firstElementChild.cloneNode(true)
+ for(const b of el.querySelectorAll('button'))b.disabled=true
+ films.set(name,el)
+ el.dataset.film=name
+ el.querySelector('strong').textContent=ref.title
+ el.querySelector('footer span').textContent=ref.scope
+ el.querySelector('a').href=ref.link
+ el.querySelector('canvas').id=name===mainFilm?'source':'film-'+name
+ el.querySelector('time').id=name===mainFilm?'refTime':'time-'+name
+ el.querySelector('small').id=name===mainFilm?'gap':'gap-'+name
+ el.querySelector('.pin').onclick=()=>pin(name)
+ if(ref.native)clock.add(new Option(ref.title+'原速',name))
+ el.querySelector('.native').onclick=async()=>{
+  stop()
+  clock.value=ref.native?name:'original'
+  get('rate').value='1'
+  mode()
+  await show(0)
+  toggle()
+ }
+ get('shots').append(el)
+}
+function renderFilms(e){
+ for(const [name,el] of films){
+  const follow=name===mainFilm&&e.local!=null
+  const id=follow?'solo':name,ref=follow?data.follow:data.refs[name],[first,last]=ref.span
+  if(name===mainFilm&&el.dataset.clip!==id){
+   el.dataset.clip=id
+   el.querySelector('strong').textContent=ref.title
+   el.querySelector('footer span').textContent=ref.scope
+   el.querySelector('a').href=ref.link
+   get('primary').href=id+'.gif'
+   get('primary').textContent=ref.title+' · '+(last-first+1)+' 帧'
+   delete el.querySelector('canvas').dataset.frame
+  }
+  const j=e.src===id?e.j:e.extra?.[id]
+  const frozen=j==null
+  const before=(e.local??e.f)<(ref.anchors?.[0][0]??(follow?54:data.marks[0].f))
+  const between=data.shadow&&e.f<data.cut&&!before&&frozen
+  const k=between?ref.anchors[4][1]:frozen?(before?first:last):j
+  const c=el.querySelector('canvas')
+  if(c.dataset.frame!==String(k)){
+   paint(c.id,sources[id][k])
+   c.dataset.frame=k
+  }
+  const label=el.querySelector('small')
+  label.hidden=!frozen
+  label.textContent=between?'站定 · 等待消散':before?'首帧定格 · 待进入':'尾帧定格 · 已结束'
+  el.classList.toggle('inactive',frozen)
+  el.querySelector('time').textContent=stamp(k,ref.times[k])
+ }
+}
+async function load(path){
+ const response=await fetch(path)
+ if(!response.ok)throw Error(path+' · '+response.status)
+ return response.blob()
+}
+// Decode unmodified GIFs once. No independent clock or animated img runs beside the game.
+async function sourceFrames(name){
+ const bytes=await load(name+'.gif')
+ const decoder=new ImageDecoder({data:await bytes.arrayBuffer(),type:'image/gif'})
+ await decoder.tracks.ready
+ const ref=data.refs[name]??data.follow,times=ref.times, cache=[]
+ if(decoder.tracks.selectedTrack.frameCount!==times.length-1)throw Error('原片帧数不符')
+ const [first,last]=ref.span
+ for(let i=first;i<=last;i++){
+  const {image}=await decoder.decode({frameIndex:i})
+  if(Math.abs(image.timestamp/1000-times[i])>1)throw Error('原片时码不符 '+name+' F'+i)
+  cache[i]=image
+ }
+ decoder.close()
+ sources[name]=cache
+}
+// Limit decoded HD frames. Keep the full capture as one compressed blob.
+async function take(name, meta){
+ const bytes=await load(name+'.mjpg'), cache=new Map(), ends=meta.offsets
+ if(bytes.size!==ends.at(-1))throw Error('实录不完整')
+ function decode(n){
+  if(!cache.has(n))cache.set(n,createImageBitmap(bytes.slice(ends[n],ends[n+1],'image/jpeg')))
+  return cache.get(n)
+ }
+ return i=>{
+  const shot=decode(i)
+  for(let j=i+1;j<Math.min(i+7,ends.length-1);j++)decode(j)
+  for(const [n,p] of cache)if(n<i-4||n>i+8){cache.delete(n);p.then(b=>b.close())}
+  return shot
+ }
+}
+function paint(id,image){
+ const c=get(id),w=image.displayWidth||image.width,h=image.displayHeight||image.height
+ if(c.width!==w||c.height!==h){c.width=w;c.height=h}
+ c.getContext('2d').drawImage(image,0,0)
+}
+function rig(f,poses){
+ const g=get('rig').getContext('2d'),p=poses[f]
+ get('pose').textContent=p?'F'+f+' · 原地骨架，不含场上位移':'专属动作段外'
+ g.clearRect(0,0,406,300)
+ if(!p)return
+ g.save();g.translate(184,270);g.lineWidth=8;g.lineCap='round';g.lineJoin='round'
+ function line(color,ids){g.beginPath();g.strokeStyle=color;for(const j of ids)g.lineTo(...p[j]);g.stroke()}
+ line('#718396',[0,3,4]);line('#718396',[8,9,10]);line('#ffa756',[0,5,8]);line('#edfaff',[0,1,2]);line('#70dafa',[5,6,7])
+ g.beginPath();g.arc(...p[11],34,0,2*Math.PI);g.fillStyle='#eef4fa';g.fill();g.restore()
+}
+function nearest(series,t){
+ return series.reduce((best,v,k)=>Math.abs(v-t)<Math.abs(series[best]-t)?k:best,0)
+}
+function describe(e){
+ const {f,src,j}=e
+ const mark=data.marks.findLast(a=>a.f<=f)
+ const recovery=data.returnMarks.findLast(a=>a.f<=f)
+ const label=recovery?recovery.label:f<0?'选敌':mark?.label??data.leadIn.findLast(a=>a.f<=f)?.label??'起手'
+ get('phase').textContent=label
+ get('action').textContent=(data.team?(e.local==null?'双人协作':'单人跟招'):'序幕独战')+'　/　'+label
+ for(const b of get('marks').children)b.classList.toggle('on',b.textContent===label)
+ if(data.shadow){
+  get('action').textContent='十六强　/　'+label
+  get('note').textContent=f<data.cut?'分身在本体左右现身。点「两侧就位」看全景，点「六场站位」切换分身数量。':'同一局跳过中间出牌，保留回合结算时两侧分身退场。'
+  return
+ }
+ if(data.team&&e.local==null){
+  get('note').textContent=!src?(f<0?'选定目标。':'第一组回位，下一位单独出手。'):
+   j<6?'场上的分身跑到本体身侧。原片在这里召出分身。':
+   j<10?'本体托住一颗球，分身双手围绕球心搓动。':
+   j<13?'分身松手留后，本体转身跨步送出同一颗球。':
+   j<22?'掌中球先抵住目标，再持续加压。两人的伤害在这一球内分别结算。':
+   j<26?'扩张、爆闪、击飞。':
+   '分身已退回原位，保留剩余气。原片中的临时分身在出手后消散。'
+  return
+ }
+ if(e.local!=null){
+  get('note').textContent=!src?(e.local<54?'落单分身独自聚球。单人参考从持球开始。':'分身和目标回阵。'):
+   j<6?'落单分身先撞肩，持球手仍在身后。':'沿用单人版的送掌、旋压与击飞。'
+  return
+ }
+ if(!src){
+  get('note').textContent=f<data.marks[0].f?'手游原片从持球开始。看实机沉身聚球与动画的成球节奏。':'敌人在落点站起，施术者先撤，敌人随后迈步回阵。'
+  return
+ }
+ get('note').textContent=j<3?'看后手持小球、蹬地和压低身体的先后关系。实机按战场距离调整冲程。':
+ j<6?'前肩先撞，对手浮起。持球手仍在身后，伤害在这里结算一次。':
+ j<13?'后手送出，球在敌人身前扩大，躯干和目标继续同向推进。':
+ j<16?'球先破裂，再闪白。击飞和碎屑随之展开。':
+ '本体站稳，受击者沿抛物线下落。原片结尾截在落地前，实机另补落地与回阵。'
+}
+async function show(k){
+ const ticket=++serial, e=frames[k], t=data.take.times[e.i]
+ const prev=study.open&&oldFrame&&t+data.shift<=data.old.times.at(-1)?nearest(data.old.times,t+data.shift):-1
+ const [game,old]=await Promise.all([liveFrame(e.i),prev<0?null:oldFrame(prev)])
+ if(ticket!==serial)return
+ // Draw all reference frames in the same task as the live sample.
+ paint('game',game)
+ renderFilms(e)
+ if(study.open)rig(e.local??e.f,e.local==null?data.poses:data.soloPoses)
+ if(study.open&&!old){get('old').getContext('2d').clearRect(0,0,1280,720);get('oldTime').textContent='旧版已结束'}
+ if(old){paint('old',old);get('oldTime').textContent=stamp(prev,data.old.times[prev])}
+ get('gameTime').textContent=stamp(e.i,t)
+ describe(e)
+ index=k;bar.value=k
+ get('position').value=seconds(e.t)+' / '+seconds(duration)
+ bar.setAttribute('aria-valuetext',get('position').value+' · '+get('phase').textContent)
+}
+function stop(){
+ running=false;cancelAnimationFrame(tickId);serial++;play.textContent='播放'
+}
+function fail(error){
+ stop();play.disabled=bar.disabled=clock.disabled=true
+ get('status').textContent='载入失败 · '+error.message
+ get('status').title='请检查原片和浏览器逐帧解码支持'
+ console.error(error)
+}
+function seek(k){
+ stop()
+ show(Math.max(0,Math.min(frames.length-1,k))).catch(fail)
+}
+async function tick(now){
+ if(!running)return
+ cursor+=(now-then)*Number(get('rate').value);then=now
+ if(cursor>=duration){
+  if(!get('loop').checked){seek(frames.length-1);return}
+  cursor%=duration
+ }
+ const k=frames.findLastIndex(e=>e.t<=cursor)
+ if(k!==index)await show(Math.max(0,k))
+ if(running)tickId=requestAnimationFrame(t=>tick(t).catch(fail))
+}
+function toggle(){
+ if(running){stop();return}
+ cursor=index===frames.length-1?0:frames[index].t
+ running=true;play.textContent='暂停';then=performance.now()
+ tickId=requestAnimationFrame(t=>tick(t).catch(fail))
+}
+function mode(){
+ const key=clock.value, prior=frames?.[index], ref=data.refs[key]
+ frames=ref?.native??data[key]
+ duration=ref?.duration??(key==='original'?data.sourceEnd:frames.at(-1).t+1000/60)
+ const selected=key==='original'?mainFilm:key
+ if(key!=='live')pin(selected)
+ for(const [id,el] of films)el.classList.toggle('master',id===selected)
+ get('shots').children[0].classList.toggle('master',key==='live')
+ for(const b of get('marks').children){
+  const f=Number(b.dataset.frame)
+  b.hidden=f<frames[0].f||f>frames.at(-1).f||!frames.some(e=>e.f===f)
+ }
+ bar.max=frames.length-1
+ get('basis').textContent=(key==='live'?'实机原速':(key==='original'&&data.follow?'手游双人、单人连播':data.refs[selected].title+'原速'))+' · 其余画面按动作节点同步。超出参考片段时显示首尾定格。'
+ if(!prior)return 0
+ const exact=frames.findIndex(e=>e.i===prior.i&&e.src===prior.src&&e.j===prior.j)
+ return exact>=0?exact:nearest(frames.map(e=>e.i),prior.i)
+}
+async function init(){
+ if(!window.ImageDecoder)throw Error('浏览器不支持逐帧解码')
+ for(const name of Object.keys(data.refs))addFilm(name)
+ pin(mainFilm)
+ ;[liveFrame]=await Promise.all([take('live',data.take),
+     ...Object.keys(data.refs).concat(data.follow?['solo']:[]).map(sourceFrames)])
+ get('baseline').hidden=!data.old
+ if(!data.old)get('study').querySelector('summary').textContent='展开项目骨架'
+ for(const a of [...data.leadIn,...data.marks,...data.returnMarks]){
+  const b=document.createElement('button');b.textContent=a.label
+  b.dataset.frame=a.f
+  b.onclick=()=>seek(a.i??frames.findIndex(e=>e.f===a.f))
+  get('marks').append(b)
+ }
+ await show(mode())
+ for(const b of get('shots').querySelectorAll('button'))b.disabled=false
+ get('status').textContent=''
+ play.disabled=bar.disabled=clock.disabled=false
+ get('previous').onclick=()=>seek(index-1);get('next').onclick=()=>seek(index+1)
+ bar.oninput=()=>seek(+bar.value);play.onclick=toggle
+ clock.onchange=()=>{stop();if(clock.value==='live')pin(mainFilm);seek(mode())}
+ let baseline
+ study.ontoggle=async()=>{
+  if(!study.open)return
+  if(data.old&&!oldFrame){
+   get('oldTime').textContent='读取旧版…'
+   try{oldFrame=await (baseline??=take('old',data.old))}
+   catch(error){get('oldTime').textContent=error.message;baseline=null;return}
+  }
+  show(index).catch(fail)
+ }
+ document.onkeydown=e=>{
+  if(e.target.tagName==='SELECT')return
+  if(['ArrowLeft','ArrowRight',' '].includes(e.key)){e.preventDefault();e.key===' '?toggle():seek(index+(e.key==='ArrowLeft'?-1:1))}
+ }
+ toggle()
+}
+init().catch(fail)
+</script></body></html>

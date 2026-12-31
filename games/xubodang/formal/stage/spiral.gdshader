@@ -11,68 +11,69 @@ void vertex() {
 	POSITION = PROJECTION_MATRIX * (center + vec4(VERTEX.xy,0.,0.));
 }
 
+uniform float flight;
+
 void fragment() {
-	vec2 p = (UV-.5)*2.;
+	vec2 p = UV*2.-1.;
 	float t = max(burst,0.);
-	float shock = 1.-smoothstep(.0,.135,t);
-	float fire = step(0.,burst);
-	float tail = 0.;
-	if (burst >= 0.) {
-		// Fist crosses the body in a held-cel cut. Carry the direction
-		// through the contact, keeping the back half narrow at the wrist.
-		float x = -p.x;
-		float streak = abs(p.y+.032*x+.078*sin(9.*x+elapsed*12.)*x);
-		tail = (1.-smoothstep(.0,.085,streak))*(1.-smoothstep(.04,.94,x))*step(0.,x)*shock;
-		p.x *= 1.+.3*shock;
+	float contact = step(0.,burst);
+	float shock = contact*(1.-smoothstep(.012,.078,t));
+	float press = contact*smoothstep(0.,.13,t);
+	float release = smoothstep(.218,.315,t);
+	float radius = .176*mix(.17,1.,winding)*(1.+.15*press+.10*shock-.48*release);
+	vec2 q = p/radius;
+	q.x *= 1.+.31*press;
+	float r = length(q);
+	float a = atan(q.y,q.x+.00001);
+	float depth = sqrt(max(0.,1.-r*r));
+	vec3 ice = vec3(.32,.93,1.);
+	vec3 white = vec3(.92,1.,1.);
+	vec3 sea = vec3(.01,.25,.73);
+	// Opposing arcs sweep at different depths across a shaded sphere.
+	float whirl = a+elapsed*9.-depth*2.6;
+	float wave = sin(5.*whirl+1.7*sin(3.*a+elapsed*8.)+.8*sin(9.*r-elapsed*12.));
+	float fibre = pow(.5+.5*cos(16.*whirl+2.3*sin(a*7.-elapsed*18.)),5.);
+	float rim = 1.-smoothstep(.02,.10,abs(r-.94));
+	float core = 1.-smoothstep(.03,.74,r);
+	float lace = smoothstep(.40,.95,wave);
+	vec3 c = mix(sea,ice,.33*depth+.33*lace+.3*fibre);
+	c = mix(c,white,clamp(core+.68*rim+.57*lace*depth+shock,0.,1.));
+	float mask = 1.-smoothstep(.94,1.03,r);
+	float glow = .54*exp(-1.95*max(0.,r-.86));
+	float alpha = max(mask,glow);
+	// Wind leaves the palm backwards, then wraps round the target under pressure.
+	float orbit = a+elapsed*5.;
+	float band = r-1.19-.19*sin(orbit*3.+elapsed*5.);
+	float ribbon = (1.-smoothstep(.008,.066,abs(band)))*smoothstep(-.65,.57,sin(orbit*3.));
+	float wake = 0.;
+	for(int i=0;i<3;i++){
+		float side = float(i)-1.;
+		float dx = -p.x;
+		float y = p.y + side*(.11+.08*dx) + (.025+.038*abs(dx))*sin(11.*dx+elapsed*25.+side*3.);
+		float strip = 1.-smoothstep(.0,.024,abs(y));
+		wake = max(wake,strip*smoothstep(.08,.24,dx)*(1.-smoothstep(.22,.86,dx)));
 	}
-	float size = mix(.035,.206,winding)+fire*.046*shock;
-	float r = length(p)/size;
-	float a = atan(p.y,p.x+.00001);
-	float spin = elapsed*7.5 - r*1.70;
-	float fold = .5+.5*sin(4.*(a+spin)+.76*sin(3.*a-6.*elapsed));
-	float edge = r-.07*fold;
-	float fade = 1.-smoothstep(.055,.24,t);
-	float core = 1.-smoothstep(.28,.38,edge);
-	float wave = .5+.5*cos(3.*(a+spin)-2.*r+.6*sin(5.*a+spin));
-	float ink = smoothstep(.15,.18,wave);
-	float paper = smoothstep(.82,.91,wave+.08*fold-.12*r);
-	vec3 blue = vec3(.018,.28,.64);
-	vec3 cyan = vec3(.075,.82,1.);
-	vec3 cream = vec3(1.,.994,.87);
-	vec3 c = mix(blue,cyan,ink*(1.-.48*r));
-	c = mix(c,cream,max(core,paper));
-	float face = 1.-smoothstep(.83,.87,edge);
-	float outer = (1.-smoothstep(1.16,1.23,edge))*smoothstep(.87,.94,fold);
-	float glint = 1.-smoothstep(.018,.054,abs(edge-.88));
-	c = mix(c,cream,max(outer,glint));
-	float alpha = max(face,max(outer,glint));
-	float mist = .46*exp(-1.1*max(r-1.,0.)*max(r-1.,0.));
-	c = mix(vec3(.025,.68,1.),c,alpha);
-	alpha = max(alpha,mist)*fade;
-	// The rim turns at a different speed from the core. The short broken
-	// arcs open and collapse as the orb tightens before contact.
-	float orbit = a+elapsed*4.9;
-	float band = r-1.13-.14*sin(orbit*3.+elapsed*5.);
-	float strand = (1.-smoothstep(.008,.058,abs(band))) * smoothstep(.0,.5,sin(orbit*3.));
-	float hair = (1.-smoothstep(.009,.033,abs(band-.12)))*smoothstep(.4,.74,cos(orbit*3.));
-	c = mix(c,vec3(.55,.97,1.),max(strand,hair));
-	alpha = max(alpha,max(strand,hair)*fade);
+	float light = max(ribbon,wake*flight*(1.-contact));
+	c = mix(c,ice,light);
+	alpha = max(alpha,light)*(1.-release);
 	if (burst >= 0.) {
-		// Twist the outer contour into broken crests, not a second orb.
-		float k = clamp(t/.37,0.,1.);
-		float radius = .23+.61*(1.-(1.-k)*(1.-k));
-		float arc = .5+.5*sin(5.*a-14.*t+length(p)*8.);
-		float d = abs(length(p)-radius+.103*arc);
-		float crest = (1.-smoothstep(.008,.018+.075*(1.-k)*arc,d))*smoothstep(.21,.55,arc);
-		float j = a*1.90986;
-		float seed = fract(sin(floor(j)+.3)*564.75);
-		float shard = 1.-smoothstep(.0,.135,abs(fract(j)-.47));
-		shard *= smoothstep(.1,.36,length(p))*(1.-smoothstep(.0,.31,abs(length(p)-radius*seed-.18)));
-		float spray = max(crest,shard)*(1.-smoothstep(.13,.36,t));
-		spray *= smoothstep(-.52,-.17,p.y+.34*abs(p.x)) * (1.-smoothstep(.85,.99,r*size));
-		c = mix(c,mix(cyan,cream,step(.76,arc)),max(spray,tail));
-		alpha = max(alpha,max(spray,tail));
+		// A short radial snap gives way to broken curls travelling past the victim.
+		float k = smoothstep(.13,.47,t);
+		vec2 v = vec2((p.x-.28*k)*.83,p.y);
+		float front = length(v);
+		float theta = atan(v.y,v.x+.00001);
+		float swirl = 3.*theta-t*26.+front*8.;
+		float d = front-.22-.32*k-.045*sin(swirl);
+		float arc = (1.-smoothstep(.003,.033,abs(d)))*smoothstep(-.05,.7,sin(swirl+1.));
+		float strand = (1.-smoothstep(0.,.015,abs(d-.06)))*smoothstep(.2,.9,cos(2.*swirl));
+		float fan = (arc+.72*strand)*smoothstep(-.12,.11,p.x+.12*abs(p.y));
+		float rays = pow(.5+.5*cos(13.*a+2.*sin(5.*a)+front*4.),14.);
+		float spray = rays*smoothstep(.1,.22,front)*(1.-smoothstep(.32,.67,front));
+		float flash = shock*(1.-smoothstep(.1,.48,front))*(.6+.4*cos(9.*a));
+		float wind = max(flash+spray*(1.-smoothstep(.035,.14,t)),fan*(1.-smoothstep(.24,.47,t)));
+		c = mix(c,mix(ice,white,.56+shock*.4),clamp(wind,0.,1.));
+		alpha = max(alpha,wind);
 	}
 	ALBEDO = c;
-	ALPHA = alpha * smoothstep(0.,.15,winding);
+	ALPHA = clamp(alpha,0.,1.)*smoothstep(0.,.18,winding)*(1.-smoothstep(.87,.99,length(p)));
 }

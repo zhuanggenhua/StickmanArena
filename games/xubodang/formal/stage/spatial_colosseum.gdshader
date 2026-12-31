@@ -2,8 +2,6 @@ shader_type spatial;
 render_mode unshaded, cull_disabled, fog_disabled;
 
 uniform int layer;
-uniform float focus;
-uniform bool aiming;
 varying vec3 face;
 varying vec3 pos;
 
@@ -29,6 +27,5 @@ void fragment() {
 	} else if (layer == 2) {
 		stone = vec3(1.,.72,.36) + vec3(.25,.18,.28)*(.85 + .13*sin(5.0*TIME+pos.x*15.));
 	}
-	ALBEDO = stone * (1.0-focus*.52);
-	if (aiming) ALBEDO *= vec3(.35,.34,.38);
+	ALBEDO = stone;
 }

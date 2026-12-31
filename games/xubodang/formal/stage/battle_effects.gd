@@ -1,13 +1,12 @@
 extends RefCounted
 ## Short-lived meshes. All transforms are in stage units, independent of HUD scale.
 const Actor := preload("cast.gd")
-const SPIN := preload("spiral.gdshader")
 const WARD := preload("ward.gdshader")
 const BLUE := Color("58dafc")
 const GOLD := Color("ffce79")
 const STAMP := 5./Actor.SIGNAL_RATE
 
-static func _surface(parent: Node3D, mesh: Mesh, shader: Shader, order: int) -> MeshInstance3D:
+static func _surface(parent: Node, mesh: Mesh, shader: Shader, order: int) -> MeshInstance3D:
 	var part := MeshInstance3D.new()
 	var mat := ShaderMaterial.new()
 	mat.shader = shader
@@ -60,34 +59,14 @@ static func signal_flag(flag: Actor, party: Array[Actor], camera: Camera3D) -> T
 	)
 	return tween
 
-static func vortex(lead: Actor, camera: Camera3D, duration: float) -> MeshInstance3D:
-	var mesh := QuadMesh.new()
-	mesh.size = Vector2.ONE*2.12*lead.scale.x
-	var ball := _surface(lead,mesh,SPIN,3)
-	lead.play(&"Attack")
-	lead.body.set_process(false)
-	var coil := func(t: float) -> void:
-		# The existing track has two retracted poses and a snap to extension.
-		# Hold the second while energy coils around the actual forearm.
-		lead.body.seek_frame(0 if t<.2 else 4)
-		var size := smoothstep(.0,.74,t)*(1.-.17*smoothstep(.76,1.,t))
-		ball.global_position = lead.palm(camera) - camera.global_basis.x*.066
-		ball.material_override.set_shader_parameter("winding",size)
-		ball.material_override.set_shader_parameter("elapsed",duration*t)
-		lead.set_impact_light(ball.global_position,BLUE,size)
-	await lead.create_tween().tween_method(coil,0.,1.,duration).finished
-	lead.body.seek_frame(int(lead.strike.pose))
-	ball.global_position = lead.palm(camera) + camera.global_basis.x*.074 - Vector3.UP*.066
-	ball.material_override.set_shader_parameter("winding",1.)
-	ball.material_override.set_shader_parameter("burst",0.)
-	return ball
+const STEP := preload("res://assets/presentation/impact_audio/step.wav")
+const IMPACT := preload("res://assets/presentation/impact_audio/punch.wav")
 
-static func release(ball: MeshInstance3D, lead: Actor, wind_time: float) -> void:
-	var fade := func(t: float) -> void:
-		ball.material_override.set_shader_parameter("burst",t)
-		ball.material_override.set_shader_parameter("elapsed",wind_time+t)
-		# Let the vortex keep spinning through the held contact.
-		lead.body.seek_frame(int(lead.strike.pose)+int(maxf(t-.065,0.)*60.))
-	await lead.create_tween().tween_method(fade,0.,.42,.42).finished
-	ball.hide()
-	ball.queue_free()
+static func _sound(actor: Actor, sample: AudioStream, pitch: float, volume: float) -> void:
+	var player := AudioStreamPlayer.new()
+	player.stream = sample
+	player.pitch_scale = pitch
+	player.volume_db = volume
+	actor.add_child(player)
+	player.finished.connect(player.queue_free)
+	player.play()

@@ -25,7 +25,10 @@ void vertex() {
 	projected = vec2(ground.x - dot(ray, right) * height, height);
 }
 
+uniform vec2 lift;
 float mask(vec2 position) {
+	float c = cos(lift.y), s = sin(lift.y);
+	position = mat2(vec2(c,s),vec2(-s,c))*(position-vec2(0.,.61+lift.x))+vec2(0.,.61);
 	vec2 uv = sole + position * uv_per_unit;
 	// Never bleed a neighbouring cel through the penumbra.
 	uv = clamp(uv, vec2(0.002), vec2(0.998));

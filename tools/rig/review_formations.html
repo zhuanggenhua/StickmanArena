@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>双方站位对照 · 遗忘之地与废墟图书馆</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--gold:#ebc27a;--mint:#82d9cb;--line:#33424b;--dim:#aab9c2}
+body{background:#0c1319;color:#f0f3f3;font:15px/1.5 system-ui,"Microsoft YaHei",sans-serif;margin:0}
+main{max-width:2640px;margin:auto;padding:clamp(12px,2vw,32px)}
+header,nav,.row,figcaption,footer{display:flex;align-items:center;gap:12px;flex-wrap:wrap;justify-content:space-between}
+header{border-bottom:1px solid var(--line);padding-bottom:14px}
+h1{margin:0;font:600 clamp(20px,2vw,32px)/1.35 "SimSun",serif;letter-spacing:.09em}
+a{color:var(--gold);text-underline-offset:4px;text-decoration:none}
+a:hover{text-decoration:underline}
+button,select{font:inherit;cursor:pointer;color:var(--dim);border:1px solid transparent;padding:7px 13px;background:none;border-radius:5px}
+button:hover,select:hover{background:#20313b;color:#fff}
+button:focus-visible,select:focus-visible,a:focus-visible{outline:2px solid var(--gold)}
+nav{margin:16px 0 20px}
+.group{display:flex;flex-wrap:wrap;gap:3px}
+#chapters button[aria-pressed=true]{color:#181712;background:var(--gold);font-weight:600}
+#phases{background:#151f27;padding:3px;border:1px solid var(--line);border-radius:7px}
+#amounts button[aria-pressed=true],#phases button[aria-pressed=true]{background:#23403f;color:#b6f2e6}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(6px,1vw,20px)}
+figure{margin:0;min-width:0}
+figcaption{font-weight:600;border-top:2px solid currentColor;padding:10px 0;color:var(--mint)}
+figure+figure figcaption{color:var(--gold)}
+strong{color:#f5f6f2;font-size:clamp(15px,1.25vw,21px)}
+.count{font-variant-numeric:tabular-nums}
+.shot{display:block;background:black;cursor:zoom-in;aspect-ratio:16/9}
+img{display:block;width:100%;height:100%;object-fit:contain}
+.row{margin-top:10px;color:var(--dim);font-size:14px}
+select{min-width:0;max-width:100%;border-color:var(--line);background:#161f26;padding:5px 9px;color:#f2f4f5}
+footer{border-top:1px solid var(--line);margin-top:20px;padding-top:14px;color:var(--dim);font-size:13px}
+#crew{align-items:center;margin:0 0 16px;gap:5px}
+#crew::before{content:"满场测试";color:var(--gold);padding-right:10px}
+#crew button{padding:5px 10px;background:#16212a}
+#crew button[aria-pressed=true]{background:var(--mint);color:#112026}
+#difference{color:var(--gold)}
+@media(max-width:780px){
+ body{font-size:13px}button{padding:6px 8px}nav{margin:10px 0 14px}
+ .row,figcaption{display:grid;gap:3px;font-size:12px}figcaption{padding:6px 0}
+ .row{overflow-wrap:anywhere}.row select{width:100%}footer{margin-top:12px}
+}
+</style>
+<main>
+<header><h1>双方站位对照</h1><a href="index.html">影分身同步回放 ↗</a></header>
+<nav><div class="group" id="chapters" role="group" aria-label="场景"></div>
+<div class="group" id="amounts" role="group" aria-label="分身人数"></div>
+<div class="group" id="phases" role="group" aria-label="战斗阶段"></div></nav>
+<div id="crew" class="group" role="group" aria-label="满场测试"></div>
+<div class="grid">
+<figure>
+<figcaption><strong>遗忘之地 · 实机</strong><span class="count" id="ours"></span></figcaption>
+<a class="shot" id="openLive" target="_blank" rel="noopener"><img id="live" alt=""></a>
+<div class="row"><span id="context"></span><span id="banner"></span></div>
+</figure>
+<figure>
+<figcaption><strong>废墟图书馆 · 参考</strong><span class="count" id="theirs"></span></figcaption>
+<a class="shot" id="openRef" target="_blank" rel="noopener"><img id="ref" alt=""></a>
+<div class="row"><select id="choice" aria-label="对照截图"></select><a id="source" target="_blank" rel="noreferrer"></a></div>
+</figure>
+</div>
+<footer><span id="difference" aria-live="polite"></span><span>点击画面看原图　·　← → 切场景　·　↑ ↓ 切阶段</span></footer>
+</main>
+<script>
+const {scenes,refs,crowds,full}=/*DATA*/
+const get=id=>document.getElementById(id)
+const stages=[['base','召唤前'],['party','分身就位'],['aim','选择目标']]
+const params=new URLSearchParams(location.search)
+let current=Math.max(0,scenes.findIndex(s=>String(s[0])===params.get('scene')))
+let phase=params.has('aim')?2:1, requested=Number(params.get('clones'))||2
+let example=full.findIndex(([key])=>key===params.get('case'))
+if(example>=0){current=0;phase=1;requested=36}
+const count=(a,b)=>'左 '+a+' 人　·　右 '+b+' 人'
+function buttons(id,items,select){
+ items.forEach(([,name],i)=>{
+  const b=document.createElement('button')
+  b.textContent=name
+  b.onclick=()=>{example=-1;select(i);render()}
+  get(id).append(b)
+ })
+}
+function mark(id,n){
+ Array.from(get(id).children).forEach((b,i)=>b.setAttribute('aria-pressed',String(n===i)))
+}
+function render(){
+ const [i,name,a,b,...picks]=scenes[current], [file,label]=stages[phase]
+ const key=get('choice').value||picks[phase], reference=refs[key]
+ const sizes=[2,...(crowds[i]||[])]
+ const copies=sizes.includes(requested)?requested:2
+ const left=a+(phase===0?0:copies)
+ const group=get('amounts')
+ if(group.dataset.scene!==String(i)){
+  group.dataset.scene=i
+  group.replaceChildren()
+  if(sizes.length>1)buttons('amounts',sizes.map(n=>[n,n+' 分身']),idx=>requested=sizes[idx])
+ }
+ mark('amounts',sizes.indexOf(copies))
+ mark('chapters',current)
+ mark('phases',example<0?phase:-1)
+ mark('crew',example)
+ get('ours').textContent=count(left,b)
+ get('theirs').textContent=count(reference.left,reference.right)
+ get('context').textContent=name+'　/　'+label
+ get('banner').textContent=([1,2,4].includes(i)?'含旗手　':'')+(phase?copies+' 名分身':'')
+ const sample=full[example]
+ const src=sample?sample[0]:file+i+(copies>2?'_'+copies:'')
+ get('live').src=get('openLive').href=src+'.png'
+ get('live').alt='遗忘之地 · '+name+' · '+(sample?sample[1]:label)
+ if(get('ref').dataset.key!==key){
+  get('ref').dataset.key=key
+  get('ref').src=reference.image
+  get('ref').alt='废墟图书馆 · '+reference.title
+  get('openRef').href=reference.url
+  get('source').href=reference.source
+  get('source').textContent=reference.credit+' ↗'
+ }
+ get('difference').textContent=phase&&copies>2?'左侧为大规模站位测试，右侧只对照分区和纵深。':left===reference.left&&b===reference.right?
+  '两边人数一致，可对照人物间距和前后错位。':
+  left===reference.right&&b===reference.left?'两侧人数相反，参考图保留原朝向。':
+  '双方人数分布不同，重点对照队形纵深和中间留白。'
+ if(sample){
+  const custom=src.startsWith('owners'), used=src==='owners13'?30:40
+  get('ours').textContent='我方 '+used+'/40　·　敌方 4/4'
+  get('context').textContent=custom?'自定义阵容　/　'+sample[1]:'十六强　/　'+sample[1]
+  get('banner').textContent=custom?'忍者 × 3、旗手、分身 × '+(used-4):'忍者、斯巴达、武道服、旗手、分身 × 36'
+  get('difference').textContent=sample[2]
+ }
+}
+buttons('crew',full,i=>{example=i;current=0;requested=36;phase=1})
+buttons('chapters',scenes,i=>current=i)
+buttons('phases',stages,i=>phase=i)
+get('choice').add(new Option('自动匹配参考',''))
+for(const [key,r] of Object.entries(refs)){
+ get('choice').add(new Option(r.title+' · '+r.left+' 对 '+r.right,key))
+}
+get('choice').onchange=render
+document.addEventListener('keydown',e=>{
+ if(e.target.tagName==='SELECT'||e.metaKey||e.ctrlKey||e.altKey)return
+ if(e.key==='ArrowRight')current=(current+1)%scenes.length
+ else if(e.key==='ArrowLeft')current=(current+scenes.length-1)%scenes.length
+ else if(e.key==='ArrowUp')phase=(phase+stages.length-1)%stages.length
+ else if(e.key==='ArrowDown')phase=(phase+1)%stages.length
+ else return
+ example=-1;e.preventDefault();render()
+})
+render()
+</script>
+</html>

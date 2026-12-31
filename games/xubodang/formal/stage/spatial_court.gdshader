@@ -1,8 +1,6 @@
 shader_type spatial;
 render_mode ambient_light_disabled, specular_disabled;
 uniform sampler2D tiles : source_color, filter_linear_mipmap_anisotropic, repeat_disable;
-uniform float focus;
-uniform bool aiming;
 uniform int act;
 uniform vec2 contacts[4];
 uniform int contact_count;
@@ -76,15 +74,13 @@ void fragment() {
 		stone += flash_color * flash * .34 * glow;
 	}
 	if (act!=0 && act!=4) {
-		EMISSION = stone * (1.-focus*.43)*(aiming ? .36 : 1.);
+		EMISSION = stone;
 		stone = vec3(0.);
 	}
-	ALBEDO = stone * (1.0-focus*0.43);
-	if (aiming) ALBEDO *= vec3(.54,.54,.58);
+	ALBEDO = stone;
 }
 
 void light() {
-	vec3 fill = vec3(.59,.68,.8);
-	if (!aiming) fill = mix(fill,vec3(.83,.89,.95),1.-focus);
+	vec3 fill = vec3(.83,.89,.95);
 	DIFFUSE_LIGHT += ALBEDO * mix(fill,vec3(1.09,1.05,1.),ATTENUATION);
 }

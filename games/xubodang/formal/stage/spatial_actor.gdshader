@@ -8,7 +8,6 @@ uniform vec3 sky : source_color = vec3(.75, .84, .92);
 uniform vec3 key : source_color = vec3(1., .94, .75);
 uniform vec2 ray = vec2(-.32, .61);
 uniform float aim_side;
-uniform bool aiming;
 uniform bool arena;
 uniform bool courtyard;
 uniform vec4 head_uv; // white disc centre and radius in the current frame
@@ -17,11 +16,15 @@ uniform vec3 impact_tint : source_color = vec3(1.);
 varying vec3 world;
 varying vec2 light_uv;
 varying float air;
+uniform vec2 lift;
 
 void vertex() {
 	// Sprite3D provides the current UVs, facing and opacity. Keep its fixed-Y
 	// rotation and actor scale when replacing the built-in sprite material.
 	vec3 right = normalize(vec3(INV_VIEW_MATRIX[0].x, 0., INV_VIEW_MATRIX[0].z));
+	vec2 delta = VERTEX.xy-vec2(0.,.61);
+	float c = cos(lift.y), s = sin(lift.y);
+	VERTEX.xy = mat2(vec2(c,-s),vec2(s,c))*delta+vec2(0.,.61+lift.x);
 	VERTEX = right * VERTEX.x + vec3(0., VERTEX.y, 0.);
 	world = (MODEL_MATRIX * vec4(VERTEX, 1.)).xyz;
 	light_uv = normalize(vec2(-dot(ray, right.xz), .55)) * uv_per_unit * frame.zw;
@@ -88,27 +91,29 @@ void fragment() {
 		vec3 ceramic = c * (.93 + .09 * crown) + key * (.24 + .09 * beam) * crown;
 		c = mix(c, ceramic, exposed);
 		c = mix(c, sky * vec3(.52,.69,.78), .21 * air);
-		if (!aiming) {
-			// Light reflected from the paving restores the costume colours.
-			// Preserve dark ink, the head rim and the tint of transparent clones.
-			float pigment = max(max(paint.r,paint.g),paint.b);
-			vec3 daylight = paint.rgb * (1. + .08 * (1. - exposed));
-			c = mix(c,daylight,.66*smoothstep(.08,.48,pigment));
-			c += paint.rgb * exposed * (.066 + .035*crown);
-		}
+		// Light reflected from the paving restores the costume colours.
+		// Preserve dark ink, the head rim and the tint of transparent clones.
+		float pigment = max(max(paint.r,paint.g),paint.b);
+		vec3 daylight = paint.rgb * (1. + .08 * (1. - exposed));
+		c = mix(c,daylight,.66*smoothstep(.08,.48,pigment));
+		c += paint.rgb * exposed * (.066 + .035*crown);
 	} else {
 		c += key * (rim * (.34 + .22 * beam) + soft * .09) * (.62 + .38 * high);
 	}
 	// The world-space contact illuminates both fighters even as they recoil.
 	float falloff = 1. - smoothstep(.035, .86, distance(world, impact.xyz));
 	c += impact_tint * impact.w * falloff * falloff * (.4 + .26 * (rim + bounce));
+	if(lift.x>.25){
+		float edge = 1.-min(coverage(UV,.018),coverage(UV,-.018));
+		c += vec3(.4,.71,.87)*edge*smoothstep(.25,.97,lift.x);
+	}
 	if(abs(aim_side)>.5){
 		float edge = 1.-min(coverage(UV,.024),coverage(UV,-.024));
 		c = mix(c*1.14,aura,edge*.69);
 	}
-	c *= (.63 + .37 * heel) * (aiming && abs(aim_side)<.5 ? .74 : 1.);
+	c *= .63 + .37 * heel;
 	ALBEDO = courtyard ? c*.48 : vec3(0.);
-	EMISSION = courtyard ? c*(aiming ? .61 : .68) + sky*.04 : c;
+	EMISSION = courtyard ? c*.68 + sky*.04 : c;
 	ALPHA = paint.a;
 }
 

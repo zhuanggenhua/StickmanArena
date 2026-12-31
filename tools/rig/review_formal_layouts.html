@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>十六强 · 影分身站位对照</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#10161e;color:#edf4f6;font:15px/1.55 "Microsoft YaHei",sans-serif}
+main{max-width:2608px;margin:auto;padding:20px 24px}
+header,nav,footer,figcaption{display:flex;gap:9px;align-items:baseline;flex-wrap:wrap}
+h1{font-size:23px;margin:0 12px 8px 0;letter-spacing:.04em}
+nav{margin:8px 0;align-items:center}
+span,footer,p{color:#a7bac8}
+nav span{min-width:4.6em}
+button{background:#1a2530;color:#e0eaf0;border:1px solid #324250;border-radius:5px;cursor:pointer;font:inherit;padding:4px 13px}
+button:hover{border-color:#90d2ce}
+button[aria-pressed=true]{color:#082322;background:#89dfcf;border-color:#89dfcf;font-weight:bold}
+section{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:18px 0 12px}
+figure,p{margin:0}
+figcaption{margin-bottom:7px;align-items:center}
+strong{font-size:18px;color:#8cdfd4}
+figure+figure strong,#note b{color:#ffcd81}
+img{display:block;width:100%;aspect-ratio:16/9}
+a{color:#b6dcec;text-underline-offset:3px}
+figure a{cursor:zoom-in}
+footer{margin-top:12px;padding-top:12px;border-top:1px solid #283745;gap:18px;font-size:14px}
+#note{color:#d5e1eb}
+@media(max-width:780px){main{padding:12px}section{grid-template-columns:1fr}nav{gap:5px}button{padding:4px 9px}}
+</style>
+<main>
+<header><h1>影分身站位对照</h1><span>十六强　/　忍者、斯巴达、武道服、旗手　对阵　4 名敌人</span></header>
+<nav id="sizes" aria-label="我方总人数"><span>我方人数</span></nav>
+<nav id="phases" aria-label="实机状态"><span>战斗状态</span></nav>
+<section>
+<figure><figcaption><strong>①　围绕本体聚团</strong><span id="left"></span></figcaption><a target="_blank"><img alt="聚团站位实机"></a></figure>
+<figure><figcaption><strong>②　固定格子</strong><span id="right"></span></figcaption><a target="_blank"><img alt="固定格站位实机"></a></figure>
+</section>
+<p id="note" aria-live="polite"></p>
+<footer><span>点击画面查看 1280 × 720 原图　·　← → 切人数　↑ ↓ 切状态</span><a href="cloud/menu.png" target="_blank">聚团演练设置</a><a href="grid/menu.png" target="_blank">固定格演练设置</a></footer>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const sizes = [6,9,10,12,16,25,40];
+const stages = {base:'召唤前',party:'召唤结果',ninja:'忍者选敌',spartan:'斯巴达选敌',martial:'武道服选敌'};
+const query = new URLSearchParams(location.search);
+let n = sizes.includes(+query.get('n')) ? +query.get('n') : 16;
+let step = Object.keys(stages).includes(query.get('step')) ? query.get('step') : 'party';
+function add(group,key,label,select){
+  const btn = document.createElement('button');
+  btn.textContent=label;
+  btn.value=key;
+  btn.onclick=()=>{select(key); render()};
+  $(group).append(btn);
+}
+sizes.forEach(k=>add('sizes',k,k===40?'请求 40 人':k+' 人',x=>n=x));
+Object.entries(stages).forEach(([k,v])=>add('phases',k,v,x=>step=x));
+function render(){
+  for(const btn of document.querySelectorAll('button')){
+    btn.setAttribute('aria-pressed',String(btn.value===String(n)||btn.value===step));
+  }
+  const board = n<=9?'3 × 3':n<=12?'4 × 3':n<=16?'4 × 4':'5 × 5';
+  const cap = n<=9?9:n<=12?12:n<=16?16:25;
+  const blocked = n===40 && step!=='base';
+  const total = step==='base' ? 4 : n;
+  $('left').textContent = total+' / 40 人　·　'+(total-4)+' 个分身';
+  $('right').textContent = board+'　·　'+(blocked?'4 / 25 人　·　召唤被拒绝':total+' / '+cap+' 人　·　'+(total-4)+' 个分身');
+  $('note').textContent = blocked
+    ? '右侧停在召唤被拒绝的时刻。需要 36 个空格，场上只剩 21 个，整批未召出，保留 5 气和影分身牌。切到 25 人可看满格。'
+    : '本次召唤 '+(n-4)+' 个分身。聚团为两名队友留出前景，固定格每人占一格，旗手也计入上限。';
+  const files=['cloud/'+step+n+'.png','grid/'+(blocked?'blocked':step)+n+'.png'];
+  document.querySelectorAll('figure a').forEach((a,i)=>{
+    a.href=files[i];
+    a.firstElementChild.src=files[i];
+  });
+  if(location.protocol!=='file:') history.replaceState(null,'','?n='+n+'&step='+step);
+}
+document.addEventListener('keydown',e=>{
+  if(e.altKey||e.ctrlKey||e.metaKey||!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.key)) return;
+  e.preventDefault();
+  const change=(arr,x,d)=>arr[(arr.indexOf(x)+d+arr.length)%arr.length];
+  if(e.key==='ArrowLeft'||e.key==='ArrowRight') n=change(sizes,n,e.key==='ArrowLeft'?-1:1);
+  else step=change(Object.keys(stages),step,e.key==='ArrowUp'?-1:1);
+  render();
+});
+render();
+</script>
+</html>

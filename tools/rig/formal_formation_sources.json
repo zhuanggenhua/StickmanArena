@@ -1,0 +1,82 @@
+{
+  "full": {
+    "title": "双方列阵",
+    "left": 5,
+    "right": 5,
+    "credit": "幸災楽禍 · note",
+    "source": "https://note.com/fresh_garlic3594/n/n075ccc066c3b",
+    "url": "https://assets.st-note.com/img/1740286399-8RMN02s9eyjSnlcwPrQkfpbu.jpg?fit=bounds&height=2000&quality=85&width=2000",
+    "file": "ruina-full.jpg",
+    "sha256": "cf511c1f96fbee95c668adad1184a3b2f0e25817f34a63ea0a03c80b3200af3a"
+  },
+  "trios": {
+    "title": "三人列阵",
+    "left": 3,
+    "right": 3,
+    "credit": "巴哈姆特 · 拼点判定",
+    "source": "https://forum.gamer.com.tw/C.php?bsn=38574&snA=70",
+    "url": "https://truth.bahamut.com.tw/s01/202506/forum/33679/5cf01b4a7aa30f6e69c722d0a0edebbe.JPG",
+    "file": "ruina-trios.jpg",
+    "sha256": "269be7453010f942a3b4f346fc017956be3f9e4a7da203f140ab323c88d7e920"
+  },
+  "multi": {
+    "title": "多人选敌",
+    "left": 3,
+    "right": 5,
+    "credit": "久良楠葉 · note",
+    "source": "https://note.com/crux8/n/n4f55a225737d",
+    "url": "https://assets.st-note.com/img/1731245336-UIsbzu0Q78EWPCkHOwLTSjGl.jpg",
+    "file": "ruina-multi.jpg",
+    "sha256": "584afe11d66770c148fac439d6626ee8fdcb7008484152894f2342c4a0a55e19"
+  },
+  "target": {
+    "title": "三人选敌",
+    "left": 3,
+    "right": 3,
+    "credit": "やりたいゲーム",
+    "source": "https://www.yaritai.games/entry/review/Library_of_Ruina_",
+    "url": "https://cdn-ak.f.st-hatena.com/images/fotolife/y/yaritai_games/20220707/20220707212845.jpg",
+    "file": "ruina-target.jpg",
+    "sha256": "397f81295ddae6cf2f5152598d9d68706747eb7d6905a943c0ed770f784dfcfc"
+  },
+  "lone": {
+    "title": "多人对单人",
+    "left": 3,
+    "right": 1,
+    "credit": "久良楠葉 · note",
+    "source": "https://note.com/crux8/n/nd2341d877c33",
+    "url": "https://assets.st-note.com/img/1767532185-XcBWaGly4JEKxAoF6VuC2i75.png",
+    "file": "ruina-lone.png",
+    "sha256": "9219430730467885aef9fa47c1182a0134a7c0198be45ab56b1c4eb6133e8f58"
+  },
+  "focus": {
+    "title": "集中选敌",
+    "left": 3,
+    "right": 1,
+    "credit": "久良楠葉 · note",
+    "source": "https://note.com/crux8/n/nd2341d877c33",
+    "url": "https://assets.st-note.com/img/1767532759-efETDR6mIUZ3BadyjXrwbAN7.png",
+    "file": "ruina-focus.png",
+    "sha256": "4b0bcfb2828eb9a052cd14a7cacad4e240dd10e812522a60dea87bb3eb41cbf2"
+  },
+  "duel": {
+    "title": "单人对峙",
+    "left": 1,
+    "right": 1,
+    "credit": "久良楠葉 · note",
+    "source": "https://note.com/crux8/n/nd2341d877c33",
+    "url": "https://assets.st-note.com/img/1767618422-EwZonszCtRPgY3dulKM8IVyL.png",
+    "file": "ruina-duel.png",
+    "sha256": "de934310240e7f7f52240669280944a19aaecc4e0735026533186a02ccbd9a03"
+  },
+  "aim": {
+    "title": "单人选敌",
+    "left": 1,
+    "right": 1,
+    "credit": "久良楠葉 · note",
+    "source": "https://note.com/crux8/n/nd2341d877c33",
+    "url": "https://assets.st-note.com/img/1767614349-vzxhOLrDeYd0P3miUG5kXWb8.png",
+    "file": "ruina-aim.png",
+    "sha256": "7e2484a3f555bdbbc3d3a98cdc1dbdd8bfbd078c9ec31838729a9cbe1a6135f2"
+  }
+}

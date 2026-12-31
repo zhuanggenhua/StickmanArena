@@ -3,6 +3,7 @@ extends "hand.gd"
 const Actor := preload("cast.gd")
 
 const PAUSE := preload("res://assets/court/forgotten/terrace/Pause.png")
+const AIM_LABEL := Vector2(640,518)
 
 func _assist(g: Game) -> void:
 	if not g.banner: return
@@ -39,17 +40,36 @@ func _header(g: Game) -> void:
 			_badge(640,518,"对手将造成 %d 点伤害 · 可用「%s」抵挡" % [Game.ENEMY_DAMAGE,g.cards()[3].title],PAPER)
 
 # Surface only decisions the selected card alone cannot explain.
+static func aim_follow_up(plan: Array[Dictionary], clone_count: int) -> String:
+	if plan.is_empty() or clone_count==0: return ""
+	var count := plan.size()-1
+	if count==0: return "首击击倒，无追击"
+	var note := "分身追击 %d 次"%count
+	if has_fallback(plan): note += "，缺气改直拳"
+	if count<clone_count: note += "，击倒即停"
+	return note
+
 func _aim_note(g: Game) -> void:
-	var note := ""
-	for event: Dictionary in stage.forecast:
-		if event.fallback: note = "分身气不足，改用直拳"
-	if stage.forecast.size()<g.clones.size()+1:
-		note = "目标倒下，后续追击停止"
-	elif note.is_empty() and stage.hover<stage.ENEMY_BASE:
+	var note := aim_follow_up(stage.forecast,g.clones.size())
+	if stage.hover<stage.ENEMY_BASE:
 		note = "点选敌人确认群攻" if stage.group_selected() else "点选目标确认"
-	if note: _badge(640,518,note,PAPER)
+	if note: _badge(862 if stage.formation.ranked else AIM_LABEL.x,47 if stage.formation.ranked else AIM_LABEL.y,note,PAPER)
+
+func _clone_energy(values: Array) -> String:
+	var counts := {}
+	for value: int in values: counts[value] = counts.get(value,0)+1
+	var parts: PackedStringArray = []
+	for value: int in counts: parts.append("%d气 × %d" % [value,counts[value]])
+	return "影分身 %d   ·   "%values.size()+"   ".join(parts)
 
 func _allies(g: Game, targets: Array[int]) -> void:
+	if stage.formation.ranked:
+		var energy: Array[int] = []
+		for member: Dictionary in g.members: energy.append_array(member.clones)
+		var used := g.field_limit-g.free_slots()
+		var occupancy := "我方 %d/%d"%[used,g.field_limit]
+		if energy.size()>0: occupancy += "   ·   "+_clone_energy(energy)
+		_badge(394,47,occupancy,ICE)
 	for i: int in g.members.size():
 		var member: Dictionary = g.members[i]
 		if member.hp<=0: continue
@@ -66,15 +86,16 @@ func _allies(g: Game, targets: Array[int]) -> void:
 			var outcome := "合计 −%d"%loss if loss else "全挡"
 			if loss==member.hp: outcome = "致命 −%d"%loss
 			_badge(p.x,minf(p.y+44,552.),outcome,RED if loss else ICE)
+		if stage.formation.ranked: continue
 		if not current or not stage.previewing_attack(): continue
 		for j: int in member.clones.size():
 			var echo: Actor = stage.shadows[i][j]
 			var left: int = member.clones[j]
 			var q: Vector2 = stage.screen(echo.position+Vector3.UP*1.73*echo.scale.y)
-			var fuel: String = "保留 %d"%left
+			var fuel: String = "保留 %d 气"%left if left else "不追击"
 			if stage.forecast.size()>j+1:
 				var copy: Dictionary = stage.forecast[j+1]
-				fuel = "普攻" if copy.fallback else "%d→%d 气" % [left,left-copy.cost]
+				fuel = "直拳" if copy.fallback else "%d→%d 气" % [left,left-copy.cost]
 			text(fuel,q.x,q.y-6,15,ICE if stage.forecast.size()>j+1 else DIM,true,3,true)
 
 # A single front arc under the soles. Empty, predicted and current sectors
@@ -91,6 +112,11 @@ func _health(p: Vector2, hp: int, total: int, tint: Color, predicted: int = -1, 
 	var enemy := tint==RED
 	var center := p.round()+Vector2(0,stage.shot*11.)
 	var scale_ui: float = (1.+.37*stage.shot)*(1.055 if marked else 1.)
+	# During a moving close-up the feet can leave the view. Keep the entire
+	# health badge with its owner instead of leaving a clipped number at the edge.
+	if stage.busy:
+		var extent := Vector2(53,21)*scale_ui
+		if not Rect2(Vector2.ZERO,stage.Layout.DESIGN).encloses(Rect2(center-extent,extent*2.)): return
 	draw_set_transform(center,0,Vector2.ONE*scale_ui)
 	var life := clampf(float(hp)/total,0,1)
 	var safe := clampf(float(predicted)/total,0,life) if predicted>=0 else life
@@ -201,13 +227,34 @@ func _path(a: Vector2, b: Vector2, hostile: bool) -> void:
 		upper.append(point+normal)
 		lower.insert(0,point-normal)
 		curve.append(point)
-	draw_polyline(curve,Color(ink,.12),10.,true)
-	draw_polyline(curve,Color(INK,.82),5.,true)
-	_cut_shape(upper+lower,ink)
-	draw_polyline(upper,PAPER,1.4,true)
 	var f := fposmod(stage.elapsed*.83,1.)*63.
 	var glint := curve[int(f)].lerp(curve[int(f)+1],f-floorf(f))
-	flare(glint,6,PAPER)
+	if stage.formation.ranked:
+		# Thread the arc behind heads. A single higher parabola cannot
+		# clear a whole rank directly behind the active fighter.
+		var faces := PackedVector2Array()
+		for group: Array in stage.shadows:
+			for unit: Actor in group:
+				if unit.visible:
+					faces.append(stage.screen(unit.position+Vector3.UP*1.23*unit.scale.y)+Vector2(5,0))
+		var rim := PackedColorArray()
+		var core := PackedColorArray()
+		for point: Vector2 in curve:
+			var nearest := 39.
+			for head: Vector2 in faces:
+				nearest = minf(nearest,point.distance_to(head))
+			var alpha := smoothstep(17.,36.,nearest)
+			rim.append(Color(INK,.82*alpha))
+			core.append(Color(ink,alpha))
+		draw_polyline_colors(curve,rim,5.5,true)
+		draw_polyline_colors(curve,core,3.,true)
+		if core[int(f)].a>.95: flare(glint,6,PAPER)
+	else:
+		draw_polyline(curve,Color(ink,.12),10.,true)
+		draw_polyline(curve,Color(INK,.82),5.,true)
+		_cut_shape(upper+lower,ink)
+		draw_polyline(upper,PAPER,1.4,true)
+		flare(glint,6,PAPER)
 	var v := (b-curve[61]).normalized()
 	var n := v.orthogonal()
 	_cut_shape(PackedVector2Array([b+v*2,b-v*24+n*7,b-v*17,b-v*24-n*7]),ink,PRINT,1.)
@@ -241,9 +288,12 @@ func _plan(g: Game) -> void:
 		var name_tag: String = Encounter.LABELS[stage.friends[i].outfit]
 		_badge(end.x,end.y+5,name_tag+(" −%d"%hit if hit else " 格挡"),RED if hit else ICE)
 
-func _badge(x: float, y: float, s: String, c: Color) -> void:
+func badge_bounds(x: float, y: float, s: String) -> Rect2:
 	var width: float = title_face.get_string_size(s,HORIZONTAL_ALIGNMENT_LEFT,-1,16).x+22
-	bevel(Rect2(x-width*.5,y-19,width,26),Color(INK,.96),Color(c,.68),6)
+	return Rect2(x-width*.5,y-19,width,26)
+
+func _badge(x: float, y: float, s: String, c: Color) -> void:
+	bevel(badge_bounds(x,y,s),Color(INK,.96),Color(c,.68),6)
 	text(s,x,y,16,c,true,0,true)
 
 # Carry the targeting line from the live fist/spear socket to each actual
@@ -277,13 +327,17 @@ func _cut(g: Game) -> void:
 	var offset: float = 32 if card else 0
 	wash(Rect2(0,0,1280,120),Color("08111fe6"),Color(INK,0))
 	wash(Rect2(0,542,1280,178),Color(INK,0),Color("08101ee8"))
+	if stage.shadow_action and not stage.shadow_action.entering:
+		text("影分身   ·   消散",640,54,25,IVORY,true,3)
+		return
 	if card:
 		var frame := Rect2(484,17,60,60)
 		bevel(frame.grow(3),INK,BRASS,5)
 		_illustration(stage.lead.outfit,stage.action_id,frame,Color.WHITE)
 	text(stage.title,640+offset,54,25,IVORY,true,3)
 	if stage.travel_phase>0.: _trace_targets(e)
-	if not e.victims.is_empty():
+	# In a lens close-up the rear foot projects over the foreground arm.
+	if not e.victims.is_empty() and stage.dolly>=.42:
 		for i: int in stage.foes.size():
 			var unit: Actor = stage.foes[i]
 			if unit.visible and (stage.shot<=.28 or unit==stage.lead or unit==stage.opponent):
@@ -292,10 +346,13 @@ func _cut(g: Game) -> void:
 			var unit: Actor = stage.friends[i]
 			if unit.visible and (stage.shot<=.28 or unit==stage.lead or unit==stage.opponent):
 				_health(stage.screen(unit.position),stage.lives[i],g.members[i].max_hp,ICE)
+	if stage.support.size()>2 and not e.enemy and stage.remaining[e.actor].size()>2:
+		text(_clone_energy(g.members[e.actor].clones),640,686,17,ICE,false,3)
 	for actor: Actor in stage.support:
+		if stage.support.size()>2 and actor not in stage.friends: continue
 		var spot: Vector2 = stage.screen(actor.position)
 		spot.y += 38.-6.*smoothstep(.1,.52,stage.step_time)
-		# Rear clones stand directly above the front rank in projection.
+		# Anchor each copy’s badge above its own silhouette.
 		if actor not in stage.friends: spot = _anchor(actor)
 		if not e.victims.is_empty(): spot.y += 22.
 		_badge(spot.x,spot.y,stage.support[actor],ICE)
@@ -303,7 +360,7 @@ func _cut(g: Game) -> void:
 		var list: PackedStringArray = []
 		for j: int in stage.remaining[e.actor].size():
 			list.append("影%d  %d气" % [j+1,stage.remaining[e.actor][j]])
-		text("     ·     ".join(list),640,686,17,ICE,false,3)
+		text(_clone_energy(stage.remaining[e.actor]) if list.size()>2 else "     ·     ".join(list),640,686,17,ICE,false,3)
 	if stage.hit<=0: return
 	for impact: Dictionary in stage.impacts:
 		var p: Vector2 = stage.screen(impact.at)
@@ -315,8 +372,13 @@ func _cut(g: Game) -> void:
 		for j: int in count:
 			var v: Vector2 = Vector2.RIGHT.rotated(j*2.4)*r
 			draw_line(p+v*(1-life)*89,p+v*(24+j%6*12+(1-life)*65),Color(color,life),3*life,true)
-		if 38*life*r >= 1.0: flare(p,38*life*r,IVORY)
+		# The contact spark belongs to the initial hit. The camera may
+		# pass the old hit point while the interrupted opponent recoils.
+		var glint := 38.*life*r*smoothstep(.62,.88,stage.dolly)
+		if glint >= 1.0: flare(p,glint,IVORY)
 		var label: Vector2 = p+Vector2((82+171*stage.shot)*impact.dir,-36.)
+		if stage.dolly<.65:
+			label = label.lerp(Vector2(1136,148),1.-smoothstep(.35,.65,stage.dolly))
 		if not e.enemy and e.victims.size()>1:
 			label = intent_anchor(stage.foes.find(impact.unit))
 		var value := "−%d"%impact.amount if impact.amount else "抵挡"
@@ -331,10 +393,9 @@ func _folio(r: Rect2) -> void:
 			flare(at-Vector2(11*side,11*top),6,GOLD)
 
 func _menu() -> void:
-	draw_rect(Rect2(0,0,1280,720),Color("060e1acc"))
-	_folio(Rect2(377,76,526,548))
+	_folio(Rect2(377,76,526,607))
 	text("英雄之旅",640,128,34,GOLD,true)
-	text("选择阵容与遭遇，将重新开始本场演练",640,156,15,DIM)
+	text("选择分身数量和石台站位，再点场景开局。角斗场沿用圆阵。",640,156,15,DIM)
 	text("×",866,122,28,GOLD)
 	for i: int in Encounter.SCENES.size():
 		var r: Rect2 = destination(i)
@@ -347,7 +408,21 @@ func _menu() -> void:
 		text(e.chapter,464,r.position.y+36,18,GOLD)
 		text(e.location,604,r.position.y+37,23,IVORY,true)
 		text(label,779,r.position.y+35,16,ICE)
-	text("返回当前战斗",640,598,18,GOLD,true)
+	text("分身数量",454,565,17,IVORY,true)
+	for i: int in stage.SIZES.size():
+		var option: int = stage.SIZE_BASE+i
+		var r := slot(option)
+		var current: bool = stage.SIZES[i]==stage.pending_count
+		bevel(r,ICE if current else PRINT,GOLD if stage.hover==option else LINE,6)
+		text(str(stage.SIZES[i]),r.get_center().x,565,18,INK if current else PAPER,true)
+	text("石台站位",454,608,17,IVORY,true)
+	for i: int in stage.Layout.MODES.size():
+		var id: int = stage.MODE_BASE+i
+		var r := slot(id)
+		var current: bool = stage.pending_mode==i
+		bevel(r,GOLD if current else PRINT,ICE if stage.hover==id else LINE,6)
+		text(stage.Layout.MODES[i],r.get_center().x,608,17,INK if current else PAPER,true)
+	text("返回当前战斗",640,656,18,GOLD,true)
 
 func _result(g: Game) -> void:
 	draw_rect(Rect2(0,80,1280,640),Color("070e1aab"))

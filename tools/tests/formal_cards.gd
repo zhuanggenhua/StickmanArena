@@ -1,6 +1,7 @@
 extends SceneTree
 const Game := preload("res://games/xubodang/formal/stage/rehearsal.gd")
-
+const Hand := preload("res://games/xubodang/formal/stage/hand.gd")
+const Playbill := preload("res://games/xubodang/formal/stage/playbill.gd")
 const Encounter := preload("res://games/xubodang/formal/stage/encounter.gd")
 
 func _test_route() -> bool:
@@ -51,7 +52,33 @@ func _test_forecast() -> bool:
 	assert(game.enemies==[1,2,0] and game.intents()==[0,0,-1] and game.clones==[1,4])
 	return true
 
+func _test_hand_forecast() -> bool:
+	var start: Game = Game.new()
+	start.play(7,0)
+	assert(Hand.follow_up_note(start,1) == "分身追击 1 次")
+	assert(Hand.follow_up_note(start,2) == "分身追击 2 次")
+	assert(start.enemies == [9] and start.energy == 3 and start.clones == [4,4])
+	var group: Game = Game.new([&"ninja"],[0,4,9])
+	group.play(7,0)
+	assert(Hand.follow_up_note(group,8) == "分身追击 0或2 次")
+	group.clones[1] = 0
+	assert(Hand.follow_up_note(group,8) == "追击 0或2 次，或含直拳")
+	group.enemies[1] = 0
+	assert(Hand.follow_up_note(group,8) == "追击 2 次，含直拳")
+	group.enemies[2] = 4
+	assert(Hand.follow_up_note(group,8) == "首击击倒，无追击")
+	var mixed: Game = Game.new([&"ninja"],[7,10])
+	mixed.play(7,0)
+	mixed.clones.fill(0)
+	assert(Hand.follow_up_note(mixed,1) == "追击 1～2 次，含直拳")
+	var short_chain := mixed.preview(1,0)
+	assert(Playbill.aim_follow_up(short_chain,2) == "分身追击 1 次，缺气改直拳，击倒即停")
+	assert(Playbill.aim_follow_up(mixed.preview(1,1),2) == "分身追击 2 次，缺气改直拳")
+	assert(mixed.play(1,0)==short_chain and mixed.enemies==[0,10])
+	return true
+
 func _initialize() -> void:
+	assert(_test_hand_forecast())
 	assert(_test_forecast())
 	var reserve: Array[AtlasTexture] = [
 		preload("res://assets/court/forgotten/cards/NinjaCharge.tres"),
@@ -67,7 +94,7 @@ func _initialize() -> void:
 		for id: int in 10:
 			var sample := Game.new([outfit],[20,20])
 			var card: Game.Card = sample.cards()[id]
-			var art := preload("res://games/xubodang/formal/stage/hand.gd").artwork(outfit,card.title)
+			var art := Hand.artwork(outfit,card.title)
 			var sheet: Texture2D = art[0]
 			var window: Rect2 = art[1]
 			assert(Rect2(Vector2.ZERO,sheet.get_size()).encloses(window))

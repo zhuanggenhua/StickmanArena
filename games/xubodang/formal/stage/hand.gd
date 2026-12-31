@@ -87,6 +87,10 @@ func slot(id: int) -> Rect2:
 		return _face(id).intersection(Rect2(0,0,1280,720))
 	if id >= 7 and id <= 9:
 		return Rect2(14,568+(id-7)*49,233,44)
+	if id>=stage.SIZE_BASE and id<stage.SIZE_BASE+stage.SIZES.size():
+		return Rect2(503+47*(id-stage.SIZE_BASE),541,43,35)
+	if id>=stage.MODE_BASE and id<stage.MODE_BASE+stage.Layout.MODES.size():
+		return Rect2(503+63*(id-stage.MODE_BASE),584,59,36)
 	match id:
 		13: return Rect2(529,487,222,44) if g.ended() else END_ACTION
 		14: return Rect2((stage.screen(stage.flag.position) if stage.flag else Vector2.ZERO)+Vector2(-66,3),Vector2(60,28))
@@ -113,6 +117,10 @@ func _on_face(id: int, pos: Vector2) -> bool:
 func at(pos: Vector2) -> int:
 	var g: Game = stage.game
 	if stage.menu:
+		for i: int in stage.Layout.MODES.size():
+			if slot(stage.MODE_BASE+i).has_point(pos): return stage.MODE_BASE+i
+		for i: int in stage.SIZES.size():
+			if slot(stage.SIZE_BASE+i).has_point(pos): return stage.SIZE_BASE+i
 		for i: int in Encounter.SCENES.size():
 			if destination(i).has_point(pos): return 20+i
 		return 16 if slot(16).has_point(pos) else -1
@@ -134,7 +142,7 @@ func at(pos: Vector2) -> int:
 	return -1
 
 func destination(i: int) -> Rect2:
-	return Rect2(407,172+Encounter.ORDER.find(i)*65,466,55)
+	return Rect2(407,170+Encounter.ORDER.find(i)*61,466,53)
 
 func reading_ace() -> bool:
 	return stage.selection<0 and stage.hover in [7,8,9]
@@ -175,6 +183,37 @@ func _price(p: Vector2, radius: float, cost: int, enabled: bool) -> void:
 	draw_arc(p,radius-3.,3.5,5.7,20,Color(hue,.45),1.,true)
 	_number(cost,p.x,p.y+radius*.48,roundi(radius*1.48),PAPER if enabled else DIM)
 
+static func has_fallback(plan: Array[Dictionary]) -> bool:
+	for hit: Dictionary in plan:
+		if hit.fallback: return true
+	return false
+
+# Target choice may skip an intermediate count or change which clones need a punch.
+static func follow_up_note(g: Game, id: int) -> String:
+	var counts: Array[int] = []
+	var any_fallback := false
+	var all_fallback := true
+	for target: int in g.enemies.size():
+		if g.enemies[target] <= 0: continue
+		var plan: Array[Dictionary] = g.preview(id,target)
+		if plan.is_empty(): continue
+		var count: int = plan.size()-1
+		if count not in counts: counts.append(count)
+		var fallback := has_fallback(plan)
+		any_fallback = any_fallback or fallback
+		all_fallback = all_fallback and fallback
+	if counts.is_empty(): return ""
+	counts.sort()
+	if counts[-1] == 0: return "首击击倒，无追击"
+	var options := PackedStringArray()
+	for count: int in counts: options.append(str(count))
+	var times := "或".join(options)
+	if counts.size()>1 and counts[-1]-counts[0]+1==counts.size():
+		times = "%d～%d"%[counts[0],counts[-1]]
+	if any_fallback:
+		return "追击 %s 次，含直拳"%times if all_fallback else "追击 %s 次，或含直拳"%times
+	return "分身追击 %s 次"%times
+
 # The main line describes one play. Conditional notes never replace the printed value.
 func _note(g: Game, id: int) -> String:
 	var data: Game.Card = g.cards()[id]
@@ -183,9 +222,7 @@ func _note(g: Game, id: int) -> String:
 		return "还差 %d 气"%(data.cost-g.energy) if data.cost>g.energy else "需要先召唤分身"
 	if data.summon: return "每个分身 %d 气"%Game.CLONE_ENERGY
 	if data.damage and not g.clones.is_empty():
-		for energy: int in g.clones:
-			if energy<data.cost: return "分身气不足时改用直拳"
-		return "分身最多追击 %d 次"%g.clones.size()
+		return follow_up_note(g,id)
 	if data.counter: return "本轮首次受击时反击"
 	if data.block: return "防护持续至本轮结束"
 	if data.restore and data.target=="自身":
@@ -208,11 +245,11 @@ func _spine(card: Game.Card, read: bool, can: bool, wide: float, bottom: float) 
 		text(card.title[i],x,y+i*step,n,PRINT,true,0,true)
 
 func _summary(data: Game.Card) -> String:
-	if data.damage and data.block: return "%d伤 %d防"%[data.damage,data.block]
+	if data.damage and data.block: return "单体%d伤 %d防"%[data.damage,data.block]
 	if data.counter: return "%d防 %d反"%[data.block,data.counter]
 	if data.damage: return ("全体各%d伤" if data.target=="全体" else "单体 %d伤")%data.damage
 	if data.block: return ("全队 %d防" if data.target=="全队" else "防护 %d")%data.block
-	return ("分身 %d气" if data.target=="分身" else "回复 %d气")%data.restore
+	return ("分身各+%d气" if data.target=="分身" else "回复 %d气")%data.restore
 
 func _effect_line(data: Game.Card, center: float, base: float) -> void:
 	var words := data.effect().trim_prefix("全队").trim_prefix("分身").replace("，","， ").split(" ",false)
@@ -287,7 +324,7 @@ func _card(g: Game, id: int) -> void:
 		var summary := _summary(data)
 		var cx := w*.5 if lit or id==g.hand.back() else 53.
 		text(summary,cx,seam+(24 if lit else 20),19 if lit else 15,PAPER if data.damage else ICE,lit,0,true)
-	if not read and (not can or (stage.selection>=0 and not lit)):
+	if not read and not can:
 		bevel(rect,Color(INK,.60 if not can else .42),Color.TRANSPARENT)
 	draw_set_transform(Vector2.ZERO)
 

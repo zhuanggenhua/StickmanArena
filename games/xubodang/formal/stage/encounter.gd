@@ -71,5 +71,5 @@ func onward(choice: int) -> RefCounted:
 	battle.banner = choice == 0 if sample_id == 1 else banner
 	return battle
 
-func start() -> Game:
-	return Game.new(party, enemies, banner, duel)
+func start(copies := Game.DEFAULT_COPIES, mode := Game.Layout.Mode.RANKS) -> Game:
+	return Game.new(party, enemies, banner, duel, copies, mode)

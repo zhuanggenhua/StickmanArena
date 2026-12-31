@@ -16,7 +16,12 @@ var closest: float = INF
 
 func _initialize() -> void:
 	_run.call_deferred()
-	create_timer(60.0).timeout.connect(func() -> void: quit(1))
+	# Each encounter plays one full solo cut plus return, summons and group attack.
+	var solo_seconds := (Actor.SOLO.data.phases.size()-1)/60.
+	var limit := (7.68+solo_seconds)*Stage.Encounter.ORDER.size() + solo_seconds + 1.
+	create_timer(limit).timeout.connect(func() -> void:
+		push_error("Ground test timed out at %s after %.2fs" % [stage.encounter.chapter,limit])
+		quit(1))
 
 func _surface(duel: bool) -> bool:
 	var stone: MeshInstance3D = stage.world.get_node("Arena/Court5")
@@ -89,6 +94,12 @@ func _formation(homes: Dictionary) -> bool:
 	for actor: Actor in homes:
 		assert(actor.visible and actor.global_position.is_equal_approx(homes[actor]))
 		assert(_grounded(actor.global_position))
+		var foot_screen := stage.screen(actor.position)
+		assert(foot_screen.x>710. if actor in stage.foes else foot_screen.x<570.,str(foot_screen))
+		for other: Actor in homes:
+			if actor==other: continue
+			var gap := (foot_screen-stage.screen(other.position)).abs()
+			assert(gap.x>=83. or gap.y>=124.,str([actor.outfit,other.outfit,foot_screen,gap]))
 		# Cel foot rows measured at alpha > 0.5. Rigs use their authored floor origin.
 		var sprite: Sprite3D = actor.stand.figure
 		if stage.encounter.in_shrine():
@@ -136,6 +147,9 @@ func _routes() -> bool:
 				if actor != unit and actor != target: others.append(actor.position)
 			var at: Vector3 = target.position + Vector3.RIGHT * unit.approach_reach() * (1 if enemy else -1)
 			assert(_route(unit.position, at, others) and _route(at, unit.position, others))
+			if unit.outfit==&"ninja":
+				var palm := target.position - Vector3.RIGHT*unit.spiral_reach(stage.shadows[0].is_empty())
+				assert(_route(unit.position,palm,others) and _route(palm,unit.position,others))
 	return true
 
 func _run() -> void:
@@ -147,11 +161,61 @@ func _run() -> void:
 	for index: int in Stage.Encounter.ORDER:
 		stage.deploy(Stage.Encounter.sample(index))
 		minimum = INF
+		assert(_surface(stage.encounter.duel))
+		stage.choose(1)
+		stage.choose(Stage.ENEMY_BASE + stage.foes.size() - 1)
+		var touched := false
+		var projected := false
+		var defender := stage.foes.back() as Actor
+		var home: Vector3 = stage.homes[defender]
+		while stage.busy:
+			assert(_grounded(stage.lead.position))
+			assert(_grounded(defender.position))
+			var orb := stage.lead.get_node_or_null("SpiralOrb") as MeshInstance3D
+			if orb:
+				# Headless rendering cannot read back shader uniforms. Use the
+				# actual displayed skeleton frame and the same baked phase curve.
+				var tick: float = Actor.SOLO.data.phases[stage.lead.body._frame]
+				if tick>=29. and tick<=32.:
+					assert(Rect2(130,130,1020,460).has_point(stage.screen(orb.global_position)))
+				if tick>=41. and tick<67.:
+					for point: Vector3 in [orb.global_position,defender.position+Vector3.UP,stage.lead.position+Vector3.UP]:
+						assert(Rect2(0,0,1280,720).has_point(stage.screen(point)))
+					projected = true
+			if not touched and not stage.impacts.is_empty():
+				var point: Vector3 = stage.impacts[0].at
+				assert(stage.opponent==stage.foes.back() and absf(point.x-stage.opponent.position.x)<.13)
+				touched = true
+			await process_frame
+		assert(touched and projected and stage.friends[0].position.is_equal_approx(stage.homes[stage.friends[0]]))
+		assert(defender.position.is_equal_approx(home) and stage.orbit.is_zero_approx())
+		stage.deploy(Stage.Encounter.sample(index))
 		var initial: Dictionary = stage.homes.duplicate()
-		assert(_surface(stage.encounter.duel) and _formation(initial) and _routes())
+		assert(_formation(initial) and _routes())
 		stage.choose(7)
-		while stage.busy: await process_frame
+		var appeared := {}
+		while stage.busy:
+			for echo: Actor in stage.shadows[0]:
+				if not echo.visible: continue
+				assert(_grounded(echo.position))
+				assert(echo.position==stage.homes[echo] and echo.cue!=&"Run")
+				appeared[echo] = true
+				for unit: Actor in stage.homes:
+					if unit!=echo and unit.visible:
+						assert(echo.position.distance_to(unit.position)>=MIN_SPACING-EPS)
+			await process_frame
+		assert(appeared.size()==2)
 		assert(stage.shadows[0].size() == 2 and is_instance_valid(stage.flag) == stage.game.banner)
+		var caster := stage.friends[0]
+		for j: int in 2:
+			var copy: Actor = stage.shadows[0][j]
+			assert(copy.outfit==caster.outfit and copy.scale==caster.scale)
+			assert(copy.stand.figure.modulate==caster.stand.figure.modulate)
+			assert(copy.stand.figure.material_override.shader==caster.stand.figure.material_override.shader)
+			var offset := stage.screen(copy.position)-stage.screen(caster.position)
+			assert(offset.length()>98. and offset.length()<220.,str(offset))
+			assert(absf(offset.y)<25. and (offset.x< -98. if j==0 else offset.x>98.),str(offset))
+			assert(copy.position.x<0. and not copy.stand.figure.flip_h)
 		var homes: Dictionary = stage.homes.duplicate()
 		assert(homes.size() == stage.friends.size() + stage.foes.size() + 2 + int(stage.game.banner))
 		for actor: Actor in initial: assert(homes[actor] == initial[actor])
@@ -173,5 +237,24 @@ func _run() -> void:
 			await process_frame
 		assert(moved.size() == 3 and _formation(homes))
 		print(stage.encounter.chapter, " ", stage.encounter.location, " actors=", homes.size(), " min clearance=", minimum)
+	await _lethal_solo()
 	print("GROUND_OK samples=", samples, " routes=", routes, " detours=", detours, " min spacing=", closest)
 	quit()
+
+func _lethal_solo() -> void:
+	stage.deploy(Stage.Encounter.sample(0))
+	stage.game.enemies[0] = 1
+	stage.health[0] = 1
+	var enemy := stage.foes[0]
+	var down := false
+	stage.choose(1)
+	stage.choose(Stage.ENEMY_BASE)
+	while stage.busy:
+		var orb := stage.lead.get_node_or_null("SpiralOrb") as MeshInstance3D
+		if orb and Actor.SOLO.data.phases[stage.lead.body._frame]>=132.: down = true
+		if down and enemy.visible:
+			assert(enemy.cue==&"Hurt")
+			assert(enemy.stand.figure.texture==Actor.RECOVERY and enemy.stand.figure.frame<=16)
+		await process_frame
+	assert(down and not enemy.visible and stage.health[0]==0)
+	print("LETHAL_SOLO_OK")

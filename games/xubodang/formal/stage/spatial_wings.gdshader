@@ -1,8 +1,6 @@
 shader_type spatial;
 render_mode unshaded, cull_disabled;
 uniform vec3 pigment : source_color;
-uniform float focus;
-uniform bool aiming;
 uniform int act;
 varying vec3 face;
 varying vec3 where;
@@ -23,6 +21,5 @@ void fragment() {
 	c = mix(c,vec3(.84,.71,.49),rim*.09);
 	c *= (.35+.65*smoothstep(-.5,.02,where.y)) * (1.-.55*smoothstep(4.45,7.,where.z));
 	c *= 1.-.30*smoothstep(4.3,4.95,abs(where.z));
-	ALBEDO = c * (1.-focus*.57);
-	if (aiming) ALBEDO *= vec3(.35,.34,.38);
+	ALBEDO = c;
 }

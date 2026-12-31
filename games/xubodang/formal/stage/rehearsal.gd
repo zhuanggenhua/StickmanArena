@@ -41,13 +41,19 @@ class Card:
 		if counter: return "%d 防护，反击 %d" % [block,counter]
 		return ("全队各获 %d 防护" if target=="全队" else "获得 %d 防护") % block
 
+const DEFAULT_COPIES := 2
+const Layout := preload("formation.gd")
+const MAX_COPIES := Layout.COURT_SEATS-1
+var field_limit: int
+var ninja_cards: Array
+
 static var DECKS: Dictionary = {
 	&"ninja":[
 		Card.new("直拳",1,"单体",2), Card.new("螺旋丸",3,"单体",5),
 		Card.new("手里剑",2,"全体",2), Card.new("格挡",1,"自身",0,{"block":3}),
 		Card.new("连击",2,"单体",3), Card.new("调息",1,"分身",0,{"restore":2}),
 		Card.new("反击",2,"自身",0,{"block":2,"counter":2}),
-		Card.new("影分身",2,"自身",0,{"summon":2}), Card.new("风暴",3,"全体",4),
+		Card.new("影分身",2,"自身",0,{"summon":DEFAULT_COPIES}), Card.new("风暴",3,"全体",4),
 		Card.new("替身术",2,"自身",0,{"immune":true})],
 	&"spartan":[
 		Card.new("矛刺",1,"单体",2), Card.new("盾击",2,"单体",2,{"block":2}),
@@ -98,7 +104,14 @@ var guard: int:
 	get: return members[active].guard
 
 func _init(team: Array[StringName] = [&"ninja"], foes: Array[int] = TRAINING_FOES,
-		with_banner: bool = false, duel: bool = false) -> void:
+		with_banner: bool = false, duel: bool = false, copies := DEFAULT_COPIES, mode := Layout.Mode.RANKS) -> void:
+	assert(copies>0)
+	field_limit = Layout.capacity(duel,mode)
+	ninja_cards = DECKS[&"ninja"].duplicate()
+	for i: int in ninja_cards.size():
+		var card: Card = ninja_cards[i]
+		if card.summon:
+			ninja_cards[i] = Card.new(card.title,card.cost,card.target,0,{"summon":copies})
 	assert(not team.is_empty() and not foes.is_empty())
 	banner = with_banner and not duel
 	for outfit: StringName in team:
@@ -116,7 +129,8 @@ func _init(team: Array[StringName] = [&"ninja"], foes: Array[int] = TRAINING_FOE
 	max_enemies = enemies.duplicate()
 
 func cards(who: int = -1) -> Array:
-	return DECKS[members[active if who < 0 else who].outfit]
+	var outfit: StringName = members[active if who < 0 else who].outfit
+	return ninja_cards if outfit==&"ninja" else DECKS[outfit]
 
 func _next_living(start: int) -> int:
 	for i: int in range(start, members.size()):
@@ -136,8 +150,14 @@ func next_actor() -> bool:
 	active = next
 	return true
 
+func free_slots() -> int:
+	var free := field_limit-members.size()-int(banner)
+	for member: Dictionary in members: free -= member.clones.size()
+	return free
+
 func legal(id: int) -> bool:
 	if enemies_turn or ended() or hp <= 0 or not (id in hand or id in aces): return false
+	if cards()[id].summon>free_slots(): return false
 	if cards()[id].target == "分身" and clones.is_empty(): return false
 	return energy >= cards()[id].cost
 
@@ -268,13 +288,16 @@ func enemy_phase() -> Array[Dictionary]:
 		events.append(hit)
 	return events
 
-func upkeep() -> void:
-	if not enemies_turn or ended(): return
+# Original (member, copy) indices, descending per member to preserve survivors.
+func upkeep() -> Array[Vector2i]:
+	var expired: Array[Vector2i] = []
+	if not enemies_turn or ended(): return expired
 	enemies_turn = false
 	round_number += 1
 	active = _next_living(0)
 	banner_cd = maxi(0, banner_cd-1)
-	for member: Dictionary in members:
+	for who: int in members.size():
+		var member: Dictionary = members[who]
 		member.guard = 0
 		member.counter = 0
 		if member.hp <= 0:
@@ -283,6 +306,9 @@ func upkeep() -> void:
 		member.energy = MAX_ENERGY
 		var shadows: Array[int] = member.clones
 		for i: int in range(shadows.size()-1, -1, -1):
-			if shadows[i] < 1: shadows.remove_at(i)
+			if shadows[i] < 1:
+				expired.append(Vector2i(who,i))
+				shadows.remove_at(i)
 			else: shadows[i] -= 1
 		while member.hand.size() < 4: member.hand.append(member.pile.pop_front())
+	return expired

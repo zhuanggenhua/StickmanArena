@@ -32,24 +32,27 @@ const SHEETS: Dictionary[StringName, Texture2D] = {
 const BANNER: Texture2D = preload("res://assets/court/forgotten/cast/Companion.png")
 const RALLY: Texture2D = preload("res://assets/court/forgotten/cast/Rally.png")
 const SIGNAL_RATE := 18.
+const TEAM := preload("res://assets/rigs/ninja_spiral_team.json")
+const SOLO := preload("res://assets/rigs/ninja_spiral_solo.json")
+const RECOVERY := preload("res://assets/court/forgotten/cast/Recovery.svg")
+const COMPRESSION := preload("res://assets/court/forgotten/cast/Compression.svg")
+static var _spiral_tracks: Dictionary
 # Original round-head centres in the local spaces of 05_03 bone 30 and
 # 28_02 bone 5, respectively. Their unscaled white discs have unit radius.
 const HEAD_05 := Vector2(.442, -.546)
 const HEAD_28 := Vector2(.33, -.64)
 static var _baked_heads: Dictionary = {}
-static var _echo_ink: ShaderMaterial
 var stand: WorldActor
 var body: DuelBody
 var outfit: StringName
 var cue: StringName
 var clock: float = 0.0
-var _alpha: float = 1.0
 var _shadow: MeshInstance3D
 var _shade: ShaderMaterial
 var _light: ShaderMaterial
 var _courtyard: bool = false
 
-func setup(role: StringName, world: SubViewport, is_clone: bool, sacred: bool) -> void:
+func setup(role: StringName, world: SubViewport, sacred: bool) -> void:
 	outfit = role
 	stand = STAND.instantiate()
 	add_child(stand)
@@ -57,19 +60,13 @@ func setup(role: StringName, world: SubViewport, is_clone: bool, sacred: bool) -
 	stand.figure.billboard = BaseMaterial3D.BILLBOARD_FIXED_Y
 	if outfit in [&"lost", &"banner"]:
 		stand.figure.pixel_size = UNIT / 0.94
-		if outfit == &"banner":
-			scale = Vector3.ONE * 0.8
+		scale = Vector3.ONE * (1.14 if outfit == &"banner" else 1.06)
 	else:
 		assert(ATTACKS.has(outfit))
 		_attach_rig(world)
-		if is_clone:
-			assert(outfit == &"ninja")
-			body.material = _clone_material()
-			_alpha = 0.83
-			scale = Vector3.ONE * 0.78
 	# Keep the figure, projected silhouette and contact reach in the same units.
-	if sacred and outfit != &"banner":
-		scale *= .99 if is_clone else (1. if outfit == &"lost" else 1.04)
+	if sacred:
+		scale *= 1.04
 	_prepare_materials()
 	play(&"Idle")
 	set_facing(outfit == &"lost")
@@ -82,10 +79,8 @@ func set_lighting(act: int, sunlight: Vector3) -> void:
 	if _courtyard:
 		# The displacement per unit of height comes from the actual world light.
 		ray = Vector2(sunlight.x,sunlight.z) / -sunlight.y
-	# The transparent spirit retains a cool fill even against the warm sand.
-	var spirit: bool = _alpha < 1.0
-	_light.set_shader_parameter(&"sky", SKY[act].lerp(Color("b1f2ff"), .68) if spirit else SKY[act])
-	_light.set_shader_parameter(&"key", KEY[act].lerp(Color("a6fbff"), .7) if spirit else KEY[act])
+	_light.set_shader_parameter(&"sky", SKY[act])
+	_light.set_shader_parameter(&"key", KEY[act])
 	_light.set_shader_parameter(&"arena", act == 3)
 	_light.set_shader_parameter(&"courtyard", _courtyard)
 	_shade.set_shader_parameter(&"courtyard", _courtyard)
@@ -99,8 +94,7 @@ func set_lighting(act: int, sunlight: Vector3) -> void:
 	elif _courtyard:
 		_atlas_light()
 
-func emphasize(value: float, aiming: bool) -> void:
-	_light.set_shader_parameter("aiming",aiming)
+func emphasize(value: float) -> void:
 	_light.set_shader_parameter("aim_side",value)
 
 func set_impact_light(at: Vector3, tint: Color, strength: float) -> void:
@@ -173,6 +167,11 @@ func _atlas_light() -> void:
 	# sheet. The atlas keeps playing its own cels, including recoil and run.
 	var figure: Sprite3D = stand.figure
 	var sheet: Texture2D = figure.texture
+	if sheet == RECOVERY or sheet == COMPRESSION:
+		var heads: Array = SOLO.data.heads if sheet == RECOVERY else SOLO.data.pressure_heads
+		var center: Array = heads[figure.frame]
+		_head_uv(Vector2(center[0],center[1]),37.,Vector2(480,480))
+		return
 	if not _baked_heads.has(sheet):
 		var banner := sheet == BANNER or sheet == RALLY
 		var rig: Dictionary = DuelBody.SPARTAN.data if banner else DuelBody.MARTIAL.data
@@ -212,23 +211,63 @@ func _attach_rig(world: SubViewport) -> void:
 	RenderingServer.viewport_set_parent_viewport(surface.get_viewport_rid(), world.get_viewport_rid())
 	stand.place(0, SPARTAN_SOLE * UNIT if outfit == &"spartan" else 0.0)
 
-static func _clone_material() -> ShaderMaterial:
-	# Re-ink the same ninja draw calls. Keep all alpha and bone attachments intact.
-	if _echo_ink == null:
-		_echo_ink = ShaderMaterial.new()
-		_echo_ink.shader = Shader.new()
-		_echo_ink.shader.code = """
-shader_type canvas_item;
-void fragment() {
-	float v = dot(COLOR.rgb, vec3(0.38, 0.49, 0.13));
-	vec3 ink = mix(vec3(0.016, 0.095, 0.18), vec3(0.10, 0.85, 0.93), sqrt(v));
-	COLOR.rgb = mix(ink, vec3(0.78, 1.0, 1.0), smoothstep(0.68, 0.99, v));
-}
-"""
-	return _echo_ink
-
 func approach_reach() -> float:
 	return (strike.reach * UNIT if body else .92) * scale.x
+
+func spiral_reach(solo: bool) -> float:
+	var source := SOLO if solo else TEAM
+	return float(source.data.reach)*UNIT*scale.x+.075
+
+func begin_spiral(source: JSON, assisting := false) -> void:
+	assert(outfit==&"ninja")
+	cue = &"Attack"
+	var key: Variant = &"assist" if assisting else source
+	if not _spiral_tracks.has(key):
+		var clip: Dictionary = (source.data.helper if assisting else source.data).duplicate()
+		clip.frames = Marshalls.base64_to_raw(clip.frames).to_float32_array()
+		_spiral_tracks[key] = clip
+	body.play_track(_spiral_tracks[key],1.,0.)
+	body.set_process(false)
+
+func launch_pose(height: float, roll: float) -> void:
+	# Rotate about the hips. Ground marker and health follow the footprint.
+	var lift := Vector2(height,roll)
+	_light.set_shader_parameter("lift",lift)
+	_shade.set_shader_parameter("lift",lift)
+
+func begin_launch() -> void:
+	assert(outfit==&"lost" and cue==&"Hurt")
+	compress(0)
+	launch_pose(.18,.49)
+
+# Run cels 3 and 9 have the supporting foot under the hip. Match the
+# planted foot at both ends of the stride, even on a shorter return.
+func return_step(progress: float) -> void:
+	var figure: Sprite3D = stand.figure
+	set_process(false)
+	var step := (3 + roundi(progress * 12.)) % 12
+	if figure.frame != step:
+		figure.frame = step
+		_pose_frame()
+
+func compress(frame: int) -> void:
+	_reaction(COMPRESSION,8,7,mini(frame,SOLO.data.pressure_heads.size()-1))
+
+func land(frame: int) -> void:
+	_reaction(RECOVERY,6,6,frame)
+
+func _reaction(sheet: Texture2D, cols: int, rows: int, frame: int) -> void:
+	var figure: Sprite3D = stand.figure
+	if figure.texture!=sheet:
+		set_process(false)
+		figure.frame = 0
+		figure.texture = sheet
+		figure.hframes = cols
+		figure.vframes = rows
+		_pose_texture()
+	elif figure.frame == frame: return
+	figure.frame = frame
+	_pose_frame()
 
 # Mirror spatial_actor's fixed-Y billboard. Sample this pose, including
 # the held wind-up, rather than borrowing the eventual contact position.
@@ -275,9 +314,12 @@ func set_facing(left: bool) -> void:
 	_light.set_shader_parameter(&"uv_per_unit", axis / (pixels * figure.pixel_size))
 
 func set_opacity(value: float) -> void:
-	stand.figure.modulate.a = _alpha * value
+	# A fully faded sprite still draws its full billboard (and can keep a
+	# rig viewport rendering). Keep the actor active for rules and routes.
+	stand.figure.visible = value>0.
+	stand.figure.modulate.a = value
 	_shadow.visible = value > 0.02
-	_shade.set_shader_parameter(&"opacity", _alpha * value)
+	_shade.set_shader_parameter(&"opacity", value)
 
 func play(action: StringName) -> void:
 	cue = action

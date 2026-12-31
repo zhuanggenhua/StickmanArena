@@ -17,6 +17,15 @@ static func offset(unit: int, count: int, facing: float) -> Vector2:
 static var _gatherings: Dictionary = {}
 
 
+# The candidate source can be a free gathering or a bounded arena with
+# teammates already deployed. In both cases reserve each ground point once.
+static func reserve(points: PackedVector2Array, point: Vector2, spacing := .94) -> bool:
+	for other: Vector2 in points:
+		if point.distance_to(other)<spacing: return false
+	points.append(point)
+	return true
+
+
 static func _gathering(count: int) -> PackedVector2Array:
 	if _gatherings.has(count):
 		return _gatherings[count]
@@ -31,13 +40,7 @@ static func _gathering(count: int) -> PackedVector2Array:
 			(k - .5) * size * 1.55)
 		if point.length() < .95:
 			continue
-		var clear: bool = true
-		for other: Vector2 in points:
-			if point.distance_to(other) < .94:
-				clear = false
-				break
-		if clear:
-			points.append(point)
+		if reserve(points,point):
 			if points.size() == count:
 				_gatherings[count] = points
 				return points

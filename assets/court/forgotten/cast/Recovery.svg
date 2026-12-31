@@ -1,0 +1,182 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="2880" height="2880" fill="none" stroke="#08090c" stroke-width="9" stroke-linecap="round" stroke-linejoin="round">
+<g transform="translate(0 0)">
+<polyline points="282.0,250.0 235.0,239.0 204.0,249.0 232.0,263.0 243.0,317.0"/>
+<polyline points="176.0,188.0 167.0,222.0 143.0,251.0 166.0,287.0 195.0,268.0"/>
+<polyline points="204.0,249.0 143.0,251.0 99.0,254.0"/>
+<circle cx="99.0" cy="254.0" r="34" stroke-width="6" fill="white"/></g>
+<g transform="translate(480 0)">
+<polyline points="282.4,251.3 235.6,240.3 203.9,250.2 232.9,263.8 244.8,316.8"/>
+<polyline points="178.0,189.8 167.4,222.6 142.9,251.9 165.6,287.8 194.9,270.1"/>
+<polyline points="203.9,250.2 142.9,251.9 98.9,254.7"/>
+<circle cx="98.9" cy="254.7" r="34" stroke-width="6" fill="white"/></g>
+<g transform="translate(960 0)">
+<polyline points="283.4,254.6 237.1,243.6 203.7,253.3 235.0,266.0 249.2,316.2"/>
+<polyline points="183.2,194.7 168.5,224.2 142.8,254.1 164.4,289.8 194.7,275.6"/>
+<polyline points="203.7,253.3 142.8,254.1 98.7,256.4"/>
+<circle cx="98.7" cy="256.4" r="34" stroke-width="6" fill="white"/></g>
+<g transform="translate(1440 0)">
+<polyline points="284.8,259.4 239.1,248.4 203.5,257.6 237.9,269.0 255.2,315.5"/>
+<polyline points="190.0,201.5 169.9,226.5 142.6,257.4 163.0,292.6 194.5,283.0"/>
+<polyline points="203.5,257.6 142.6,257.4 98.5,258.9"/>
+<circle cx="98.5" cy="258.9" r="34" stroke-width="6" fill="white"/></g>
+<g transform="translate(1920 0)">
+<polyline points="286.1,264.8 241.2,253.8 203.3,262.6 240.7,272.5 261.7,314.8"/>
+<polyline points="197.0,209.3 171.3,229.1 142.4,261.1 161.6,295.9 194.3,290.8"/>
+<polyline points="203.3,262.6 142.4,261.1 98.3,261.7"/>
+<circle cx="98.3" cy="261.7" r="34" stroke-width="6" fill="white"/></g>
+<g transform="translate(2400 0)">
+<polyline points="287.3,270.3 243.0,259.3 203.1,267.6 243.0,276.0 267.3,314.2"/>
+<polyline points="202.9,217.2 172.4,231.7 142.2,264.8 160.4,299.2 194.1,297.6"/>
+<polyline points="203.1,267.6 142.2,264.8 98.1,264.5"/>
+<circle cx="98.1" cy="264.5" r="34" stroke-width="6" fill="white"/></g>
+<g transform="translate(0 480)">
+<polyline points="288.0,275.0 244.0,264.0 203.0,272.0 244.0,279.0 271.0,314.0"/>
+<polyline points="206.0,224.0 173.0,234.0 142.0,268.0 160.0,302.0 194.0,302.0"/>
+<polyline points="203.0,272.0 142.0,268.0 98.0,267.0"/>
+<circle cx="98.0" cy="267.0" r="34" stroke-width="6" fill="white"/></g>
+<g transform="translate(480 480)">
+<polyline points="288.6,284.9 244.9,272.4 203.2,281.3 244.3,285.5 275.2,314.6"/>
+<polyline points="208.4,236.1 173.3,242.9 141.7,275.4 161.8,306.5 196.5,306.8"/>
+<polyline points="203.2,281.3 141.7,275.4 98.1,271.8"/>
+<circle cx="98.1" cy="271.8" r="34" stroke-width="6" fill="white"/></g>
+<g transform="translate(960 480)">
+<polyline points="289.2,298.6 245.9,282.6 203.5,294.4 244.6,294.5 279.8,316.0"/>
+<polyline points="211.0,251.0 173.6,258.5 141.4,286.1 165.9,311.4 202.0,312.0"/>
+<polyline points="203.5,294.4 141.4,286.1 98.4,278.1"/>
+<circle cx="98.4" cy="278.1" r="34" stroke-width="6" fill="white"/></g>
+<g transform="translate(1440 480)">
+<polyline points="289.8,310.8 246.7,291.3 203.8,306.0 244.9,302.5 283.5,317.4"/>
+<polyline points="213.1,263.7 173.9,273.4 141.1,295.8 170.0,315.4 207.5,316.2"/>
+<polyline points="203.8,306.0 141.1,295.8 98.7,283.6"/>
+<circle cx="98.7" cy="283.6" r="34" stroke-width="6" fill="white"/></g>
+<g transform="translate(1920 480)">
+<polyline points="290.0,316.0 247.0,295.0 204.0,311.0 245.0,306.0 285.0,318.0"/>
+<polyline points="214.0,269.0 174.0,280.0 141.0,300.0 172.0,317.0 210.0,318.0"/>
+<polyline points="204.0,311.0 141.0,300.0 99.0,286.0"/>
+<circle cx="99.0" cy="286.0" r="34" stroke-width="6" fill="white"/></g>
+<g transform="translate(2400 480)">
+<polyline points="289.3,315.2 245.9,292.6 204.0,311.0 245.0,305.4 285.0,318.0"/>
+<polyline points="212.4,266.7 173.5,278.2 141.2,299.2 172.3,317.0 210.0,318.0"/>
+<polyline points="204.0,311.0 141.2,299.2 99.7,284.2"/>
+<circle cx="99.7" cy="284.2" r="34" stroke-width="6" fill="white"/></g>
+<g transform="translate(0 960)">
+<polyline points="287.6,313.8 243.6,288.0 204.0,311.0 245.0,304.2 285.0,318.0"/>
+<polyline points="209.6,262.3 172.5,274.8 141.6,297.8 172.7,317.0 210.0,318.0"/>
+<polyline points="204.0,311.0 141.6,297.8 100.6,280.8"/>
+<circle cx="100.6" cy="280.8" r="34" stroke-width="6" fill="white"/></g>
+<g transform="translate(480 960)">
+<polyline points="286.0,313.0 242.0,285.0 204.0,311.0 245.0,303.0 285.0,318.0"/>
+<polyline points="208.0,260.0 172.0,273.0 142.0,297.0 173.0,317.0 210.0,318.0"/>
+<polyline points="204.0,311.0 142.0,297.0 101.0,279.0"/>
+<circle cx="101.0" cy="279.0" r="34" stroke-width="6" fill="white"/></g>
+<g transform="translate(960 960)">
+<polyline points="283.6,314.3 241.3,284.0 204.3,311.0 244.7,301.6 284.6,318.0"/>
+<polyline points="209.1,261.0 172.7,274.3 142.3,297.5 173.7,317.0 210.3,318.0"/>
+<polyline points="204.3,311.0 142.3,297.5 101.0,280.6"/>
+<circle cx="101.0" cy="280.6" r="34" stroke-width="6" fill="white"/></g>
+<g transform="translate(1440 960)">
+<polyline points="279.8,316.7 240.5,283.0 204.7,311.0 244.3,299.8 283.8,318.0"/>
+<polyline points="211.6,263.0 174.4,276.7 142.7,298.5 174.6,317.0 210.7,318.0"/>
+<polyline points="204.7,311.0 142.7,298.5 101.0,283.4"/>
+<circle cx="101.0" cy="283.4" r="34" stroke-width="6" fill="white"/></g>
+<g transform="translate(1920 960)">
+<polyline points="276.0,318.0 240.0,282.0 205.0,311.0 244.0,298.0 283.0,318.0"/>
+<polyline points="214.0,264.0 176.0,278.0 143.0,299.0 175.0,317.0 211.0,318.0"/>
+<polyline points="205.0,311.0 143.0,299.0 101.0,285.0"/>
+<circle cx="101.0" cy="285.0" r="34" stroke-width="6" fill="white"/></g>
+<g transform="translate(2400 960)">
+<polyline points="273.5,318.0 239.8,280.7 205.0,310.9 244.3,296.2 282.3,318.0"/>
+<polyline points="215.9,262.8 178.1,275.7 144.5,296.6 167.7,313.9 194.1,318.0"/>
+<polyline points="205.0,310.9 144.5,296.6 104.1,280.6"/>
+<circle cx="104.1" cy="280.6" r="34" stroke-width="6" fill="white"/></g>
+<g transform="translate(0 1440)">
+<polyline points="271.0,318.0 239.5,278.6 205.0,310.6 245.0,293.6 281.2,318.0"/>
+<polyline points="218.5,259.8 181.8,270.1 147.6,290.8 151.5,306.5 157.0,318.0"/>
+<polyline points="205.0,310.6 147.6,290.8 111.5,270.0"/>
+<circle cx="111.5" cy="270.0" r="34" stroke-width="6" fill="white"/></g>
+<g transform="translate(480 1440)">
+<polyline points="268.5,318.0 239.2,276.5 205.0,310.3 245.7,290.7 280.1,318.0"/>
+<polyline points="221.3,256.1 186.0,263.2 151.5,283.5 135.3,297.9 119.9,318.0"/>
+<polyline points="205.0,310.3 151.5,283.5 120.7,256.9"/>
+<circle cx="120.7" cy="256.9" r="34" stroke-width="6" fill="white"/></g>
+<g transform="translate(960 1440)">
+<polyline points="266.0,318.0 239.0,275.0 205.0,310.0 246.0,288.0 279.0,318.0"/>
+<polyline points="224.0,253.0 190.0,257.0 155.0,277.0 128.0,291.0 103.0,318.0"/>
+<polyline points="205.0,310.0 155.0,277.0 129.0,245.0"/>
+<circle cx="129.0" cy="245.0" r="34" stroke-width="6" fill="white"/></g>
+<g transform="translate(1440 1440)">
+<polyline points="262.8,318.0 238.6,273.8 204.7,309.3 244.1,283.8 268.1,318.0"/>
+<polyline points="228.6,250.0 195.1,250.0 160.2,269.7 129.4,285.2 105.9,318.0"/>
+<polyline points="204.7,309.3 160.2,269.7 139.8,233.2"/>
+<circle cx="139.8" cy="233.2" r="34" stroke-width="6" fill="white"/></g>
+<g transform="translate(1920 1440)">
+<polyline points="259.0,318.0 238.1,272.5 203.9,308.0 239.6,277.8 244.8,318.0"/>
+<polyline points="235.8,246.8 202.0,241.4 168.2,260.6 132.9,279.0 112.8,318.0"/>
+<polyline points="203.9,308.0 168.2,260.6 155.2,220.0"/>
+<circle cx="155.2" cy="220.0" r="34" stroke-width="6" fill="white"/></g>
+<g transform="translate(2400 1440)">
+<polyline points="255.4,318.0 237.5,271.4 202.9,306.4 234.0,271.8 220.0,318.0"/>
+<polyline points="243.0,244.1 208.9,234.1 176.7,252.5 137.1,273.8 121.0,318.0"/>
+<polyline points="202.9,306.4 176.7,252.5 171.4,209.1"/>
+<circle cx="171.4" cy="209.1" r="34" stroke-width="6" fill="white"/></g>
+<g transform="translate(0 1920)">
+<polyline points="253.0,318.0 237.0,271.0 202.0,305.0 229.0,268.0 205.0,318.0"/>
+<polyline points="248.0,243.0 214.0,231.0 183.0,248.0 141.0,271.0 128.0,318.0"/>
+<polyline points="202.0,305.0 183.0,248.0 184.0,204.0"/>
+<circle cx="184.0" cy="204.0" r="34" stroke-width="6" fill="white"/></g>
+<g transform="translate(480 1920)">
+<polyline points="251.0,318.0 233.4,271.3 195.4,302.4 222.4,264.7 196.3,318.0"/>
+<polyline points="252.9,251.3 219.7,238.0 190.3,245.7 150.2,269.7 136.7,318.0"/>
+<polyline points="195.4,302.4 190.3,245.7 199.5,202.7"/>
+<circle cx="199.5" cy="202.7" r="34" stroke-width="6" fill="white"/></g>
+<g transform="translate(960 1920)">
+<polyline points="249.0,318.0 227.4,271.7 184.1,298.7 214.7,261.5 187.7,318.0"/>
+<polyline points="257.8,266.7 225.4,251.0 197.7,243.3 162.7,268.3 145.3,318.0"/>
+<polyline points="184.1,298.7 197.7,243.3 215.0,201.3"/>
+<circle cx="215.0" cy="201.3" r="34" stroke-width="6" fill="white"/></g>
+<g transform="translate(1440 1920)">
+<polyline points="247.0,318.0 224.0,272.0 178.0,295.0 207.0,260.0 179.0,318.0"/>
+<polyline points="260.0,275.0 228.0,258.0 201.0,241.0 169.0,267.0 150.0,318.0"/>
+<polyline points="178.0,295.0 201.0,241.0 222.0,200.0"/>
+<circle cx="222.0" cy="200.0" r="34" stroke-width="6" fill="white"/></g>
+<g transform="translate(1920 1920)">
+<polyline points="244.8,318.0 223.7,272.0 177.6,288.5 193.6,263.9 167.6,318.0"/>
+<polyline points="256.6,272.8 227.1,254.9 200.4,235.1 168.4,260.8 151.3,308.0"/>
+<polyline points="177.6,288.5 200.4,235.1 220.5,194.8"/>
+<circle cx="220.5" cy="194.8" r="34" stroke-width="6" fill="white"/></g>
+<g transform="translate(2400 1920)">
+<polyline points="242.4,318.0 223.3,272.0 177.2,278.7 176.5,271.4 155.6,318.0"/>
+<polyline points="249.9,267.9 225.0,247.9 199.2,225.1 167.2,249.5 152.7,288.2"/>
+<polyline points="177.2,278.7 199.2,225.1 217.3,184.9"/>
+<circle cx="217.3" cy="184.9" r="34" stroke-width="6" fill="white"/></g>
+<g transform="translate(0 2400)">
+<polyline points="240.0,318.0 223.0,272.0 177.0,270.0 168.0,276.0 150.0,318.0"/>
+<polyline points="245.0,263.0 223.0,241.0 198.0,215.0 166.0,240.0 154.0,274.0"/>
+<polyline points="177.0,270.0 198.0,215.0 214.0,175.0"/>
+<circle cx="214.0" cy="175.0" r="34" stroke-width="6" fill="white"/></g>
+<g transform="translate(480 2400)">
+<polyline points="235.0,318.0 221.3,273.0 179.6,262.2 172.2,277.2 150.4,317.4"/>
+<polyline points="242.2,254.3 220.3,232.4 196.4,204.9 164.1,232.9 156.3,266.6"/>
+<polyline points="179.6,262.2 196.4,204.9 209.3,164.7"/>
+<circle cx="209.3" cy="164.7" r="34" stroke-width="6" fill="white"/></g>
+<g transform="translate(960 2400)">
+<polyline points="227.6,318.0 218.3,275.0 184.6,254.4 180.1,278.4 151.2,316.2"/>
+<polyline points="239.4,242.3 217.0,222.3 194.4,194.7 161.5,225.7 159.2,259.3"/>
+<polyline points="184.6,254.4 194.4,194.7 202.7,153.9"/>
+<circle cx="202.7" cy="153.9" r="34" stroke-width="6" fill="white"/></g>
+<g transform="translate(1440 2400)">
+<polyline points="222.0,318.0 216.0,276.0 188.0,250.0 185.0,279.0 152.0,315.0"/>
+<polyline points="238.0,236.0 215.0,217.0 193.0,189.0 160.0,221.0 161.0,255.0"/>
+<polyline points="188.0,250.0 193.0,189.0 198.0,148.0"/>
+<circle cx="198.0" cy="148.0" r="34" stroke-width="6" fill="white"/></g>
+<g transform="translate(1920 2400)">
+<polyline points="215.8,318.0 213.5,275.5 190.5,246.9 186.9,278.0 153.8,312.6"/>
+<polyline points="237.4,235.4 213.8,215.8 191.8,185.2 159.4,216.0 162.2,251.9"/>
+<polyline points="190.5,246.9 191.8,185.2 193.0,144.9"/>
+<circle cx="193.0" cy="144.9" r="34" stroke-width="6" fill="white"/></g>
+<g transform="translate(2400 2400)">
+<polyline points="212.0,318.0 212.0,275.0 192.0,245.0 188.0,277.0 155.0,311.0"/>
+<polyline points="237.0,235.0 213.0,215.0 191.0,183.0 159.0,213.0 163.0,250.0"/>
+<polyline points="192.0,245.0 191.0,183.0 190.0,143.0"/>
+<circle cx="190.0" cy="143.0" r="34" stroke-width="6" fill="white"/></g>
+</svg>

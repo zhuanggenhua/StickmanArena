@@ -1,4 +1,394 @@
 {
+  "formal.ninja.7": {
+    "query": "火影忍者手游 影分身之术 召唤两个分身 消失 白烟 鸣人 忍在江湖 / Naruto shadow clone jutsu gameplay smoke",
+    "motion": {
+      "required": [
+        "起势",
+        "屈膝结印",
+        "分身落脚",
+        "本体起身",
+        "双人现身",
+        "紧邻本体",
+        "两侧收手",
+        "收势",
+        "站稳",
+        "离场",
+        "空位"
+      ],
+      "segments": [
+        {
+          "source": "https://game.xiaomi.com/viewpoint/1214995289_1652104532984_16",
+          "gif": "tools/rig/references/.formal-clone/scroll.gif",
+          "url": "https://pic.kts.g.mi.com/7606d48459c4b87a1f0687373e6438984267747342615321834.gif",
+          "sha256": "7c49497a936adbf238fde77f9c526c71e21f5f7b8ef80e4208115abb5fc39597",
+          "span": [
+            0,
+            84,
+            85
+          ],
+          "required": [
+            "起势",
+            "屈膝结印",
+            "分身落脚",
+            "本体起身"
+          ],
+          "observed": {
+            "起势": 1,
+            "屈膝结印": 3,
+            "分身落脚": 7,
+            "本体起身": 11
+          },
+          "review": "秘卷实机 F1–4 屈膝合手，F5–10 身旁白烟中先看见脚和肩，F11 抬身。只取结印重心与站定，不带入攻击。"
+        },
+        {
+          "source": "https://news.17173.com/z/hyrz/zt/rzjh/01.shtml",
+          "gif": "tools/rig/references/.formal-clone/trio.gif",
+          "url": "https://i.17173cdn.com/2fhnvk/YWxqaGBf/cms3/ccszGQbkABlqwnh.gif",
+          "sha256": "b6fd81223b877b90a840a0fdc139bb64b40686635c525f0dc5eaeded650cda41",
+          "span": [
+            0,
+            79,
+            80
+          ],
+          "required": [
+            "双人现身",
+            "紧邻本体",
+            "两侧收手"
+          ],
+          "observed": {
+            "双人现身": 10,
+            "紧邻本体": 19,
+            "两侧收手": 24
+          },
+          "review": "疾风传鸣人奥义 F6–12 有字遮挡，F19–24 两名同装分身在身旁，前后错开，屈膝靠近。只取队形和同体型，项目接常驻待机。"
+        },
+        {
+          "source": "https://game.xiaomi.com/viewpoint/1214995289_1652104532984_16",
+          "gif": "tools/rig/references/.formal-clone/scroll.gif",
+          "url": "https://pic.kts.g.mi.com/7606d48459c4b87a1f0687373e6438984267747342615321834.gif",
+          "sha256": "7c49497a936adbf238fde77f9c526c71e21f5f7b8ef80e4208115abb5fc39597",
+          "span": [
+            0,
+            84,
+            85
+          ],
+          "required": [
+            "收势",
+            "站稳",
+            "离场",
+            "空位"
+          ],
+          "observed": {
+            "收势": 48,
+            "站稳": 51,
+            "离场": 53,
+            "空位": 58
+          },
+          "review": "左侧人物 F48–52 立稳，F53 原地烟起人消失，F56–58 原位置清空。忽略右边其他人的攻击。"
+        }
+      ]
+    },
+    "fx": {
+      "required": [
+        "双点起烟",
+        "扩张",
+        "开口",
+        "烟丝散开",
+        "双人消散",
+        "露出本体",
+        "脚下白烟",
+        "分团",
+        "露脚",
+        "离场遮蔽",
+        "残团",
+        "消尽"
+      ],
+      "segments": [
+        {
+          "source": "https://news.17173.com/z/hyrz/zt/rzjh/01.shtml",
+          "gif": "tools/rig/references/.formal-clone/trio.gif",
+          "url": "https://i.17173cdn.com/2fhnvk/YWxqaGBf/cms3/ccszGQbkABlqwnh.gif",
+          "sha256": "b6fd81223b877b90a840a0fdc139bb64b40686635c525f0dc5eaeded650cda41",
+          "span": [
+            0,
+            79,
+            80
+          ],
+          "required": [
+            "双点起烟",
+            "扩张",
+            "开口",
+            "烟丝散开",
+            "双人消散",
+            "露出本体"
+          ],
+          "observed": {
+            "双点起烟": 7,
+            "扩张": 8,
+            "开口": 10,
+            "烟丝散开": 12,
+            "双人消散": 26,
+            "露出本体": 30
+          },
+          "review": "F7–12 两个相近落点，亮白团块与斜尖线破开，烟卷向上翻。F25–30 再冒烟、分身退去。上部有字和光效，细节看秘卷。"
+        },
+        {
+          "source": "https://game.xiaomi.com/viewpoint/1214995289_1652104532984_16",
+          "gif": "tools/rig/references/.formal-clone/scroll.gif",
+          "url": "https://pic.kts.g.mi.com/7606d48459c4b87a1f0687373e6438984267747342615321834.gif",
+          "sha256": "7c49497a936adbf238fde77f9c526c71e21f5f7b8ef80e4208115abb5fc39597",
+          "span": [
+            0,
+            84,
+            85
+          ],
+          "required": [
+            "脚下白烟",
+            "分团",
+            "露脚",
+            "离场遮蔽",
+            "残团",
+            "消尽"
+          ],
+          "observed": {
+            "脚下白烟": 4,
+            "分团": 6,
+            "露脚": 7,
+            "离场遮蔽": 53,
+            "残团": 55,
+            "消尽": 58
+          },
+          "review": "F4–8 脚下起烟向上扩张，先实后空。F53–58 白烟遮身，浅灰阴面翻卷，外围大团分成多个小团迅速缩散。"
+        }
+      ]
+    }
+  },
+  "formal.ninja.1": {
+    "query": "火影忍者手游 猿飞木叶丸 博人传 猿罗形态 螺旋丸 无分身",
+    "pacing": [
+      {
+        "source": "https://tenor.com/view/rasengan-naruto-smash-explode-smoke-gif-5354651",
+        "gif": "tools/rig/references/.formal-spiral/plant.gif",
+        "title": "动画 · 聚球",
+        "scope": "有分身，仅看成球节奏",
+        "anchors": [[0, 0], [3, 5], [7, 13], [9, 16]],
+        "sha256": "4143de35f9c18279f92f6b995bd4df4f4d13f5718d40a6841d244c7d418835fe",
+        "span": [0, 16, 64],
+        "review": "0–1.60 秒从掌间微光到稳定球核。画面有协作者，仅取由弱到强、成球后再出发的节奏。单人以握掌、屈膝和拉臂完成蓄势。"
+      },
+      {
+        "source": "https://tenor.com/view/naruto-uzumaki-pain-naruto-naruto-naruto-shippuden-rasengan-gif-2426431137133008039",
+        "gif": "tools/rig/references/.formal-spiral/drive.gif",
+        "title": "动画 · 旋压",
+        "scope": "看逼近、停顿和持续发力",
+        "anchors": [[9, 38], [19, 53], [25, 76], [33, 80], [41, 91], [55, 104], [69, 114]],
+        "sha256": "285215a22964767e66b3572eba594353555af81f59ead507aa275be5ac53adec",
+        "span": [38, 114, 115],
+        "review": "38–53 帧持球逼近，76–83 帧由近景压至白闪，91–114 帧在侧面持续推压约一秒。取逼近和推压的时长反差，保留游戏地面动作与先撞后掌的次序，排除开头分身助推和空中俯冲。"
+      }
+    ],
+    "motion": {
+      "source": "https://game.xiaomi.com/viewpoint/1214995289_1604672611147_13",
+      "gif": "tools/rig/references/.formal-spiral/solo.gif",
+      "span": [
+        0,
+        27,
+        28
+      ],
+      "required": [
+        "后手持球",
+        "低身起步",
+        "前肩碰撞",
+        "停顿",
+        "送掌",
+        "持续推压",
+        "击飞",
+        "回稳"
+      ],
+      "observed": {
+        "后手持球": 0,
+        "低身起步": 1,
+        "前肩碰撞": 3,
+        "停顿": 5,
+        "送掌": 6,
+        "持续推压": 10,
+        "击飞": 15,
+        "回稳": 23
+      },
+      "review": "单人地面突进。0–2 帧低身蹬地，3–5 帧肩先撞、后手仍持球，6–12 帧踏住前脚出掌，13–17 帧爆开击飞，18–27 帧收势。开头球已在手，成球前和落地后的回阵按项目补足。"
+    },
+    "fx": {
+      "source": "https://game.xiaomi.com/viewpoint/1214995289_1604672611147_13",
+      "gif": "tools/rig/references/.formal-spiral/solo.gif",
+      "span": [
+        0,
+        27,
+        28
+      ],
+      "required": [
+        "后手亮球",
+        "蹬地尘",
+        "撞击风痕",
+        "球体扩张",
+        "持续旋压",
+        "破裂",
+        "峰值",
+        "碎屑",
+        "余风",
+        "消退"
+      ],
+      "observed": {
+        "后手亮球": 0,
+        "蹬地尘": 1,
+        "撞击风痕": 3,
+        "球体扩张": 6,
+        "持续旋压": 10,
+        "破裂": 13,
+        "峰值": 14,
+        "碎屑": 15,
+        "余风": 19,
+        "消退": 25
+      },
+      "review": "小球随手，撞击时白色风痕指向冲刺方向。6–12 帧青白亮芯扩大，白弧和地面风带继续动。13–15 帧由白闪转土色碎屑，余风在膝前散去。"
+    }
+  },
+  "formal.ninja.1.team": {
+    "query": "火影忍者手游 普通鸣人 螺旋丸 制造一个影分身 技能 动图 / Naruto Rasengan shadow clone gameplay",
+    "motion": {
+      "source": "https://news.17173.com/z/hyrz/zt/rzjh/01.shtml",
+      "gif": "tools/rig/references/.formal-spiral/paired.gif",
+      "span": [
+        0,
+        33,
+        34
+      ],
+      "required": [
+        "结印",
+        "身侧协作",
+        "两人一球",
+        "松手",
+        "独自突进",
+        "接触",
+        "压掌",
+        "收势"
+      ],
+      "observed": {
+        "结印": 1,
+        "身侧协作": 5,
+        "两人一球": 7,
+        "松手": 10,
+        "独自突进": 12,
+        "接触": 13,
+        "压掌": 19,
+        "收势": 28
+      },
+      "review": "普通鸣人第二技能。F0–5 本体站定，身侧烟散后能看到分身。F6–9 两人相向俯身，手聚到同一颗球，手指被白光遮住。F10–11 本体旋身带球离开，F12–14 跨步送球，协作者留在后方。F15–21 持续压入，F25–29 沉肩收掌，F30–33 起跑。实机用已在场的分身近身配合并撤回，落单者另走单人动作。旧木叶丸三人各持一球，不适用。"
+    },
+    "fx": {
+      "source": "https://news.17173.com/z/hyrz/zt/rzjh/01.shtml",
+      "gif": "tools/rig/references/.formal-spiral/paired.gif",
+      "span": [
+        0,
+        33,
+        34
+      ],
+      "required": [
+        "烟起",
+        "单核成球",
+        "球随手",
+        "命中",
+        "旋压",
+        "爆开",
+        "消散"
+      ],
+      "observed": {
+        "烟起": 2,
+        "单核成球": 6,
+        "球随手": 11,
+        "命中": 13,
+        "旋压": 17,
+        "爆开": 23,
+        "消散": 29
+      },
+      "review": "F2–5 身旁白烟遮住协作者，项目已有分身，无需再次召唤。F6–9 掌间一处蓝白光，F10–12 同一球随主手向前。F13–21 白色风弧环绕接触点，脚下有冲尘，F22–24 亮壳扩张闪白，F25–29 抛起后散去。"
+    },
+    "pacing": [
+      {
+        "source": "https://tenor.com/view/rasengan-naruto-smash-explode-smoke-gif-5354651",
+        "gif": "tools/rig/references/.formal-spiral/plant.gif",
+        "title": "动画 · 聚球",
+        "scope": "F0–16 一手稳托，另一人从上下两侧搓动同一球，取手势与蓄力节奏",
+        "anchors": [
+          [
+            0,
+            0
+          ],
+          [
+            3,
+            5
+          ],
+          [
+            7,
+            13
+          ],
+          [
+            9,
+            16
+          ]
+        ],
+        "sha256": "4143de35f9c18279f92f6b995bd4df4f4d13f5718d40a6841d244c7d418835fe",
+        "span": [
+          0,
+          16,
+          64
+        ],
+        "review": "F0–16 下掌稳定，另一人双手在球的两侧搓动，取配合动作和聚球时长。"
+      },
+      {
+        "source": "https://tenor.com/view/naruto-uzumaki-pain-naruto-naruto-naruto-shippuden-rasengan-gif-2426431137133008039",
+        "gif": "tools/rig/references/.formal-spiral/drive.gif",
+        "title": "动画 · 旋压",
+        "scope": "看逼近、停顿和持续发力",
+        "anchors": [
+          [
+            9,
+            38
+          ],
+          [
+            19,
+            53
+          ],
+          [
+            25,
+            76
+          ],
+          [
+            33,
+            80
+          ],
+          [
+            41,
+            91
+          ],
+          [
+            55,
+            104
+          ],
+          [
+            69,
+            114
+          ]
+        ],
+        "sha256": "285215a22964767e66b3572eba594353555af81f59ead507aa275be5ac53adec",
+        "span": [
+          38,
+          114,
+          115
+        ],
+        "review": "F38–53 看启动，F76–83 看接触顿挫，F91–114 看持续前压。由持球者独自压掌，协作者留后。"
+      }
+    ]
+  },
   "013": {
     "motion": {"required":["举盾","承力","回稳"],"segments":[]},
     "fx": {"required":["起盾","拦截","折返","反弹命中"],"segments":[]},

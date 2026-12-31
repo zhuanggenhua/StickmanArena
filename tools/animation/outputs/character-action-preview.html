@@ -304,6 +304,9 @@ const catalog = {
     costume: {name:'舞装试作 · 骨骼待机',pages:['spartan-28-layers.html'],player:'gokuIdle',note:'28 号原包待机 · 同一套骨骼与蒙皮，左侧换装，右侧素体。'},
   },
   ninja: {
+    shadow:{name:'影分身 · 召唤与消散',pages:['formal-shadow/index.html'],player:'gokuSpirit',comparison:true,note:'十六强实机，分身在本体左右破烟站定。点「六场站位」看双方全景，「满场测试」可看旗手、两位队友出阵及超员。'},
+    spiral:{name:'螺旋丸 · 无分身',pages:['formal-spiral/index.html'],player:'gokuSpirit',comparison:true,note:'左上为实机，右上为手游，下方两段动画看聚球和旋压。点「放到右侧」切换对照，点「原速播放」跟随该片段。'},
+    spiralteam:{name:'螺旋丸 · 双人协作',pages:['formal-spiral-team/index.html'],player:'gokuSpirit',comparison:true,note:'旧版实录，分身外观与站位已更新，见「影分身 · 召唤与消散」。此处看两人共搓一球、落单者接单人版。'},
     jump: {name:'基础动作 · 跳 001',pages:['../work/ninja-jump/index.html'],web:true,comparison:true,player:'martialJump',note:'忍者舞装 · Godot 经典单机 · 110 换装后使用 001，离地白尘与落地浅金尘环。'},
     block: {name:"基础动作 · 挡 002",pages:["../work/guard-002/index.html?outfit=ninja"],web:true,godot:true,comparison:true,player:"martialJump",note:"忍者 · 徒手护面、蓝白破环 · 正式战斗与原片按接触事件对齐。"},
     mobileidle:{name:'待机 · 手游原片',reference:true,pages:['ninja-guard/mobile/index.html'],player:'gokuSpirit',note:'《火影忍者手游》漩涡鸣人【疾风传】 · 空手战斗待机 · 两段官方录像可切换，近景和全幅同步。'},
@@ -407,7 +410,7 @@ for(const role of Object.keys(roles)){
       const directory=`native-godot/${item.native}/`;
       item.pages=item.pages.map(page=>page.replace(/^native-godot\/compare\.html/,directory+'compare.html'));
     }
-    const rebuilt=['attack','run','kaioken','clone','clonecombat','cloneranged','bo','sharingan'].includes(id) && window.localCaptures?.includes(item.pages[0].split('/')[0]);
+    const rebuilt=['attack','run','kaioken','clone','clonecombat','cloneranged','bo','sharingan','shadow','spiral','spiralteam'].includes(id) && window.localCaptures?.includes(item.pages[0].split('/')[0]);
     const standalone=id==='substitution' && window.localCaptures?.includes('ninja-substitution.html');
     const comparison=id==='substitution' && window.localCaptures?.includes('ninja-substitution');
     if(standalone&&!comparison){item.pages=['ninja-substitution.html'];item.name='替身术 · 原网页成品'}

@@ -5,6 +5,8 @@ server/node_modules/
 /.agents/skills/sprite-gen/*.egg-info/
 /.agents/skills/sprite-gen/**/__pycache__/
 # Local dependencies, credentials and generated diagnostics
+/tools/rig/references/.formal-spiral/
+/tools/rig/references/.formal-clone/
 node_modules/
 __pycache__/
 *.py[cod]

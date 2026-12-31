@@ -24,7 +24,7 @@ func snap(key: String) -> void:
 
 func _process(dt: float) -> bool:
 	elapsed += dt
-	if elapsed > 68:
+	if elapsed > (116. if OS.get_cmdline_user_args().has("formations") else 68.):
 		push_error("Timed out before the final input")
 		quit(1)
 		return true
@@ -394,6 +394,125 @@ func check_intent_positions() -> void:
 			var foot: Vector2 = stage.screen(stage.foes[j].position)
 			assert(not Rect2(foot-Vector2(78,23),Vector2(148,53)).has_point(tab))
 
+# Matched planning views before and after the actual card resolves.
+func inspect_formations() -> void:
+	for index: int in Stage.Encounter.ORDER:
+		await scene(index)
+		await move(Vector2(650,121))
+		await settled()
+		var intents := stage.game.intents()
+		check_intent_positions()
+		await snap("base%d"%index)
+		await control(7)
+		await settled()
+		await move(Vector2(650,121))
+		await settled()
+		assert(stage.game.intents()==intents and stage.shadows[0].size()==2)
+		check_intent_positions()
+		await snap("party%d"%index)
+		await control(1)
+		for i: int in stage.foes.size():
+			await move(person(i))
+			assert(stage.target==i and stage.hover==Stage.ENEMY_BASE+i)
+		await create_timer(.3).timeout
+		await snap("aim%d"%index)
+		await click(person(0),MOUSE_BUTTON_RIGHT)
+	for sample: Vector2i in [Vector2i(4,12),Vector2i(4,24),Vector2i(4,36),Vector2i(3,36)]:
+		var amount := sample.y
+		await control(Stage.TRAVEL)
+		await control(Stage.SIZE_BASE+Stage.SIZES.find(amount))
+		assert(stage.menu and stage.pending_count==amount)
+		if amount==36 and sample.x==4: await snap("sizes")
+		await click(stage.hud.destination(sample.x).get_center())
+		await settled()
+		assert(not stage.menu and stage.game.cards()[7].summon==amount)
+		var intents := stage.game.intents()
+		var prior := stage.homes.duplicate()
+		await move(Vector2(650,121))
+		await snap("base%d_%d"%[sample.x,amount])
+		await control(7)
+		await settled()
+		await move(Vector2(650,121))
+		await settled()
+		assert(stage.game.intents()==intents and stage.shadows[0].size()==amount)
+		for unit: Stage.Actor in prior: assert(prior[unit]==stage.homes[unit])
+		for actor: Stage.Actor in stage.homes:
+			assert(actor.visible and actor.position==stage.homes[actor])
+			assert(Rect2(24,110,1232,460).has_point(stage.screen(actor.position)),str(stage.screen(actor.position)))
+		check_intent_positions()
+		await snap("party%d_%d"%[sample.x,amount])
+		await control(1)
+		for i: int in stage.foes.size():
+			await move(person(i))
+			assert(stage.target==i and stage.hover==Stage.ENEMY_BASE+i)
+		await create_timer(.3).timeout
+		await snap("aim%d_%d"%[sample.x,amount])
+		await click(person(0),MOUSE_BUTTON_RIGHT)
+		if sample==Vector2i(4,36):
+			await full_party()
+	await shared_capacity()
+	print("FORMATIONS_OK")
+	quit()
+
+func full_party() -> void:
+	var homes := stage.homes.duplicate()
+	assert(homes.size()==44 and stage.game.free_slots()==0)
+	await control(Stage.ASSIST)
+	await move(Vector2(650,121))
+	await create_timer(.36).timeout
+	assert(stage.game.banner_cd>0)
+	for member: Dictionary in stage.game.members: assert(member.guard==Stage.Game.BANNER_GUARD)
+	await snap("assist")
+	for i: int in [1,2]:
+		await control(Stage.FINISH)
+		await settled()
+		assert(stage.game.active==i)
+		var card := 0 if i==1 else 1
+		await control(card)
+		await move(person(i))
+		await create_timer(.35).timeout
+		assert(stage.target==i and stage.selection==card)
+		var before := stage.game.enemies[i]
+		await snap("ally%d"%i)
+		await click(person(i))
+		var shown := false
+		while stage.busy:
+			if stage.hit>0. and not shown:
+				assert(stage.lead==stage.friends[i] and stage.lead.position!=homes[stage.lead])
+				await snap("strike%d"%i)
+				shown = true
+			await process_frame
+		assert(shown and stage.game.enemies[i]==before-stage.game.cards()[card].damage)
+		for actor: Stage.Actor in homes:
+			assert(actor.position.is_equal_approx(homes[actor]) and actor.visible)
+	await control(Stage.FINISH)
+	await settled()
+	await move(Vector2(650,121))
+	assert(stage.game.round_number==2 and stage.shadows[0].size()==36)
+	for actor: Stage.Actor in homes: assert(actor.position.is_equal_approx(homes[actor]))
+	await snap("return")
+	print("CREW_OK")
+
+func shared_capacity() -> void:
+	# Deployment API with a custom party, not part of the campaign roster.
+	for count: int in [12,13]:
+		var battle: Stage.Encounter = Stage.Encounter.sample(4)
+		battle.party.assign([&"ninja",&"ninja",&"ninja"])
+		stage.shadow_count = count
+		assert(stage.deploy(battle))
+		await settled()
+		for i: int in 3:
+			if i>0: await control(Stage.FINISH)
+			var before := stage.game.members.duplicate(true)
+			await control(7)
+			await move(Vector2(650,121))
+			await settled()
+			if count==13 and i==2:
+				assert(stage.game.members==before and stage.hint_time>0. and stage.game.free_slots()==10)
+			else: assert(stage.shadows[i].size()==count)
+		await snap("owners%d"%count)
+	print("SHARED_CAPACITY_OK")
+
 func inspect_hud() -> void:
 	check_intent_positions()
 	await move(stage.hud.slot(Stage.FINISH).get_center())
@@ -504,6 +623,25 @@ func inspect_moves() -> void:
 		await control(Stage.FINISH)
 		await settled()
 	assert(stage.game.round_number==2)
+	# Both clones spent their last qi. Compare an immediate kill, one punch and two.
+	assert(stage.game.clones==[0,0])
+	await read_card(1,"follow_up")
+	await control(1)
+	var victims: Array[int] = [0,3,2]
+	for copies: int in victims.size():
+		var victim: int = victims[copies]
+		await move(person(victim))
+		await create_timer(.32).timeout
+		assert(stage.target==victim and stage.forecast.size()==copies+1)
+		var label: Vector2 = stage.hud.AIM_LABEL
+		var note: String = Stage.Board.aim_follow_up(stage.forecast,stage.game.clones.size())
+		var bounds := stage.hud.badge_bounds(label.x,label.y,note)
+		for ally: Node3D in stage.friends:
+			var foot := stage.screen(ally.position)
+			assert(not bounds.intersects(Rect2(foot-Vector2(56,14),Vector2(110,36))))
+		await snap("follow_up_%d"%copies)
+	await click(person(2),MOUSE_BUTTON_RIGHT)
+	assert(stage.selection<0 and stage.game.energy==5 and stage.game.clones==[0,0])
 	for id: int in 3:
 		assert(stage.game.active==id and 5 in stage.game.hand)
 		if id==2: await cast_at(1,1)
@@ -535,6 +673,9 @@ func run() -> void:
 		return
 	if OS.get_cmdline_user_args().has("moves"):
 		await inspect_moves()
+		return
+	if OS.get_cmdline_user_args().has("formations"):
+		await inspect_formations()
 		return
 	if OS.get_cmdline_user_args().has("hud"):
 		await inspect_hud()

@@ -2,6 +2,9 @@ extends SubViewportContainer
 ## Formation, inputs and playback share this scene. Rules alone determine hit order.
 const Game := preload("rehearsal.gd")
 const Actor := preload("cast.gd")
+const ShadowCast := preload("shadow_cast.gd")
+const SoloSpiral := preload("solo_spiral.gd")
+const TeamSpiral := preload("team_spiral.gd")
 const Board := preload("playbill.gd")
 const Effects := preload("battle_effects.gd")
 const Layout := preload("formation.gd")
@@ -12,6 +15,9 @@ const TRAVEL := 15
 const BACK := 16
 const PROCEED := 17
 const SCENE_BASE := 20
+const SIZE_BASE := 30
+const SIZES := [Game.DEFAULT_COPIES,5,6,8,12,21,24,Layout.COURT_SEATS-Layout.PARTY_LIMIT-1]
+const MODE_BASE := 40
 const ENEMY_BASE := 100
 signal resolved(victory: bool, survivors: Array[int])
 
@@ -22,10 +28,17 @@ signal resolved(victory: bool, survivors: Array[int])
 @onready var horizon: ShaderMaterial = $World/Arena/Horizon.mesh.material
 @onready var floor_mat: ShaderMaterial = $World/Arena/Court5.mesh.material
 var encounter: Encounter
+@export_range(1,Game.MAX_COPIES) var shadow_count := Game.DEFAULT_COPIES
+@export var formation_mode := Layout.Mode.RANKS
+var pending_mode := Layout.Mode.RANKS
+var pending_count: int
+var formation: Layout
 var game: Game
 var friends: Array[Actor] = []
 var foes: Array[Actor] = []
 var shadows: Array[Array] = []
+var shadow_action: ShadowCast
+var partner: Actor
 var marks: Dictionary[Actor, MeshInstance3D] = {}
 var flag: Actor
 var homes: Dictionary[Actor, Vector3] = {}
@@ -49,8 +62,9 @@ var wings: Dictionary[Material, ShaderMaterial] = {}
 var shot: float = 0.0
 var reading_offset := 0.
 var zoom: float = 0.0
+var orbit := Vector2.ZERO
+var dolly := 1.0
 var focus: Vector3
-var distance: float = 24.0
 var lead: Actor
 var opponent: Actor
 var title: String
@@ -129,7 +143,7 @@ func _fit() -> void:
 func _spawn(outfit: StringName, echo: bool = false) -> Actor:
 	var unit: Actor = Actor.new()
 	world.add_child(unit)
-	unit.setup(outfit,world,echo,encounter.in_shrine())
+	unit.setup(outfit,world,encounter.in_shrine())
 	unit.set_lighting(encounter.palette, -$World/Sun.global_basis.z)
 	if not echo and outfit != &"banner":
 		var mark := MeshInstance3D.new()
@@ -146,11 +160,15 @@ func _spawn(outfit: StringName, echo: bool = false) -> Actor:
 		marks[unit] = mark
 	return unit
 
-func deploy(battle: Encounter) -> void:
-	if busy: return
+func deploy(battle: Encounter) -> bool:
+	if busy: return false
+	if not Layout.fits(battle.party.size(),battle.enemies.size(),battle.duel):
+		if game: _hint("阵容超出场地容量，当前战斗已保留")
+		return false
 	encounter = battle
 	encounter_index = battle.sample_id
 	if is_node_ready(): restart()
+	return true
 
 func restart() -> void:
 	if busy: return
@@ -165,7 +183,8 @@ func restart() -> void:
 	rally = null
 	lead = null
 	opponent = null
-	game = encounter.start()
+	game = encounter.start(shadow_count,formation_mode)
+	formation = Layout.new(encounter.party,game.enemies.size(),game.banner,encounter.duel,encounter.in_shrine(),shadow_count,formation_mode)
 	outcome_reported = false
 	menu = false
 	hint_time = 0
@@ -192,28 +211,22 @@ func restart() -> void:
 	_restore()
 
 func _arrange() -> void:
-	var helpers: Array[Actor] = []
-	for i: int in friends.size():
-		var clones: Array[int] = game.members[i].clones
-		var group: Array = shadows[i]
-		while group.size() > clones.size():
-			var gone: Actor = group.pop_back()
-			homes.erase(gone)
-			gone.queue_free()
-		while group.size() < clones.size():
-			group.append(_spawn(friends[i].outfit,true))
-		helpers.append_array(group)
-	var count: int = friends.size()+int(game.banner)
-	distance = Layout.overview(maxi(count,foes.size()),encounter.duel)
 	_camera(0.0)
-	var seats := Layout.ally_slots(friends.size(),helpers.size(),encounter.duel,game.banner,encounter.in_shrine())
-	var side: Array[Actor] = friends + helpers
+	var side: Array[Actor] = friends.duplicate()
 	if flag: side.append(flag)
 	for i: int in side.size():
-		homes[side[i]] = seats[i]
-	var enemies: Array[Vector3] = Layout.foe_slots(foes.size(),encounter.duel,encounter.in_shrine())
+		homes[side[i]] = formation.allies[i]
+	for i: int in friends.size():
+		if game.members[i].hp <= 0: continue
+		var group: Array = shadows[i]
+		var needed: int = game.members[i].clones.size()-group.size()
+		if needed<=0: continue
+		for seat: Vector3 in formation.allocate(homes[friends[i]],homes.values(),needed):
+			var copy := _spawn(friends[i].outfit,true)
+			homes[copy] = seat
+			group.append(copy)
 	for i: int in foes.size():
-		homes[foes[i]] = enemies[i]
+		homes[foes[i]] = formation.foes[i]
 	for unit: Actor in homes:
 		unit.position = homes[unit]
 		assert(Layout.margin(unit.position, encounter.duel) >= Layout.CLEARANCE)
@@ -270,40 +283,46 @@ func _process(dt: float) -> void:
 		_camera(shot)
 		if not impacts.is_empty(): _flash(hit)
 		for unit: Actor in homes:
-			var background: bool = unit != lead and unit != opponent and not support.has(unit)
+			var background: bool = unit != lead and unit != opponent and unit != partner and not support.has(unit)
+			if shadow_action:
+				background = unit != shadow_action.caster and unit not in shadow_action.actors
 			if background:
 				# Keep the back rank in the shot while clearing foreground silhouettes.
 				var depth: float = smoothstep(.55,1.60,focus.z-unit.position.z)
 				var strength: float = .34 * depth if opponent else 0.
+				if partner: strength *= 1.-smoothstep(.52,.8,shot)
 				unit.set_opacity(lerpf(1.,strength,smoothstep(.08,.68,shot)))
 			else: unit.set_opacity(1.)
 	hud.queue_redraw()
 
 func _camera(t: float) -> void:
 	var holy: bool = $World/Sanctum.visible
-	var centre: float = 0.9 if holy else (.34 if encounter.duel else .13)
-	var aim: Vector3 = Vector3(0,centre,0).lerp(focus + Vector3.UP*.69,t)
-	var pitch: float = deg_to_rad(lerpf(32.5 if holy else (22.0 if encounter.duel else 30.0),10.0,t))
-	var length: float = lerpf(28.25 if holy else distance,6.5,t)
+	var centre: float = formation.centre
+	var aim: Vector3 = Vector3(formation.pan,centre,0).lerp(focus + Vector3.UP*.69,t)
+	# A residual pull toward arena centre becomes visible in a wide-angle
+	# close-up, and points the lens differently in each lane.
+	aim = aim.lerp(focus+Vector3.UP*.69,1.-smoothstep(.33,.65,dolly))
+	var pitch: float = deg_to_rad(lerpf(formation.pitch,10.0,t))
+	var length: float = lerpf(formation.distance,6.5,t)
 	aim.x += .035*sin(48.*(1.-hit))*hit*hit*impact_weight
-	var angle: float = -22.0 if holy else (-9.0 if encounter.duel else 8.5)
-	var yaw: float = deg_to_rad(lerpf(angle,-5.5 if focus.x>0 else 5.5,smoothstep(.12,.94,t)))
+	var angle: float = formation.yaw
+	# A travelling focus can cross centre during the close-up.
+	var reverse := lerpf(5.5,-5.5,smoothstep(-1.5,1.5,focus.x))
+	var yaw: float = deg_to_rad(lerpf(angle,reverse,smoothstep(.12,.94,t)))
 	if busy and not support.is_empty() and not opponent:
 		# Keep the sightline above the front parapet, particularly in the left lane.
 		var inset := smoothstep(.09,.53,t)
 		aim = aim.lerp(focus+Vector3.UP*.88,inset)
 		pitch = lerpf(pitch,deg_to_rad(32.),inset)
 		yaw = lerpf(yaw,deg_to_rad(8.),inset)
-	cam.position = aim + Vector3(0,sin(pitch),cos(pitch)).rotated(Vector3.UP,yaw)*length
+	yaw += orbit.x
+	pitch += orbit.y
+	cam.position = aim + Vector3(0,sin(pitch),cos(pitch)).rotated(Vector3.UP,yaw)*length*dolly
 	cam.look_at(aim)
 	horizon.set_shader_parameter("focus",t)
 	horizon.set_shader_parameter("parallax",Vector2(aim.x*0.012,-t*0.034))
 	if holy: masonry.set_shader_parameter("focus",t)
-	floor_mat.set_shader_parameter("focus",t)
 	self.material.set_shader_parameter("focus",t)
-	if encounter.duel: sand_material.albedo_color = Color.WHITE.lerp(Color("93806e"),t)
-	for shade: ShaderMaterial in wings.values(): shade.set_shader_parameter("focus",t)
-	for material: ShaderMaterial in stone_materials: material.set_shader_parameter("focus",t)
 
 func screen(p: Vector3) -> Vector2:
 	return cam.unproject_position(p) * Layout.DESIGN / Vector2(world.size)
@@ -316,7 +335,7 @@ func _reading(open: bool) -> void:
 	if reading_offset != 0.: return
 	var gap := 0.
 	var view := cam.global_transform.affine_inverse()
-	for unit: Actor in friends + foes:
+	for unit: Actor in homes:
 		if not unit.visible: continue
 		var p := screen(unit.position)
 		# Perspective projection at this unit's depth, converted to design pixels.
@@ -382,20 +401,14 @@ func _forecast() -> void:
 func _mark_targets() -> void:
 	var aiming := previewing_attack()
 	var group := aiming and group_selected()
-	self.material.set_shader_parameter("aiming",aiming)
 	_reading(not busy and not menu and hud.reading_card())
 	if busy or menu: cam.v_offset = 0.
-	for mat: ShaderMaterial in [masonry,floor_mat,horizon]:
-		mat.set_shader_parameter("aiming",aiming)
-	for mat: ShaderMaterial in wings.values(): mat.set_shader_parameter("aiming",aiming)
-	for mat: ShaderMaterial in stone_materials: mat.set_shader_parameter("aiming",aiming)
-	sand_material.albedo_color = Color("504654") if aiming else Color.WHITE
 	for unit: Actor in homes:
 		var emphasis := 0.
 		if aiming:
 			if unit == friends[game.active]: emphasis = 1.
 			if unit == foes[target] or (group and unit in foes): emphasis = -1.
-		unit.emphasize(emphasis,aiming)
+		unit.emphasize(emphasis)
 	for mark: MeshInstance3D in marks.values(): mark.hide()
 	if busy or menu or game.ended(): return
 	if not aiming:
@@ -418,7 +431,13 @@ func _hint(s: String) -> void:
 func choose(id: int) -> void:
 	if busy: return
 	if menu:
-		if id >= SCENE_BASE and id < SCENE_BASE + Encounter.SCENES.size():
+		if id >= MODE_BASE and id < MODE_BASE + Layout.MODES.size():
+			pending_mode = (id-MODE_BASE) as Layout.Mode
+		elif id >= SIZE_BASE and id < SIZE_BASE + SIZES.size():
+			pending_count = SIZES[id-SIZE_BASE]
+		elif id >= SCENE_BASE and id < SCENE_BASE + Encounter.SCENES.size():
+			formation_mode = pending_mode
+			shadow_count = pending_count
 			encounter_index = id - SCENE_BASE
 			deploy(Encounter.sample(encounter_index))
 		elif id in [BACK,TRAVEL,-1]:
@@ -427,6 +446,8 @@ func choose(id: int) -> void:
 		hover = -1
 		return
 	if id == TRAVEL and encounter_index >= 0:
+		pending_mode = formation_mode
+		pending_count = shadow_count
 		menu = true
 		selection = -1
 		hover = -1
@@ -450,6 +471,7 @@ func choose(id: int) -> void:
 	elif id >= 0 and id < 10:
 		if not game.legal(id):
 			if id >= 7 and not id in game.aces: _hint("这张王牌已使用")
+			elif game.cards()[id].summon>game.free_slots(): _hint("需要 %d 个空位，场上剩余 %d 个" % [game.cards()[id].summon,game.free_slots()])
 			elif game.energy < game.cards()[id].cost: _hint("气不足   ·   还需 %d 气" % (game.cards()[id].cost-game.energy))
 			else: _hint("召唤分身后才能调息")
 			return
@@ -488,18 +510,43 @@ func advance() -> void:
 func _wait(seconds: float) -> void:
 	await get_tree().create_timer(seconds).timeout
 
-func _travel(unit: Actor, to: Vector3, time: float) -> void:
+func _route(unit: Actor, to: Vector3) -> Curve3D:
 	assert(Layout.margin(to, encounter.duel) >= Layout.CLEARANCE and is_zero_approx(to.y))
 	var others := PackedVector3Array()
 	for actor: Actor in homes:
 		if actor != unit and actor != opponent and actor.visible: others.append(actor.position)
-	var path: Curve3D = preload("transit.gd").route(unit.position, to, others, encounter.duel)
-	unit.play(&"Run")
-	unit.set_facing(to.x < unit.position.x)
+	return preload("transit.gd").route(unit.position, to, others, encounter.duel, formation.lane)
+
+func _stride(tween: Tween, unit: Actor, to: Vector3, time: float, delay: float) -> void:
+	var path := _route(unit,to)
+	var begin := func() -> void:
+		unit.play(&"Run")
+		unit.set_facing(to.x < unit.position.x)
+	if delay>0.: tween.tween_callback(begin).set_delay(delay)
+	else: begin.call()
 	# Ease once over the entire distance. Don't stop and accelerate at each corner.
 	var move := func(d: float) -> void: unit.position = path.sample_baked(d)
-	await create_tween().tween_method(move, 0.0, path.get_baked_length(), time).set_trans(Tween.TRANS_SINE).finished
+	tween.tween_method(move, 0.0, path.get_baked_length(), time).set_delay(delay).set_trans(Tween.TRANS_SINE)
+
+func _travel(unit: Actor, to: Vector3, time: float, returning: Actor = null) -> void:
+	var tween := create_tween().set_parallel()
+	_stride(tween,unit,to,time,0.)
+	if returning:
+		# The striker clears the lane first. The defender then runs from the
+		# actual landing spot rather than sliding backwards during the fall.
+		var duration := returning.position.distance_to(homes[returning])/6.
+		var delay := .09
+		_stride(tween,returning,homes[returning],duration,delay)
+		tween.tween_method(returning.return_step,0.,1.,duration).set_delay(delay).set_trans(Tween.TRANS_SINE)
+		var stop := func() -> void:
+			unit.set_facing(false)
+			unit.play(&"Idle")
+		tween.tween_callback(stop).set_delay(time)
+	await tween.finished
 	unit.set_facing(unit.outfit == &"lost")
+	if returning:
+		returning.play(&"Idle")
+		returning.set_process(true)
 
 func _flash(life: float) -> void:
 	lead.set_impact_light(impacts[0].at,impact_color,life)
@@ -529,29 +576,54 @@ func _impact(unit: Actor, amount: int, dir: float, melee: bool = false) -> void:
 	impacts.append({"at":at,"unit":unit,"amount":amount,"dir":dir})
 	unit.play(&"Hurt" if amount>0 else &"Guard")
 
+func echo_contact(at: Vector3) -> void:
+	current += 1
+	var e: Dictionary = chain[current]
+	assert(e.clone>=0 and e.card==action_id and e.victims==[target] and partner==shadows[e.actor][e.clone])
+	var cost: int = e.cost
+	remaining[e.actor][e.clone] -= cost
+	var damage: int = mini(health[target],e.damage)
+	health[target] -= damage
+	# Keep the existing defender pose. The next hit adds force mid-animation.
+	impacts.clear()
+	impacts.append({"at":at,"unit":opponent,"amount":damage,"dir":1.})
+	_contact_batch()
+
 func _strike(e: Dictionary) -> void:
 	var enemy: bool = e.enemy
 	var victims: Array[Actor] = friends if enemy else foes
 	var victim: int = e.victims[0] if enemy else target
 	opponent = victims[victim]
 	var toward: float = -1.0 if enemy else 1.0
-	var point: Vector3 = opponent.position - Vector3.RIGHT*toward*lead.approach_reach()
 	var ranged: bool = not enemy and game.cards(e.actor)[e.card].target == "全体"
 	var spiral: bool = not enemy and lead.outfit==&"ninja" and e.card==1
-	var wind_time := .44 if current==0 else .25
-	var vortex: MeshInstance3D
-	# Keep the same two-shot and focus for the entire chain of copies.
+	# A charge has one carrier and at most one helper. The unconsumed
+	# events start their own shots, including a lone copy at the end.
+	var assist_damage := 0
+	if spiral and current+1 < chain.size():
+		var echo: Dictionary = chain[current+1]
+		if echo.clone>=0 and echo.card==e.card and echo.actor==e.actor and echo.victims==e.victims:
+			partner = shadows[e.actor][echo.clone]
+			assist_damage = echo.damage
+	var solo := partner==null
+	var reach := lead.spiral_reach(solo) if spiral else lead.approach_reach()
+	var point := opponent.position - Vector3.RIGHT*toward*reach
 	focus = (point+opponent.position)*.5
-	if ranged:
-		zoom = 0
-		await _wait(.19)
-	else:
-		zoom = .30 if current==0 or enemy else (.48 if spiral else .86)
-		await _travel(lead,point,.40 if current==0 or enemy else .27)
-		zoom = .94
+	var drive: SoloSpiral
 	if spiral:
-		vortex = await Effects.vortex(lead,cam,wind_time)
+		# A pair leaves the packed ranks to form the core in the centre aisle.
+		if partner and formation.ranked:
+			await _travel(lead,Vector3(.94,0.,0.),.32)
+		drive = SoloSpiral.new(self) if solo else TeamSpiral.new(self)
+		await drive.rush(_route(lead,point))
 	else:
+		if ranged:
+			zoom = 0
+			await _wait(.19)
+		else:
+			zoom = .30 if current==0 or enemy else .86
+			await _travel(lead,point,.40 if current==0 or enemy else .27)
+			zoom = .94
 		lead.play(&"Attack")
 		await _wait(lead.contact_delay())
 	if ranged:
@@ -562,8 +634,9 @@ func _strike(e: Dictionary) -> void:
 		var values: Array[int] = lives if enemy else health
 		var actual: int = mini(e.damage,values[k])
 		values[k] -= actual
-		_impact(victims[k],actual,toward,not enemy and not ranged)
-		if spiral: impacts.back().at = vortex.global_position
+		_impact(victims[k],actual,toward,not enemy and not ranged and not spiral)
+		if spiral:
+			impacts.back().at = opponent.position + Vector3.UP*.7
 	if e.counter > 0:
 		var returned := mini(health[e.actor],e.counter)
 		health[e.actor] -= returned
@@ -571,7 +644,8 @@ func _strike(e: Dictionary) -> void:
 	_contact_batch()
 	hud.queue_redraw()
 	if spiral:
-		await Effects.release(vortex,lead,wind_time)
+		await drive.finish(health[victim] > assist_damage)
+		partner = null
 	else:
 		await _wait(.42 if impact_weight>=.9 else .37)
 	for k: int in e.victims:
@@ -579,29 +653,41 @@ func _strike(e: Dictionary) -> void:
 		victims[k].play(&"Idle")
 	if enemy:
 		if health[e.actor] <= 0: lead.hide()
-		if lives[victim] <= 0:
-			for echo: Actor in shadows[victim]: echo.hide()
 	var follow: bool = not enemy and current+1 < chain.size()
 	if follow and spiral: zoom = .46
 	if not follow: zoom = 0.0
 	if not ranged and lead.visible:
-		await _travel(lead,homes[lead],.17 if follow else .32)
+		var return_foe := spiral and opponent.visible and not opponent.position.is_equal_approx(homes[opponent])
+		await _travel(lead,homes[lead],.17 if follow else .32,opponent if return_foe else null)
 	elif enemy:
 		await _wait(.22)
+
+	if enemy:
+		for k: int in e.victims:
+			if lives[k]<=0 and not shadows[k].is_empty():
+				await _shadows(k,shadows[k].duplicate(),false)
+				title = "影分身   ·   消散"
+
+func _shadows(index: int, actors: Array, entering: bool) -> void:
+	impacts.clear()
+	support.clear()
+	hit = 0.
+	shadow_action = ShadowCast.new()
+	await shadow_action.play(self,friends[index],actors,entering)
+	shadow_action = null
+	if not entering:
+		for actor: Actor in actors:
+			shadows[index].erase(actor)
+			homes.erase(actor)
+			actor.queue_free()
 
 func _support(e: Dictionary) -> void:
 	var card: Game.Card = game.cards(e.actor)[action_id]
 	focus = lead.position
 	if card.summon:
-		zoom = .38
-		lead.play(&"clone")
-		await _wait(.73)
-		zoom = 0
-		await _wait(.26)
-		shot = 0
 		_arrange()
 		remaining[e.actor] = game.clones.duplicate()
-		await _wait(.32)
+		await _shadows(e.actor,shadows[e.actor],true)
 		return
 	# Support is a group shot whenever the affected units are off the caster.
 	var team := card.target=="全队"
@@ -635,7 +721,16 @@ func _execute(events: Array[Dictionary]) -> void:
 	selection = -1
 	hover = -1
 	chain = events
+	# A broke copy punches separately. If it splits a pair, play the
+	# punch first, preserving the resolver's last (possibly lethal) hit.
+	if not events[0].enemy and events[0].card==1 and friends[events[0].actor].outfit==&"ninja":
+		var funded := events.filter(func(e: Dictionary) -> bool: return not e.fallback)
+		if funded.size()>1 and events.size()>funded.size() and events[funded.size()-1].fallback:
+			chain = events.filter(func(e: Dictionary) -> bool: return e.fallback)
+			chain.append_array(funded)
+	current = -1
 	for step: int in chain.size():
+		if step<=current: continue # Already resolved on a shared impact.
 		current = step
 		var e: Dictionary = chain[step]
 		impacts.clear()
@@ -662,6 +757,11 @@ func _execute(events: Array[Dictionary]) -> void:
 		lead.play(&"Idle")
 		if e.enemy: await _wait(.20)
 	zoom = 0.0
-	game.upkeep()
-	await _wait(.32)
+	var expired := game.upkeep()
+	for i: int in shadows.size():
+		var departing: Array[Actor] = []
+		for slot: Vector2i in expired:
+			if slot.x==i: departing.append(shadows[i][slot.y])
+		if not departing.is_empty(): await _shadows(i,departing,false)
+	if expired.is_empty(): await _wait(.32)
 	_restore()

@@ -2,7 +2,6 @@ shader_type spatial;
 render_mode fog_disabled, cull_disabled, ambient_light_disabled, specular_disabled;
 uniform float focus;
 uniform vec3 sun_dir;
-uniform bool aiming;
 varying vec3 world_pos;
 varying vec3 surface;
 #include "moss.gdshaderinc"
@@ -71,21 +70,18 @@ void fragment() {
 	mist = max(mist,.51*smoothstep(36.,48.,-p.z));
 	c = mix(c,vec3(.94,.956,.97),mist*.83);
 	c *= 1.-.33*smoothstep(3.8,7.1,p.z);
-	if (!aiming) {
-		c += vec3(.16,.17,.17) * (1.-focus) * (1.-smoothstep(.45,1.,c.g));
-	}
+	c += vec3(.16,.17,.17) *  (1.-smoothstep(.45,1.,c.g));
 	// Cinnabar and oxblood are the two silk materials in ForgottenLand.blend.
 	if (COLOR.r > .25 && COLOR.g < .02 && COLOR.b < .025) {
 		vec3 silk = mix(vec3(.58,.13,.115),vec3(.97,.26,.14),COLOR.r);
 		c = silk * (.84+.22*abs(n.z)) + vec3(.11,.05,.03)*key;
 	}
-	ALBEDO = mix(c,min(c,vec3(1.))*.94,.84)*(1.-.55*focus);
+	ALBEDO = mix(c,min(c,vec3(1.))*.94,.84);
 	// On a low close-up the nearest monument can line up with the attacker's
 	// head. Let the fog swallow the distant bridge as the camera moves in.
 	float close_mist = smoothstep(.36,.94,focus)*smoothstep(9.,14.,-p.z);
 	ALBEDO *= 1.-close_mist;
 	EMISSION = vec3(.46,.48,.50)*close_mist;
-	if (aiming) ALBEDO *= vec3(.59,.58,.58);
 }
 
 void light() {
