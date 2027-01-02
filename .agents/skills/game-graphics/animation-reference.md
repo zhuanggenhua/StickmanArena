@@ -4,7 +4,31 @@
 
 主参考选择先用 `game-art-reference-search` 的 `references/workflow.md` 开头「游戏战斗演出」条目。项目内以正式出招时的舞装、在场分身及实际协作方式核对游戏实机，按分支绑定参考与动作。检查完整出招前后，旧版只能用于回归对照。下列项目检查按本次制作的分支执行。
 
+**先追到实际来源。** 生成图、生成视频、试做、废案及其转绘、切帧、烘焙、重新导入或实录都不能作原作参考。文件名、参考目录、工程内的动画资源和旧交接标签均不能证明出处。即使已接入或已获认可，也只在用户确认的范围内保留实现和造型，不能反推原作动作、时序或特效。
+
+逐项回查原游戏实际使用的工程与资源，或可核验的原片、原图，记录作品、入口、动作名或时间段、对应阶段和取舍。抽帧须能回到同一原片核对。生成结果只放候选或改前栏，废案退出默认页、备选列表及交付。找不到上游时标记缺口，补找同职责的真实来源，暂停对应制作。检索、子代理、预览、导出与回归都遵守此边界，不把生成结果计入候选游戏数或用它校准动作。
+
+**有原作的招式先核身份，再比演出。** 来源优先级高于下文的数量与跨类型检索要求。先追到用户指定、认可范围和正式技能定义，区分试作牌名、玩法效果与原作招式。按作品、使用者、年龄或形态、具体招式和版本查原作漫画或动画，再查同角色同招的改编游戏。实看成招、出手、接触、消散及协作者分工，分别注明出处、原帧或时间段、可见事实与项目改编。招式名称相似、同元素、同为群攻都不能证明角色会这一招。已明确形态的差异不得混作同版。
+
+指名招式以原作和同系列授权游戏为主，优先比较多个独立游戏。同游戏不同形态分列，只算一款。若同招实例不足通用的三款门槛，写明实际款数和缺口，只推进有直接依据的阶段。普通检索仍按下文数量要求。原作负责确认招式身份，改编游戏用于判断如何演出。其他作品只可辅助研究镜头、反馈、材质和多人编排，不能代替招式主参考或凑足候选数。证据不足时继续补查并说明缺口，暂停缺依据的部分。没有原作对应、需要改变角色能力或改为原创时，先向用户说明并取得确认。用户已授权的玩法改编按指定范围保留，不倒推为原作设定。
+
+选动作主参考前，分别确认机位、移动方式和力度。横版持盾冲锋要看原生 2D 全身压肩、后脚蹬伸、快速换脚、持盾贴近和顶撞。走路、慢跑、滑行和一次腾跃各自单列，不能用加速播放冒充冲刺。分段选材时，至少比较三款游戏同一职责的原片，单列无盾的下肢参考和有盾的持握参考，装备结构图与特效片不得计入步态候选。
+
+按用途拆分参考。横版 2D 近战动作主参考用同向侧视的原生 2D 连续全身画面，逐段标出支撑脚、髋肩重心、握点、发力与收势。裁脚、特效遮挡、3D 近景或预渲染精灵不能据以补画看不见的步态。缺段先补同类清晰原帧，线稿与实机分别核对。3D 适合核实装备厚度、持握角度、遮挡、支撑和落地结构。特效按实际触发点、运动与消散独立选材，装备或特效的来源不能代替动作取证。项目定稿决定画风。
+
+检索前，先从正式玩法写出使用者、实体类型、操作、接触关系和下一阶段仍可见的结果。把决定用途的条件固定下来，逐款指出在哪一帧能看到。不能为凑数量把用途改宽。若换成另一种物件仍能套用描述，就补回缺失的使用关系。先核对常驻形态和后续使用，再比较短暂出场效果。只像起手、颜色或特效的素材不进入主候选。
+
+例如守军要登上城墙向下射击，先查真实城防玩法，逐款看承重墙体、墙顶驻守、射界与墙外目标。仅挡路的冰墙、地裂、栅栏均不合格。若要化身为指定兵种，先用指定游戏或同类兵种画面核对盔甲剪影、分件与穿戴，再从原骨架核对装配。强化闪光只能说明时机。关掉光效后仍要能在后续动作中辨认新身份。
+
+新做或重做技能演出，逐招先实看至少三款不同游戏中承担同一核心职责的连续实机片段，再按功能与阶段、机位、主形与运动、遮挡和可读性择优。按游戏去重，同作不同角色、技能、版本、转载和多帧只计一次。动作与特效分开说明采用范围。只证明局部的扬尘、回撤、配色、判定框和素材展示不计入三款。逐款记来源、原片或全幅选帧、时码、看见的事实、缺口及取舍。三款是比较下限，允许全部落选。样本不足或没有合适主参考就针对缺口补搜，未补齐前暂停该招制作。用户指定或已认可参考的部分沿用该来源，返修先查实现偏差，不另选替换。
+
+For action readability, rank footage by the phase the player needs to see, the camera, support contacts and hand visibility. When candidates cluster around a single franchise or obscure the deciding phase, broaden the search across games and genres. For a side-view charged strike, inspect the planted foot, hip shift, retracted striking hand, push-off, extension and recovery. Check the silhouette with effects muted at gameplay scale. A stationary pose with a growing glow alone does not establish physical anticipation.
+
+Before changing equipment, identify the live attachment, outline weight, proportions, palette and material treatment in the target costume. Compare at the same scale alongside its other gear. For equipment redesigns, use the chosen appearance reference for shape and construction and the project for drawing style and grip. For motion-only changes, retain the approved design. See [同画风下更换装备造型](SKILL.md#同画风下更换装备造型).
+
 本项目新做、重做技能或用户要求找参考时，先按技能、舞装和用途列出必需阶段，再检索并实看独立原作。要求随“继续、下一批”延续，包括复用、调参和迁移中明确要求找参考的情况。指定原件按指定范围核对，要求另找时必须补搜。未要求检索的纯迁移仍以网页成品为准。
+
+在 `tools/rig/action_sources.json` 的 selection 里登记本招核心职责 role、按优先顺序列出的 candidates 和选择理由 reason。每款用固定游戏标识 game、同一职责 role、可核验的完整参考 evidence、适配差异 comparison 和结论 decision（selected / rejected），选中片段的 media 必须实际出现在 motion 或 fx。用户认可部分记录原话和对应原片。历史材料和失败样本不自动变成新候选。
 
 在 `tools/rig/action_sources.json` 按 motion、fx 分开登记检索词、来源页、原片时码或原帧、阶段和逐段实际观察。可复核有原作出处的缓存。项目旧 GIF、网页时间轴、绑定和测试只记入 implementation 或绑定字段。复用原动作时核对原接触与收势，不重烘焙。武器、反馈或镜头有独立要求时逐项核对。先原速看完整过程，再按事件核实各段可见事实及遮挡。
 
@@ -14,7 +38,7 @@
 
 动画和配套特效默认连续制作。自行筛选并复核动作、特效参考，按事件同屏检查原片、描线和骨架适配稿，通过后直接制作、接入和验证。参考与稿件随结果交付，不逐项等待用户确认。仅当用户在本次任务明确要求先审某一步时才在该步等待。缺少关键证据时先补查，仍无法核实时单独标出受阻项，继续同批其余项目。
 
-Choose a primary motion reference by character and form, gameplay state, camera projection, handedness, equipment, readable motion and traceable timing. Either 2D or 3D may lead. Do not prefer a dimension, require both, or infer source restrictions from the target rig. A user-specified source dimension applies to the requested search only unless explicitly made permanent.
+Choose a primary motion reference by character and form, gameplay state, camera projection, handedness, equipment, readable motion and traceable timing. For side-view 2D melee, require native 2D full-body side views for the pose track. Evaluate equipment construction and effects separately. A user-specified source dimension applies to the requested search only unless explicitly made permanent.
 
 For combat idles, verify a complete repeated cycle with actual movement, planted contacts, weight shift, foreshortening, occlusions and the seam. Exclude single poses, frozen menus and attack recovery. For requested A/B trials keep the rig, skin, scale and camera fixed. Preserve each source’s own timing and keep evidence separate.
 
@@ -70,6 +94,8 @@ For Xubodang ground movement, verify the requested movement type before judging 
 
 ## Rigged stick figure costumes
 
+按实际播放顺序检查相邻帧。姿势库按真实跳转、正逆过渡、命中中断和回环展开，不能把存储顺序当作动画。记录前臂方向、投影长度、腕相对肘的位移及躯干变化。腕点经过肘点、单臂突翻或刚性护具相对宿主转动要定位到原生局部键或绑定。先排除有依据的整身切姿、透视缩短和主动换挂。双向复看峰值前后及切回待机，保留旧错帧让自动检查能复现。数值扫描、人工逐招看关键帧、完整实战回放分别报告覆盖范围。
+
 只改动作也要走[骨骼换装的复用与动态验收](SKILL.md#骨骼换装的复用与动态验收)。从同一舞装已确认的待机蒙皮进入动作，核对原绑定、动作覆盖的权重和绘制顺序。交叉手臂回到身体两侧时，检查肩缝与前后层是否一同复位。几何未翻面不能证明袖口与衣身相接。
 
 1. Inspect the original prefab variant, joint paths, rest transforms, draw order, UVs, weight bindings and actual movement. Choose the closest dressed source by construction, coverage and deformation across poses. Sleeve length alone cannot decide the match. Compare the candidate with that specific outfit at identical times.
@@ -121,7 +147,24 @@ Before pose production, use the [character identity check](references/character-
 4. **Draw the remaining complete poses on the source timeline.** Establish foot contacts and weight transfer first. Use the accepted masters and the body baseline for consistent proportions. Compare adjacent drawings with onion skin. Check the silhouettes with the costume pass hidden at the start, deepest bend and return, then check the dressed poses. Carry the same outline, color boundaries, scale and landmarks across poses for parts whose view and shape stay stable in the source. Reuse the same drawing for a held source pose. When generating a frame-for-frame redraw, use the same masters and matching ordered source poses.
 5. **Review the exported cycle.** Play the full move at its intended speed and display size, then inspect the same phase, direction and scale of the source motion and the body and action baselines. Verify stance, limb width, clothing follow-through, grip and the return pose. Show the references actually used and distinguish uploaded images from visual checks. Report which images were generated, which poses were directly drawn, and any remaining differences. Use [Animation Acceptance](#animation-acceptance) for the synchronized review.
 
+### 共用身体骨架检查
+
+1. **先定身体。** 从实际播放入口追查身体骨架和动作源。分别列出身体关节、服装或装备附骨、特效节点。按关节职责和完整路径核对父骨、左右侧、绑定姿态、坐标轴、比例与握点。原包编号、节点总数和索引顺序都不足以决定是否要分骨架。
+2. **迁移旧资源。** 在导入边界记录源关节到项目身体关节的映射，处理原点、轴向和绑定差异，同步转换受影响的局部轨道、蒙皮索引、逆绑定矩阵和挂点偏移。原包只读，旧布局仅用于读取历史资源。迁移后直接编辑共用身体上的原生关键帧，禁止为每套衣服另存一份相同身体动作。持物确实改变姿势时单列动作变体，沿用同一身体骨架。
+3. **导出前检查。** 对照唯一的身体定义逐条解析动画轨、复位轨、蒙皮和挂点。必需关节缺失、映射歧义、父链或绑定姿态不符、引用越界时，停止导出受影响的资产并报出资源和关节路径。用缺失或错接关节的反例验证检查有效。变更身体定义或映射时，刷新对应派生数据。
+4. **验证一处编辑、多套复用。** 在临时验证中改动共用片段的一处局部键，重新导出，逐套确认编辑预览与实机都能读到同一变化，验证后恢复并复核交付版本。固定动作源、时刻、朝向和根变换，只切换外观再切回。核对身体各关节在统一坐标下的变换及播放进度，查看骨骼叠图和最终画面的握点、鞋底、袖口与护具。记录实际覆盖的舞装、动作、采样误差和未验项。共用渲染器或各播同名片段不足以证明动作复用。
+5. **核对最终服装。** 预览和实战共用服装绑定与绘制。检查裸露肩部、宽袖、裤装、鞋和发饰，换装后保留动作使用的武器、握点及遮挡。逐套实际渲染，防止原包默认贴图或缺失的覆盖层让预览失真。换装视图只切外观，不重置时间轴。
+6. **逐帧核对肩肘和击中位置。** 用同一动作先看裸臂，再换宽袖。上臂网格两端要接在肩、肘，弯臂、伸直和收回时都只在肘部弯折。肩宽有差异时修正衣服或上臂的绑定，禁止用额外线段、面片填肩缝。按动作的关节路径或装备挂点取拳峰、刃尖和特效位置，检查索引属于当前帧。用实战入口分别走命中、格挡、收招、转身和反向定位。对照源轨逐帧检查漏帧、额外停留、反射轴和装备方向，保留设计指定的停帧。
+
 ### Reuse the original rig
+
+这里的原骨架指项目采用的身体骨架。导入其他造型或迁移旧动作时，先完成[共用身体骨架检查](#共用身体骨架检查)。仅调姿势时，沿用现有层级与绑定。
+
+分别记录哪些键直接在骨骼上制作、哪些继承旧动作、哪些由约束或脚本生成。采样、压缩、播放和检测不改变动作创作方式。抽查一段支撑、摆腿、接触与回收的原生局部旋转轨和实机结果，验证换装后驱动相同的身体部位。
+
+交付同时记录原始骨架、可编辑场景或工程、动作名、关键帧与采样率、运行时数据和程序参与范围。修改原生关键帧后，确认导出和实战取用该次修改。预览和打包前查动作源是否变更，实测普通和缩短接敌距离的脚底漂移、摆腿净空、发力姿态、握点和蒙皮顶点，保留失败样本做回归。
+
+记录动作驱动方式、烘焙轨、运行时叠加及缓存。每次改动作，按舞装和变体逐帧检查最终蒙皮顶点相对宿主的偏移与方向，覆盖停帧、过渡与回放。改骨骼或权重后同步失效相关渲染缓存。只看关节位置不能判定服装通过。保留能复现原错位的反例，在导出和正式预览前自动拦截，再对照实机成品、骨骼和可见服装边界。
 
 **Pose-only scope is mandatory for an existing rig.** Use the approved controls and clip channels only. Do not add or reparent bones, introduce virtual joints, extra deformation handles, procedural vertex bends, or change rest transforms, meshes, weights or clothing bindings without explicit approval for that specific change. A request to match a pose does not grant it. Non-driving annotations are fine. If a turn is missing, show the closest achievable pose and its limitation before proposing a rig change. Keep working on all supported joints. Check the original dressed clip at comparable joint angles. Inspect sleeve parents, local offsets, draw order and shoulder, cuff and waist seams across the turn. Fix pose or transform propagation first. Compare the actual rig, binding, active deformation channels and rendered seams before delivery.
 

@@ -12,6 +12,8 @@ description: >
 
 # Game Graphics & Visual Art Reference
 
+**先追到实际来源。** 生成图、生成视频、试做、废案及其转绘、切帧、烘焙、重新导入或实录都不能作原作参考。文件名、参考目录、工程内的动画资源和旧交接标签均不能证明出处。即使已接入或已获认可，也只在用户确认的范围内保留实现和造型，不能反推原作动作、时序或特效。
+
 用户要求找参考时先走[参考检索](references/reference-research.md)。动画与配套特效按[项目参考核验](animation-reference.md#action-reference-search)执行。
 
 战斗角色动作与武器交付按[整回合反馈验收](../../../.spec/knowledge/standards/testing.md#整回合反馈验收)检查动作以外的各轨及实际播放速度。
@@ -65,6 +67,22 @@ Every game art project follows this flow — scale steps to your scope:
 
 #### 骨骼换装的复用与动态验收
 
+**同体型、共用动作的角色只维护一套身体骨架。** 从项目已确认的骨架指定一份身体定义，统一关节路径、父子层级、局部坐标轴、绑定姿态和挂点。编辑场景、动画导出与实机都从这份定义取用。换服装、职业、武器或导入另一预制体时，复用同一身体动作。披风、发梢、武器等可按已授权的结构在挂点下带附骨，卸下附件后身体关节和动作仍须完整。确因肢体数量、关节结构或运动方式不同而无法共用时，记录具体差异、复用范围和独立骨架的依据。导入和验收按[共用身体骨架检查](animation-reference.md#共用身体骨架检查)执行。
+
+动作保存原骨骼局部键、根位移和必要的转身、持物及前后层事件。服装保存网格、绑定坐标、权重、附着骨和默认遮挡关系。同一套衣服只绑定一次。已有布料模拟可以随动作采样，必须标明所属舞装与绑定版本；换装不得继承另一套的顶点偏移。旧动作缺少模拟时沿用该服装适用的原绑定，先核对局部坐标和贴图，不能把另一种裁片的权重套上去。
+
+同一身体动作在相同时间点逐套检查本次涉及的舞装，覆盖原装、换装、切回、同场、倒放和重播。渲染缓存区分骨架、舞装、动作、帧及影响蒙皮的变体，改动绑定或动作后失效。新增稀疏轨时核对初始姿势中对应属性的复位键，并用全库姿势对照检查其他动作。单独播放和切换播放可能同时继承错误初值。先判断问题来自身体关键帧、服装绑定、层次还是旧缓存，修复所有使用同一来源的场景。不得为了掩盖某一招的手臂异常而改整套衣服。
+
+制作方式和交付格式要分别核实。用户指定直接在骨骼上做动画时，在原骨骼的本地变换轨上逐键摆姿，直接编辑原生关键帧。不要用脚本、关节坐标表、角度公式或临时求解器生成姿势后写回骨骼轨，也不要把烘焙结果转换成可编辑资源当作直接制作。已有程序生成的键若沿用，单列保留范围。说明实际是在编辑器视图操作还是编辑原生资源文本。
+
+骨骼角色新做或重做动作时，默认交付可编辑的原生骨骼时间轴。沿用原骨架路径、层级、绑定和蒙皮，逐个姿势设置局部骨骼、握点、道具与根位移关键帧。先在动画编辑器核对插值和停帧，再由项目播放器复核。脚本可做数据转换、导出采样、战斗对位和验收。不要用按时间生成姿势的函数、逐帧关节解算或只能回放的矩阵文件代替可编辑动作源。确需程序动画时先确认用户授权范围。
+
+动作与服装在同一时间轴解算和验收。先从实机绘制槽反查网格、权重、覆盖数据和实际驱动骨。按部件功能确定局部坐标，护胫随小腿、护腕随前臂，鞋底才绕踝点转。不要给同一编号或位置的不同舞装部件套用同一旋转。保留原绑定，刚性附件继承宿主完整变换，软布检查接缝与形变。
+
+**先验接触，再验动作。** 换图、调角度或复用动作后，在正式镜头和实际显示尺寸下，按阶段标出应接触的部位与允许离开的时段。用蒙皮后的可见轮廓检查，排除贴图透明边和特效遮挡。持物看握持手与柄，背负看上、下缘和背线的相对角度及固定点，着地看支撑脚或膝与地面。腾空、松手和换挂按动作意图区分。挂点存在、没有穿地或单帧对齐都不能证明贴合。
+
+出现悬空时先对照原骨架和可见轮廓，分别量宿主局部的间距与夹角。静态偏差查贴图枢轴、比例、内外朝向和挂接，随姿态漂移查父骨、权重和切换帧。检查双向、最大前倾、屈膝、收放和切换前后相邻帧，重点帧记录实际间距或重叠及原图。应接触处断开、靠遮挡掩盖或一帧跳位都要返修并原速复看。
+
 1. 换装先检索项目已通过的同类部件及其适用范围，再对照原包。按部件分别确认，裤装通过不代表上衣、鞋或全套通过。保留已确认部件的轮廓、挂点和动作。
 2. 复用前验证目标版型、覆盖范围、关节链、遮挡顺序及弯曲方式。用实际动作试装，核对肩肘腕、腰胯和踝部接缝。只有适配时才优先调整配色、宽度和装饰。记录不适配的原因，单独处理缺口。
 3. 在目标引擎按显示尺寸看完整动作，再逐帧对照关键姿态与邻帧。裤装必查站立、深屈膝、跑步交腿，检查裤宽、裆缝、膝部尖角和前后层。上衣查抬臂、屈肘、交叉与收势。鞋查双脚接地、离地、转踝与鞋口，确认原脚不穿出。记录所用动作、帧位和缺测项。缺姿态时标为未验证，不能用单帧或脚本通过代替。
@@ -105,10 +123,28 @@ For an existing game, lock the actual asset production/consumption mode before d
 
 Preserving the rig and slot contract does not freeze the old attachment's silhouette or identity. Repaint the requested object's parts within the compatible canvas and anchor; do not retain human ears, facial features or cape shapes merely because the previous skin had them. Evaluate the assembled requested object as well as the separate attachment files.
 
-When the user asks to keep the original style or make a small change, apply both rules:
+### 同画风下更换装备造型
+
+装备朝向必须在生成后、接入后各核对一次。先说明敌我左右、角色手接触的背面、朝敌凸出件、侧壁位置和正面缩短比例。图鉴正面图不能证明朝向，检查轮廓、圆形的透视和突出件的投影，过正或过窄都重做。再用实战尺寸对看左右双方的持握、落地、保留与受击，投射物或枪尖接触外缘，手落在内侧。换图时同步更新锚点、朝向镜像、接触边界和特效落点。保存能拦住旧错误的反例。
+
+换款前分开列出要沿用的画法、要更换的结构和禁用元素。先审输入图和提示词，再看成品。旧徽记、字母或图案已被否决时，移除带该标记的风格输入，优先改用同套其他部件展示线条、色板与材质。除非用户指定，不把标志当作风格约束。
+
+先区分换款和局部修改。要求同画风换款时，项目原件提供线宽、色块、明暗、细节密度和挂点。按选定的形象参考重新设计主体轮廓、构造和材质分区。只把用户明确保留的外形特征与实际装配要求写入生图或绘制限制，避免自行沿用旧徽记或旧轮廓。只换色、局部加件或明确保留大形时，按指定范围改动。
+
+先核对装备在角色手中的真实视角。对照同机位下的持握画面，分别标明近侧厚度、正面可见宽度、握点遮挡和突出部件的朝向。装备图鉴的正视图只用于看结构。斜持的盾要核对盾面缩短和刺尖朝敌方的投影，左右换边后再看一次。生图时明确标出哪张图负责视角，避免用屏幕内旋转或横向压缩代替转面。
+
+按用途拆分参考。横版 2D 近战动作主参考用同向侧视的原生 2D 连续全身画面，逐段标出支撑脚、髋肩重心、握点、发力与收势。裁脚、特效遮挡、3D 近景或预渲染精灵不能据以补画看不见的步态。缺段先补同类清晰原帧，线稿与实机分别核对。3D 适合核实装备厚度、持握角度、遮挡、支撑和落地结构。特效按实际触发点、运动与消散独立选材，装备或特效的来源不能代替动作取证。项目定稿决定画风。
+
+使用 3D 游戏画面指导 2D 装备生图时，先选能看清实际持握角度、侧壁和遮挡的原图。把这张图作为视角参考，把项目原件或同套装备作为款式和画风参考，按用途分别写进提示词。保留原款时明确锁定轮廓、标志和材质，在目标视角下重新表现。只借视角的外部参考不带入它的结构、装饰或画风。记录实际输入顺序、来源、目视参考和输出贴图。交付标明“参考 3D 视角生成的 2D 贴图”。只有实际建立或使用三维模型并由渲染器输出卡通画面时才称三渲二。
+
+接回原挂点后，用同一镜头检查持握、换边、受击和收招。新透视改变可见边缘时，同步核对碰撞表现、反光和特效落点。区分正面、内面和技能变体的引用，保留未要求改动的部件。
+
+按实机尺寸并排验两件事。与角色和同套装备对照画法是否协调。换款时再忽略新增装饰和特效，检查主体能否独立辨认为新款。若去掉尖刺仍是原盾，回到盾体设计重新制作。
+
+For small edits and animation-only changes, follow these checks.
 
 1. **Change only what the task needs.** Start from the asset or scene currently used in the project. For an animation change, try its existing parts, pivots, positions, rotations, and timing first. Add visible anatomy, equipment, effects, or substitute artwork only when the user requests that addition. An equipment pivot without artwork stays invisible.
-2. **Match the approved visual baseline.** Compare the source and result at the same scale, camera, and action phases. Check proportions, silhouette, outline weight, palette, and level of detail. Check that visible parts and weapon proportions carry through adjacent frames. An earlier experimental edit becomes a baseline only after the user approves it. Use outside references for the specific motion or function they were chosen to illustrate.
+2. **Match the approved visual baseline.** Compare the source and result at the same scale, camera, and action phases. Check proportions, silhouette, outline weight, palette, and level of detail. Check that visible parts and weapon proportions carry through adjacent frames. An earlier experimental edit becomes a baseline only after the user approves it. Apply each reference to its assigned role in design, rendering, movement or function.
 
 For this user's game UI or art redesigns, compare references matching the actual purpose and interaction stage, prioritizing games with a similar style. Recommendation counts follow verified quality: never pad a shortlist to reach three. Show the specific images before implementation and respect an existing selection. In style selection, produce only the representative assets needed to compare options; complete the set after selection. Use the project's approved visual style unless the user specifies otherwise.
 

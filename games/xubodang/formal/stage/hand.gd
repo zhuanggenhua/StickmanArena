@@ -9,13 +9,14 @@ const SHEETS := {
 }
 # Bind by both costume and move. Deck order is a rule, not an atlas coordinate.
 const TILES := {
-	&"ninja":{"直拳":0,"格挡":1,"连击":2,"调息":3,"反击":4,"风暴":5,"替身术":6},
+	&"ninja":{"直拳":0,"格挡":1,"连击":2,"调息":3,"反击":4,"替身术":6},
 	&"spartan":{"矛刺":0,"横扫":1,"举盾":2,"突刺":3,"结阵":4,"刺盾":5,"盾墙":6,"箭雨":7,"破阵":8},
 	&"martial":{"直拳":0,"崩拳":1,"震波":2,"招架":3,"连拳":4,"反击":5,"爆气":6,"气功炮":7,"穿心拳":8}
 }
 # The printed words in the concept sheets are outside these art windows.
 const PRINTS := {
 	&"ninja":{
+		"风遁·螺旋手里剑":[preload("res://assets/court/forgotten/cards/WindBlade.svg"),Rect2(0,0,512,512),Vector2(.5,.5)],
 		"手里剑":[preload("res://assets/court/forgotten/cards/ShurikenCast.png"),Rect2(0,0,1254,1254),Vector2(.4,.2)],
 		"螺旋丸":[preload("res://assets/court/forgotten/cards/SpiralCast.png"),Rect2(207,42,829,956),Vector2(.47,.35)],
 		"影分身":[preload("res://assets/court/forgotten/cards/ShadowClone.png"),Rect2(210,45,812,933),Vector2(.5,.56)]
@@ -27,7 +28,7 @@ const CROP := {
 	"矛刺":Vector2(.74,.5),"突刺":Vector2(.69,.5),"调息":Vector2(.5,.68),
 	"盾墙":Vector2(.50,.51),"箭雨":Vector2(.50,.29),"破阵":Vector2(.5,.38),
 	"爆气":Vector2(.5,.34),"气功炮":Vector2(.2,.47),"穿心拳":Vector2(.47,.41),
-	"风暴":Vector2(.5,.36),"替身术":Vector2(.38,.48)
+	"替身术":Vector2(.38,.48)
 }
 # Measured on the supplied 1914 x 1080 frames. Resting cards continue below
 # the screen. Only inspection opens the rules panel, targeting folds it away.
@@ -121,7 +122,8 @@ func slot(id: int) -> Rect2:
 	if id>=stage.MODIFIER_BASE and id<stage.MODIFIER_BASE+stage.MODIFIERS.size():
 		return Rect2(503+76*(id-stage.MODIFIER_BASE),626,72,32)
 	if id>=stage.SIZE_BASE and id<stage.SIZE_BASE+stage.SIZES.size():
-		return Rect2(503+47*(id-stage.SIZE_BASE),541,43,35)
+		var step: float = 378./stage.SIZES.size()
+		return Rect2(503+step*(id-stage.SIZE_BASE),541,step-3,35)
 	if id>=stage.MODE_BASE and id<stage.MODE_BASE+stage.Layout.MODES.size():
 		return Rect2(503+63*(id-stage.MODE_BASE),584,59,36)
 	match id:
@@ -289,8 +291,13 @@ func _heading(card: Game.Card, read: bool, can: bool, w: float, bottom: float) -
 	_number(card.cost,x+1,bottom-6,37 if read else 25,IVORY if can else RED)
 	var n := 29 if read else (18 if w<CARD_SIZE.x else 20)
 	var step := (33. if read else n+1.) if card.title.length()>2 else (39. if read else 25.)
+	var center := w*.5
+	if card.title.length()>4:
+		center = (w+tab)*.5
+		step = floorf((w-tab-16.)/card.title.length())
+		n = int(step)-1
 	for i: int in card.title.length():
-		text(card.title[i],w*.5+step*(i-(card.title.length()-1)*.5),bottom-(8 if read else 5),n,PRINT,true,0,true)
+		text(card.title[i],center+step*(i-(card.title.length()-1)*.5),bottom-(8 if read else 5),n,PRINT,true,0,true)
 
 func _spine(card: Game.Card, read: bool, can: bool, wide: float, bottom: float) -> void:
 	var x := (wide+4.)*.5
@@ -303,6 +310,10 @@ func _spine(card: Game.Card, read: bool, can: bool, wide: float, bottom: float) 
 	var n := 28 if read else 20
 	var step := 31 if read else 21
 	var y := cap + (30 if read else 21)
+	if card.title.length()>4:
+		step = mini(step,floori((bottom-cap-17.)/card.title.length()))
+		n = step-1
+		y = cap+step+1
 	for i: int in card.title.length():
 		text(card.title[i],x,y+i*step,n,PRINT,true,0,true)
 
@@ -624,11 +635,15 @@ func _ace(g: Game, id: int) -> void:
 		Vector2(q.x,p.y+9),q-Vector2(5,8),q-Vector2(14,1),Vector2(p.x+7,q.y-1),
 		Vector2(p.x,q.y-10),p+Vector2(6,9),p+Vector2(16,1)])
 	draw_colored_polygon(shape,fill)
-	_illustration(g.members[g.active].outfit,id,Rect2(p+Vector2(11,4),Vector2(98,36)),Color("7692a7") if used else Color.WHITE)
+	var thumb := 55. if data.title.length()>4 else 98.
+	_illustration(g.members[g.active].outfit,id,Rect2(p+Vector2(11,4),Vector2(thumb,36)),Color("7692a7") if used else Color.WHITE)
 	wash(Rect2(p+Vector2(11,4),Vector2(12,36)),fill,Color(fill,0),true)
-	wash(Rect2(p+Vector2(81,4),Vector2(28,36)),Color(fill,0),fill,true)
+	wash(Rect2(p+Vector2(thumb-17,4),Vector2(28,36)),Color(fill,0),fill,true)
 	draw_polyline(shape,c if hot else Color("e1c39d"),1.05,true)
-	text(data.title,p.x+136,p.y+30,22,c,true,0,true)
+	if data.title.length()>4:
+		text(data.title,p.x+123,p.y+28,16,c,true,0,true)
+	else:
+		text(data.title,p.x+136,p.y+30,22,c,true,0,true)
 	if used: text("已用",p.x+204,p.y+29,16,c,false,0,true)
 	else: _price(p+Vector2(204,22),14,data.cost,g.legal(id))
 
@@ -652,7 +667,7 @@ func _sweep(p: Vector2, radius: float, start: float, length: float, thick: float
 
 func _energy(g: Game) -> void:
 	var p := Vector2(992,661)
-	var preview: int = stage.selection if stage.previewing_attack() else stage.hover
+	var preview: int = stage.selection if stage.previewing_attack() or stage.placing() else stage.hover
 	var left := g.energy_after(preview)
 	draw_circle(p,49,INK,true,-1,true)
 	draw_arc(p,48,.35,TAU-.35,80,GOLD,1.4,true)
@@ -679,7 +694,7 @@ func _turn(g: Game) -> void:
 	var b: Rect2 = slot(13)
 	var p: Vector2 = b.get_center()
 	var bright: bool = stage.hover==13
-	if bright:
+	if bright and not stage.placing():
 		var following := "敌方"
 		for i: int in range(g.active+1,g.members.size()):
 			if g.members[i].hp>0:
@@ -696,7 +711,9 @@ func _turn(g: Game) -> void:
 	for offset: int in [0,13]:
 		var x := 51.+offset+(3. if bright else 0.)
 		_cut_shape(PackedVector2Array([Vector2(x,-13),Vector2(x+17,0),Vector2(x-6,14),Vector2(x+5,0)]),accent)
-	text("结束行动",-16,10,30,PAPER if bright else PRINT,true,0,true)
+	var label := "结束行动"
+	if stage.placing(): label = "确认召唤"
+	text(label,-16,10,30,PAPER if bright else PRINT,true,0,true)
 	draw_set_transform(Vector2.ZERO)
 
 func deck(g: Game) -> void:

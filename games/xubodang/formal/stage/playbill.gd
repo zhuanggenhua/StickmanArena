@@ -30,7 +30,9 @@ func _header(g: Game) -> void:
 	draw_line(Vector2(33,57),Vector2(154,57),Color(IVORY,.74),1.)
 	draw_line(Vector2(138,57),Vector2(155,57),RED,3.)
 	text("第 %02d 回合" % g.round_number,78,81,18,IVORY,false,1)
-	if stage.previewing_attack():
+	if stage.placing():
+		_badge(640,535,"点击身影选择本体 · 右键取消",PAPER)
+	elif stage.previewing_attack():
 		_aim_note(g)
 	elif stage.encounter.training and g.round_number==1 and not stage.menu and not reading_card() and stage.hint_time<=0:
 		if g.hand.size()==4 and g.aces.size()==3:
@@ -52,6 +54,9 @@ static func aim_follow_up(plan: Array[Dictionary], clone_count: int) -> String:
 
 func _aim_note(g: Game) -> void:
 	var note := aim_follow_up(stage.forecast,g.clones.size())
+	if g.fixed and stage.forecast.size()>1 and not stage.group_selected():
+		note = "分身按行追击 %d 次"%(stage.forecast.size()-1)
+		if has_fallback(stage.forecast): note += "，缺气改直拳"
 	if stage.blocked_target():
 		note = "前方有人保护"
 	elif stage.hover<stage.ENEMY_BASE:
@@ -65,11 +70,43 @@ func _clone_energy(values: Array) -> String:
 	for value: int in counts: parts.append("%d气 × %d" % [value,counts[value]])
 	return "影分身   "+"   ".join(parts)
 
-func _allies(g: Game, targets: Array[int], strikes: Array[Dictionary]) -> void:
+func _allies(g: Game, strikes: Array[Dictionary]) -> void:
 	var losses := {}
+	var counts := {}
+	var hovered: Array[int] = []
 	for hit: Dictionary in strikes:
-		var victim: int = hit.victims[0]
-		losses[victim] = losses.get(victim,0)+hit.damage
+		if hit.actor==stage.target: hovered = hit.victims
+		for id: int in hit.victims:
+			var loss: int = hit.results[id].damage
+			losses[id] = losses.get(id,0)+loss
+			counts[id] = counts.get(id,0)+1
+	var merged := {}
+	if g.fixed and stage.hover==stage.FINISH:
+		for ids: Array in g.occupants(stage.forecast).values():
+			var lost := 0
+			var blocked := 0
+			var foot := Vector2.ZERO
+			for id: int in ids:
+				if id<g.members.size() or not counts.has(id): continue
+				if losses[id]>0: lost += 1
+				else: blocked += 1
+				var index := g.preview_index(id)
+				foot += stage.screen(stage.preview_feet[index] if index>=0 else stage.defenders[id].position)
+			if lost+blocked==0: continue
+			foot /= lost+blocked
+			var note := _shadow_result(lost,blocked)
+			var danger := lost>0
+			for id: int in ids:
+				if id<0 or id>=g.members.size() or not counts.has(id): continue
+				merged[id] = true
+				var loss: int = losses[id]
+				if loss==0 and not lost: break
+				danger = danger or loss>0
+				var label: String = Encounter.LABELS[g.members[id].outfit]
+				var prefix := "致命" if loss==g.members[id].hp else label
+				note = prefix+(" −%d"%loss if loss else " 格挡")+" · "+note
+				break
+			_badge(foot.x,foot.y+12,note,RED if danger else ICE)
 	if stage.formation.ranked:
 		var energy: Array[int] = []
 		for i: int in g.members.size(): energy.append_array(g.reserves(i))
@@ -77,28 +114,21 @@ func _allies(g: Game, targets: Array[int], strikes: Array[Dictionary]) -> void:
 	for i: int in g.members.size():
 		var member: Dictionary = g.members[i]
 		if member.hp<=0: continue
-		var incoming := targets.count(i)
+		var incoming: int = counts.get(i,0)
 		var armor: int = member.guard
 		var current := i==g.active
 		if not stage.forecast.is_empty() and current: armor += g.guard_of(g.cards()[stage.selection])
 		var loss: int = losses.get(i,0)
 		var unit: Actor = stage.friends[i]
 		var p: Vector2 = stage.screen(unit.position)
-		var threatened: bool = stage.selection<0 and stage.hover>=stage.ENEMY_BASE and targets[stage.target]==i
+		var threatened: bool = stage.selection<0 and stage.hover>=stage.ENEMY_BASE and i in hovered
 		_health(unit,member.hp,member.max_hp,ICE,member.hp-loss,current,armor)
-		if incoming and (stage.hover==stage.FINISH or (threatened and targets.count(i)>1)):
+		if incoming and not merged.has(i) and ((stage.hover==stage.FINISH) or (threatened and incoming>1)):
 			var outcome := "合计 −%d"%loss if loss else "全挡"
 			if loss==member.hp: outcome = "致命 −%d"%loss
 			var at := p+Vector2(0,44)
 			if g.fixed and member.cell.y<Game.Layout.BOARD.y-1: at += Vector2(62,-8)
 			_badge(at.x,minf(at.y,552.),outcome,RED if loss else ICE)
-		if g.fixed and stage.hover==stage.FINISH:
-			for shadow: Dictionary in member.clones:
-				var count := targets.count(shadow.id)
-				if not count: continue
-				var foot: Vector2 = stage.screen(stage.defenders[shadow.id].position)
-				var lost: bool = losses.get(shadow.id,0)>0
-				_badge(foot.x,foot.y+26,"消散" if lost else "全挡",RED if lost else ICE)
 		if stage.formation.ranked: continue
 		if not current or not stage.previewing_attack(): continue
 		for j: int in member.clones.size():
@@ -110,6 +140,11 @@ func _allies(g: Game, targets: Array[int], strikes: Array[Dictionary]) -> void:
 				var copy: Dictionary = stage.forecast[j+1]
 				fuel = "直拳" if copy.fallback else "%d→%d 气" % [left,left-copy.cost]
 			text(fuel,q.x,q.y-6,15,ICE if stage.forecast.size()>j+1 else DIM,true,3,true)
+
+func _shadow_result(lost: int, blocked: int) -> String:
+	if not lost: return "全挡"
+	var label := "消散" if lost+blocked==1 else "%d影消散"%lost
+	return label+(" · %d挡"%blocked if blocked else "")
 
 # Project the floor arc's ends separately so its numbers stay upright.
 func _health(unit: Actor, hp: int, total: int, tint: Color, predicted: int = -1, marked: bool = false, armor := 0) -> void:
@@ -288,9 +323,14 @@ func _plan(g: Game, incoming: Array[Dictionary]) -> void:
 		for event: Dictionary in incoming:
 			if event.actor!=stage.target: continue
 			var id: int = event.victims[0]
-			var unit: Actor = stage.defenders[id]
+			var unit: Actor = stage.defenders.get(id)
 			var start := intent_anchor(stage.target)
-			var end := _anchor(unit)
+			var end: Vector2
+			if unit:
+				end = _anchor(unit)
+			else:
+				var foot: Vector3 = stage.preview_feet[g.preview_index(id)]
+				end = stage.screen(foot+Vector3.UP*1.6*stage.ghosts[g.preview_index(id)].scale.y)-Vector2(0,20)
 			if g.fixed:
 				# In a column the next ally's health bar can sit above this head.
 				for ally: Actor in stage.friends:
@@ -301,7 +341,18 @@ func _plan(g: Game, incoming: Array[Dictionary]) -> void:
 						break
 			_path(start-Vector2(0,12),end-Vector2(0,16),true)
 			var name_tag: String = "影分身" if id>=g.members.size() else Encounter.LABELS[unit.outfit]
-			_badge(end.x,end.y+5,name_tag+(" −%d"%event.damage if event.damage else " 格挡"),RED if event.damage else ICE)
+			var note := name_tag+(" −%d"%event.damage if event.damage else " 格挡")
+			var danger: bool = event.damage>0
+			if event.victims.size()>1:
+				var lost := 0
+				var blocked := 0
+				for k: int in event.victims:
+					if k<g.members.size(): continue
+					if event.results[k].damage>0: lost += 1
+					else: blocked += 1
+				danger = danger or lost>0
+				note = (note+" · " if id<g.members.size() and danger else "")+_shadow_result(lost,blocked)
+			_badge(end.x,end.y+5,note,RED if danger else ICE)
 			break
 
 func badge_bounds(x: float, y: float, s: String) -> Rect2:
@@ -315,27 +366,123 @@ func _badge(x: float, y: float, s: String, c: Color) -> void:
 # Carry the targeting line from the live fist/spear socket to each actual
 # recipient. Direction and end point remain tied to the moving world camera.
 func _trace_targets(e: Dictionary) -> void:
-	var t: float = stage.travel_phase
+	if not stage.throws.is_empty():
+		for wave: Dictionary in stage.throws:
+			_flight(wave.victims,wave.origin,wave.phase,true)
+		return
+	_flight(e.victims,stage.release,stage.travel_phase,false)
+
+func _flight(victims: Array[int], source: Vector3, t: float, blade: bool) -> void:
 	var cool: bool = stage.lead.outfit!=&"spartan"
 	var tint := ICE if cool else GOLD
-	var source: Vector3 = stage.release
-	for i: int in e.victims:
+	var shown := PackedVector2Array()
+	for i: int in victims:
 		var target: Vector3 = stage.foes[i].position+Vector3(-.22,.86,0)
 		var arc := clampf(source.distance_to(target)*.065,.16,.8)
+		if blade: arc = .17+.15*(i%3)
 		var edge := PackedVector2Array()
 		var tail := PackedVector2Array()
 		for j: int in 12:
-			var u := lerpf(maxf(0.,t-.38),t,j/11.)
+			var u := lerpf(maxf(0.,t-(.15 if blade else .38)),t,j/11.)
 			var at := source.lerp(target,u)+Vector3.UP*4.*u*(1.-u)*arc
 			var p: Vector2 = stage.screen(at)
 			var dir: Vector2 = (stage.screen(at+target-source+Vector3.UP*4.*(1.-2.*u)*arc)-p).normalized()
-			var width := dir.orthogonal()*j*.24
+			var width := dir.orthogonal()*j*(.145 if blade else .24)*smoothstep(0.,.07,t)
 			edge.append(p+width)
-			tail.insert(0,p-width)
-		edge.append_array(tail)
-		_cut_shape(edge,Color(tint,.9),Color(INK,.48),1.)
-		var tip := (edge[11]+edge[12])*.5
-		flare(tip,8.,IVORY)
+			if j>0: tail.insert(0,p-width)
+		var tip := (edge[-1]+tail[0])*.5
+		# At release the path is a point. Grow a single-root ribbon only
+		# once it extends beyond the spinning blade or the flare.
+		var radius := lerpf(8.,14.,sin(t*PI)) if blade else 8.
+		if blade:
+			# A fan shares the same grip. Split its silhouette only once
+			# the individual blades can be distinguished on screen.
+			var covered := false
+			for other: Vector2 in shown:
+				if other.distance_squared_to(tip)<radius*radius*1.9:
+					covered = true
+					break
+			if covered: continue
+			shown.append(tip)
+		if edge[0].distance_to(tip)>radius:
+			edge.append_array(tail)
+			_cut_shape(edge,Color(PAPER,.86) if blade else Color(tint,.9),Color(INK,.34) if blade else Color(INK,.48),1.)
+		if blade: _throwing_star(tip,t*TAU*.91+i*.52,radius)
+		else: flare(tip,radius,IVORY)
+
+func _throwing_star(at: Vector2, angle: float, radius: float) -> void:
+	var star := PackedVector2Array()
+	for k: int in 8:
+		var ray := Vector2.RIGHT.rotated(angle+k*PI/4.)
+		star.append(at+ray*radius*(1. if k%2==0 else .35))
+	_cut_shape(star,PRINT,PAPER,1.3)
+	for k: int in 4:
+		var tip := star[k*2]
+		_cut_shape(PackedVector2Array([tip,star[k*2+1],tip.lerp(at,.63)]),Color("87c6d4"))
+	draw_circle(at,radius*.17,PAPER,true,-1,true)
+
+# Contact is a horizontal flash, then a fan on the follow-through. Blade
+# cuts run from the lower edge of the stance through the recoiling chest.
+func _contact_streak(p: Vector2, axis: Vector2, width: float, tint: Color) -> void:
+	if width<.25: return
+	var edge := axis.normalized().orthogonal()*width
+	_cut_shape(PackedVector2Array([p-axis*.27,p-edge,p+axis,p+edge]),tint)
+
+func _blade_contact(p: Vector2, unit: Actor) -> void:
+	var main: bool = stage.current==0 or stage.current==stage.chain.size()-1
+	var t: float = stage.contact_age/(.19 if main else .125)
+	var alpha := 1.-smoothstep(.45,1.,t)
+	if alpha<.01: return
+	var foot: Vector2 = stage.screen(unit.stand.global_position)
+	var top: Vector2 = stage.screen(unit.stand.global_position+Vector3.UP*unit.scale.y*1.56)
+	var height := foot.distance_to(top)
+	var lift := smoothstep(0.,.42,t)
+	var r := height*(1. if main else .81)
+	var axis := Vector2(.55 if stage.current%2==0 else .73,-.85).normalized()
+	var chest := foot.lerp(top,.5)+Vector2.RIGHT*height*.18*lift
+	var center := p.lerp(chest,.36+.64*lift)
+	var edge := axis*r*(.67+.21*lift)
+	var root := center-edge*.30
+	var width := r*.098*alpha
+	_contact_streak(root,edge,width*1.42,Color("073e66",alpha*.83))
+	_contact_streak(root,edge*.95,width*1.15,Color("18cde1",alpha))
+	_contact_streak(root,edge*.89,width*.66,Color("f4ffff",alpha))
+	for side: int in [-1,1]:
+		var shard := axis.rotated(side*(.26+.23*lift))
+		_contact_streak(center+shard*r*(.07+.26*t),shard*r*(.40-.13*t),width*.31,Color("9bfeff",alpha))
+	# Keep the flare's inner diamond larger than a subpixel. Fade its
+	# color independently so the final cel doesn't collapse to one point.
+	flare(root,r*.22*sqrt(alpha),Color(IVORY,alpha))
+	if main and t<.53:
+		var glint := 1.-smoothstep(.12,.55,t)
+		_contact_streak(foot-Vector2(r*.22,7.),Vector2.RIGHT*r*.36,r*.027*glint,Color("d1ffff",glint))
+
+func _fist_contact(p: Vector2, size: float) -> void:
+	var main: bool = stage.current==0 or stage.current==stage.chain.size()-1
+	var t: float = stage.contact_age/(.21 if main else .155)
+	var alpha := 1.-smoothstep(.55,1.,t)
+	if alpha<.01: return
+	var r := size*(1. if main else .82)
+	var core := 1.-smoothstep(.21,.64,t)
+	if core>.01:
+		var right := Vector2(1.,-.045)
+		var slit := p-right*(22.-t*103.)*r
+		_contact_streak(slit,right*127.*r,16.*r*core,Color("ffb652",.76*core))
+		_contact_streak(slit,right*116.*r,11.*r*core,Color(Color.WHITE,core))
+		_contact_streak(slit,-right*66.*r,8.*r*core,Color(IVORY,core))
+		flare(p,45.*r*sqrt(core),Color(Color.WHITE,core))
+	# Ground punch F37–40. Give the white flash a frame of its own.
+	var spread := smoothstep(.12,.52,t)
+	if spread<.01: return
+	var travel := smoothstep(.21,1.,t)
+	for j: int in 5:
+		var ray := Vector2.from_angle([-1.44,-.58,-.13,.51,1.19][j])
+		var root := p+ray*(9.+travel*66.)*r
+		var axis: Vector2 = ray*[71.,98.,65.,109.,51.][j]*r*(.38+.62*spread)
+		var w := (13. if j%2==1 else 7.)*r*alpha
+		_contact_streak(root,axis,w,Color("fc601b",alpha*spread))
+		_contact_streak(root,axis*.78,w*.55,Color(IVORY,alpha*spread))
+	_sweep(p,(26.+travel*51.)*r,-1.34,2.62,10.*alpha*r,Color(GOLD,alpha*spread))
 
 func _cut(g: Game) -> void:
 	var e: Dictionary = stage.chain[stage.current]
@@ -347,19 +494,24 @@ func _cut(g: Game) -> void:
 		text("影分身   ·   消散",640,54,25,IVORY,true,3)
 		return
 	if card:
-		var frame := Rect2(484,17,60,60)
+		var width := HEADING.get_string_size(stage.title,HORIZONTAL_ALIGNMENT_LEFT,-1,25).x
+		var frame := Rect2(minf(484.,640.+offset-width*.5-79.),17,60,60)
 		bevel(frame.grow(3),INK,BRASS,5)
 		_illustration(stage.lead.outfit,stage.action_id,frame,Color.WHITE)
 	text(stage.title,640+offset,54,25,IVORY,true,3)
+	for actor in stage.drawn_blades:
+		_throwing_star(stage.screen(actor.palm(stage.cam)),.32,10.)
 	if stage.travel_phase>0.: _trace_targets(e)
 	# In a lens close-up the rear foot projects over the foreground arm.
 	if not e.victims.is_empty() and stage.dolly>=.42:
 		for i: int in stage.foes.size():
 			var unit: Actor = stage.foes[i]
-			if unit.visible and (stage.shot<=.28 or unit==stage.lead or unit==stage.opponent):
+			if unit.visible and (stage.shot<=.28 or unit==stage.lead or unit==stage.opponent or (stage.spiral_cast and stage.spiral_cast.show_health(unit))):
 				_health(unit,stage.health[i],g.max_enemies[i],RED)
 		for i: int in stage.friends.size():
 			var unit: Actor = stage.friends[i]
+			# The raised wind blade crosses the next ally's foot label.
+			if card and stage.lead.outfit==&"ninja" and stage.action_id==8 and unit!=stage.lead: continue
 			if unit.visible and (stage.shot<=.28 or unit==stage.lead or unit==stage.opponent):
 				_health(unit,stage.lives[i],g.members[i].max_hp,ICE)
 	if stage.support.size()>2 and not e.enemy and stage.remaining[e.actor].size()>2:
@@ -368,8 +520,13 @@ func _cut(g: Game) -> void:
 		if stage.support.size()>2 and actor not in stage.friends: continue
 		var spot: Vector2 = stage.screen(actor.position)
 		spot.y += 38.-6.*smoothstep(.1,.52,stage.step_time)
-		# Anchor each copy’s badge above its own silhouette.
-		if actor not in stage.friends: spot = _anchor(actor)
+		# In the fixed formation the row immediately below the caster's
+		# feet is a teammate's head. Use the outside edge of the stance.
+		if stage.formation.fixed and e.victims.is_empty() and actor in stage.friends:
+			var half := badge_bounds(0.,0.,stage.support[actor]).size.x*.5
+			spot = stage.screen(actor.position)+Vector2(-48.-half,-12.)
+			if spot.x<half+6.: spot.x += 96.+2.*half
+		elif actor not in stage.friends: spot = _anchor(actor)
 		if not e.victims.is_empty(): spot.y += 22.
 		_badge(spot.x,spot.y,stage.support[actor],ICE)
 	if not e.enemy and not stage.remaining[e.actor].is_empty() and stage.support.is_empty():
@@ -383,22 +540,41 @@ func _cut(g: Game) -> void:
 		var life: float = stage.hit
 		var r: float = lerpf(.48,1.0,stage.shot)
 		var color: Color = stage.impact_color if impact.amount else ICE
-		var count := 6 if not impact.amount else (10 if stage.impacts.size()>1 else 17)
-		if stage.action_id==1 and stage.lead.outfit==&"ninja": count = 0
+		var count := 0 if card or e.counter>0 or e.guard_after>=50 else (6 if not impact.amount else 17)
+		if not e.enemy and stage.lead.outfit==&"ninja" and impact.amount:
+			if stage.action_id==0: _fist_contact(p,r)
+			elif stage.action_id==2: _blade_contact(p,impact.unit)
 		for j: int in count:
 			var v: Vector2 = Vector2.RIGHT.rotated(j*2.4)*r
 			draw_line(p+v*(1-life)*89,p+v*(24+j%6*12+(1-life)*65),Color(color,life),3*life,true)
 		# The contact spark belongs to the initial hit. The camera may
 		# pass the old hit point while the interrupted opponent recoils.
 		var glint := 38.*life*r*smoothstep(.62,.88,stage.dolly)
-		if glint >= 1.0: flare(p,glint,IVORY)
+		if glint >= 1.0 and count>0: flare(p,glint,IVORY)
 		var label: Vector2 = p+Vector2((82+171*stage.shot)*impact.dir,-36.)
+		if card and stage.lead.outfit==&"ninja" and stage.action_id==0:
+			label = p+Vector2(66.+94.*stage.shot,-27.-27.*stage.shot)
 		if stage.dolly<.65:
 			label = label.lerp(Vector2(1136,148),1.-smoothstep(.35,.65,stage.dolly))
 		if not e.enemy and e.victims.size()>1:
 			label = intent_anchor(stage.foes.find(impact.unit))
+			if stage.lead.outfit==&"ninja" and stage.action_id==8: label.y -= 15.
+		elif e.enemy and e.victims.size()>1 and impact.unit!=stage.lead:
+			label = _anchor(impact.unit)
+			# Push the side values out past the rear face, not over it.
+			var centre := Vector2.ZERO
+			for id: int in e.victims: centre += stage.screen(stage.defenders[id].position)
+			centre /= e.victims.size()
+			var dx := label.x-centre.x
+			if absf(dx)>10.: label.x += signf(dx)*(26.+stage.shot*33.)
+		elif e.enemy and impact.amount==0 and stage.opponent.outfit==&"ninja":
+			# Leave the upper lane's HP and the substitution cloud unobscured.
+			label.x -= 52.
 		var value := "−%d"%impact.amount if impact.amount else "抵挡"
-		text(value,clampf(label.x,67,1210),maxf(110.,label.y-16.*(1.-life)),28+int(19*stage.shot),color,false,5)
+		var pop := 0.
+		if not e.enemy and stage.lead.outfit==&"ninja" and stage.action_id in [0,1,2]:
+			pop = 1.-smoothstep(.025,.135,stage.contact_age)
+		text(value,clampf(label.x,67,1210),maxf(110.,label.y-16.*(1.-life)),28+int(19*stage.shot+9*pop),color,false,5)
 
 func _folio(r: Rect2) -> void:
 	bevel(r,Color("091421fc"),Color("b5ad91"),16)
@@ -500,7 +676,7 @@ func _draw_battle() -> void:
 		var incoming := g.incoming(stage.forecast)
 		var targets := g.targets_of(incoming)
 		_plan(g,incoming)
-		_allies(g,targets,incoming)
+		_allies(g,incoming)
 		_hostile(g,targets)
 		deck(g)
 	if stage.menu: _menu()

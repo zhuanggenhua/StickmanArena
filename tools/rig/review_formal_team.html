@@ -1,0 +1,432 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>蓄波挡 · 战斗演出对照</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0b141c;color:#f3e9d3;font:14px/1.5 system-ui,sans-serif}
+main{max-width:2200px;margin:auto;padding:1.4vw 2vw}
+header,nav,.row,footer,h2{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+header,h2{justify-content:space-between}h1{margin:0;font-size:22px;letter-spacing:2px}
+small,footer,p{color:#a6bccb}small{font-size:13px}button,select,a{font:inherit;color:inherit;cursor:pointer;padding:6px 12px;border:1px solid #394e60;background:#10222e;border-radius:5px;text-decoration:none}
+button:hover,button.on,#go{color:#06151f;background:#76e3db;border-color:#76e3db}
+#stage{display:flex;gap:14px;margin:6px 0}article{flex:1;min-width:0}
+section{position:relative;aspect-ratio:16/9;background:#060d13;cursor:zoom-in}
+img,canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;display:block}
+canvas{pointer-events:none}#sketch{width:24%;inset:auto 1% 2% auto;height:auto}
+[hidden]{display:none}label{display:flex;align-items:center;gap:6px}
+h2{font-size:16px;margin:8px 0}output{font:13px monospace;color:#8de3d7}
+input{accent-color:#78e6d7}#scrub{width:100%;margin:10px 0 14px}
+#jumps,#modes{margin:12px 0}
+#groups{margin-top:15px;border-bottom:1px solid #334654;gap:17px}
+#groups button{border:0;border-bottom:2px solid transparent;background:transparent;padding:6px 2px;border-radius:0;color:#b0c5d0}
+#groups button.on{border-color:#76e3db;color:#76e3db}
+#groups button:hover{color:#fff}
+nav button{font-size:14px;padding:5px 10px}
+#files{flex-wrap:wrap}#files a{padding:4px 9px}
+#scope{max-width:105em}#note{font-size:13px}
+#stage article:last-child h2{color:#f4d397}#stage article:first-child h2{color:#8ce4da}
+#method{color:#c4d5df;font-size:13px}
+#stage h2 output{font-size:12px}
+@media(max-height:800px){main{padding-top:8px}#groups,#modes,#jumps{margin:6px 0}h2{margin:4px 0}#scrub{margin:4px 0}}#jumps button{background:transparent;color:#eed8ad}
+footer{border-top:1px solid #263442;padding-top:12px;font-size:13px}
+p{margin:8px 0}#files{margin-left:auto}a{color:#92dbdf}
+@media(max-width:820px){main{min-width:720px}h2{font-size:14px}output{font-size:12px}}
+details{margin:18px 0}summary{cursor:pointer;color:#f4d397}
+#gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:22px 16px;margin-top:16px}
+#gallery figure{margin:0;padding-top:10px;border-top:1px solid #344553}
+#gallery img{position:static;width:100%;height:auto;aspect-ratio:16/9;object-fit:contain;background:#060d13}
+#gallery figure>a{padding:0;border:none;cursor:zoom-in;display:block}
+#gallery h2{font-size:14px}#gallery a,#gallery p{font-size:13px}
+#seats{margin:18px 0}#seats>div{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+#seats a{padding:0;background:none;border:none;cursor:zoom-in}#seats img{position:static;height:auto;aspect-ratio:16/9}
+#seats summary{font-weight:bold}#seats h2{margin-bottom:6px}
+</style>
+<main><header><h1>战斗演出 <small> / 十六强 · 遗忘之地</small></h1>
+<label>对照原片<select id="refs"></select></label></header>
+<nav id="groups"></nav><nav id="modes"></nav>
+<div id="stage"></div><input aria-label="时间轴" type="range" id="scrub" value="0" min="0" step="1">
+<div class="row"><button id="go">播放</button><button id="prev">上一帧</button><button id="next">下一帧</button>
+<button id="compare" hidden>加入改前实机</button>
+<select id="rate" aria-label="速度"><option value="1">1 ×</option><option value=".5">0.5 ×</option><option value=".25">0.25 ×</option></select>
+<label><input type="checkbox" id="phase" checked>按动作节点对齐</label>
+<label id="audioOption"><input type="checkbox" id="audible" checked>实机声音</label>
+<label id="overlay"><input type="checkbox" id="rig">骨骼叠图</label>
+<label id="draft"><input type="checkbox" id="lines">同步线稿</label>
+<output id="clock"></output></div>
+<nav id="jumps"></nav><p id="note"></p><p id="scope"></p><p id="method"></p>
+<footer>Godot 4.7.2　1280 × 720　实机录制　·　空格播放，方向键逐帧，点击画面看原帧。<nav id="files"></nav></footer>
+<details id="seats" hidden><summary>交错站位 · 27 人实机与《猫神牧场》对照</summary>
+<p>看最下排同一块地里的三只动物。花枝鼠是后面一只，前面左右各一只。兔子相互遮住躯干，耳朵和脸分开。点击图片查看原图。</p>
+<p>游侠网实机截图　<a href="https://3g.ali213.net/gl/html/1505871_4.html" target="_blank" rel="noopener">鼠鼠合成流 · 图 10</a>　<a href="https://3g.ali213.net/gl/html/1502053.html" target="_blank" rel="noopener">鼠兔流 · 图 1</a></p><div></div></details>
+<details id="sources"><summary></summary>
+<p>点击图片打开全幅选帧，点「对照」回到这段动作。外部资料与本作经典版只用于观察和计时，没有送入生成工具。AIR 动作用素材包原始姿势与停留时间重放，时间从该段起算。</p>
+<div id="gallery"></div></details></main>
+<script>
+const [D,R,drawings,samples]=__REVIEW_DATA__;
+const $=id=>document.getElementById(id), slider=$('scrub'), phase=$('phase'), refs=$('refs');
+const modes=[
+ ['双影对照','now','trio'],['独自','solo'],['一影','pair'],['双影','trio'],
+ ['五影 · 分行','odd'],['八影 · 分行','normal'],['单敌 · 轮番近身','rotate'],
+ ['手里剑 · 八影','volley'],['手里剑 · 独自','fan'],['单敌前后对照','eight','rotate'],
+ ['投掷前后对照','sweep','volley'],['直拳 · 独自','jab'],['直拳 · 八影','flurry'],
+ ['直拳前后对照','jabOld','jab'],['单人飞刃调整','soloThrow','fan'],['八影飞刃调整','throw','volley'],
+ ['拳击反馈','beforeJab','jab'],['连拳反馈','beforeFlurry','flurry'],['飞刃反馈','beforeFan','fan'],
+ ['齐射反馈','beforeVolley','volley'],['单人击飞','beforeSolo','solo'],['接力击飞','beforeRotate','rotate'],
+ ['直拳 · 23 影','dense'],['螺旋丸 · 23 影单敌','legion']
+].filter(([, ...keys])=>keys.every(k=>D[k]));
+const names={beforeJab:'改前 · 直拳',beforeFlurry:'改前 · 连拳',beforeFan:'改前 · 手里剑',
+ beforeVolley:'改前 · 八影齐射',beforeSolo:'改前 · 单人',beforeRotate:'改前 · 轮换',now:'旧版 · 双影依次出击',trio:'螺旋丸 · 三人一球',pair:'螺旋丸 · 一影协作',solo:'螺旋丸 · 独自',
+ normal:'螺旋丸 · 八影分行',odd:'螺旋丸 · 五影分行',eight:'调整前 · 后排发球',rotate:'螺旋丸 · 四组轮换',
+ sweep:'旧版 · 直拳投掷',throw:'调整前 · 八影',soloThrow:'调整前 · 独自',fan:'手里剑 · 独自',volley:'手里剑 · 八影',
+ jabOld:'调整前 · 站定出拳',jab:'直拳 · 踏步出拳',flurry:'直拳 · 八影接力',
+ dense:'直拳 · 23 影接力',legion:'螺旋丸 · 23 影单敌',raid:'敌方来袭 · 三人队',raidstack:'敌方来袭 · 27 人满员'};
+const groups=['忍者','斯巴达','武道服','分身协作','本轮改动','调整前后'];
+for(const [key,x] of Object.entries(D))if(x.role&&!key.startsWith('was-')){
+ names[key]=x.role+' · '+x.name;
+ modes.push([x.name,key]);
+}
+for(const k of ['solo','rotate','normal','pair','trio','odd','jab','flurry','fan','volley','spartan8','martial8','dense','legion','raid','raidstack','ninja8','gale']){
+ if(D[k]?.incoming)modes.push([names[k],k]);
+ if(!D[k]?.previous)continue;
+ const prev=D[k].previous;
+ names[prev]=D[k].stem.startsWith('fs-')?'改前 / 风暴 · '+(k==='gale'?'八影':'单人'):'改前 / '+names[k];
+ modes.push([D[k].name||names[k],prev,k]);
+ const prior='prior-'+k;
+ if(D[prior]){
+  names[prior]='前版 / '+names[k];
+  modes.push(['上轮 · '+names[k],prior,prev]);
+ }
+ if(D['earlier-'+k]){
+  names['earlier-'+k]='初版 / '+names[k];
+  modes.push(['初版 · '+names[k],'earlier-'+k,D[prior]?prior:prev]);
+ }
+}
+// Single and comparison views share one button. Toggle the old take
+// inside the player without duplicating either incoming scenario.
+const viewFor=m=>D[m.at(-1)].incoming&&D[m.at(-1)].previous ? (m[1]===(m.at(-1)===base?modes[modeIndex][1]:D[m.at(-1)].previous)) : true;
+const groupFor=m=>m[1].startsWith('was-')||D[m.at(-1)].incoming?'本轮改动':D[m.at(-1)].role||(m.length>2?'调整前后':['solo','fan','jab'].includes(m[1])?'忍者':'分身协作');
+const jumps={team:'起手',windup:'引臂',cast:'离手',flight:'飞行',formation:'汇合',core:'聚球',
+ incoming:'来袭',blocked:'挡住',held:'顿帧末',drive:'送掌',carry:'冲刺',contact:'命中',burst:'击飞',recover:'收势',home:'归位',returned:'归位',hurt:'受击',riposte:'还击',jab:'第一拳',cross:'第二拳',second:'二段',settle:'落地',vanish:'隐身',reappear:'现身',finish:'爆发',pressure:'加压',end:'回收'};
+function references(key){
+ const x=D[key];
+ if(x.refs)return x.refs;
+ const skill=x.action||key;
+ const orig=['flurry','jab','dense'].includes(skill)?['punch','ground','mac','wolf']:
+  ['fan','volley'].includes(skill)?['sheik','air','joe','terra']:
+  skill==='solo'?['single','rush-contact','charge-contact'].filter(k=>R[k]):['paired'];
+ if(!x.squad)return orig;
+ const relay=['relay-limbus','relay-ruina','squad-ruina','squad-limbus'];
+ if(['normal','flurry','dense'].includes(skill)) [relay[0],relay[1]]=[relay[1],relay[0]];
+ return relay.filter(k=>R[k]).concat(orig);
+}
+let tracks,live,base,ref,kind,limit,raf,anchor,stamp,modeIndex,waitingForAudio;
+let poster=false;
+const duration=x=>x.t.at(-1);
+function index(x,t){
+ let l=0,h=x.t.length;
+ while(l<h){const m=(l+h)>>1;if(x.t[m]<=t)l=m+1;else h=m}
+ return Math.max(0,l-1);
+}
+function mapping(x){
+ if(!phase.checked||x===live)return [];
+ if(ref.relay)return [];
+ const pairs=Object.keys(x.marks).filter(k=>k in live.marks).sort((a,b)=>(b==='contact')-(a==='contact'))
+  .map(k=>[live.t[live.marks[k]],x.t[x.marks[k]]]);
+ // The source has one push. Hold that pose through the intervening pairs,
+ // then release it on the last hit without slowing the recorded gameplay.
+ if(['rotate','legion'].includes(base)&&x===R.paired&&live.marks.burst!=null&&live.marks.pressure!=null){
+  const burst=live.t[live.marks.burst],hold=x.t[x.marks.pressure];
+  pairs.push([burst-(x.t[23]-hold),hold],[burst,x.t[23]],[live.t[live.marks.burst+4],x.t[x.marks.finish]]);
+ }
+ if(x!==ref)pairs.push([0,0],[duration(live),duration(x)]);
+ const result=[];
+ for(const p of pairs.sort((a,b)=>a[0]-b[0])){
+   const last=result.at(-1);
+   if(!last||p[0]>last[0]&&p[1]>=last[1])result.push(p);
+ }
+ return result;
+}
+function sample(track,t){
+ const a=track.map;
+ if(phase.checked&&ref.relay){
+  const time=t-track.start, end=duration(track.x);
+  return [Math.min(end,Math.max(0,time)),time>=0&&time<end?1:0];
+ }
+ if(!a.length)return [Math.min(duration(track.x),t),t>duration(track.x)?0:1];
+ // The authored punch holds the contact sample through hit-stop. Advance
+ // both source strips and the sketch on that same pose clock.
+ if(track.x===ref&&kind==='jab'&&(ref===R.punch||ref===R.ground)){
+  const i=index(live,t),f=live.rig[i];
+  if(f>=0&&samples[f]!==undefined){
+   const pos=ref.t[samples[f]-80];
+   const j=live.rig.findIndex((v,n)=>n>i&&(v<0||samples[v]!==samples[f]));
+   return [pos,j<0||live.rig[j]<0||live.rig[i-1]===f?0:
+    40*(samples[live.rig[j]]-samples[f])/(live.t[j]-live.t[i])];
+  }
+ }
+ if(t<a[0][0])return [Math.max(0,a[0][1]+t-a[0][0]),t>=a[0][0]-a[0][1]?1:0];
+ for(let i=1;i<a.length;i++){
+  const [p,q]=a[i-1],[r,s]=a[i];
+  if(t<=r)return [q+(t-p)*(s-q)/(r-p),(s-q)/(r-p)];
+ }
+ const tail=a.at(-1)[1]+t-a.at(-1)[0];
+ return [Math.min(duration(track.x),tail),tail<duration(track.x)?1:0];
+}
+function strokes(ctx,pts,groups,width){
+ ctx.lineCap='round';ctx.lineJoin='round';ctx.lineWidth=width;
+ for(const [path,color] of groups){
+  ctx.strokeStyle=color;ctx.beginPath();
+  for(const n of path)ctx.lineTo(...pts[n]);
+  ctx.stroke();
+ }
+}
+function overlay(i){
+ const ctx=$('bones').getContext('2d'), pts=live.bones[i];
+ ctx.clearRect(0,0,1280,720);
+ if($('rig').checked&&pts)strokes(ctx,pts,[[[6,5,0,7,8],'#84ff74'],[[0,9],'white'],
+  [[1,2,10],'#ffc326'],[[3,4,11],'#57efff']],2);
+ const c=$('sketch'),f=live.rig[i],p=live.keys?.[i]||drawings[kind]?.[f];
+ c.hidden=!$('lines').checked||!p;
+ if(c.hidden)return;
+ const g=c.getContext('2d');
+ g.save();g.fillStyle='#fff7e9';g.fillRect(0,0,c.width,c.height);
+ g.fillStyle='#304555';g.font='bold 15px monospace';g.fillText('05_03 / '+f,10,20);
+ const spiral=kind==='single'||kind==='paired';
+ if(kind==='jab')g.translate(16,35);else if(kind==='rasen'){g.translate(144,244);g.scale(.91,.91)}else g.translate(116,244);
+ strokes(g,p,spiral?[[[2,1,0,3,4],'#182531'],[[0,11],'#182531'],[[8,9,10],'#3b87a1']]:
+  [[[11,10,9,2,12,13,14],'#182531'],[[2,1,0],'#182531'],[[1,6,7,8],'#3b87a1']],5);
+ g.beginPath();g.arc(...p[spiral?11:0],kind==='jab'?16:30,0,2*Math.PI);
+ g.fillStyle='#fff7e9';g.fill();g.strokeStyle='#182531';g.stroke();g.restore();
+ g.save();if(kind==='jab')g.translate(16,35);else if(kind==='rasen'){g.translate(144,244);g.scale(.91,.91)}else g.translate(116,244);
+ strokes(g,p,[[spiral?[5,6,7]:[1,3,4,5],'#dd5523']],5);g.restore();
+}
+function src(x,i){return x.files?x.files[i]:x.stem+'-'+String(i).padStart(4,'0')+'.jpg'}
+function render(t){
+ slider.value=t;
+ $('clock').textContent=((t-slider.min)/1000).toFixed(3)+' / '+((limit-slider.min)/1000).toFixed(3)+' s';
+ for(const track of tracks){
+  const {x,img,clock}=track,[pos,slope]=sample(track,t),i=index(x,pos);
+  if(track.i!==i){
+   // Keep each frame's request independent during scrubbing. Switching the
+   // src of the same node can abort a fetch with the next frame already due.
+   track.i=i;
+   for(let j=i;j<Math.min(i+7,x.t.length);j++){
+    if(!track.buffer.has(j)){const b=new Image();b.src=src(x,j);track.buffer.set(j,b)}
+   }
+   const frame=track.buffer.get(i);frame.alt=img.alt;
+   img.replaceWith(frame);track.img=frame;
+   for(const j of track.buffer.keys())if(j<i-1||j>i+7)track.buffer.delete(j);
+  }
+  clock.textContent='F'+(i+(x.first||0))+' · '+((x.t[i]+(x.offset||0))/1000).toFixed(3)+'s · '+
+    (slope?(slope*+$('rate').value).toFixed(2)+'×':'定格');
+  if(x===live)overlay(i);
+ }
+}
+const sound=new Audio();
+sound.preload='auto';
+function stop(){poster=false;waitingForAudio=false;sound.pause();cancelAnimationFrame(raf);raf=0;$('go').textContent='播放'}
+function seek(t){stop();render(Math.max(+slider.min,Math.min(limit,t)))}
+function startAudio(t){
+ if(!waitingForAudio||t<0)return;
+ waitingForAudio=false;
+ if(t>=duration(live))return;
+ sound.currentTime=(t+live.audio)/1000;
+ sound.playbackRate=+$('rate').value;
+ sound.play().catch(e=>{if(e.name!=='AbortError')$('note').textContent='音频播放失败，请查看实机 MP4。'});
+}
+function tick(now){
+ let t=anchor+Math.max(0,now-stamp)*+$('rate').value;
+ if(t>=limit)return seek(limit);
+ startAudio(t);
+ if(t>=duration(live)&&!sound.paused)sound.pause();
+ render(t);raf=requestAnimationFrame(tick);
+}
+function play(){
+ if(raf)return stop();
+ anchor=poster||+slider.value>=limit?+slider.min:+slider.value;
+ poster=false;
+ waitingForAudio=live.audio!=null&&!live.silent&&$('audible').checked;
+ startAudio(anchor);
+ stamp=performance.now();$('go').textContent='暂停';raf=requestAnimationFrame(tick);
+}
+function step(n){
+ const t=+slider.value;
+ // In synchronized review an arrow still advances one actual gameplay
+ // frame. Only use the other clocks before the first or after the last one.
+ const liveStep=phase.checked&&(n>0?t>=0&&t<duration(live):t>0&&t<=duration(live));
+ const times=liveStep?live.t:tracks.flatMap(a=>a.x.t.map(v=>v+a.start));
+ seek(n>0?Math.min(limit,...times.filter(v=>v>t)):Math.max(+slider.min,...times.filter(v=>v<t)));
+}
+function setup(t=0){
+ stop();
+ const comparing=modes[modeIndex][1]===live.previous;
+ $('compare').hidden=!live.previous;
+ $('compare').textContent=comparing?'只看新版和参考':'加入改前实机';
+ $('compare').onclick=()=>{
+  const i=modes.findIndex(m=>m[1]===(comparing?base:live.previous));
+  const keepRef=refs.value, keepTime=+slider.value, keepPoster=poster;
+  mode(i);refs.value=keepRef;setup(keepTime);
+  if(keepPoster)preview();
+ };
+ $('audioOption').hidden=live.audio==null||!!live.silent;
+ if(live.audio!=null&&!live.silent&&sound.getAttribute('src')!==live.stem+'.wav')sound.src=live.stem+'.wav';
+ ref=R[refs.value];$('stage').replaceChildren();
+ tracks=[...modes[modeIndex].slice(1).map(k=>D[k]),ref].map(x=>{
+  let article=document.createElement('article'),title=x===ref?'参考 / '+ref.title:
+   (x===live?(live.action?'上轮 / ':live.previous?'新版实机 / ':'实机 / ')+names[base]:names[modes[modeIndex][1]]);
+  article.innerHTML='<h2>'+title+'<output></output></h2><section><img alt="'+title+'">'+
+   (x===live?'<canvas id="bones" width="1280" height="720"></canvas><canvas id="sketch" width="302" height="255"></canvas>':'')+'</section>';
+  $('stage').append(article);
+  const img=article.querySelector('img');
+  article.querySelector('section').onclick=()=>{stop();window.open(article.querySelector('img').src,'_blank','noopener')};
+  // The live recording is the clock. Preserve any longer run-up in a
+  // reference/previous take by letting the timeline begin before zero.
+  const start=phase.checked&&ref.relay?live.t[live.marks.contact]-x.t[x.marks.contact]:0;
+  return {x,img,start,clock:article.querySelector('output'),map:mapping(x),buffer:new Map()};
+ });
+ slider.min=Math.min(...tracks.map(a=>a.start));
+ limit=slider.max=phase.checked?(ref.relay?Math.max(...tracks.filter(a=>a.x!==ref).map(a=>a.start+duration(a.x))):duration(live)):
+  Math.max(...tracks.map(a=>duration(a.x)));
+ $('draft').hidden=!drawings[kind]&&!live.keys;$('overlay').hidden=!Object.keys(live.bones).length;
+ $('note').textContent=phase.checked?ref.relay?'仅对齐首击，保留各段原速。取消对齐可看完整参考段。':'实机按所选速度播放，其他画面在对应动作之间变速。超出参考段时定格。':
+ '各段从自身首帧开始，保留原始帧间隔。较短的画面结束后定格。';
+ $('scope').textContent=ref.note+(live.incoming?' 敌方按原顺序打四击，观察后手先行与同时回撤。':live.marks.copy1?' 原片没有同规模分身追击。':'')+
+  (['flurry','dense'].includes(base)&&phase.checked&&(ref===R.punch||ref===R.ground)?' 每次出拳重放同一段单拳参考。':'')+
+  (base==='rotate'?' 单敌测试为 60 血。':base==='legion'?' 单敌测试为 135 血。':'')+
+  (['rotate','legion'].includes(base)&&ref===R.paired&&phase.checked?'参考对齐首击和末次爆开，轮换期间停在压掌帧。':'')+
+  (live.keys?' 线稿读取手绘关节点，按实录中每一拳的 05_03 骨骼姿势切换。':kind==='deck'?'':kind==='rasen'?' 05_03 手绘关键姿势，60 Hz 骨架烘焙。分身同起手，相继掷出，站位不变。':kind==='fan'?' 线稿取自手绘投掷关键姿势，帧间插值。':kind==='jab'?' 线稿为直拳原片关节点，按 05_03 动作采样。':' 线图来自本体 05_03 骨骼投影，非手绘。');
+ $('jumps').replaceChildren();
+ const marks=Object.entries(live.marks).sort((a,b)=>a[1]-b[1]);
+ const hits=marks.filter(([k])=>/^copy\d+$/.test(k));
+ const hitName=k=>'第 '+(+k.slice(4)+1)+' 击';
+ for(const [k,i] of marks){
+  const copy=/^copy\d+$/.test(k);
+  if(!copy&&!jumps[k])continue;
+  if(copy&&hits.length>8){
+   if(k!==hits[0][0])continue;
+   const menu=document.createElement('select');
+   menu.setAttribute('aria-label','跳到追击');
+   menu.add(new Option('逐击查看',''));
+   for(const [name,frame] of hits)menu.add(new Option(hitName(name),frame));
+   menu.onchange=()=>{if(menu.value)seek(live.t[+menu.value]);menu.selectedIndex=0};
+   $('jumps').append(menu);
+   continue;
+  }
+  const terms=['gale','ninja8'].includes(base)?{windup:'聚气',core:'举刃',drive:'后引',cast:'离手',flight:'飞行',contact:'首击',burst:'扩张',recover:'收势'}:base==='martial8'?{windup:'起跳',cast:'放出',contact:'首击',finish:'三段'}:live.role?{windup:'准备',cast:'发力',contact:base.endsWith('-trigger')?'反击命中':base==='ninja7'?'现身':base.startsWith('spartan')&&/[3567]$/.test(base)?'立盾':'命中'}:{};
+  const b=document.createElement('button');b.textContent=copy?hitName(k):terms[k]||jumps[k];b.id='jump-'+k;
+  b.onclick=()=>seek(live.t[i]);$('jumps').append(b);
+ }
+ $('method').textContent=(live.incoming?'迷失之人 · Run / Strike 图集':live.role==='斯巴达'?'28_02_PF': '05_03')+'　·　'+live.t.length+' 帧实录　·　'+(duration(live)/1000).toFixed(2)+' 秒　·　'+
+  ((live.t.length-1)*1000/duration(live)).toFixed(1)+' 帧/秒（实测均值）　·　'+
+  (live.silent?'此段无声':live.audio==null?'无录音':'实机录音')+'　·　参考仅作目视与时序分析';
+ $('files').innerHTML=tracks.filter(a=>a.x.video).map(a=>'<a href="'+a.x.stem+'.mp4">'+
+  (a.x===live?'实机':'改前')+' MP4</a>').join('')+'<a target="_blank" rel="noopener" href="'+ref.url+
+  '">参考出处</a><a target="_blank" rel="noopener" href="'+ref.original+'">'+(ref.original.toLowerCase().endsWith('.gif')?'原始 GIF':'源素材')+'</a>';
+ if(kind==='rasen'){
+  for(const [title,url] of [['原作 · 托举','https://naruto-official.com/en/news/01_1316'],['原作 · 仙术','https://naruto-official.com/en/news/01_1321'],['Ninja Voltage · 卡绘','https://naruto-official.com/en/news/01_1423']]){
+   const link=document.createElement('a');link.href=url;link.textContent=title;link.target='_blank';link.rel='noopener';$('files').append(link);
+  }
+ }
+ if(ref.media){
+  const link=document.createElement('a');link.href=ref.media;link.textContent='来源原片';
+  link.target='_blank';link.rel='noopener';$('files').append(link);
+ }
+ seek(t);
+}
+function preview(){
+ const frame=kind==='rasen'?live.marks.core:ref.relay?live.marks.contact:base==='rotate'?live.marks.burst+4:base==='fan'?live.marks.contact+2:
+  base==='martial8'?live.marks.finish:base==='jab'?live.marks.contact+5:
+  live.marks.contact??live.marks.blocked??live.marks.cast??0;
+ seek(live.t[Math.min(frame,live.t.length-1)]??0);
+ poster=true;$('go').textContent='从头播放';
+}
+function mode(i){
+ modeIndex=i;
+ const current=modes[i].at(-1);
+ live=D[current];base=live.action||current;
+ kind=live.stem.startsWith('fs-')?'rasen':live.role||live.incoming?'deck':['jab','flurry','dense'].includes(base)?'jab':['fan','volley'].includes(base)?'fan':base==='solo'?'single':'paired';
+ const keys=references(current);
+ refs.replaceChildren(...keys.map(k=>new Option(R[k].title,k)));
+ const group=groupFor(modes[i]);
+ [...$('groups').children].forEach(b=>b.classList.toggle('on',group===b.textContent));
+ [...$('modes').children].forEach((b,j)=>{b.hidden=groupFor(modes[j])!==group||!viewFor(modes[j]);b.classList.toggle('on',i===j)});
+ history.replaceState(null,'','#'+modes[i][1]);
+ setup();preview();
+}
+const ordered=group=>modes.map((m,i)=>i).filter(i=>groupFor(modes[i])===group).sort((i,j)=>{
+ if(group!=='忍者')return i-j;
+ const rank=k=>({jab:0,solo:1,fan:2,gale:8.5}[k]??parseInt(k.slice(5)));
+ return rank(modes[i][1])-rank(modes[j][1]);
+});
+for(const group of groups){
+ const order=ordered(group);if(!order.length)continue;
+ const b=document.createElement('button');b.textContent=group;b.onclick=()=>mode(order[0]);$('groups').append(b);
+}
+modes.forEach(([label],i)=>{
+ const b=document.createElement('button');b.textContent=({solo:'螺旋丸',fan:'手里剑',jab:'直拳'}[modes[i][1]]||label);
+ b.style.order=ordered(groupFor(modes[i])).indexOf(i);b.onclick=()=>mode(i);$('modes').append(b);
+});
+$('go').onclick=play;slider.oninput=()=>seek(+slider.value);
+$('prev').onclick=()=>step(-1);$('next').onclick=()=>step(1);
+function refresh(update){
+ const keepPoster=poster;
+ update(+slider.value);
+ if(keepPoster)preview();
+}
+phase.onchange=refs.onchange=()=>refresh(setup);
+for(const id of ['rig','lines','rate','audible'])$(id).onchange=()=>refresh(seek);
+document.onkeydown=e=>{
+ if(e.target.tagName==='SELECT'||!['ArrowLeft','ArrowRight','Space'].includes(e.code))return;
+ e.preventDefault();if(e.code==='Space')play();else step(e.code==='ArrowLeft'?-1:1);
+};
+$('sources').querySelector('summary').textContent='参考截图 · '+Object.keys(R).length+' 段原始素材与出处';
+$('sources').ontoggle=()=>{
+ if(!$('sources').open||$('gallery').childElementCount)return;
+ stop();
+ for(const [key,x] of Object.entries(R)){
+  const n=modes.findIndex(m=>m.length===2&&references(m[1]).includes(key));
+  const f=x.poster??x.marks.held??x.marks.reappear??(key==='sheik'?x.marks.cast:null)??x.marks.contact??x.marks.blocked??x.marks.cast??0;
+  const box=document.createElement('figure');
+  box.innerHTML='<a target="_blank" rel="noopener"><img loading="lazy"></a><h2></h2><nav><output></output><a target="_blank" rel="noopener">出处</a><button>对照</button></nav><p></p>';
+  box.querySelector('a').href=box.querySelector('img').src=src(x,f);
+  box.querySelector('img').alt=box.querySelector('h2').textContent=x.title;
+  box.querySelector('nav a').href=x.url;
+  box.querySelector('p').textContent=x.note;
+  box.querySelector('output').textContent='F'+(f+(x.first||0))+' · '+((x.t[f]+(x.offset||0))/1000).toFixed(3)+' s';
+  const go=box.querySelector('button');
+  go.hidden=n<0;
+  go.onclick=()=>{
+   mode(n);refs.value=key;setup();
+   const k=Object.keys(x.marks).find(k=>x.marks[k]===f&&k in live.marks);
+   if(x.relay)seek(tracks.at(-1).start+x.t[f]);
+   else if(k)seek(live.t[live.marks[k]]);
+   scrollTo(0,0);
+  };
+  $('gallery').append(box);
+ }
+};
+const boards=__BOARD_FILES__;
+const labels={'ranch-board.png':'改前 · 3×3 满员','burrow-board.png':'新版 · 3×3 满员',
+ 'burrow-placement.png':'召唤预览 · 23 影','burrow-survivors.png':'第二回合 · 12 影，忍者 13 血',
+ 'cell-forecast.png':'结束行动预告 · 4 击覆盖 4 格','cell-intent.png':'第四击 · 忍者与两影同格','cell-impact.png':'同一击 · 三人分别扣血',
+ 'ranch-four.png':'改前 · 4×3 · 26 影','burrow-four.png':'新版 · 4×3 · 26 影','burrow-mice.jpg':'花枝鼠同格 · 最下排左二','burrow-rabbits.jpg':'兔子同格 · 最下排左三'};
+if(boards.includes('burrow-board.png')){
+ $('seats').hidden=false;
+ for(const file of boards){
+  const link=document.createElement('a');
+  link.href=file;link.target='_blank';link.rel='noopener';
+  link.innerHTML='<h2>'+labels[file]+'</h2><img loading="lazy" alt="'+labels[file]+'" src="'+file+'">';
+  $('seats').querySelector('div').append(link);
+ }
+}
+function fromHash(){
+ const key=location.hash.slice(1)||'solo';
+ if(key==='seats'&&!$('seats').hidden){
+  mode(Math.max(0,modes.findIndex(m=>m[1]==='was-legion')));
+  history.replaceState(null,'','#seats');
+  $('seats').open=true;$('seats').scrollIntoView();return;
+ }
+ if(key==='sources'){$('sources').open=true;mode(Math.max(0,modes.findIndex(m=>m[1]==='solo')));$('sources').scrollIntoView();return}
+ mode(Math.max(0,modes.findIndex(m=>m[1]===key)));
+}
+window.onhashchange=fromHash;fromHash();
+</script></html>

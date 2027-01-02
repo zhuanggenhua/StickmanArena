@@ -1,0 +1,207 @@
+{
+  "3": {
+    "title": "蓄波挡经典版 · 002 空挡",
+    "url": "games/xubodang/classic/battle/martial_guard.gd",
+    "path": "$OUT/ninja-src-002-{i:03d}.png",
+    "first": 0,
+    "last": 71,
+    "fps": 60,
+    "marks": {
+      "windup": 0,
+      "cast": 12,
+      "recover": 59
+    },
+    "note": "左侧忍者原动作，右侧对手选择蓄气。前臂在第 12 帧合拢，空挡跳过受击帧，末段从姿势 48 收回。演练保留举臂和收势原速，缩短中间等待。无接触，无顿帧、震动或推镜。"
+  },
+  "4": {
+    "title": "英雄联盟 · 瑟提 Q · 两拳接力",
+    "url": "https://www.leagueoflegends.com/en-us/champions/sett/",
+    "media": "https://lol.dyn.riotcdn.net/x/videos/champion-abilities/0875/ability_0875_Q1.mp4",
+    "path": "$OUT/ninja-0875Q1.mp4",
+    "first": 16,
+    "last": 91,
+    "fps": 30,
+    "marks": {
+      "windup": 19,
+      "cast": 44,
+      "jab": 50,
+      "contact": 65,
+      "recover": 71
+    },
+    "note": "第一拳 F50，收回、换肩，第二拳 F65。旧版 05_03 的 MartialLight 右臂接 NinjaPunch 左臂，拳风落点跟随拳骨。单人两拳相隔 0.50 秒，分身接力加快，第二拳只结算一次牌面伤害。参考里地面稳定，双拳无整屏停帧或推镜。"
+  },
+  "5": {
+    "title": "蓄波挡经典版 · 003 忍者蓄气",
+    "url": "games/xubodang/classic/battle/duel_body.gd",
+    "path": "$OUT/ninja-src-003-{i:03d}.png",
+    "first": 0,
+    "last": 123,
+    "fps": 60,
+    "marks": {
+      "windup": 0,
+      "cast": 44,
+      "recover": 121
+    },
+    "note": "看左侧忍者。原 123 个采样，第 44 帧气流点亮，百帧后消散，定机位，无停帧或震动。演练里施法者结印，蓝色气场只跟随实际回气的分身。"
+  },
+  "6": {
+    "title": "蓄波挡经典版 · 002 架势准备",
+    "url": "games/xubodang/classic/battle/martial_guard.gd",
+    "path": "$OUT/ninja-src-002-{i:03d}.png",
+    "first": 0,
+    "last": 71,
+    "fps": 60,
+    "marks": {
+      "windup": 0,
+      "cast": 12,
+      "recover": 59
+    },
+    "note": "保留旧版第 12 帧架稳、跳至姿势 48 收回的节奏。此处改用同套 002 的低位护臂，另一手留作反打。预先打出仅准备，无受击顿帧、震动和镜头推进。"
+  },
+  "7": {
+    "title": "火影忍者手游 · 卷轴分身",
+    "url": "https://game.xiaomi.com/viewpoint/1214995289_1652104532984_16",
+    "media": "https://pic.kts.g.mi.com/7606d48459c4b87a1f0687373e6438984267747342615321834.gif",
+    "path": "$OUT/ninja-scroll.gif",
+    "first": 0,
+    "last": 10,
+    "fps": 12.5,
+    "marks": {
+      "windup": 0,
+      "cast": 4,
+      "contact": 5,
+      "recover": 10
+    },
+    "note": "F2 屈膝，F4 白烟起，F5 遮住现身点，F7 起露出轮廓，F10 本体回正。只取召唤段，后续攻击不属于本卡。沿用 133 结印、现身时序与固定格分身，召唤不加顿帧、抖屏或强推镜头。"
+  },
+  "8": [
+    {
+      "title": "火影手游 · 仙人模式投掷",
+      "url": "https://game.xiaomi.com/viewpoint/1214995289_1639580554961_16",
+      "media": "https://pic.kts.g.mi.com/c611901bc46bd1d5fcd52e324163db4a3544585215433946159.gif",
+      "path": "$OUT/fs-sage.gif",
+      "first": 8,
+      "last": 69,
+      "marks": {
+        "windup": 12,
+        "core": 23,
+        "drive": 29,
+        "cast": 41,
+        "flight": 42,
+        "contact": 46,
+        "burst": 61,
+        "recover": 69
+      },
+      "note": "仙人模式「真·风遁·螺旋手里剑」。F23 举过头顶，F29 后引。原片切到脸部，F41 已离手，F46 掠过对手，F61 风球扩开。项目以连续投姿补上切镜，保留整场视角和一次全体判定。"
+    },
+    {
+      "title": "火影手游 · 疾风传突进",
+      "url": "https://game.xiaomi.com/viewpoint/1214995289_1639580554961_16",
+      "media": "https://pic.kts.g.mi.com/54da2804b404e9892baf43fa43cd3a3f8656820368955402682.gif",
+      "path": "$OUT/fs-mobile.gif",
+      "first": 0,
+      "last": 41,
+      "marks": {
+        "windup": 5,
+        "core": 13,
+        "contact": 18,
+        "burst": 36,
+        "recover": 41
+      },
+      "note": "疾风传版。F10 两侧有分身，F13 四刃成形，F17 持刃突进，F36 球壳扩张。本版取四刃和球心轮廓，投掷动作看仙人模式。"
+    }
+  ],
+  "9": {
+    "title": "蓄波挡经典版 · 110 Web 预备动作",
+    "url": "games/xubodang/classic/battle/substitution_web_effect.gd",
+    "path": "$OUT/ninja-src-110-{i:03d}.png",
+    "first": 0,
+    "last": 22,
+    "fps": 60,
+    "marks": {
+      "windup": 4,
+      "cast": 21
+    },
+    "note": "看左侧忍者等待来袭的预备姿势。旧版战斗中启用 Web 动作轨，同回合连续完成。演练中打牌时只做准备，收势回到待机，来袭才出烟。此段无停帧、震动或镜头动作。"
+  },
+  "3-trigger": {
+    "title": "蓄波挡经典版 · 002 挡住直拳",
+    "url": "games/xubodang/classic/battle/martial_guard.gd",
+    "path": "$OUT/ninja-src-002b-{i:03d}.png",
+    "first": 0,
+    "last": 82,
+    "fps": 60,
+    "marks": {
+      "incoming": 0,
+      "blocked": 27,
+      "returned": 81
+    },
+    "note": "左侧忍者架臂，右侧直拳在第 27 帧打中前臂。旧版显示时钟停 2 帧，随后前臂后坐、稳定、放下。复用 002.block 蓝白闪光、2.6 像素轻震、0.6% 微推，8 帧衰减。"
+  },
+  "6-trigger": [
+    {
+      "title": "英雄联盟 · 菲奥娜 W · 架住后反刺",
+      "url": "https://www.leagueoflegends.com/en-us/champions/fiora/",
+      "media": "https://lol.dyn.riotcdn.net/x/videos/champion-abilities/0114/ability_0114_W1.mp4",
+      "path": "$OUT/ninja-0114W1.mp4",
+      "first": 50,
+      "last": 114,
+      "fps": 30,
+      "marks": {
+        "incoming": 53,
+        "blocked": 76,
+        "riposte": 81,
+        "contact": 86,
+        "returned": 110
+      },
+      "note": "守方先立势，F76 迎击，F83 转身发力，F86 打到来袭者。演练把反刺换成忍者回拳，受击后自动触发，不增加操作。反打本身不顿帧、不推镜、不抖屏。"
+    },
+    {
+      "title": "蓄波挡经典版 · 002 接触反馈",
+      "url": "games/xubodang/classic/battle/martial_guard.gd",
+      "path": "$OUT/ninja-src-002b-{i:03d}.png",
+      "first": 0,
+      "last": 59,
+      "fps": 60,
+      "marks": {
+        "incoming": 0,
+        "blocked": 27
+      },
+      "note": "只采用挡刀半段。前臂受力停 2 帧、震幅 2.6 像素、微推 0.6%，8 帧后归零。接回拳的节奏见菲奥娜 W。"
+    }
+  ],
+  "9-trigger": [
+    {
+      "title": "蓄波挡经典版 · 110 Web 动作轨",
+      "url": "games/xubodang/classic/battle/substitution_web_effect.gd",
+      "path": "$OUT/ninja-src-110-{i:03d}.png",
+      "first": 0,
+      "last": 92,
+      "fps": 60,
+      "marks": {
+        "incoming": 0,
+        "vanish": 25,
+        "blocked": 27,
+        "reappear": 41,
+        "returned": 90
+      },
+      "note": "旧版战斗中启用 Web 演出驱动。F25 替换，F27 打到木桩，F41 在对手身后现身。演练采用这套动作、双层烟雾、木桩旋落与镜头拉宽，保留隐身 0.267 秒，按固定格在原位显形。无受击停帧和抖屏。"
+    },
+    {
+      "title": "蓄波挡经典版 · 110 原位显形",
+      "url": "games/xubodang/classic/battle/substitution_effect.gd",
+      "path": "$OUT/ninja-src-110d-{i:03d}.png",
+      "first": 0,
+      "last": 75,
+      "fps": 60,
+      "marks": {
+        "incoming": 0,
+        "vanish": 25,
+        "blocked": 27,
+        "reappear": 56,
+        "returned": 75
+      },
+      "note": "默认经典演出，忍者原地留下木桩，敌方回撤后原地显形。演练保留站位和腕前烟雾，在Web 动作轨上提前显形。经典 110.swap 的停帧、震动和冲击推近均为零。"
+    }
+  ]
+}
